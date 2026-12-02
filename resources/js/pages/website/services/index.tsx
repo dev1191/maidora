@@ -144,8 +144,6 @@ export default function ServicesIndex({
                                     key={service.id}
                                     data-reveal=""
                                     style={{ '--i': index } as CSSProperties}
-                                    data-reveal=""
-                                    style={{ '--i': index } as CSSProperties}
                                     className="flex flex-col justify-between overflow-hidden rounded-[12px] border border-border bg-background"
                                 >
                                     <div>

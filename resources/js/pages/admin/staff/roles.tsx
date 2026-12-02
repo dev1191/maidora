@@ -221,7 +221,7 @@ function RolePermissionEditor({
 
     function submit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        put(update.url(String(role.id)), { preserveScroll: true });
+        put(update.url(role.id), { preserveScroll: true });
     }
 
     return (
