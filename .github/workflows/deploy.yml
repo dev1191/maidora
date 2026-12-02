@@ -25,10 +25,7 @@ jobs:
           script_stop: true
           script: |
             set -e
-            APP_DIR="/var/www/maidora"
-            if [ ! -d "$APP_DIR" ] && [ -d "$HOME/maidora" ]; then
-              APP_DIR="$HOME/maidora"
-            fi
+            APP_DIR="/opt/docker-apps/maidora"
             cd "$APP_DIR"
             git fetch origin main
             git reset --hard origin/main
