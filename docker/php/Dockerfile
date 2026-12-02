@@ -23,7 +23,12 @@ WORKDIR /var/www/html
 COPY . /var/www/html
 COPY docker/frankenphp/Caddyfile /etc/caddy/Caddyfile
 
+RUN apk add --no-cache nodejs npm
+
 RUN composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress --no-scripts \
+    && npm ci \
+    && npm run build \
+    && rm -rf node_modules \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
