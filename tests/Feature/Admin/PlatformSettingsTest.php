@@ -1,6 +1,8 @@
 <?php
 
 use App\Domain\Identity\Support\PermissionCatalog;
+use App\Enums\DateFormat;
+use App\Enums\TimeFormat;
 use App\Settings\BookingSettings;
 use App\Settings\GeneralSettings;
 use Spatie\Activitylog\Models\Activity;
@@ -20,6 +22,8 @@ test('super admin can view and update platform settings with audit trail', funct
             'support_phone' => '+9779800000099',
             'default_timezone' => 'Asia/Kathmandu',
             'default_currency' => 'npr',
+            'date_format' => DateFormat::Iso->value,
+            'time_format' => TimeFormat::Hour12->value,
             'maintenance_mode' => false,
             'min_lead_time_minutes' => 45,
             'cancellation_cutoff_minutes' => 90,

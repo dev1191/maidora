@@ -117,8 +117,11 @@ class PaymentGateway extends Model
             $hasValue = $raw !== '';
 
             if ($field['secret'] || is_demo()) {
+                $trimmed = trim($raw);
                 $masked = $hasValue
-                    ? demo_mask_secret($raw) ?? str_repeat('•', max(4, min(12, strlen($raw) - 4))).substr($raw, -4)
+                    ? (is_demo()
+                        ? demo_mask_secret($trimmed)
+                        : str_repeat('•', max(4, min(12, strlen($trimmed) - 4))).substr($trimmed, -4))
                     : null;
 
                 $result[$key] = [

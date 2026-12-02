@@ -17,7 +17,7 @@ class WorkerDocumentController extends ApiController
     {
         /** @var User $user */
         $user = $request->user();
-        $worker = $user->workerProfile;
+        $worker = $user->workerProfile()->first();
 
         if ($worker === null) {
             throw ValidationException::withMessages([
