@@ -241,7 +241,7 @@ export function ZoneGeofenceMap({
             container,
             style: BASEMAP_STYLE_URL,
             center: [draftCenter.lng, draftCenter.lat],
-            zoom: 12,
+            zoom: 10.5,
         });
 
         map.addControl(
@@ -662,7 +662,7 @@ export function ZoneGeofenceMap({
 
         map.flyTo({
             center: [zone.center_longitude, zone.center_latitude],
-            zoom: 12.5,
+            zoom: 11,
             duration: 500,
         });
     }, [mapReady, selectedZoneId, zones]);

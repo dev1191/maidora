@@ -155,7 +155,16 @@ class WebsiteController extends Controller
         $zones = ServiceZone::query()
             ->where('active', true)
             ->orderBy('name')
-            ->get(['id', 'name', 'code', 'dispatch_radius_km', 'timezone']);
+            ->get([
+                'id',
+                'name',
+                'code',
+                'center_latitude',
+                'center_longitude',
+                'dispatch_radius_km',
+                'geometry',
+                'timezone',
+            ]);
 
         return Inertia::render('website/areas', [
             'zones' => $zones,
