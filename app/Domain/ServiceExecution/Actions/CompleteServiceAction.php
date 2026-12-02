@@ -4,6 +4,7 @@ namespace App\Domain\ServiceExecution\Actions;
 
 use App\Domain\Booking\Actions\TransitionBookingStatusAction;
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Compensation\Actions\CalculateBookingEarningAction;
 use App\Domain\ServiceExecution\Events\ServiceCompleted;
 use App\Domain\ServiceExecution\Models\ServiceExecution;
 use App\Domain\ServiceExecution\Services\ExecutionGuard;
@@ -71,7 +72,7 @@ class CompleteServiceAction
 
         ServiceCompleted::dispatch($result['booking'], $result['execution']);
 
-        app(\App\Domain\Compensation\Actions\CalculateBookingEarningAction::class)
+        app(CalculateBookingEarningAction::class)
             ->execute($result['booking'], $worker);
 
         return $result['booking'];
