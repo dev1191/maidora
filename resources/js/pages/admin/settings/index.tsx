@@ -1,10 +1,14 @@
 import { Head, useForm } from '@inertiajs/react';
 import {
+    BadgeDollarSign,
+    Bell,
     CalendarClock,
     CreditCard,
     KeyRound,
     Save,
     Settings2,
+    UserCheck,
+    Wallet,
 } from 'lucide-react';
 import { useState } from 'react';
 import { AppButton } from '@/components/app-button';
@@ -21,19 +25,33 @@ import {
     BookingSettingsTab,
 } from './partials/booking';
 import {
-    type CurrencyOption,
-    type FormatOption,
     type GeneralSettingsData,
     GeneralSettingsTab,
+    type CurrencyOption,
+    type FormatOption,
 } from './partials/general';
+import {
+    type NotificationSettingsData,
+    NotificationSettingsTab,
+} from './partials/notifications';
 import {
     type PaymentGatewayItem,
     PaymentGatewaysTab,
 } from './partials/payment-gateways';
+import { type PayoutSettingsData, PayoutSettingsTab } from './partials/payout';
+import {
+    type PricingSettingsData,
+    PricingSettingsTab,
+} from './partials/pricing';
+import { type WorkerSettingsData, WorkerSettingsTab } from './partials/worker';
 
 type Props = {
     general: GeneralSettingsData;
     booking: BookingSettingsData;
+    payout: PayoutSettingsData;
+    worker: WorkerSettingsData;
+    pricing: PricingSettingsData;
+    notifications: NotificationSettingsData;
     paymentGateways: PaymentGatewayItem[];
     apiCredentials: ApiCredentialItem[];
     timezones: string[];
@@ -45,6 +63,10 @@ type Props = {
 type SettingsTab =
     | 'general'
     | 'booking'
+    | 'payout'
+    | 'worker'
+    | 'pricing'
+    | 'notifications'
     | 'payment-gateways'
     | 'api-credentials';
 
@@ -58,6 +80,10 @@ function getInitialTab(): SettingsTab {
     if (
         param === 'general' ||
         param === 'booking' ||
+        param === 'payout' ||
+        param === 'worker' ||
+        param === 'pricing' ||
+        param === 'notifications' ||
         param === 'payment-gateways' ||
         param === 'api-credentials'
     ) {
@@ -70,6 +96,10 @@ function getInitialTab(): SettingsTab {
 export default function AdminSettings({
     general,
     booking,
+    payout,
+    worker,
+    pricing,
+    notifications,
     paymentGateways,
     apiCredentials,
     timezones,
@@ -84,6 +114,10 @@ export default function AdminSettings({
             _method: 'put' as const,
             ...general,
             ...booking,
+            ...payout,
+            ...worker,
+            ...pricing,
+            ...notifications,
             light_logo: null as File | null,
             dark_logo: null as File | null,
             favicon: null as File | null,
@@ -171,6 +205,30 @@ export default function AdminSettings({
             description: 'Cutoffs, rounds & expiry',
             icon: CalendarClock,
             errorCount: bookingErrorCount,
+        },
+        {
+            id: 'payout',
+            label: 'Payouts',
+            description: 'Schedules, limits & methods',
+            icon: Wallet,
+        },
+        {
+            id: 'worker',
+            label: 'Workers',
+            description: 'Onboarding & availability',
+            icon: UserCheck,
+        },
+        {
+            id: 'pricing',
+            label: 'Pricing & Tax',
+            description: 'Tax mode, fees & rounding',
+            icon: BadgeDollarSign,
+        },
+        {
+            id: 'notifications',
+            label: 'Notifications',
+            description: 'Push, SMS & realtime',
+            icon: Bell,
         },
         {
             id: 'payment-gateways',
@@ -321,6 +379,69 @@ export default function AdminSettings({
                                     data={data}
                                     setData={setData}
                                     errors={errors}
+                                />
+                                {platformSaveBar}
+                            </form>
+                        )}
+
+                        {activeTab === 'payout' && (
+                            <form onSubmit={submit} className="space-y-6">
+                                <PayoutSettingsTab
+                                    data={data}
+                                    errors={errors}
+                                    onChange={(key, value) =>
+                                        setData((prev) => ({
+                                            ...prev,
+                                            [key]: value,
+                                        }))
+                                    }
+                                />
+                                {platformSaveBar}
+                            </form>
+                        )}
+
+                        {activeTab === 'worker' && (
+                            <form onSubmit={submit} className="space-y-6">
+                                <WorkerSettingsTab
+                                    data={data}
+                                    errors={errors}
+                                    onChange={(key, value) =>
+                                        setData((prev) => ({
+                                            ...prev,
+                                            [key]: value,
+                                        }))
+                                    }
+                                />
+                                {platformSaveBar}
+                            </form>
+                        )}
+
+                        {activeTab === 'pricing' && (
+                            <form onSubmit={submit} className="space-y-6">
+                                <PricingSettingsTab
+                                    data={data}
+                                    errors={errors}
+                                    onChange={(key, value) =>
+                                        setData((prev) => ({
+                                            ...prev,
+                                            [key]: value,
+                                        }))
+                                    }
+                                />
+                                {platformSaveBar}
+                            </form>
+                        )}
+
+                        {activeTab === 'notifications' && (
+                            <form onSubmit={submit} className="space-y-6">
+                                <NotificationSettingsTab
+                                    data={data}
+                                    onChange={(key, value) =>
+                                        setData((prev) => ({
+                                            ...prev,
+                                            [key]: value,
+                                        }))
+                                    }
                                 />
                                 {platformSaveBar}
                             </form>

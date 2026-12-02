@@ -10,6 +10,10 @@ use App\Http\Requests\Admin\UpdatePlatformSettingsRequest;
 use App\Models\ApiCredential;
 use App\Settings\BookingSettings;
 use App\Settings\GeneralSettings;
+use App\Settings\NotificationSettings;
+use App\Settings\PayoutSettings;
+use App\Settings\PricingSettings;
+use App\Settings\WorkerSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -21,8 +25,14 @@ use Throwable;
 
 class AdminSettingsController extends Controller
 {
-    public function edit(GeneralSettings $general, BookingSettings $booking): Response
-    {
+    public function edit(
+        GeneralSettings $general,
+        BookingSettings $booking,
+        PayoutSettings $payout,
+        WorkerSettings $worker,
+        PricingSettings $pricing,
+        NotificationSettings $notifications,
+    ): Response {
         Gate::authorize('settings.manage');
 
         $timezones = [];
@@ -80,6 +90,45 @@ class AdminSettingsController extends Controller
                 'max_dispatch_rounds' => $booking->max_dispatch_rounds,
                 'quote_expiry_minutes' => $booking->quote_expiry_minutes,
             ],
+            'payout' => [
+                'payouts_enabled' => $payout->payouts_enabled,
+                'payout_mode' => $payout->payout_mode,
+                'payout_schedule' => $payout->payout_schedule,
+                'payout_day_of_week' => $payout->payout_day_of_week,
+                'minimum_payout_amount' => $payout->minimum_payout_amount,
+                'payout_currency' => $payout->payout_currency,
+                'default_payout_method' => $payout->default_payout_method,
+                'allowed_payout_methods' => $payout->allowed_payout_methods,
+                'earning_hold_hours' => $payout->earning_hold_hours,
+                'platform_payout_fee' => $payout->platform_payout_fee,
+                'automatic_payouts_enabled' => $payout->automatic_payouts_enabled,
+            ],
+            'worker' => [
+                'onboarding_enabled' => $worker->onboarding_enabled,
+                'require_training' => $worker->require_training,
+                'auto_approve_documents' => $worker->auto_approve_documents,
+                'location_freshness_seconds' => $worker->location_freshness_seconds,
+                'inactivity_offline_minutes' => $worker->inactivity_offline_minutes,
+            ],
+            'pricing' => [
+                'tax_label' => $pricing->tax_label,
+                'default_tax_mode' => $pricing->default_tax_mode,
+                'default_tax_rate' => $pricing->default_tax_rate,
+                'platform_fee_type' => $pricing->platform_fee_type,
+                'platform_fee_amount' => $pricing->platform_fee_amount,
+                'cancellation_fee_amount' => $pricing->cancellation_fee_amount,
+                'rounding_mode' => $pricing->rounding_mode,
+                'minimum_booking_amount' => $pricing->minimum_booking_amount,
+                'surge_pricing_enabled' => $pricing->surge_pricing_enabled,
+                'max_surge_multiplier' => $pricing->max_surge_multiplier,
+                'allow_coupon_stacking' => $pricing->allow_coupon_stacking,
+            ],
+            'notifications' => [
+                'push_enabled' => $notifications->push_enabled,
+                'sms_enabled' => $notifications->sms_enabled,
+                'realtime_enabled' => $notifications->realtime_enabled,
+                'sms_fallback_for_offers' => $notifications->sms_fallback_for_offers,
+            ],
             'paymentGateways' => PaymentGateway::query()
                 ->orderBy('sort_order')
                 ->orderBy('id')
@@ -126,6 +175,10 @@ class AdminSettingsController extends Controller
         UpdatePlatformSettingsRequest $request,
         GeneralSettings $general,
         BookingSettings $booking,
+        PayoutSettings $payout,
+        WorkerSettings $worker,
+        PricingSettings $pricing,
+        NotificationSettings $notifications,
     ): RedirectResponse {
         Gate::authorize('settings.manage');
 
@@ -159,6 +212,53 @@ class AdminSettingsController extends Controller
         $booking->max_dispatch_rounds = (int) $validated['max_dispatch_rounds'];
         $booking->quote_expiry_minutes = (int) $validated['quote_expiry_minutes'];
         $booking->save();
+
+        if (array_key_exists('payouts_enabled', $validated)) {
+            $payout->payouts_enabled = (bool) $validated['payouts_enabled'];
+            $payout->payout_mode = (string) ($validated['payout_mode'] ?? $payout->payout_mode);
+            $payout->payout_schedule = (string) ($validated['payout_schedule'] ?? $payout->payout_schedule);
+            $payout->payout_day_of_week = isset($validated['payout_day_of_week']) ? (int) $validated['payout_day_of_week'] : null;
+            $payout->minimum_payout_amount = (string) ($validated['minimum_payout_amount'] ?? $payout->minimum_payout_amount);
+            $payout->payout_currency = strtoupper((string) ($validated['payout_currency'] ?? $payout->payout_currency));
+            $payout->default_payout_method = (string) ($validated['default_payout_method'] ?? $payout->default_payout_method);
+            $payout->allowed_payout_methods = $validated['allowed_payout_methods'] ?? $payout->allowed_payout_methods;
+            $payout->earning_hold_hours = (int) ($validated['earning_hold_hours'] ?? $payout->earning_hold_hours);
+            $payout->platform_payout_fee = (string) ($validated['platform_payout_fee'] ?? $payout->platform_payout_fee);
+            $payout->automatic_payouts_enabled = (bool) ($validated['automatic_payouts_enabled'] ?? $payout->automatic_payouts_enabled);
+            $payout->save();
+        }
+
+        if (array_key_exists('onboarding_enabled', $validated)) {
+            $worker->onboarding_enabled = (bool) $validated['onboarding_enabled'];
+            $worker->require_training = (bool) ($validated['require_training'] ?? $worker->require_training);
+            $worker->auto_approve_documents = (bool) ($validated['auto_approve_documents'] ?? $worker->auto_approve_documents);
+            $worker->location_freshness_seconds = (int) ($validated['location_freshness_seconds'] ?? $worker->location_freshness_seconds);
+            $worker->inactivity_offline_minutes = (int) ($validated['inactivity_offline_minutes'] ?? $worker->inactivity_offline_minutes);
+            $worker->save();
+        }
+
+        if (array_key_exists('default_tax_mode', $validated)) {
+            $pricing->tax_label = (string) ($validated['tax_label'] ?? $pricing->tax_label);
+            $pricing->default_tax_mode = (string) $validated['default_tax_mode'];
+            $pricing->default_tax_rate = (string) ($validated['default_tax_rate'] ?? $pricing->default_tax_rate);
+            $pricing->platform_fee_type = (string) ($validated['platform_fee_type'] ?? $pricing->platform_fee_type);
+            $pricing->platform_fee_amount = (string) ($validated['platform_fee_amount'] ?? $pricing->platform_fee_amount);
+            $pricing->cancellation_fee_amount = (string) ($validated['cancellation_fee_amount'] ?? $pricing->cancellation_fee_amount);
+            $pricing->rounding_mode = (string) ($validated['rounding_mode'] ?? $pricing->rounding_mode);
+            $pricing->minimum_booking_amount = (string) ($validated['minimum_booking_amount'] ?? $pricing->minimum_booking_amount);
+            $pricing->surge_pricing_enabled = (bool) ($validated['surge_pricing_enabled'] ?? $pricing->surge_pricing_enabled);
+            $pricing->max_surge_multiplier = (string) ($validated['max_surge_multiplier'] ?? $pricing->max_surge_multiplier);
+            $pricing->allow_coupon_stacking = (bool) ($validated['allow_coupon_stacking'] ?? $pricing->allow_coupon_stacking);
+            $pricing->save();
+        }
+
+        if (array_key_exists('push_enabled', $validated)) {
+            $notifications->push_enabled = (bool) $validated['push_enabled'];
+            $notifications->sms_enabled = (bool) ($validated['sms_enabled'] ?? $notifications->sms_enabled);
+            $notifications->realtime_enabled = (bool) ($validated['realtime_enabled'] ?? $notifications->realtime_enabled);
+            $notifications->sms_fallback_for_offers = (bool) ($validated['sms_fallback_for_offers'] ?? $notifications->sms_fallback_for_offers);
+            $notifications->save();
+        }
 
         activity('settings')
             ->causedBy($request->user())

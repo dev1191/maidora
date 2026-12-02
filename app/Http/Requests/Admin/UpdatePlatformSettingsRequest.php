@@ -3,6 +3,9 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\DateFormat;
+use App\Enums\PayoutMethod;
+use App\Enums\PayoutMode;
+use App\Enums\PayoutSchedule;
 use App\Enums\TimeFormat;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -43,6 +46,38 @@ class UpdatePlatformSettingsRequest extends FormRequest
             'offer_expiry_seconds' => ['required', 'integer', 'min:5', 'max:300'],
             'max_dispatch_rounds' => ['required', 'integer', 'min:1', 'max:10'],
             'quote_expiry_minutes' => ['required', 'integer', 'min:1', 'max:120'],
+            'payouts_enabled' => ['sometimes', 'boolean'],
+            'payout_mode' => ['sometimes', 'string', Rule::enum(PayoutMode::class)],
+            'payout_schedule' => ['sometimes', 'string', Rule::enum(PayoutSchedule::class)],
+            'payout_day_of_week' => ['nullable', 'integer', 'min:0', 'max:6'],
+            'minimum_payout_amount' => ['sometimes', 'numeric', 'min:0'],
+            'payout_currency' => ['sometimes', 'string', 'size:3'],
+            'default_payout_method' => ['sometimes', 'string', Rule::enum(PayoutMethod::class)],
+            'allowed_payout_methods' => ['sometimes', 'array'],
+            'allowed_payout_methods.*' => ['string', Rule::enum(PayoutMethod::class)],
+            'earning_hold_hours' => ['sometimes', 'integer', 'min:0', 'max:720'],
+            'platform_payout_fee' => ['sometimes', 'numeric', 'min:0'],
+            'automatic_payouts_enabled' => ['sometimes', 'boolean'],
+            'onboarding_enabled' => ['sometimes', 'boolean'],
+            'require_training' => ['sometimes', 'boolean'],
+            'auto_approve_documents' => ['sometimes', 'boolean'],
+            'location_freshness_seconds' => ['sometimes', 'integer', 'min:10', 'max:3600'],
+            'inactivity_offline_minutes' => ['sometimes', 'integer', 'min:1', 'max:1440'],
+            'tax_label' => ['sometimes', 'string', 'max:32'],
+            'default_tax_mode' => ['sometimes', 'string', Rule::in(['exclusive', 'inclusive'])],
+            'default_tax_rate' => ['sometimes', 'numeric', 'min:0', 'max:100'],
+            'platform_fee_type' => ['sometimes', 'string', Rule::in(['fixed', 'percentage'])],
+            'platform_fee_amount' => ['sometimes', 'numeric', 'min:0'],
+            'cancellation_fee_amount' => ['sometimes', 'numeric', 'min:0'],
+            'rounding_mode' => ['sometimes', 'string', Rule::in(['half_up', 'floor', 'ceil'])],
+            'minimum_booking_amount' => ['sometimes', 'numeric', 'min:0'],
+            'surge_pricing_enabled' => ['sometimes', 'boolean'],
+            'max_surge_multiplier' => ['sometimes', 'numeric', 'min:1', 'max:10'],
+            'allow_coupon_stacking' => ['sometimes', 'boolean'],
+            'push_enabled' => ['sometimes', 'boolean'],
+            'sms_enabled' => ['sometimes', 'boolean'],
+            'realtime_enabled' => ['sometimes', 'boolean'],
+            'sms_fallback_for_offers' => ['sometimes', 'boolean'],
             'reason' => ['nullable', 'string', 'max:255'],
         ];
     }

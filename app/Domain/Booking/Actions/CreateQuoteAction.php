@@ -121,9 +121,20 @@ class CreateQuoteAction
             }
         }
 
+        if ($zoneAdjustmentCents > 0) {
+            if (! $pricingSettings->surge_pricing_enabled) {
+                $zoneAdjustmentCents = 0;
+            } else {
+                $maxAdjustmentCents = (int) round($baseCents * max(0.0, (float) $pricingSettings->max_surge_multiplier - 1));
+                $zoneAdjustmentCents = min($zoneAdjustmentCents, $maxAdjustmentCents);
+            }
+        }
+
         $subtotalCents = max(0, $baseCents + $zoneAdjustmentCents);
         $addonsCents = $selectedAddons->sum(fn (Addon $addon): int => $this->toCents($addon->price));
-        $platformFeeCents = $this->toCents($rule->platform_fee_amount ?? $pricingSettings->platform_fee_amount);
+        $platformFeeCents = $rule?->platform_fee_amount === null && $pricingSettings->platform_fee_type === 'percentage'
+            ? (int) round(($subtotalCents + $addonsCents) * ((float) $pricingSettings->platform_fee_amount / 100))
+            : $this->toCents($rule->platform_fee_amount ?? $pricingSettings->platform_fee_amount);
         $discountCents = 0;
 
         $taxableCents = max(0, $subtotalCents + $addonsCents + $platformFeeCents - $discountCents);
@@ -169,6 +180,7 @@ class CreateQuoteAction
             'pricing_rule_code' => $rule?->code,
             'zone_adjustment' => $this->fromCents($zoneAdjustmentCents),
             'platform_fee' => $this->fromCents($platformFeeCents),
+            'tax_label' => $pricingSettings->tax_label,
             'tax_rate_percent' => number_format($taxRatePercent, 2, '.', ''),
             'tax_mode' => $pricingSettings->default_tax_mode,
         ];

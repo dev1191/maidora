@@ -10,6 +10,7 @@ use App\Enums\BookingStatus;
 use App\Enums\BookingType;
 use App\Models\User;
 use App\Settings\BookingSettings;
+use App\Settings\PricingSettings;
 use Illuminate\Support\Facades\DB;
 
 class CancelBookingAction
@@ -43,9 +44,14 @@ class CancelBookingAction
                 $withinCutoff = now()->addMinutes($cutoffMinutes)->gt($locked->scheduled_start_at);
             }
 
+            $cancellationFeeAmount = $withinCutoff
+                ? app(PricingSettings::class)->cancellation_fee_amount
+                : '0.00';
+
             $locked->update([
                 'status' => BookingStatus::Cancelled,
                 'cancellation_reason_code' => $reasonCode,
+                'cancellation_fee_amount' => $cancellationFeeAmount,
                 'cancelled_by' => $actor->id,
                 'cancelled_at' => now(),
                 'version' => $locked->version + 1,
