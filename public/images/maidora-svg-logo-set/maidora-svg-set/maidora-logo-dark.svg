@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="140" viewBox="0 0 520 140" fill="none">
+  <title>Maidora logo — dark background</title>
+  <defs><linearGradient id="pink" x1="12" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse"><stop stop-color="#FF5A9A"/><stop offset="1" stop-color="#E91E70"/></linearGradient></defs>
+  <g transform="translate(8 8)">
+    <path d="M17 52 63 14 109 52" stroke="url(#pink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M26 47V94Q26 101 33 101H93Q100 101 100 94V47" stroke="url(#pink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M53 86 48 101H78L73 86" fill="#FFFFFF"/>
+    <path d="M47 59Q47 43 61 43Q76 43 76 58L72 63 74 69 67 74 64 81H54L52 73Q47 68 47 59Z" fill="#FFFFFF"/>
+    <path d="M43 87Q50 81 58 81H66Q78 83 84 101H39Q39 94 43 87Z" fill="#FFFFFF"/>
+    <path d="M85 35 89 27 93 35 101 39 93 43 89 51 85 43 77 39Z" fill="#FF4D91"/>
+    <path d="M13 111Q53 118 104 106" stroke="url(#pink)" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <text x="140" y="88" font-family="Inter, Manrope, Arial, sans-serif" font-size="68" font-weight="750" letter-spacing="-2.5" fill="#FFFFFF">Maidora</text>
+</svg>

@@ -1,0 +1,130 @@
+import { Head, router } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import { AppDataTable } from '@/components/app-datatable';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { dashboard } from '@/routes/admin';
+import { index } from '@/routes/admin/customers';
+import { getCustomerColumns } from './partials/customer-columns';
+import { DeleteCustomerDialog } from './partials/delete-customer-dialog';
+import { EditCustomerDrawer } from './partials/edit-customer-drawer';
+import type { CustomerRow } from './partials/types';
+
+export default function CustomersIndex({
+    customers,
+    filters,
+}: {
+    customers: PaginatedResponse<CustomerRow>;
+    filters: { search: string; status: string };
+}) {
+    const [search, setSearch] = useState(filters.search);
+    const [status, setStatus] = useState(filters.status);
+    const [editingCustomer, setEditingCustomer] = useState<CustomerRow | null>(
+        null,
+    );
+    const [deletingCustomer, setDeletingCustomer] =
+        useState<CustomerRow | null>(null);
+
+    function applyFilters(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        router.get(
+            index().url,
+            { search, status },
+            { preserveState: true, replace: true },
+        );
+    }
+
+    const columns = useMemo(
+        () =>
+            getCustomerColumns({
+                onEdit: setEditingCustomer,
+                onDelete: setDeletingCustomer,
+            }),
+        [],
+    );
+
+    return (
+        <>
+            <Head title="Customers" />
+
+            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight">
+                        Customers
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Staff view of customer accounts and saved service
+                        addresses.
+                    </p>
+                </div>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Customer Directory</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <AppDataTable
+                            columns={columns}
+                            data={customers.data}
+                            paginated={customers}
+                            showColumnToggle
+                            emptyMessage="No customers found."
+                            toolbar={
+                                <form
+                                    onSubmit={applyFilters}
+                                    className="flex flex-wrap items-center gap-2"
+                                >
+                                    <Input
+                                        placeholder="Search name, phone, email..."
+                                        value={search}
+                                        onChange={(e) =>
+                                            setSearch(e.target.value)
+                                        }
+                                        className="h-9 w-64"
+                                    />
+                                    <select
+                                        value={status}
+                                        onChange={(e) =>
+                                            setStatus(e.target.value)
+                                        }
+                                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                    >
+                                        <option value="">All statuses</option>
+                                        <option value="active">active</option>
+                                        <option value="blocked">blocked</option>
+                                    </select>
+                                    <Button
+                                        type="submit"
+                                        size="sm"
+                                        variant="secondary"
+                                    >
+                                        Filter
+                                    </Button>
+                                </form>
+                            }
+                        />
+                    </CardContent>
+                </Card>
+            </div>
+
+            <EditCustomerDrawer
+                customer={editingCustomer}
+                onClose={() => setEditingCustomer(null)}
+            />
+
+            <DeleteCustomerDialog
+                customer={deletingCustomer}
+                onClose={() => setDeletingCustomer(null)}
+            />
+        </>
+    );
+}
+
+CustomersIndex.layout = {
+    breadcrumbs: [
+        { title: 'Dashboard', href: dashboard() },
+        { title: 'Customers', href: index() },
+    ],
+};

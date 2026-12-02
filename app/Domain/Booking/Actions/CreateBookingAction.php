@@ -1,0 +1,230 @@
+<?php
+
+namespace App\Domain\Booking\Actions;
+
+use App\Domain\Booking\Events\BookingCreated;
+use App\Domain\Booking\Models\Booking;
+use App\Domain\Booking\Models\BookingItem;
+use App\Domain\Booking\Models\BookingQuote;
+use App\Domain\Booking\Models\BookingStatusHistory;
+use App\Domain\Customer\Models\UserAddress;
+use App\Domain\Zone\Models\ServiceZone;
+use App\Enums\BookingItemType;
+use App\Enums\BookingQuoteStatus;
+use App\Enums\BookingStatus;
+use App\Enums\BookingType;
+use App\Enums\PaymentStatus;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class CreateBookingAction
+{
+    public function __construct(
+        private readonly GenerateScheduledSlotsAction $slotsAction,
+    ) {}
+
+    public function execute(
+        User $customer,
+        string $quoteId,
+        ?int $addressId = null,
+        ?string $scheduledStartAt = null,
+        ?string $idempotencyKey = null,
+    ): Booking {
+        if ($idempotencyKey !== null && $idempotencyKey !== '') {
+            /** @var Booking|null $existing */
+            $existing = Booking::query()
+                ->where('customer_id', $customer->id)
+                ->where('idempotency_key', $idempotencyKey)
+                ->with(['items', 'statusHistory'])
+                ->first();
+
+            if ($existing !== null) {
+                return $existing;
+            }
+        }
+
+        /** @var array{ok: true, booking: Booking}|array{ok: false, field: string, message: string} $outcome */
+        $outcome = DB::transaction(function () use (
+            $customer,
+            $quoteId,
+            $addressId,
+            $scheduledStartAt,
+            $idempotencyKey,
+        ): array {
+            /** @var BookingQuote|null $quote */
+            $quote = BookingQuote::query()
+                ->where('id', $quoteId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($quote === null || $quote->customer_id !== $customer->id) {
+                return ['ok' => false, 'field' => 'quote_id', 'message' => 'Quote was not found.'];
+            }
+
+            if ($quote->status !== BookingQuoteStatus::Valid) {
+                return ['ok' => false, 'field' => 'quote_id', 'message' => 'Quote has already been consumed or invalidated.'];
+            }
+
+            if ($quote->isExpired()) {
+                $quote->update(['status' => BookingQuoteStatus::Expired]);
+
+                return ['ok' => false, 'field' => 'quote_id', 'message' => 'Quote has expired. Please request a fresh quote.'];
+            }
+
+            $resolvedAddressId = $addressId ?? $quote->address_id;
+
+            if ($resolvedAddressId === null) {
+                throw ValidationException::withMessages([
+                    'address_id' => ['A saved address is required to confirm booking.'],
+                ]);
+            }
+
+            /** @var UserAddress|null $address */
+            $address = UserAddress::query()
+                ->where('id', $resolvedAddressId)
+                ->where('user_id', $customer->id)
+                ->first();
+
+            if ($address === null) {
+                throw ValidationException::withMessages([
+                    'address_id' => ['Selected address was not found.'],
+                ]);
+            }
+
+            /** @var ServiceZone $zone */
+            $zone = ServiceZone::query()->findOrFail($quote->zone_id);
+
+            $scheduledStartUtc = null;
+            $scheduledEndUtc = null;
+
+            /** @var array<string, mixed> $serviceSnapshot */
+            $serviceSnapshot = $quote->items_snapshot['service'] ?? [];
+            $serviceId = (int) ($serviceSnapshot['id'] ?? 0);
+
+            if ($quote->booking_type === BookingType::Scheduled) {
+                if ($scheduledStartAt === null || $scheduledStartAt === '') {
+                    throw ValidationException::withMessages([
+                        'scheduled_start_at' => ['scheduled_start_at is required for scheduled bookings.'],
+                    ]);
+                }
+
+                $scheduledStartUtc = CarbonImmutable::parse($scheduledStartAt)->utc();
+                $scheduledEndUtc = $this->slotsAction->assertSlotAvailable(
+                    $zone,
+                    $serviceId,
+                    $scheduledStartUtc,
+                    $quote->duration_minutes,
+                );
+            }
+
+            $quote->update([
+                'status' => BookingQuoteStatus::Consumed,
+                'consumed_at' => now(),
+            ]);
+
+            $booking = Booking::query()->create([
+                'booking_number' => $this->generateBookingNumber(),
+                'customer_id' => $customer->id,
+                'address_id' => $address->id,
+                'zone_id' => $zone->id,
+                'quote_id' => $quote->id,
+                'booking_type' => $quote->booking_type,
+                'scheduled_start_at' => $scheduledStartUtc,
+                'scheduled_end_at' => $scheduledEndUtc,
+                'duration_minutes' => $quote->duration_minutes,
+                'status' => BookingStatus::Pending,
+                'currency' => $quote->currency,
+                'subtotal' => $quote->subtotal,
+                'addon_total' => $quote->addons_total,
+                'discount_total' => $quote->discount_total,
+                'tax_total' => $quote->tax_total,
+                'total_amount' => $quote->total_amount,
+                'pricing_snapshot' => $quote->pricing_snapshot,
+                'address_snapshot' => [
+                    'label' => $address->label,
+                    'address_text' => $address->address_text,
+                    'latitude' => (float) $address->latitude,
+                    'longitude' => (float) $address->longitude,
+                    'instructions' => $address->instructions,
+                ],
+                'payment_status' => PaymentStatus::Unpaid,
+                'idempotency_key' => $idempotencyKey ?: null,
+                'version' => 1,
+            ]);
+
+            /** @var array<string, mixed> $packageSnapshot */
+            $packageSnapshot = $quote->items_snapshot['package'] ?? [];
+
+            BookingItem::query()->create([
+                'booking_id' => $booking->id,
+                'service_id' => $serviceId,
+                'package_id' => isset($packageSnapshot['id']) ? (int) $packageSnapshot['id'] : null,
+                'addon_id' => null,
+                'item_type' => BookingItemType::Package,
+                'name_snapshot' => (string) ($packageSnapshot['name'] ?? 'Service Package'),
+                'duration_minutes' => (int) ($packageSnapshot['duration_minutes'] ?? $quote->duration_minutes),
+                'quantity' => 1,
+                'unit_price' => (string) ($packageSnapshot['base_price'] ?? $quote->subtotal),
+                'total_price' => (string) ($packageSnapshot['base_price'] ?? $quote->subtotal),
+                'metadata_snapshot' => $packageSnapshot,
+            ]);
+
+            /** @var array<int, array<string, mixed>> $addonsSnapshot */
+            $addonsSnapshot = $quote->items_snapshot['addons'] ?? [];
+
+            foreach ($addonsSnapshot as $addon) {
+                BookingItem::query()->create([
+                    'booking_id' => $booking->id,
+                    'service_id' => $serviceId,
+                    'package_id' => null,
+                    'addon_id' => isset($addon['id']) ? (int) $addon['id'] : null,
+                    'item_type' => BookingItemType::Addon,
+                    'name_snapshot' => (string) ($addon['name'] ?? 'Add-on'),
+                    'duration_minutes' => (int) ($addon['duration_delta_minutes'] ?? 0),
+                    'quantity' => 1,
+                    'unit_price' => (string) ($addon['price'] ?? '0.00'),
+                    'total_price' => (string) ($addon['price'] ?? '0.00'),
+                    'metadata_snapshot' => $addon,
+                ]);
+            }
+
+            BookingStatusHistory::query()->create([
+                'booking_id' => $booking->id,
+                'from_status' => null,
+                'to_status' => BookingStatus::Pending,
+                'actor_type' => 'customer',
+                'actor_id' => $customer->id,
+                'reason_code' => 'booking_created',
+                'metadata' => [
+                    'quote_id' => $quote->id,
+                ],
+                'created_at' => now(),
+            ]);
+
+            return ['ok' => true, 'booking' => $booking->load(['items', 'statusHistory'])];
+        });
+
+        if (! $outcome['ok']) {
+            throw ValidationException::withMessages([
+                $outcome['field'] => [$outcome['message']],
+            ]);
+        }
+
+        $booking = $outcome['booking'];
+
+        BookingCreated::dispatch($booking);
+
+        return $booking;
+    }
+
+    private function generateBookingNumber(): string
+    {
+        do {
+            $number = booking_code('BK');
+        } while (Booking::query()->where('booking_number', $number)->exists());
+
+        return $number;
+    }
+}

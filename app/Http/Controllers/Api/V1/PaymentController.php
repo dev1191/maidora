@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Booking\Models\Booking;
+use App\Domain\Payment\Actions\CreateCheckoutAction;
+use App\Domain\Payment\Models\Payment;
+use App\Enums\PaymentMethod;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class PaymentController extends ApiController
+{
+    public function checkout(Request $request, CreateCheckoutAction $action): JsonResponse
+    {
+        $validated = $request->validate([
+            'booking_id' => ['required', 'integer', 'exists:bookings,id'],
+            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+            'amount' => ['nullable', 'numeric', 'min:0.01'],
+            'idempotency_key' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        /** @var User $customer */
+        $customer = $request->user();
+        /** @var Booking $booking */
+        $booking = Booking::query()->findOrFail((int) $validated['booking_id']);
+
+        $result = $action->execute(
+            booking: $booking,
+            customer: $customer,
+            method: PaymentMethod::from((string) $validated['payment_method']),
+            amount: isset($validated['amount']) ? (float) $validated['amount'] : null,
+            idempotencyKey: $validated['idempotency_key'] ?? null,
+        );
+
+        return $this->success([
+            'payment' => $this->formatPayment($result['payment']),
+            'attempt' => [
+                'id' => $result['attempt']->id,
+                'attempt_number' => $result['attempt']->attempt_number,
+                'status' => $result['attempt']->status,
+                'provider_order_id' => $result['attempt']->provider_order_id,
+            ],
+            'checkout_payload' => $result['checkout_payload'],
+        ], status: 201);
+    }
+
+    public function show(Request $request, Payment $payment): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        if ($payment->customer_id !== $user->id && ! $user->can('payments.view')) {
+            abort(403, 'Unauthorized to view this payment.');
+        }
+
+        $payment->load(['attempts', 'refunds']);
+
+        return $this->success($this->formatPayment($payment));
+    }
+
+    public function retry(
+        Request $request,
+        Payment $payment,
+        CreateCheckoutAction $action,
+    ): JsonResponse {
+        /** @var User $customer */
+        $customer = $request->user();
+        if ($payment->customer_id !== $customer->id) {
+            abort(403, 'Unauthorized to retry this payment.');
+        }
+
+        $validated = $request->validate([
+            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
+        ]);
+
+        $method = isset($validated['payment_method'])
+            ? PaymentMethod::from((string) $validated['payment_method'])
+            : $payment->payment_method;
+
+        $result = $action->execute(
+            booking: $payment->booking,
+            customer: $customer,
+            method: $method,
+            amount: (float) $payment->amount,
+            retryPayment: $payment,
+        );
+
+        return $this->success([
+            'payment' => $this->formatPayment($result['payment']),
+            'attempt' => [
+                'id' => $result['attempt']->id,
+                'attempt_number' => $result['attempt']->attempt_number,
+                'status' => $result['attempt']->status,
+                'provider_order_id' => $result['attempt']->provider_order_id,
+            ],
+            'checkout_payload' => $result['checkout_payload'],
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formatPayment(Payment $payment): array
+    {
+        return [
+            'id' => $payment->id,
+            'booking_id' => $payment->booking_id,
+            'payment_reference' => $payment->payment_reference,
+            'payment_method' => $payment->payment_method->value,
+            'provider' => $payment->provider,
+            'provider_payment_id' => $payment->provider_payment_id,
+            'amount' => (float) $payment->amount,
+            'refunded_amount' => (float) $payment->refunded_amount,
+            'currency' => $payment->currency,
+            'status' => $payment->status->value,
+            'paid_at' => $payment->paid_at?->toIso8601String(),
+            'failed_at' => $payment->failed_at?->toIso8601String(),
+        ];
+    }
+}

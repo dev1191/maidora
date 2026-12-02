@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Domain\Dispatch\Actions;
+
+use App\Domain\Booking\Actions\TransitionBookingStatusAction;
+use App\Domain\Booking\Models\Booking;
+use App\Domain\Dispatch\Jobs\DispatchBookingJob;
+use App\Enums\BookingStatus;
+use Illuminate\Validation\ValidationException;
+
+class StartDispatchAction
+{
+    public function __construct(
+        private readonly TransitionBookingStatusAction $transitionBookingStatus,
+    ) {}
+
+    public function execute(
+        Booking $booking,
+        string $actorType = 'system',
+        ?int $actorId = null,
+    ): Booking {
+        if ($booking->status === BookingStatus::Pending) {
+            $booking = $this->transitionBookingStatus->execute(
+                booking: $booking,
+                toStatus: BookingStatus::Searching,
+                actorType: $actorType,
+                actorId: $actorId,
+                reasonCode: 'dispatch_started',
+            );
+        } elseif ($booking->status !== BookingStatus::Searching) {
+            throw ValidationException::withMessages([
+                'booking' => ['Booking can only enter dispatch when pending or searching.'],
+            ]);
+        }
+
+        DispatchBookingJob::dispatch($booking->id, 1)->onQueue('dispatch');
+
+        return $booking;
+    }
+}

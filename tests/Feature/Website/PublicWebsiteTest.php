@@ -1,0 +1,75 @@
+<?php
+
+use App\Domain\Content\Models\CmsPage;
+use App\Domain\Content\Models\ContactSubmission;
+use App\Domain\Content\Models\Faq;
+use Illuminate\Support\Facades\RateLimiter;
+use Inertia\Testing\AssertableInertia as Assert;
+
+test('public website informational pages render cleanly without authentication', function () {
+    Faq::factory()->create(['is_published' => true]);
+    CmsPage::factory()->create(['slug' => 'privacy-policy', 'is_published' => true]);
+    CmsPage::factory()->create(['slug' => 'terms', 'is_published' => true]);
+    CmsPage::factory()->create(['slug' => 'cancellation-policy', 'is_published' => true]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('website/home')
+            ->where('name', 'Maidora'),
+        );
+
+    $this->get(route('website.about'))->assertOk();
+    $this->get(route('website.services'))->assertOk();
+    $this->get(route('website.how-it-works'))->assertOk();
+    $this->get(route('website.faq'))->assertOk();
+    $this->get(route('website.contact'))->assertOk();
+    $this->get(route('website.privacy'))->assertOk();
+    $this->get(route('website.terms'))->assertOk();
+    $this->get(route('website.cancellation'))->assertOk();
+});
+
+test('unpublished legal pages return 404', function () {
+    CmsPage::factory()->create(['slug' => 'privacy-policy', 'is_published' => false]);
+
+    $this->get(route('website.privacy'))->assertNotFound();
+});
+
+test('contact form stores submission and rejects honeypot spam', function () {
+    $response = $this->post(route('website.contact.store'), [
+        'name' => 'Asha Sharma',
+        'email' => 'asha@example.com',
+        'subject' => 'Coverage inquiry',
+        'message' => 'Do you serve Patan area for weekly home cleaning?',
+        'company_website' => '',
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHasNoErrors();
+
+    expect(ContactSubmission::query()->where('email', 'asha@example.com')->exists())->toBeTrue();
+
+    $spam = $this->post(route('website.contact.store'), [
+        'name' => 'Bot',
+        'email' => 'bot@example.com',
+        'subject' => 'Spam',
+        'message' => 'Buy links now from our site.',
+        'company_website' => 'https://spam.example.com',
+    ]);
+
+    $spam->assertSessionHasErrors('company_website');
+    expect(ContactSubmission::query()->where('email', 'bot@example.com')->exists())->toBeFalse();
+});
+
+test('contact form is rate limited', function () {
+    RateLimiter::increment(md5('contact-submit'.'contact:127.0.0.1'), amount: 5);
+
+    $response = $this->post(route('website.contact.store'), [
+        'name' => 'Test',
+        'email' => 'test@example.com',
+        'subject' => 'Subject',
+        'message' => 'This is a valid message body.',
+    ]);
+
+    $response->assertTooManyRequests();
+});

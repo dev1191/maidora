@@ -1,0 +1,125 @@
+/* Hallmark · shape: Ruled Catalogue · genre: editorial · theme: Ink (deal 3/3, seed on-demand-scheduled-home-cleaning-a9e8·259f760d·2026-11-30·r0) · redesign: full
+ * hero: Stage (/) · nav: inline-editorial · footer: ruled-mast · imagery: generated-editorial-photos · signature: ruled-standards-and-live-dispatch-ledger · ink: paper
+ * axes: light/grotesk-sans/chromatic-teal · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S4 R5 V4 · weakest: S, generic 4-tile hero card; replaced with a daylight home-care photograph and ruled editorial ledger */
+/* Hallmark · waive 22 · ink and paper neutrals at zero chroma · Ink notice-board system keeps hueless black and white paper while dynamic --primary carries brand colour */
+
+.website-shell {
+    overflow-x: clip;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-display);
+}
+
+.website-shell h1,
+.website-shell h2,
+.website-shell h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-synthesis: none;
+    letter-spacing: var(--tracking-display);
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+}
+
+.website-shell h1 {
+    line-height: 1.02;
+}
+
+.website-shell h2 {
+    line-height: 1.08;
+}
+
+.website-shell h3 {
+    line-height: 1.2;
+}
+
+.website-shell .num,
+.website-shell .figure {
+    font-family: var(--font-outlier);
+    font-variant-numeric: tabular-nums;
+}
+
+.website-shell .ruled {
+    border-top: 1px solid var(--foreground);
+}
+
+.website-shell .ruled > * {
+    border-bottom: 1px solid var(--border);
+}
+
+.website-shell [data-photo-slot] {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius, 12px);
+    outline: 1px solid var(--border);
+    outline-offset: -1px;
+    background: var(--secondary);
+}
+
+.website-shell [data-photo-slot] > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.75) contrast(0.98);
+}
+
+.website-shell a:focus-visible,
+.website-shell button:focus-visible,
+.website-shell input:focus-visible,
+.website-shell textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    transition: none;
+}
+
+.website-shell a:active,
+.website-shell button:active {
+    transform: translateY(1px);
+}
+
+.website-shell button:disabled,
+.website-shell input:disabled,
+.website-shell textarea:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+@keyframes hm-settle {
+    from {
+        opacity: 0.01;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.website-shell .hm-enter {
+    animation: hm-settle 560ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.website-shell [data-reveal] {
+    opacity: 1;
+}
+
+.website-shell [data-reveal].is-visible {
+    animation: hm-settle 560ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .website-shell *,
+    .website-shell *::before,
+    .website-shell *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

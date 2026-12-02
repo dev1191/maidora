@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Domain\Payment\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class PaymentAttempt extends Model
+{
+    protected $fillable = [
+        'payment_id',
+        'attempt_number',
+        'provider',
+        'provider_order_id',
+        'provider_payment_id',
+        'status',
+        'request_payload',
+        'response_payload',
+        'error_message',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'attempt_number' => 'integer',
+            'request_payload' => 'array',
+            'response_payload' => 'array',
+        ];
+    }
+
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(Payment::class);
+    }
+}

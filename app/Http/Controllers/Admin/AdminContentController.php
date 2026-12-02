@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Domain\Content\Models\CmsPage;
+use App\Domain\Content\Models\ContactSubmission;
+use App\Domain\Content\Models\Faq;
+use App\Enums\ContactSubmissionStatus;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AdminContentController extends Controller
+{
+    public function index(): Response
+    {
+        Gate::authorize('content.manage');
+
+        return Inertia::render('admin/content/index', [
+            'pages' => CmsPage::query()
+                ->orderBy('slug')
+                ->get(['id', 'slug', 'title', 'meta_description', 'content', 'is_published', 'updated_at']),
+            'faqs' => Faq::query()
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get(['id', 'category', 'question', 'answer', 'sort_order', 'is_published']),
+            'submissions' => ContactSubmission::query()
+                ->latest('id')
+                ->limit(25)
+                ->get(['id', 'name', 'email', 'phone', 'subject', 'message', 'status', 'created_at']),
+        ]);
+    }
+
+    public function storeFaq(Request $request): RedirectResponse
+    {
+        Gate::authorize('content.manage');
+
+        $validated = $this->validateFaq($request);
+
+        Faq::query()->create([
+            'category' => $validated['category'] ?? null,
+            'question' => $validated['question'],
+            'answer' => $validated['answer'],
+            'sort_order' => $validated['sort_order'] ?? 0,
+            'is_published' => (bool) ($validated['is_published'] ?? true),
+        ]);
+
+        return back()->with('success', 'FAQ added.');
+    }
+
+    public function updateFaq(Request $request, Faq $faq): RedirectResponse
+    {
+        Gate::authorize('content.manage');
+
+        $validated = $this->validateFaq($request);
+
+        $faq->update([
+            'category' => $validated['category'] ?? null,
+            'question' => $validated['question'],
+            'answer' => $validated['answer'],
+            'sort_order' => $validated['sort_order'] ?? 0,
+            'is_published' => (bool) ($validated['is_published'] ?? $faq->is_published),
+        ]);
+
+        return back()->with('success', 'FAQ updated.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateFaq(Request $request): array
+    {
+        return $request->validate([
+            'category' => ['nullable', 'string', 'max:64'],
+            'question' => ['required', 'string', 'max:255'],
+            'answer' => ['required', 'string', 'max:2000'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:1000'],
+            'is_published' => ['sometimes', 'boolean'],
+        ]);
+    }
+
+    public function destroyFaq(Faq $faq): RedirectResponse
+    {
+        Gate::authorize('content.manage');
+
+        $faq->delete();
+
+        return back()->with('success', 'FAQ removed.');
+    }
+
+    public function updatePage(Request $request, CmsPage $page): RedirectResponse
+    {
+        Gate::authorize('content.manage');
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:500'],
+            'content' => ['required', 'string'],
+            'is_published' => ['required', 'boolean'],
+        ]);
+
+        $page->update([
+            'title' => $validated['title'],
+            'meta_description' => $validated['meta_description'] ?? null,
+            'content' => $validated['content'],
+            'is_published' => (bool) $validated['is_published'],
+            'published_at' => $validated['is_published'] ? ($page->published_at ?? now()) : null,
+            'updated_by' => $request->user()?->id,
+        ]);
+
+        return back()->with('success', "Updated [{$page->title}].");
+    }
+
+    public function updateSubmissionStatus(Request $request, ContactSubmission $submission): RedirectResponse
+    {
+        Gate::authorize('content.manage');
+
+        $validated = $request->validate([
+            'status' => ['required', Rule::enum(ContactSubmissionStatus::class)],
+        ]);
+
+        $submission->update([
+            'status' => ContactSubmissionStatus::from((string) $validated['status']),
+        ]);
+
+        return back()->with('success', 'Submission status updated.');
+    }
+}

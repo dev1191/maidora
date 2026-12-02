@@ -1,0 +1,130 @@
+import { Link } from '@inertiajs/react';
+import { Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { StatusBadge } from '@/components/admin/status-badge';
+import {
+    type AppDataTableColumnDef,
+    DataTableColumnHeader,
+} from '@/components/app-datatable';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { show } from '@/routes/admin/customers';
+import type { CustomerRow } from './types';
+
+export function getCustomerColumns({
+    onEdit,
+    onDelete,
+}: {
+    onEdit: (customer: CustomerRow) => void;
+    onDelete: (customer: CustomerRow) => void;
+}): AppDataTableColumnDef<CustomerRow>[] {
+    return [
+        {
+            accessorKey: 'display_name',
+            header: ({ column }) => (
+                <DataTableColumnHeader column={column} title="Customer" />
+            ),
+            cell: ({ row }) => (
+                <div>
+                    <p className="font-medium">{row.original.display_name}</p>
+                    <p className="text-xs text-muted-foreground">
+                        {row.original.email ?? 'No email'}
+                    </p>
+                </div>
+            ),
+        },
+        {
+            accessorKey: 'phone',
+            header: 'Phone',
+            cell: ({ row }) => (
+                <span className="tabular-nums">
+                    {row.original.phone ?? 'No phone'}
+                </span>
+            ),
+        },
+        {
+            accessorKey: 'addresses_count',
+            header: ({ column }) => (
+                <DataTableColumnHeader column={column} title="Addresses" />
+            ),
+            cell: ({ row }) => (
+                <span className="tabular-nums">
+                    {row.original.addresses_count} saved
+                </span>
+            ),
+        },
+        {
+            accessorKey: 'status',
+            header: ({ column }) => (
+                <DataTableColumnHeader column={column} title="Status" />
+            ),
+            cell: ({ row }) => <StatusBadge status={row.original.status} />,
+        },
+        {
+            accessorKey: 'created_at',
+            header: ({ column }) => (
+                <DataTableColumnHeader column={column} title="Joined" />
+            ),
+            cell: ({ row }) => (
+                <span className="text-xs text-muted-foreground tabular-nums">
+                    {row.original.created_at_formatted ?? '—'}
+                </span>
+            ),
+        },
+        {
+            id: 'actions',
+            enableSorting: false,
+            enableHiding: false,
+            header: () => <div className="text-right">Actions</div>,
+            cell: ({ row }) => {
+                const customer = row.original;
+
+                return (
+                    <div className="text-right">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="size-8"
+                                >
+                                    <span className="sr-only">Open menu</span>
+                                    <MoreHorizontal className="size-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DropdownMenuItem asChild>
+                                    <Link href={show(customer.id)}>
+                                        <Eye className="mr-2 size-4" />
+                                        View
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    onClick={() => onEdit(customer)}
+                                >
+                                    <Pencil className="mr-2 size-4" />
+                                    Edit
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    variant="destructive"
+                                    onClick={() => onDelete(customer)}
+                                >
+                                    <Trash2 className="mr-2 size-4" />
+                                    Delete
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+                );
+            },
+        },
+    ];
+}

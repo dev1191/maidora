@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Domain\Compensation\Actions\ApproveShiftAttendanceAction;
+use App\Domain\Compensation\Models\WorkerShift;
+use App\Domain\Worker\Models\WorkerProfile;
+use App\Domain\Zone\Models\ServiceZone;
+use App\Enums\ShiftStatus;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AdminShiftController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        Gate::authorize('compensation.manage');
+
+        $status = trim((string) $request->string('status', 'all'));
+
+        $shifts = WorkerShift::query()
+            ->with(['worker:id,display_name,worker_code', 'zone:id,name,timezone'])
+            ->when($status !== '' && $status !== 'all', fn ($query) => $query->where('status', $status))
+            ->latest('shift_date')
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString()
+            ->through(fn (WorkerShift $shift): array => [
+                'id' => $shift->id,
+                'worker_name' => $shift->worker?->display_name ?? 'Worker',
+                'worker_code' => $shift->worker?->worker_code,
+                'zone_name' => $shift->zone?->name,
+                'shift_date' => $shift->shift_date->toDateString(),
+                'scheduled_start_at' => $shift->scheduled_start_at->toIso8601String(),
+                'scheduled_end_at' => $shift->scheduled_end_at->toIso8601String(),
+                'check_in_at' => $shift->check_in_at?->toIso8601String(),
+                'check_out_at' => $shift->check_out_at?->toIso8601String(),
+                'eligible_minutes' => $shift->eligible_minutes,
+                'status' => $shift->status->value,
+                'rejection_reason' => $shift->rejection_reason,
+            ]);
+
+        return Inertia::render('admin/shifts/index', [
+            'shifts' => $shifts,
+            'statusFilter' => $status,
+            'statuses' => array_map(fn (ShiftStatus $s): string => $s->value, ShiftStatus::cases()),
+            'workers' => WorkerProfile::query()->orderBy('display_name')->get(['id', 'display_name', 'worker_code']),
+            'zones' => ServiceZone::query()->where('active', true)->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        $validated = $request->validate([
+            'worker_profile_id' => ['required', 'exists:worker_profiles,id'],
+            'zone_id' => ['nullable', 'exists:service_zones,id'],
+            'shift_date' => ['required', 'date'],
+            'scheduled_start_at' => ['required', 'date'],
+            'scheduled_end_at' => ['required', 'date', 'after:scheduled_start_at'],
+        ]);
+
+        WorkerShift::query()->create([
+            'worker_profile_id' => $validated['worker_profile_id'],
+            'zone_id' => $validated['zone_id'] ?? null,
+            'shift_date' => Carbon::parse($validated['shift_date'])->toDateString(),
+            'scheduled_start_at' => Carbon::parse($validated['scheduled_start_at'])->utc(),
+            'scheduled_end_at' => Carbon::parse($validated['scheduled_end_at'])->utc(),
+            'status' => ShiftStatus::Scheduled,
+        ]);
+
+        return back()->with('success', 'Worker shift scheduled.');
+    }
+
+    public function approve(
+        Request $request,
+        WorkerShift $shift,
+        ApproveShiftAttendanceAction $action,
+    ): RedirectResponse {
+        Gate::authorize('compensation.manage');
+
+        $validated = $request->validate([
+            'eligible_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
+        ]);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        $action->execute(
+            shift: $shift,
+            approver: $actor,
+            approved: true,
+            overrideEligibleMinutes: $validated['eligible_minutes'] ?? null,
+        );
+
+        return back()->with('success', 'Shift attendance approved.');
+    }
+
+    public function reject(
+        Request $request,
+        WorkerShift $shift,
+        ApproveShiftAttendanceAction $action,
+    ): RedirectResponse {
+        Gate::authorize('compensation.manage');
+
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        $action->execute(
+            shift: $shift,
+            approver: $actor,
+            approved: false,
+            rejectionReason: $validated['rejection_reason'],
+        );
+
+        return back()->with('success', 'Shift attendance rejected.');
+    }
+}

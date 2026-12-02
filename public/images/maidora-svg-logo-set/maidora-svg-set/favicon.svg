@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 128 128" fill="none">
+  <title>Maidora favicon</title>
+  <rect width="128" height="128" rx="28" fill="#FFF1F6"/>
+  <path d="M24 58 64 23 104 58" stroke="#FF4D91" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33 53V92Q33 99 40 99H88Q95 99 95 92V53" stroke="#FF4D91" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 83 49 99H79L74 83" fill="#35134D"/>
+  <path d="M47 56Q47 41 61 41Q76 41 76 56L72 61 74 67 67 72 64 79H54L52 71Q47 66 47 56Z" fill="#35134D"/>
+  <path d="M43 85Q50 79 58 79H66Q78 81 84 99H39Q39 92 43 85Z" fill="#35134D"/>
+  <path d="M91 30 95 22 99 30 107 34 99 38 95 46 91 38 83 34Z" fill="#FF4D91"/>
+</svg>

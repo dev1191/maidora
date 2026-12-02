@@ -1,0 +1,302 @@
+import { AppCombobox } from '@/components/app-combobox';
+import { AppInput } from '@/components/app-input';
+import { AppPhoneInput } from '@/components/app-phone-input';
+import { AppSelect } from '@/components/app-select';
+import { AppUploader } from '@/components/app-uploader';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+
+export type GeneralSettingsData = {
+    platform_name: string;
+    tagline: string;
+    support_email: string;
+    support_phone: string;
+    default_timezone: string;
+    default_currency: string;
+    date_format: string;
+    time_format: string;
+    maintenance_mode: boolean;
+    android_app_url: string;
+    ios_app_url: string;
+    light_logo_url?: string | null;
+    dark_logo_url?: string | null;
+    favicon_url?: string | null;
+    light_logo?: File | null;
+    dark_logo?: File | null;
+    favicon?: File | null;
+    remove_light_logo?: boolean;
+    remove_dark_logo?: boolean;
+    remove_favicon?: boolean;
+};
+
+export type CurrencyOption = {
+    code: string;
+    name: string;
+    symbol: string;
+};
+
+export type FormatOption = {
+    label: string;
+    value: string;
+};
+
+type Props<T extends GeneralSettingsData> = {
+    data: T;
+    setData: <K extends keyof GeneralSettingsData>(
+        key: K,
+        value: GeneralSettingsData[K],
+    ) => void;
+    errors: Partial<Record<keyof GeneralSettingsData, string>>;
+    timezones: string[];
+    currencies: CurrencyOption[];
+    dateFormats?: FormatOption[];
+    timeFormats?: FormatOption[];
+};
+
+export function GeneralSettingsTab<T extends GeneralSettingsData>({
+    data,
+    setData,
+    errors,
+    timezones,
+    currencies,
+    dateFormats = [],
+    timeFormats = [],
+}: Props<T>) {
+    const timezoneOptions = (
+        timezones.includes(data.default_timezone) || !data.default_timezone
+            ? timezones
+            : [data.default_timezone, ...timezones]
+    ).map((tz) => ({
+        label: tz,
+        value: tz,
+    }));
+
+    const currencyHasCurrent = currencies.some(
+        (currency) => currency.code === data.default_currency,
+    );
+    const currencyOptions = [
+        ...(currencyHasCurrent || !data.default_currency
+            ? []
+            : [
+                  {
+                      label: data.default_currency,
+                      value: data.default_currency,
+                  },
+              ]),
+        ...currencies.map((currency) => ({
+            label: `${currency.code} — ${currency.name}`,
+            value: currency.code,
+            description: currency.symbol || undefined,
+            keywords: `${currency.code} ${currency.name} ${currency.symbol}`,
+        })),
+    ];
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>General Settings</CardTitle>
+                <CardDescription>
+                    Configurable brand name, support contacts, and default
+                    localization.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2">
+                <AppInput
+                    id="platform_name"
+                    label="Platform Name"
+                    value={data.platform_name}
+                    onChange={(e) => setData('platform_name', e.target.value)}
+                    error={errors.platform_name}
+                    required
+                />
+
+                <AppInput
+                    id="tagline"
+                    label="Tagline"
+                    value={data.tagline}
+                    onChange={(e) => setData('tagline', e.target.value)}
+                    error={errors.tagline}
+                    required
+                />
+
+                <AppInput
+                    id="support_email"
+                    type="email"
+                    label="Support Email"
+                    value={data.support_email}
+                    onChange={(e) => setData('support_email', e.target.value)}
+                    error={errors.support_email}
+                    required
+                />
+
+                <AppPhoneInput
+                    id="support_phone"
+                    label="Support Phone"
+                    value={data.support_phone}
+                    onChange={(val) => setData('support_phone', val)}
+                    error={errors.support_phone}
+                    className="h-11"
+                    required
+                />
+
+                <AppCombobox
+                    id="default_timezone"
+                    label="Default Timezone"
+                    placeholder="Select timezone..."
+                    emptyText="No timezones found."
+                    value={data.default_timezone}
+                    onValueChange={(value) =>
+                        setData('default_timezone', value)
+                    }
+                    options={timezoneOptions}
+                    error={errors.default_timezone}
+                    required
+                />
+
+                <AppCombobox
+                    id="default_currency"
+                    label="Default Currency (ISO 4217)"
+                    placeholder="Select currency..."
+                    emptyText="No currencies found."
+                    value={data.default_currency}
+                    onValueChange={(value) =>
+                        setData('default_currency', value.toUpperCase())
+                    }
+                    options={currencyOptions}
+                    error={errors.default_currency}
+                    required
+                />
+
+                <AppSelect
+                    id="date_format"
+                    label="Date Format"
+                    placeholder="Select date format..."
+                    value={data.date_format}
+                    onValueChange={(value) => setData('date_format', value)}
+                    options={dateFormats}
+                    error={errors.date_format}
+                />
+
+                <AppSelect
+                    id="time_format"
+                    label="Time Format"
+                    placeholder="Select time format..."
+                    value={data.time_format}
+                    onValueChange={(value) => setData('time_format', value)}
+                    options={timeFormats}
+                    error={errors.time_format}
+                />
+
+                <AppInput
+                    id="android_app_url"
+                    type="url"
+                    label="Android App URL (Google Play)"
+                    value={data.android_app_url}
+                    placeholder="https://play.google.com/store/apps/details?id=..."
+                    onChange={(e) => setData('android_app_url', e.target.value)}
+                    error={errors.android_app_url}
+                />
+
+                <AppInput
+                    id="ios_app_url"
+                    type="url"
+                    label="iOS App URL (App Store)"
+                    value={data.ios_app_url}
+                    placeholder="https://apps.apple.com/app/id..."
+                    onChange={(e) => setData('ios_app_url', e.target.value)}
+                    error={errors.ios_app_url}
+                />
+
+                <div className="grid gap-4 pt-2 sm:col-span-2 sm:grid-cols-3">
+                    <AppUploader
+                        id="light_logo"
+                        label="Light Logo"
+                        description="PNG, JPG, WEBP or SVG"
+                        accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                        maxSizeMB={2}
+                        value={
+                            data.remove_light_logo
+                                ? null
+                                : (data.light_logo ??
+                                  data.light_logo_url ??
+                                  null)
+                        }
+                        onChange={(file) => {
+                            setData('light_logo', file);
+                            setData('remove_light_logo', file === null);
+                        }}
+                        onRemove={() => {
+                            setData('light_logo', null);
+                            setData('remove_light_logo', true);
+                        }}
+                        error={errors.light_logo}
+                    />
+
+                    <AppUploader
+                        id="dark_logo"
+                        label="Dark Logo"
+                        description="PNG, JPG, WEBP or SVG"
+                        accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                        maxSizeMB={2}
+                        value={
+                            data.remove_dark_logo
+                                ? null
+                                : (data.dark_logo ?? data.dark_logo_url ?? null)
+                        }
+                        onChange={(file) => {
+                            setData('dark_logo', file);
+                            setData('remove_dark_logo', file === null);
+                        }}
+                        onRemove={() => {
+                            setData('dark_logo', null);
+                            setData('remove_dark_logo', true);
+                        }}
+                        error={errors.dark_logo}
+                    />
+
+                    <AppUploader
+                        id="favicon"
+                        label="Favicon"
+                        description="PNG, WEBP, SVG or ICO"
+                        accept="image/png,image/webp,image/svg+xml,image/x-icon,.ico"
+                        maxSizeMB={1}
+                        value={
+                            data.remove_favicon
+                                ? null
+                                : (data.favicon ?? data.favicon_url ?? null)
+                        }
+                        onChange={(file) => {
+                            setData('favicon', file);
+                            setData('remove_favicon', file === null);
+                        }}
+                        onRemove={() => {
+                            setData('favicon', null);
+                            setData('remove_favicon', true);
+                        }}
+                        error={errors.favicon}
+                    />
+                </div>
+
+                <div className="flex items-center gap-3 pt-2 sm:col-span-2">
+                    <Checkbox
+                        id="maintenance_mode"
+                        checked={data.maintenance_mode}
+                        onCheckedChange={(checked) =>
+                            setData('maintenance_mode', checked === true)
+                        }
+                    />
+                    <Label htmlFor="maintenance_mode">
+                        Maintenance mode (pause new customer booking
+                        submissions)
+                    </Label>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}

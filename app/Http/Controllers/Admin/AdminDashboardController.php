@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Domain\Booking\Models\Booking;
+use App\Domain\Content\Models\ContactSubmission;
+use App\Domain\Content\Models\Faq;
+use App\Domain\Customer\Models\CustomerProfile;
+use App\Domain\Dispatch\Models\BookingAssignment;
+use App\Domain\Support\Models\BookingIssue;
+use App\Domain\Worker\Models\WorkerProfile;
+use App\Enums\BookingAssignmentStatus;
+use App\Enums\BookingIssueStatus;
+use App\Enums\BookingStatus;
+use App\Enums\ContactSubmissionStatus;
+use App\Enums\WorkerAvailabilityStatus;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AdminDashboardController extends Controller
+{
+    public function __invoke(): Response
+    {
+        Gate::authorize('dashboard.view');
+
+        $todayStart = now()->startOfDay()->utc();
+        $todayEnd = now()->endOfDay()->utc();
+
+        $bookingsToday = Booking::query()
+            ->whereBetween('created_at', [$todayStart, $todayEnd])
+            ->count();
+
+        $searchingCount = Booking::query()
+            ->whereIn('status', [BookingStatus::Searching, BookingStatus::Pending])
+            ->count();
+
+        $completedCount = Booking::query()
+            ->where('status', BookingStatus::Completed)
+            ->count();
+
+        $terminalCount = Booking::query()
+            ->whereIn('status', [BookingStatus::Completed, BookingStatus::Cancelled, BookingStatus::Failed])
+            ->count();
+
+        $fulfilmentRatePercent = $terminalCount > 0
+            ? round(($completedCount / $terminalCount) * 100, 1)
+            : 100.0;
+
+        $latenciesSeconds = BookingAssignment::query()
+            ->join('bookings', 'bookings.id', '=', 'booking_assignments.booking_id')
+            ->whereNotNull('booking_assignments.assigned_at')
+            ->orderByDesc('booking_assignments.id')
+            ->limit(200)
+            ->get(['bookings.created_at as booking_created_at', 'booking_assignments.assigned_at as assigned_at'])
+            ->map(function ($row): int {
+                $created = Carbon::parse($row->booking_created_at);
+                $assigned = Carbon::parse($row->assigned_at);
+
+                return max(0, (int) $created->diffInSeconds($assigned));
+            })
+            ->sort()
+            ->values();
+
+        $latencyMedianSeconds = $this->percentile($latenciesSeconds->all(), 50);
+        $latencyP95Seconds = $this->percentile($latenciesSeconds->all(), 95);
+
+        $onlineWorkersCount = WorkerProfile::query()
+            ->where('availability_status', WorkerAvailabilityStatus::Online)
+            ->count();
+
+        $busyWorkersCount = WorkerProfile::query()
+            ->where('availability_status', WorkerAvailabilityStatus::Busy)
+            ->orWhereHas('assignments', fn ($q) => $q->whereIn('status', [
+                BookingAssignmentStatus::Assigned,
+                BookingAssignmentStatus::Accepted,
+            ]))
+            ->count();
+
+        $idleWorkersCount = max(0, $onlineWorkersCount - $busyWorkersCount);
+
+        $openComplaintsCount = BookingIssue::query()
+            ->whereIn('status', [BookingIssueStatus::Open, BookingIssueStatus::Investigating])
+            ->count();
+
+        return Inertia::render('admin/dashboard/index', [
+            'metrics' => [
+                'staffCount' => User::query()->whereHas('roles')->count(),
+                'customerCount' => CustomerProfile::query()->count(),
+                'workerCount' => WorkerProfile::query()->count(),
+                'openContactsCount' => ContactSubmission::query()
+                    ->where('status', ContactSubmissionStatus::New)
+                    ->count(),
+                'publishedFaqsCount' => Faq::query()->where('is_published', true)->count(),
+                'bookingsToday' => $bookingsToday,
+                'searchingCount' => $searchingCount,
+                'assignmentLatencyMedianSeconds' => $latencyMedianSeconds,
+                'assignmentLatencyP95Seconds' => $latencyP95Seconds,
+                'fulfilmentRatePercent' => $fulfilmentRatePercent,
+                'workersOnlineCount' => $onlineWorkersCount,
+                'workersIdleCount' => $idleWorkersCount,
+                'workersBusyCount' => $busyWorkersCount,
+                'openComplaintsCount' => $openComplaintsCount,
+            ],
+            'recentContacts' => ContactSubmission::query()
+                ->latest('id')
+                ->limit(5)
+                ->get(['id', 'name', 'subject', 'status', 'created_at']),
+        ]);
+    }
+
+    /**
+     * @param  list<int>  $sortedValues
+     */
+    private function percentile(array $sortedValues, int $percentile): int
+    {
+        $count = count($sortedValues);
+        if ($count === 0) {
+            return 0;
+        }
+
+        $index = (int) ceil(($percentile / 100) * $count) - 1;
+        $clamped = max(0, min($count - 1, $index));
+
+        return $sortedValues[$clamped];
+    }
+}

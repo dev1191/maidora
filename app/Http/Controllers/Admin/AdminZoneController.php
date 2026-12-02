@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Domain\Zone\Actions\CreateServiceZoneAction;
+use App\Domain\Zone\Actions\UpdateServiceZoneAction;
+use App\Domain\Zone\Models\ServiceZone;
+use App\Domain\Zone\Models\ZoneOperatingHour;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreServiceZoneRequest;
+use App\Http\Requests\Admin\UpdateServiceZoneRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+use Nnjeim\World\Models\Timezone;
+use Throwable;
+
+class AdminZoneController extends Controller
+{
+    public function index(): Response
+    {
+        Gate::authorize('zones.manage');
+
+        $zones = ServiceZone::query()
+            ->with('operatingHours')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (ServiceZone $zone): array => [
+                'id' => $zone->id,
+                'name' => $zone->name,
+                'code' => $zone->code,
+                'active' => $zone->active,
+                'center_latitude' => (float) $zone->center_latitude,
+                'center_longitude' => (float) $zone->center_longitude,
+                'dispatch_radius_km' => (float) $zone->dispatch_radius_km,
+                'geometry' => $zone->geometry,
+                'timezone' => $zone->timezone,
+                'operating_hours' => $zone->operatingHours->map(fn (ZoneOperatingHour $hour): array => [
+                    'weekday' => $hour->weekday,
+                    'opens_at' => substr($hour->opens_at, 0, 5),
+                    'closes_at' => substr($hour->closes_at, 0, 5),
+                    'is_closed' => $hour->is_closed,
+                ])->values()->all(),
+            ]);
+
+        $timezones = [];
+
+        try {
+            $timezones = Timezone::query()
+                ->orderBy('name')
+                ->pluck('name')
+                ->unique()
+                ->values()
+                ->all();
+        } catch (Throwable) {
+            // Fall back to empty option lists if world tables are not migrated yet.
+        }
+
+        return Inertia::render('admin/zones/index', [
+            'zones' => $zones,
+            'timezones' => $timezones,
+        ]);
+    }
+
+    public function store(
+        StoreServiceZoneRequest $request,
+        CreateServiceZoneAction $createServiceZone,
+    ): RedirectResponse {
+        $createServiceZone->execute($request->validated());
+
+        return back()->with('success', 'Service zone created.');
+    }
+
+    public function update(
+        UpdateServiceZoneRequest $request,
+        ServiceZone $zone,
+        UpdateServiceZoneAction $updateServiceZone,
+    ): RedirectResponse {
+        $updated = $updateServiceZone->execute($zone, $request->validated());
+
+        return back()->with('success', "Updated zone [{$updated->name}].");
+    }
+}

@@ -1,0 +1,136 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AddressController;
+use App\Http\Controllers\Api\V1\AuthOtpController;
+use App\Http\Controllers\Api\V1\AuthRegistrationController;
+use App\Http\Controllers\Api\V1\BookingController;
+use App\Http\Controllers\Api\V1\BookingIssueController;
+use App\Http\Controllers\Api\V1\BookingReviewController;
+use App\Http\Controllers\Api\V1\BookingSlotController;
+use App\Http\Controllers\Api\V1\BookingTrackingController;
+use App\Http\Controllers\Api\V1\CampaignController;
+use App\Http\Controllers\Api\V1\CatalogController;
+use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\PaymentWebhookController;
+use App\Http\Controllers\Api\V1\QuoteController;
+use App\Http\Controllers\Api\V1\SupportTicketController;
+use App\Http\Controllers\Api\V1\WorkerAvailabilityController;
+use App\Http\Controllers\Api\V1\WorkerDocumentController;
+use App\Http\Controllers\Api\V1\WorkerEarningController;
+use App\Http\Controllers\Api\V1\WorkerJobController;
+use App\Http\Controllers\Api\V1\WorkerOfferController;
+use App\Http\Controllers\Api\V1\WorkerOnboardingController;
+use App\Http\Controllers\Api\V1\WorkerServiceController;
+use App\Http\Controllers\Api\V1\WorkerShiftController;
+use App\Http\Controllers\Api\V1\ZoneController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    Route::get('health', HealthController::class)->name('health');
+
+    Route::post('auth/otp/request', [AuthOtpController::class, 'requestOtp'])
+        ->middleware('throttle:otp-request')
+        ->name('auth.otp.request');
+
+    Route::post('auth/otp/verify', [AuthOtpController::class, 'verifyOtp'])
+        ->middleware('throttle:otp-verify')
+        ->name('auth.otp.verify');
+
+    Route::post('auth/register/customer', [AuthRegistrationController::class, 'registerCustomer'])
+        ->middleware('throttle:otp-request')
+        ->name('auth.register.customer');
+
+    Route::post('auth/register/worker', [AuthRegistrationController::class, 'registerWorker'])
+        ->middleware('throttle:otp-request')
+        ->name('auth.register.worker');
+
+    Route::get('zones/check', [ZoneController::class, 'check'])->name('zones.check');
+
+    Route::get('catalog/categories', [CatalogController::class, 'categories'])->name('catalog.categories');
+    Route::get('catalog/services', [CatalogController::class, 'services'])->name('catalog.services');
+    Route::get('catalog/services/{service}', [CatalogController::class, 'show'])->name('catalog.services.show');
+
+    Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+    Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+
+    Route::post('payments/webhooks/{provider}', [PaymentWebhookController::class, 'handle'])
+        ->middleware('throttle:webhooks')
+        ->name('payments.webhooks.handle');
+
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+        Route::post('auth/logout', [AuthOtpController::class, 'logout'])->name('auth.logout');
+
+        Route::get('me', [MeController::class, 'show'])->name('me.show');
+        Route::patch('me', [MeController::class, 'update'])->name('me.update');
+        Route::delete('me', [MeController::class, 'destroy'])->name('me.destroy');
+
+        Route::get('addresses', [AddressController::class, 'index'])->name('addresses.index');
+        Route::post('addresses', [AddressController::class, 'store'])->name('addresses.store');
+        Route::patch('addresses/{address}', [AddressController::class, 'update'])->name('addresses.update');
+        Route::delete('addresses/{address}', [AddressController::class, 'destroy'])->name('addresses.destroy');
+
+        Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
+        Route::post('devices', [DeviceController::class, 'store'])->name('devices.store');
+        Route::delete('devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
+
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+        Route::post('notifications/test-push', [NotificationController::class, 'sendTest'])->name('notifications.test-push');
+        Route::post('notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+
+        Route::get('bookings/slots', [BookingSlotController::class, 'index'])->name('bookings.slots');
+        Route::post('bookings/quote', [QuoteController::class, 'store'])->name('bookings.quote');
+        Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
+        Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
+        Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+        Route::get('bookings/{booking}/tracking', [BookingTrackingController::class, 'show'])->name('bookings.tracking');
+        Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+        Route::post('bookings/{booking}/rating', [BookingReviewController::class, 'store'])->name('bookings.rating');
+        Route::post('bookings/{booking}/issues', [BookingIssueController::class, 'store'])->name('bookings.issues');
+
+        Route::get('support/tickets', [SupportTicketController::class, 'index'])->name('support.tickets.index');
+        Route::get('support/tickets/{ticket}', [SupportTicketController::class, 'show'])->name('support.tickets.show');
+        Route::post('support/tickets/{ticket}/messages', [SupportTicketController::class, 'storeMessage'])->name('support.tickets.messages.store');
+
+        Route::post('payments/checkout', [PaymentController::class, 'checkout'])->name('payments.checkout');
+        Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+        Route::post('payments/{payment}/retry', [PaymentController::class, 'retry'])->name('payments.retry');
+
+        Route::prefix('worker')->name('worker.')->group(function () {
+            Route::post('profile', [WorkerOnboardingController::class, 'store'])->name('profile.store');
+            Route::get('profile/status', [WorkerOnboardingController::class, 'status'])->name('profile.status');
+            Route::delete('account', [MeController::class, 'destroy'])->name('account.destroy');
+            Route::post('documents', [WorkerDocumentController::class, 'store'])->name('documents.store');
+            Route::get('services', [WorkerServiceController::class, 'index'])->name('services.index');
+            Route::patch('services', [WorkerServiceController::class, 'update'])->name('services.update');
+
+            Route::post('availability/online', [WorkerAvailabilityController::class, 'goOnline'])->name('availability.online');
+            Route::post('availability/offline', [WorkerAvailabilityController::class, 'goOffline'])->name('availability.offline');
+            Route::post('availability/pause', [WorkerAvailabilityController::class, 'pause'])->name('availability.pause');
+            Route::post('location', [WorkerAvailabilityController::class, 'updateLocation'])->name('location.update');
+
+            Route::get('offers', [WorkerOfferController::class, 'index'])->name('offers.index');
+            Route::post('offers/{offer}/accept', [WorkerOfferController::class, 'accept'])->name('offers.accept');
+            Route::post('offers/{offer}/decline', [WorkerOfferController::class, 'decline'])->name('offers.decline');
+
+            Route::get('bookings', [WorkerJobController::class, 'index'])->name('bookings.index');
+            Route::get('bookings/{booking}', [WorkerJobController::class, 'show'])->name('bookings.show');
+            Route::post('bookings/{booking}/arriving', [WorkerJobController::class, 'arriving'])->name('bookings.arriving');
+            Route::post('bookings/{booking}/arrived', [WorkerJobController::class, 'arrived'])->name('bookings.arrived');
+            Route::post('bookings/{booking}/start', [WorkerJobController::class, 'start'])->name('bookings.start');
+            Route::post('bookings/{booking}/complete', [WorkerJobController::class, 'complete'])->name('bookings.complete');
+
+            Route::get('shifts', [WorkerShiftController::class, 'index'])->name('shifts.index');
+            Route::post('shifts/{shift}/check-in', [WorkerShiftController::class, 'checkIn'])->name('shifts.check-in');
+            Route::post('shifts/{shift}/check-out', [WorkerShiftController::class, 'checkOut'])->name('shifts.check-out');
+
+            Route::get('earnings', [WorkerEarningController::class, 'earnings'])->name('earnings.index');
+            Route::get('payouts', [WorkerEarningController::class, 'payouts'])->name('payouts.index');
+            Route::get('payouts/{payout}', [WorkerEarningController::class, 'showPayout'])->name('payouts.show');
+        });
+    });
+});

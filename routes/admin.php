@@ -1,0 +1,182 @@
+<?php
+
+use App\Http\Controllers\Admin\AdminApiCredentialController;
+use App\Http\Controllers\Admin\AdminAuditLogController;
+use App\Http\Controllers\Admin\AdminBookingController;
+use App\Http\Controllers\Admin\AdminCampaignController;
+use App\Http\Controllers\Admin\AdminCatalogController;
+use App\Http\Controllers\Admin\AdminCompensationPlanController;
+use App\Http\Controllers\Admin\AdminContentController;
+use App\Http\Controllers\Admin\AdminCouponController;
+use App\Http\Controllers\Admin\AdminCustomerController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminDispatchController;
+use App\Http\Controllers\Admin\AdminEarningController;
+use App\Http\Controllers\Admin\AdminIssueController;
+use App\Http\Controllers\Admin\AdminPaymentController;
+use App\Http\Controllers\Admin\AdminPaymentGatewayController;
+use App\Http\Controllers\Admin\AdminPayoutController;
+use App\Http\Controllers\Admin\AdminPayoutPeriodController;
+use App\Http\Controllers\Admin\AdminPricingController;
+use App\Http\Controllers\Admin\AdminReferralController;
+use App\Http\Controllers\Admin\AdminRefundController;
+use App\Http\Controllers\Admin\AdminRoleController;
+use App\Http\Controllers\Admin\AdminSettingsController;
+use App\Http\Controllers\Admin\AdminShiftController;
+use App\Http\Controllers\Admin\AdminStaffController;
+use App\Http\Controllers\Admin\AdminWalletController;
+use App\Http\Controllers\Admin\AdminWorkerController;
+use App\Http\Controllers\Admin\AdminWorkerDocumentController;
+use App\Http\Controllers\Admin\AdminZoneController;
+use Illuminate\Support\Facades\Route;
+
+// Protected admin and staff portal.
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'verified', 'demo.readonly'])->group(function () {
+    Route::redirect('/', '/admin/dashboard')->name('index');
+    Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+
+    Route::get('/workers', [AdminWorkerController::class, 'index'])->name('workers.index');
+    Route::get('/workers/{worker}', [AdminWorkerController::class, 'show'])->name('workers.show');
+    Route::patch('/workers/{worker}/approval', [AdminWorkerController::class, 'updateApproval'])
+        ->name('workers.approval');
+    Route::patch('/workers/{worker}/services/{workerService}', [AdminWorkerController::class, 'reviewService'])
+        ->name('workers.services.review');
+
+    Route::get('/worker-documents', [AdminWorkerDocumentController::class, 'index'])->name('worker-documents.index');
+    Route::patch('/worker-documents/{document}/review', [AdminWorkerDocumentController::class, 'review'])
+        ->name('worker-documents.review');
+    Route::get('/worker-documents/{document}/file', [AdminWorkerDocumentController::class, 'download'])
+        ->name('worker-documents.download');
+    Route::get('/worker-document-types', [AdminWorkerDocumentController::class, 'typesIndex'])
+        ->name('worker-document-types.index');
+    Route::post('/worker-document-types', [AdminWorkerDocumentController::class, 'storeType'])
+        ->name('worker-document-types.store');
+    Route::put('/worker-document-types/{documentType}', [AdminWorkerDocumentController::class, 'updateType'])
+        ->name('worker-document-types.update');
+    Route::patch('/worker-document-types/{documentType}/toggle', [AdminWorkerDocumentController::class, 'toggleType'])
+        ->name('worker-document-types.toggle');
+    Route::delete('/worker-document-types/{documentType}', [AdminWorkerDocumentController::class, 'destroyType'])
+        ->name('worker-document-types.destroy');
+
+    Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+    Route::get('/customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
+    Route::put('/customers/{customer}', [AdminCustomerController::class, 'update'])->name('customers.update');
+    Route::delete('/customers/{customer}', [AdminCustomerController::class, 'destroy'])->name('customers.destroy');
+    Route::patch('/customers/{customer}/status', [AdminCustomerController::class, 'updateStatus'])
+        ->name('customers.status');
+
+    Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+    Route::get('/bookings/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
+    Route::post('/bookings/{booking}/cancel', [AdminBookingController::class, 'cancel'])->name('bookings.cancel');
+
+    Route::get('/dispatch', [AdminDispatchController::class, 'index'])->name('dispatch.index');
+    Route::get('/dispatch/candidates', [AdminDispatchController::class, 'candidates'])->name('dispatch.candidates');
+    Route::post('/dispatch/{booking}/start', [AdminDispatchController::class, 'start'])->name('dispatch.start');
+    Route::post('/dispatch/{booking}/assign', [AdminDispatchController::class, 'assign'])->name('dispatch.assign');
+    Route::post('/dispatch/{booking}/reassign', [AdminDispatchController::class, 'reassign'])->name('dispatch.reassign');
+
+    Route::get('/catalog', [AdminCatalogController::class, 'index'])->name('catalog.index');
+    Route::post('/catalog/categories', [AdminCatalogController::class, 'storeCategory'])->name('catalog.categories.store');
+    Route::put('/catalog/categories/{category}', [AdminCatalogController::class, 'updateCategory'])->name('catalog.categories.update');
+    Route::patch('/catalog/categories/{category}/toggle', [AdminCatalogController::class, 'toggleCategory'])->name('catalog.categories.toggle');
+    Route::post('/catalog/services', [AdminCatalogController::class, 'storeService'])->name('catalog.services.store');
+    Route::put('/catalog/services/{service}', [AdminCatalogController::class, 'updateService'])->name('catalog.services.update');
+    Route::post('/catalog/services/{service}/image', [AdminCatalogController::class, 'uploadServiceImage'])->name('catalog.services.image');
+    Route::patch('/catalog/services/{service}/toggle', [AdminCatalogController::class, 'toggleService'])->name('catalog.services.toggle');
+    Route::post('/catalog/packages', [AdminCatalogController::class, 'storePackage'])->name('catalog.packages.store');
+    Route::put('/catalog/packages/{package}', [AdminCatalogController::class, 'updatePackage'])->name('catalog.packages.update');
+    Route::patch('/catalog/packages/{package}/toggle', [AdminCatalogController::class, 'togglePackage'])->name('catalog.packages.toggle');
+    Route::post('/catalog/addons', [AdminCatalogController::class, 'storeAddon'])->name('catalog.addons.store');
+    Route::put('/catalog/addons/{addon}', [AdminCatalogController::class, 'updateAddon'])->name('catalog.addons.update');
+    Route::patch('/catalog/addons/{addon}/toggle', [AdminCatalogController::class, 'toggleAddon'])->name('catalog.addons.toggle');
+
+    Route::get('/pricing', [AdminPricingController::class, 'index'])->name('pricing.index');
+    Route::post('/pricing/zone-rules', [AdminPricingController::class, 'upsertZoneRule'])->name('pricing.zone-rules.upsert');
+    Route::post('/pricing/rules', [AdminPricingController::class, 'storePricingRule'])->name('pricing.rules.store');
+    Route::patch('/pricing/rules/{pricingRule}/toggle', [AdminPricingController::class, 'togglePricingRule'])->name('pricing.rules.toggle');
+
+    Route::get('/coupons', [AdminCouponController::class, 'index'])->name('coupons.index');
+    Route::post('/coupons', [AdminCouponController::class, 'store'])->name('coupons.store');
+    Route::put('/coupons/{coupon}', [AdminCouponController::class, 'update'])->name('coupons.update');
+    Route::patch('/coupons/{coupon}/toggle', [AdminCouponController::class, 'toggle'])->name('coupons.toggle');
+    Route::delete('/coupons/{coupon}', [AdminCouponController::class, 'destroy'])->name('coupons.destroy');
+
+    Route::get('/campaigns', [AdminCampaignController::class, 'index'])->name('campaigns.index');
+    Route::post('/campaigns', [AdminCampaignController::class, 'store'])->name('campaigns.store');
+    Route::put('/campaigns/{campaign}', [AdminCampaignController::class, 'update'])->name('campaigns.update');
+    Route::patch('/campaigns/{campaign}/status', [AdminCampaignController::class, 'updateStatus'])->name('campaigns.status');
+    Route::post('/campaigns/{campaign}/send', [AdminCampaignController::class, 'send'])->name('campaigns.send');
+    Route::delete('/campaigns/{campaign}', [AdminCampaignController::class, 'destroy'])->name('campaigns.destroy');
+
+    Route::get('/referrals', [AdminReferralController::class, 'index'])->name('referrals.index');
+    Route::patch('/referrals/codes/{referralCode}/toggle', [AdminReferralController::class, 'toggleCode'])->name('referrals.codes.toggle');
+    Route::post('/referrals/{referral}/reward', [AdminReferralController::class, 'markRewarded'])->name('referrals.reward');
+
+    Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+    Route::post('/payments/{payment}/capture', [AdminPaymentController::class, 'capture'])->name('payments.capture');
+
+    Route::get('/refunds', [AdminRefundController::class, 'index'])->name('refunds.index');
+    Route::post('/refunds', [AdminRefundController::class, 'store'])->name('refunds.store');
+    Route::post('/refunds/{refund}/approve', [AdminRefundController::class, 'approve'])->name('refunds.approve');
+    Route::post('/refunds/{refund}/reject', [AdminRefundController::class, 'reject'])->name('refunds.reject');
+
+    Route::get('/wallets', [AdminWalletController::class, 'index'])->name('wallets.index');
+    Route::post('/wallets/{wallet}/adjust', [AdminWalletController::class, 'adjust'])->name('wallets.adjust');
+    Route::patch('/wallets/{wallet}/freeze', [AdminWalletController::class, 'toggleFreeze'])->name('wallets.freeze');
+
+    Route::get('/compensation-plans', [AdminCompensationPlanController::class, 'index'])->name('compensation-plans.index');
+    Route::post('/compensation-plans', [AdminCompensationPlanController::class, 'store'])->name('compensation-plans.store');
+    Route::post('/compensation-plans/assign', [AdminCompensationPlanController::class, 'assign'])->name('compensation-plans.assign');
+
+    Route::get('/shifts', [AdminShiftController::class, 'index'])->name('shifts.index');
+    Route::post('/shifts', [AdminShiftController::class, 'store'])->name('shifts.store');
+    Route::post('/shifts/{shift}/approve', [AdminShiftController::class, 'approve'])->name('shifts.approve');
+    Route::post('/shifts/{shift}/reject', [AdminShiftController::class, 'reject'])->name('shifts.reject');
+
+    Route::get('/earnings', [AdminEarningController::class, 'index'])->name('earnings.index');
+    Route::post('/earnings/entries/{entry}/reverse', [AdminEarningController::class, 'reverse'])->name('earnings.entries.reverse');
+
+    Route::get('/payout-periods', [AdminPayoutPeriodController::class, 'index'])->name('payout-periods.index');
+    Route::post('/payout-periods', [AdminPayoutPeriodController::class, 'store'])->name('payout-periods.store');
+    Route::post('/payout-periods/{payoutPeriod}/build', [AdminPayoutPeriodController::class, 'build'])->name('payout-periods.build');
+    Route::post('/payout-periods/{payoutPeriod}/approve', [AdminPayoutPeriodController::class, 'approve'])->name('payout-periods.approve');
+    Route::post('/payout-periods/{payoutPeriod}/close', [AdminPayoutPeriodController::class, 'close'])->name('payout-periods.close');
+
+    Route::get('/payouts', [AdminPayoutController::class, 'index'])->name('payouts.index');
+    Route::post('/payouts/{payout}/retry', [AdminPayoutController::class, 'retry'])->name('payouts.retry');
+    Route::post('/payout-accounts/{account}/verify', [AdminPayoutController::class, 'verifyAccount'])->name('payout-accounts.verify');
+
+    Route::get('/issues', [AdminIssueController::class, 'index'])->name('issues.index');
+    Route::post('/issues/{issue}/resolve', [AdminIssueController::class, 'resolve'])->name('issues.resolve');
+    Route::post('/support-tickets/{ticket}/reply', [AdminIssueController::class, 'reply'])->name('support-tickets.reply');
+
+    Route::get('/zones', [AdminZoneController::class, 'index'])->name('zones.index');
+    Route::post('/zones', [AdminZoneController::class, 'store'])->name('zones.store');
+    Route::put('/zones/{zone}', [AdminZoneController::class, 'update'])->name('zones.update');
+
+    Route::get('/staff', [AdminStaffController::class, 'index'])->name('staff.index');
+    Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');
+    Route::patch('/staff/{staff}', [AdminStaffController::class, 'update'])->name('staff.update');
+
+    Route::get('/roles', [AdminRoleController::class, 'index'])->name('roles.index');
+    Route::put('/roles/{role}', [AdminRoleController::class, 'update'])->name('roles.update');
+
+    Route::get('/audit-logs', [AdminAuditLogController::class, 'index'])->name('audit-logs.index');
+
+    Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+    Route::put('/settings/payment-gateways/{paymentGateway:code}', [AdminPaymentGatewayController::class, 'update'])
+        ->name('settings.payment-gateways.update');
+    Route::put('/settings/api-credentials/{provider}', [AdminApiCredentialController::class, 'upsert'])
+        ->name('settings.api-credentials.upsert');
+    Route::delete('/settings/api-credentials/{provider}', [AdminApiCredentialController::class, 'destroy'])
+        ->name('settings.api-credentials.destroy');
+
+    Route::get('/content', [AdminContentController::class, 'index'])->name('content.index');
+    Route::post('/content/faqs', [AdminContentController::class, 'storeFaq'])->name('content.faqs.store');
+    Route::put('/content/faqs/{faq}', [AdminContentController::class, 'updateFaq'])->name('content.faqs.update');
+    Route::delete('/content/faqs/{faq}', [AdminContentController::class, 'destroyFaq'])->name('content.faqs.destroy');
+    Route::put('/content/pages/{page}', [AdminContentController::class, 'updatePage'])->name('content.pages.update');
+    Route::patch('/content/submissions/{submission}', [AdminContentController::class, 'updateSubmissionStatus'])
+        ->name('content.submissions.update');
+});

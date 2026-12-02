@@ -1,0 +1,197 @@
+import { router, useForm, usePage } from '@inertiajs/react';
+import { KeyRound, Trash2, Upload } from 'lucide-react';
+import { AppButton } from '@/components/app-button';
+import { AppInput } from '@/components/app-input';
+import InputError from '@/components/input-error';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { destroy, upsert } from '@/routes/admin/settings/api-credentials';
+
+export type ApiCredentialItem = {
+    id: number | null;
+    provider: string;
+    name: string;
+    description: string | null;
+    is_active: boolean;
+    has_credentials: boolean;
+    meta: {
+        project_id?: string;
+        client_email?: string;
+        file_name?: string;
+    };
+    updated_at_formatted: string | null;
+};
+
+function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
+    const { isDemo } = usePage<{ isDemo?: boolean }>().props;
+    const form = useForm<{
+        _method: string;
+        name: string;
+        description: string;
+        is_active: boolean;
+        credentials_file: File | null;
+    }>({
+        _method: 'PUT',
+        name: item.name,
+        description: item.description ?? '',
+        is_active: item.is_active,
+        credentials_file: null,
+    });
+
+    function submit(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        form.post(upsert.url(item.provider), {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => form.setData('credentials_file', null),
+        });
+    }
+
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-start justify-between gap-4">
+                <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                        <KeyRound className="size-4 text-muted-foreground" />
+                        <CardTitle className="text-base">{item.name}</CardTitle>
+                        <Badge
+                            variant={item.is_active ? 'default' : 'secondary'}
+                        >
+                            {item.is_active ? 'Active' : 'Inactive'}
+                        </Badge>
+                        {item.has_credentials && (
+                            <Badge variant="outline">Configured</Badge>
+                        )}
+                    </div>
+                    {item.description && (
+                        <CardDescription>{item.description}</CardDescription>
+                    )}
+                </div>
+
+                {item.has_credentials && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={Boolean(isDemo)}
+                        title={isDemo ? 'Disabled in demo mode' : undefined}
+                        onClick={() =>
+                            router.delete(destroy.url(item.provider), {
+                                preserveScroll: true,
+                            })
+                        }
+                    >
+                        <Trash2 className="mr-1.5 size-3.5 text-destructive" />
+                        Remove
+                    </Button>
+                )}
+            </CardHeader>
+            <CardContent>
+                <form onSubmit={submit} className="space-y-4">
+                    {item.has_credentials && (
+                        <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
+                            <p className="font-medium">
+                                Active Service Account
+                            </p>
+                            <div className="mt-1 grid gap-1 text-muted-foreground sm:grid-cols-3">
+                                <span>
+                                    Project:{' '}
+                                    <strong className="text-foreground">
+                                        {item.meta.project_id ?? '—'}
+                                    </strong>
+                                </span>
+                                <span>
+                                    Client:{' '}
+                                    <strong className="text-foreground">
+                                        {item.meta.client_email ?? '—'}
+                                    </strong>
+                                </span>
+                                <span>
+                                    File:{' '}
+                                    <strong className="text-foreground">
+                                        {item.meta.file_name ?? '—'}
+                                    </strong>
+                                </span>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <AppInput
+                            label="Display Name"
+                            value={form.data.name}
+                            onChange={(e) =>
+                                form.setData('name', e.target.value)
+                            }
+                            error={form.errors.name}
+                            required
+                        />
+                        <div className="grid gap-2">
+                            <Label htmlFor={`cred-file-${item.provider}`}>
+                                Service Account JSON
+                            </Label>
+                            <Input
+                                id={`cred-file-${item.provider}`}
+                                type="file"
+                                accept=".json,application/json"
+                                onChange={(e) =>
+                                    form.setData(
+                                        'credentials_file',
+                                        e.target.files?.[0] ?? null,
+                                    )
+                                }
+                            />
+                            <InputError
+                                message={form.errors.credentials_file}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <label className="flex items-center gap-2 text-sm">
+                            <Checkbox
+                                checked={form.data.is_active}
+                                onCheckedChange={(checked) =>
+                                    form.setData('is_active', Boolean(checked))
+                                }
+                            />
+                            <span>Enable {item.provider} integration</span>
+                        </label>
+
+                        <AppButton
+                            type="submit"
+                            loading={form.processing}
+                            icon={<Upload />}
+                        >
+                            Save Credentials
+                        </AppButton>
+                    </div>
+                </form>
+            </CardContent>
+        </Card>
+    );
+}
+
+export function ApiCredentialsTab({
+    credentials,
+}: {
+    credentials: ApiCredentialItem[];
+}) {
+    return (
+        <div className="space-y-4">
+            {credentials.map((item) => (
+                <ApiCredentialCard key={item.provider} item={item} />
+            ))}
+        </div>
+    );
+}
