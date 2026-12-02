@@ -1,5 +1,5 @@
-import { usePage } from "@inertiajs/react";
-import { ShieldAlert } from "lucide-react";
+import { usePage } from '@inertiajs/react';
+import { ShieldAlert } from 'lucide-react';
 
 export function DemoModeBanner() {
     const { isDemo } = usePage<{ isDemo?: boolean }>().props;

@@ -145,7 +145,9 @@ export default function CampaignsIndex({
                         <CampaignFormPartial
                             form={form}
                             editingId={editingId}
-                            existingImageUrl={editingCampaign?.image_url ?? null}
+                            existingImageUrl={
+                                editingCampaign?.image_url ?? null
+                            }
                             coupons={coupons}
                             zones={zones}
                             channels={channels}

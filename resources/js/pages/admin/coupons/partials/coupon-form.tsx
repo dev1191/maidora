@@ -1,18 +1,18 @@
-import { Plus, Save, X } from "lucide-react";
-import type { InertiaFormProps } from "@inertiajs/react";
-import { AppButton } from "@/components/app-button";
-import { AppDatePicker } from "@/components/app-date-picker";
-import { AppInput } from "@/components/app-input";
-import { AppSelect } from "@/components/app-select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { Plus, Save, X } from 'lucide-react';
+import type { InertiaFormProps } from '@inertiajs/react';
+import { AppButton } from '@/components/app-button';
+import { AppDatePicker } from '@/components/app-date-picker';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 export type CouponFormData = {
     code: string;
     name: string;
     description: string;
-    discount_type: "percentage" | "fixed";
+    discount_type: 'percentage' | 'fixed';
     discount_value: string;
     max_discount_amount: string;
     min_booking_amount: string;
@@ -32,7 +32,7 @@ export type CouponOptionItem = {
 };
 
 export type DiscountTypeOption = {
-    value: "percentage" | "fixed";
+    value: 'percentage' | 'fixed';
     label: string;
 };
 
@@ -56,7 +56,7 @@ export function CouponFormPartial({
     onReset,
 }: Props) {
     const toggleSelection = (
-        field: "category_ids" | "service_ids",
+        field: 'category_ids' | 'service_ids',
         id: number,
         checked: boolean,
     ) => {
@@ -73,7 +73,7 @@ export function CouponFormPartial({
         <Card className="lg:col-span-5">
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
                 <CardTitle>
-                    {editingId !== null ? "Edit Coupon" : "Create Coupon"}
+                    {editingId !== null ? 'Edit Coupon' : 'Create Coupon'}
                 </CardTitle>
                 {editingId !== null && (
                     <AppButton
@@ -96,7 +96,7 @@ export function CouponFormPartial({
                             value={form.data.code}
                             onChange={(e) =>
                                 form.setData(
-                                    "code",
+                                    'code',
                                     e.target.value.toUpperCase(),
                                 )
                             }
@@ -108,7 +108,7 @@ export function CouponFormPartial({
                             label="Name"
                             value={form.data.name}
                             onChange={(e) =>
-                                form.setData("name", e.target.value)
+                                form.setData('name', e.target.value)
                             }
                             placeholder="Welcome 20% Off"
                             error={form.errors.name}
@@ -120,7 +120,7 @@ export function CouponFormPartial({
                         label="Description"
                         value={form.data.description}
                         onChange={(e) =>
-                            form.setData("description", e.target.value)
+                            form.setData('description', e.target.value)
                         }
                         placeholder="Optional internal or customer note"
                         error={form.errors.description}
@@ -133,8 +133,8 @@ export function CouponFormPartial({
                             value={form.data.discount_type}
                             onValueChange={(value) =>
                                 form.setData(
-                                    "discount_type",
-                                    value as "percentage" | "fixed",
+                                    'discount_type',
+                                    value as 'percentage' | 'fixed',
                                 )
                             }
                             options={discountTypes}
@@ -148,7 +148,7 @@ export function CouponFormPartial({
                             min="0.01"
                             value={form.data.discount_value}
                             onChange={(e) =>
-                                form.setData("discount_value", e.target.value)
+                                form.setData('discount_value', e.target.value)
                             }
                             error={form.errors.discount_value}
                         />
@@ -164,7 +164,7 @@ export function CouponFormPartial({
                             value={form.data.max_discount_amount}
                             onChange={(e) =>
                                 form.setData(
-                                    "max_discount_amount",
+                                    'max_discount_amount',
                                     e.target.value,
                                 )
                             }
@@ -180,7 +180,7 @@ export function CouponFormPartial({
                             value={form.data.min_booking_amount}
                             onChange={(e) =>
                                 form.setData(
-                                    "min_booking_amount",
+                                    'min_booking_amount',
                                     e.target.value,
                                 )
                             }
@@ -198,7 +198,7 @@ export function CouponFormPartial({
                             value={form.data.usage_limit_total}
                             onChange={(e) =>
                                 form.setData(
-                                    "usage_limit_total",
+                                    'usage_limit_total',
                                     e.target.value,
                                 )
                             }
@@ -213,7 +213,7 @@ export function CouponFormPartial({
                             value={form.data.usage_limit_per_user}
                             onChange={(e) =>
                                 form.setData(
-                                    "usage_limit_per_user",
+                                    'usage_limit_per_user',
                                     e.target.value,
                                 )
                             }
@@ -231,7 +231,7 @@ export function CouponFormPartial({
                             placeholder="Optional start date"
                             value={form.data.starts_at}
                             onChange={(value) =>
-                                form.setData("starts_at", value)
+                                form.setData('starts_at', value)
                             }
                             error={form.errors.starts_at}
                         />
@@ -243,7 +243,7 @@ export function CouponFormPartial({
                             placeholder="Optional expiry date"
                             value={form.data.expires_at}
                             onChange={(value) =>
-                                form.setData("expires_at", value)
+                                form.setData('expires_at', value)
                             }
                             error={form.errors.expires_at}
                         />
@@ -255,7 +255,7 @@ export function CouponFormPartial({
                                 checked={form.data.first_booking_only}
                                 onCheckedChange={(checked) =>
                                     form.setData(
-                                        "first_booking_only",
+                                        'first_booking_only',
                                         checked === true,
                                     )
                                 }
@@ -266,7 +266,7 @@ export function CouponFormPartial({
                             <Checkbox
                                 checked={form.data.is_active}
                                 onCheckedChange={(checked) =>
-                                    form.setData("is_active", checked === true)
+                                    form.setData('is_active', checked === true)
                                 }
                             />
                             Active
@@ -290,7 +290,7 @@ export function CouponFormPartial({
                                             )}
                                             onCheckedChange={(checked) =>
                                                 toggleSelection(
-                                                    "category_ids",
+                                                    'category_ids',
                                                     category.id,
                                                     checked === true,
                                                 )
@@ -322,7 +322,7 @@ export function CouponFormPartial({
                                             )}
                                             onCheckedChange={(checked) =>
                                                 toggleSelection(
-                                                    "service_ids",
+                                                    'service_ids',
                                                     service.id,
                                                     checked === true,
                                                 )
@@ -343,8 +343,8 @@ export function CouponFormPartial({
                             loading={form.processing}
                             loadingText={
                                 editingId !== null
-                                    ? "Updating..."
-                                    : "Creating..."
+                                    ? 'Updating...'
+                                    : 'Creating...'
                             }
                             icon={
                                 editingId !== null ? (
@@ -355,8 +355,8 @@ export function CouponFormPartial({
                             }
                         >
                             {editingId !== null
-                                ? "Update Coupon"
-                                : "Create Coupon"}
+                                ? 'Update Coupon'
+                                : 'Create Coupon'}
                         </AppButton>
                         {editingId !== null && (
                             <AppButton

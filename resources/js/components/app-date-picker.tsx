@@ -95,8 +95,7 @@ export function AppDatePicker({
     const pickerId = id ?? name ?? generatedId;
     const [open, setOpen] = useState(false);
 
-    const effectiveDisplayFormat =
-        displayFormat ?? (withTime ? 'PP p' : 'PP');
+    const effectiveDisplayFormat = displayFormat ?? (withTime ? 'PP p' : 'PP');
     const effectiveValueFormat =
         valueFormat ?? (withTime ? "yyyy-MM-dd'T'HH:mm" : 'yyyy-MM-dd');
 

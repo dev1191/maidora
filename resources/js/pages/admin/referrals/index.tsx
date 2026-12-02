@@ -205,7 +205,9 @@ export default function ReferralsIndex({ referralCodes, referrals }: Props) {
                                                         {item.user_email &&
                                                             ` (${item.user_email})`}
                                                         {' · '}
-                                                        {item.total_referrals}{' '}
+                                                        {
+                                                            item.total_referrals
+                                                        }{' '}
                                                         referrals ·{' '}
                                                         {
                                                             item.total_reward_earned

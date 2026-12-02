@@ -1,10 +1,10 @@
-import { usePage } from "@inertiajs/react";
-import { useEffect } from "react";
-import { toast } from "sonner";
-import { DemoModeBanner } from "@/components/admin/demo-mode-banner";
-import { AppearanceSync } from "@/components/appearance-sync";
-import AppLayoutTemplate from "@/layouts/app/app-sidebar-layout";
-import type { BreadcrumbItem } from "@/types";
+import { usePage } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { toast } from 'sonner';
+import { DemoModeBanner } from '@/components/admin/demo-mode-banner';
+import { AppearanceSync } from '@/components/appearance-sync';
+import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
+import type { BreadcrumbItem } from '@/types';
 
 export default function AdminLayout({
     breadcrumbs = [],

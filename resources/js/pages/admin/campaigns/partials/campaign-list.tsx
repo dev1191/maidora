@@ -1,5 +1,12 @@
 import { router } from '@inertiajs/react';
-import { Image as ImageIcon, Pencil, Play, Pause, Send, Trash2 } from 'lucide-react';
+import {
+    Image as ImageIcon,
+    Pencil,
+    Play,
+    Pause,
+    Send,
+    Trash2,
+} from 'lucide-react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
 import { Badge } from '@/components/ui/badge';
@@ -85,46 +92,53 @@ export function CampaignListPartial({ campaigns, canManage, onEdit }: Props) {
                                         )}
                                     </div>
                                     <div className="min-w-0 space-y-1.5">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-mono text-sm font-semibold">
-                                            {campaign.code}
-                                        </span>
-                                        <span className="text-sm font-medium">
-                                            {campaign.name}
-                                        </span>
-                                        <StatusBadge status={campaign.status} />
-                                        <Badge variant="outline">
-                                            {campaign.channel.toUpperCase()}
-                                        </Badge>
-                                        {campaign.coupon_code && (
-                                            <Badge variant="secondary">
-                                                Coupon: {campaign.coupon_code}
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="font-mono text-sm font-semibold">
+                                                {campaign.code}
+                                            </span>
+                                            <span className="text-sm font-medium">
+                                                {campaign.name}
+                                            </span>
+                                            <StatusBadge
+                                                status={campaign.status}
+                                            />
+                                            <Badge variant="outline">
+                                                {campaign.channel.toUpperCase()}
                                             </Badge>
-                                        )}
-                                    </div>
-
-                                    <p className="text-sm text-muted-foreground">
-                                        {campaign.message}
-                                    </p>
-
-                                    <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                                        <span>
-                                            Audience:{' '}
-                                            {campaign.audience_type.replaceAll(
-                                                '_',
-                                                ' ',
+                                            {campaign.coupon_code && (
+                                                <Badge variant="secondary">
+                                                    Coupon:{' '}
+                                                    {campaign.coupon_code}
+                                                </Badge>
                                             )}
-                                        </span>
-                                        <span>·</span>
-                                        <span>
-                                            Zones:{' '}
-                                            {campaign.zone_names.length > 0
-                                                ? campaign.zone_names.join(', ')
-                                                : 'All'}
-                                        </span>
-                                        <span>·</span>
-                                        <span>Sent: {campaign.sent_count}</span>
-                                    </div>
+                                        </div>
+
+                                        <p className="text-sm text-muted-foreground">
+                                            {campaign.message}
+                                        </p>
+
+                                        <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+                                            <span>
+                                                Audience:{' '}
+                                                {campaign.audience_type.replaceAll(
+                                                    '_',
+                                                    ' ',
+                                                )}
+                                            </span>
+                                            <span>·</span>
+                                            <span>
+                                                Zones:{' '}
+                                                {campaign.zone_names.length > 0
+                                                    ? campaign.zone_names.join(
+                                                          ', ',
+                                                      )
+                                                    : 'All'}
+                                            </span>
+                                            <span>·</span>
+                                            <span>
+                                                Sent: {campaign.sent_count}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -175,7 +189,9 @@ export function CampaignListPartial({ campaigns, canManage, onEdit }: Props) {
                                         <AppButton
                                             type="button"
                                             size="sm"
-                                            icon={<Send className="h-3.5 w-3.5" />}
+                                            icon={
+                                                <Send className="h-3.5 w-3.5" />
+                                            }
                                             onClick={() =>
                                                 router.post(
                                                     sendCampaign(campaign.id)
