@@ -18,41 +18,11 @@ services:
                 condition: service_started
         restart: unless-stopped
 
-    worker-dispatch:
+    worker:
         build:
             context: .
             dockerfile: docker/php/Dockerfile
-        command: php artisan queue:work redis --queue=dispatch,default --sleep=1 --tries=3 --max-time=3600
-        env_file: .env
-        volumes:
-            - storage_data:/var/www/html/storage
-        depends_on:
-            db:
-                condition: service_healthy
-            redis:
-                condition: service_healthy
-        restart: unless-stopped
-
-    worker-notifications:
-        build:
-            context: .
-            dockerfile: docker/php/Dockerfile
-        command: php artisan queue:work redis --queue=notifications --sleep=1 --tries=3 --max-time=3600
-        env_file: .env
-        volumes:
-            - storage_data:/var/www/html/storage
-        depends_on:
-            db:
-                condition: service_healthy
-            redis:
-                condition: service_healthy
-        restart: unless-stopped
-
-    worker-payments:
-        build:
-            context: .
-            dockerfile: docker/php/Dockerfile
-        command: php artisan queue:work redis --queue=payments --sleep=1 --tries=3 --max-time=3600
+        command: php artisan queue:work redis --queue=dispatch,payments,notifications,default --sleep=1 --tries=3 --max-time=3600
         env_file: .env
         volumes:
             - storage_data:/var/www/html/storage
