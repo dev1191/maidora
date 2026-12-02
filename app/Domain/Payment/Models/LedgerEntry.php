@@ -38,16 +38,25 @@ class LedgerEntry extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Booking, $this>
+     */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
     }
 
+    /**
+     * @return BelongsTo<Payment, $this>
+     */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
     }
 
+    /**
+     * @return BelongsTo<Refund, $this>
+     */
     public function refund(): BelongsTo
     {
         return $this->belongsTo(Refund::class);

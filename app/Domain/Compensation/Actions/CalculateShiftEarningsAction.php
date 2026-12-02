@@ -47,7 +47,6 @@ class CalculateShiftEarningsAction
             CompensationModel::Hourly => $hourlyMinor,
             CompensationModel::PerShift => $plan->per_shift_flat_minor,
             CompensationModel::Hybrid => $plan->per_shift_flat_minor + $hourlyMinor,
-            default => 0,
         };
 
         if ($amountMinor <= 0) {

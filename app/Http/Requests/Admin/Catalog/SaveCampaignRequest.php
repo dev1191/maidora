@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin\Catalog;
 
+use App\Domain\Catalog\Models\Campaign;
 use App\Enums\CampaignChannel;
 use App\Enums\CampaignStatus;
 use Illuminate\Foundation\Http\FormRequest;
@@ -29,7 +30,7 @@ class SaveCampaignRequest extends FormRequest
     public function rules(): array
     {
         $campaign = $this->route('campaign');
-        $campaignId = is_object($campaign) ? $campaign->id : $campaign;
+        $campaignId = $campaign instanceof Campaign ? $campaign->id : $campaign;
 
         return [
             'name' => ['required', 'string', 'max:255'],

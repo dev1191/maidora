@@ -32,7 +32,7 @@ class AdminPaymentController extends Controller
                 'booking_id' => $payment->booking_id,
                 'booking_number' => $payment->booking?->booking_number,
                 'booking_status' => $payment->booking?->status->value,
-                'customer_name' => $payment->customer?->name ?? $payment->customer?->phone ?? 'Customer',
+                'customer_name' => $payment->customer->name ?? $payment->customer->phone ?? 'Customer',
                 'payment_method' => $payment->payment_method->value,
                 'provider' => $payment->provider,
                 'amount' => (float) $payment->amount,

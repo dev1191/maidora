@@ -25,7 +25,7 @@ class AdminReferralController extends Controller
             ->map(fn (ReferralCode $code): array => [
                 'id' => $code->id,
                 'code' => $code->code,
-                'user_name' => $code->user?->name ?? 'Unknown',
+                'user_name' => $code->user->name ?? 'Unknown',
                 'user_email' => demo_mask_email($code->user?->email),
                 'total_referrals' => $code->total_referrals,
                 'total_reward_earned' => (float) $code->total_reward_earned,
@@ -43,10 +43,10 @@ class AdminReferralController extends Controller
             ->get()
             ->map(fn (Referral $referral): array => [
                 'id' => $referral->id,
-                'code' => $referral->referralCode?->code ?? '',
-                'referrer_name' => $referral->referrer?->name ?? 'Unknown',
+                'code' => $referral->referralCode->code ?? '',
+                'referrer_name' => $referral->referrer->name ?? 'Unknown',
                 'referrer_email' => demo_mask_email($referral->referrer?->email),
-                'referred_name' => $referral->referred?->name ?? 'Unknown',
+                'referred_name' => $referral->referred->name ?? 'Unknown',
                 'referred_email' => demo_mask_email($referral->referred?->email),
                 'booking_number' => $referral->qualifyingBooking?->booking_number,
                 'status' => $referral->status->value,

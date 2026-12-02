@@ -30,11 +30,17 @@ class CustomerWallet extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_id');
     }
 
+    /**
+     * @return HasMany<CustomerWalletTransaction, $this>
+     */
     public function transactions(): HasMany
     {
         return $this->hasMany(CustomerWalletTransaction::class, 'wallet_id');

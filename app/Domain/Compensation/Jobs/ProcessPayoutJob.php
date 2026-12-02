@@ -87,7 +87,7 @@ class ProcessPayoutJob implements ShouldQueue
 
             PayoutReconciliation::query()->create([
                 'payout_id' => $payout->id,
-                'provider' => $account->provider_code ?: ($account->method?->value ?? 'manual'),
+                'provider' => $account->provider_code ?: $account->method->value,
                 'external_reference' => $externalRef,
                 'status' => 'settled',
                 'settled_minor' => $payout->net_minor,

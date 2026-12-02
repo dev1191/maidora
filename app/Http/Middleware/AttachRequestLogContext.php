@@ -17,7 +17,7 @@ class AttachRequestLogContext
 
         LoggingContext::attach([
             'request_id' => $requestId,
-            'customer_id' => $user?->customerProfile?->id ?? $user?->id,
+            'customer_id' => $user?->customerProfile?->id ?: $user?->id,
             'worker_id' => $user?->workerProfile?->id,
         ]);
 

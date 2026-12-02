@@ -33,7 +33,7 @@ class AdminPayoutController extends Controller
                 'id' => $payout->id,
                 'payout_number' => $payout->payout_number,
                 'period_code' => $payout->period?->code,
-                'worker_name' => $payout->worker?->display_name ?? 'Worker',
+                'worker_name' => $payout->worker->display_name ?? 'Worker',
                 'worker_code' => $payout->worker?->worker_code,
                 'method' => $payout->method?->value,
                 'masked_account' => $payout->payoutAccount?->maskedIdentifier(),
@@ -55,7 +55,7 @@ class AdminPayoutController extends Controller
             ->get()
             ->map(fn (WorkerPayoutAccount $account): array => [
                 'id' => $account->id,
-                'worker_name' => $account->worker?->display_name ?? 'Worker',
+                'worker_name' => $account->worker->display_name ?? 'Worker',
                 'method' => $account->method->value,
                 'provider_code' => $account->provider_code,
                 'account_label' => $account->account_label,

@@ -24,7 +24,7 @@ class AdminEarningController extends Controller
             ->paginate(20)
             ->through(fn (WorkerEarning $statement): array => [
                 'id' => $statement->id,
-                'worker_name' => $statement->worker?->display_name ?? 'Worker',
+                'worker_name' => $statement->worker->display_name ?? 'Worker',
                 'worker_code' => $statement->worker?->worker_code,
                 'earning_date' => $statement->earning_date->toDateString(),
                 'currency' => $statement->currency,
@@ -44,7 +44,7 @@ class AdminEarningController extends Controller
             ->get()
             ->map(fn (WorkerEarningEntry $entry): array => [
                 'id' => $entry->id,
-                'worker_name' => $entry->worker?->display_name ?? 'Worker',
+                'worker_name' => $entry->worker->display_name ?? 'Worker',
                 'source_type' => $entry->source_type->value,
                 'source_id' => $entry->source_id,
                 'direction' => $entry->direction->value,

@@ -31,7 +31,7 @@ class AdminPayoutPeriodController extends Controller
                 'id' => $period->id,
                 'code' => $period->code,
                 'name' => $period->name,
-                'zone_name' => $period->zone?->name ?? 'All Zones',
+                'zone_name' => $period->zone->name ?? 'All Zones',
                 'period_start_date' => $period->period_start_date->toDateString(),
                 'period_end_date' => $period->period_end_date->toDateString(),
                 'currency' => $period->currency,

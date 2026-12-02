@@ -40,8 +40,8 @@ class SubmitCustomerReviewAction
         }
 
         $booking->loadMissing(['activeAssignment', 'assignments']);
-        $workerId = $booking->activeAssignment?->worker_id
-            ?? $booking->assignments->sortByDesc('id')->first()?->worker_id;
+        $workerId = $booking->activeAssignment->worker_id
+    ?? $booking->assignments->sortByDesc('id')->first()?->worker_id;
 
         if ($workerId === null) {
             throw ValidationException::withMessages([

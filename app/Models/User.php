@@ -151,7 +151,7 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail, Passkey
     }
 
     /**
-     * @return Attribute<string|null, never>
+     * @return Attribute<non-empty-string|null, never>
      */
     protected function avatar(): Attribute
     {

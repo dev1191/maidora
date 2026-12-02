@@ -33,16 +33,25 @@ class CashCollection extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Booking, $this>
+     */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
     }
 
+    /**
+     * @return BelongsTo<Payment, $this>
+     */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
     }
 
+    /**
+     * @return BelongsTo<WorkerProfile, $this>
+     */
     public function worker(): BelongsTo
     {
         return $this->belongsTo(WorkerProfile::class, 'worker_id');

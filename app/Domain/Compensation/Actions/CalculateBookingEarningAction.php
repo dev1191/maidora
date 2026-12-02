@@ -21,7 +21,7 @@ class CalculateBookingEarningAction
     public function execute(Booking $booking, WorkerProfile $worker): ?WorkerEarningEntry
     {
         $booking->loadMissing('execution');
-        $earnedAt = $booking->execution?->finish_at
+        $earnedAt = $booking->execution->finish_at
             ?? $booking->scheduled_end_at
             ?? $booking->scheduled_start_at
             ?? now();

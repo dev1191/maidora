@@ -45,7 +45,7 @@ class AdminIssueController extends Controller
                 'issue_number' => $issue->issue_number,
                 'booking_id' => $issue->booking_id,
                 'booking_number' => $issue->booking?->booking_number,
-                'reporter_name' => $issue->reporter?->name ?? $issue->reporter?->phone ?? 'User',
+                'reporter_name' => $issue->reporter->name ?? $issue->reporter->phone ?? 'User',
                 'worker_name' => $issue->worker?->display_name,
                 'category' => $issue->category,
                 'severity' => $issue->severity->value,
@@ -71,7 +71,7 @@ class AdminIssueController extends Controller
                     'status' => $issue->ticket->status->value,
                     'messages' => $issue->ticket->messages->map(fn (SupportTicketMessage $msg): array => [
                         'id' => $msg->id,
-                        'sender_name' => $msg->sender?->name ?? 'User',
+                        'sender_name' => $msg->sender->name ?? 'User',
                         'sender_role' => $msg->sender_role,
                         'body' => $msg->body,
                         'is_internal_note' => $msg->is_internal_note,

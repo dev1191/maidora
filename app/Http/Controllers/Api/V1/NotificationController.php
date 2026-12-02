@@ -33,20 +33,23 @@ class NotificationController extends ApiController
             ->unread()
             ->count();
 
-        $items = collect($paginator->items())
-            ->map(fn (NotificationDelivery $delivery): array => [
+        $items = [];
+
+        foreach ($paginator->items() as $delivery) {
+            $payload = $delivery->payload ?? [];
+
+            $items[] = [
                 'id' => $delivery->id,
                 'channel' => $delivery->channel,
                 'event_type' => $delivery->event_type,
                 'status' => $delivery->status,
-                'title' => $delivery->payload['title'] ?? null,
-                'message' => $delivery->payload['message'] ?? null,
-                'payload' => $delivery->payload,
+                'title' => $payload['title'] ?? null,
+                'message' => $payload['message'] ?? null,
+                'payload' => $payload,
                 'delivered_at' => $delivery->delivered_at?->toIso8601String(),
                 'read_at' => $delivery->read_at?->toIso8601String(),
-            ])
-            ->values()
-            ->all();
+            ];
+        }
 
         return $this->success($items, [
             'unread_count' => $unreadCount,

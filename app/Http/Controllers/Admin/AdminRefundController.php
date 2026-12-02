@@ -36,7 +36,7 @@ class AdminRefundController extends Controller
                 'refund_reference' => $refund->refund_reference,
                 'payment_reference' => $refund->payment?->payment_reference,
                 'booking_number' => $refund->booking?->booking_number,
-                'customer_name' => $refund->customer?->name ?? $refund->customer?->phone ?? 'Customer',
+                'customer_name' => $refund->customer->name ?? $refund->customer->phone ?? 'Customer',
                 'amount' => (float) $refund->amount,
                 'currency' => $refund->currency,
                 'destination' => $refund->destination->value,
@@ -59,7 +59,7 @@ class AdminRefundController extends Controller
                 'id' => $payment->id,
                 'payment_reference' => $payment->payment_reference,
                 'booking_number' => $payment->booking?->booking_number,
-                'customer_name' => $payment->customer?->name ?? $payment->customer?->phone ?? 'Customer',
+                'customer_name' => $payment->customer->name ?? $payment->customer->phone ?? 'Customer',
                 'remaining_amount' => round((float) $payment->amount - (float) $payment->refunded_amount, 2),
                 'currency' => $payment->currency,
             ])

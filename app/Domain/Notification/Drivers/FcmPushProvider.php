@@ -42,14 +42,22 @@ class FcmPushProvider implements PushProvider
             return $this->fallback->send($deviceToken, $title, $body, $data);
         }
 
+        if ($deviceToken === '') {
+            return null;
+        }
+
         $messaging = (new Factory)
             ->withServiceAccount($serviceAccount)
             ->createMessaging();
 
-        $stringData = array_map(
-            static fn (mixed $value): string => is_scalar($value) ? (string) $value : (json_encode($value) ?: ''),
-            $data,
-        );
+        /** @var array<non-empty-string, string> $stringData */
+        $stringData = [];
+        foreach ($data as $key => $value) {
+            if ($key === '') {
+                continue;
+            }
+            $stringData[(string) $key] = is_scalar($value) ? (string) $value : (json_encode($value) ?: '');
+        }
 
         $message = CloudMessage::new()
             ->toToken($deviceToken)

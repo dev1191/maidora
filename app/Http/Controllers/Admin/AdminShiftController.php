@@ -33,7 +33,7 @@ class AdminShiftController extends Controller
             ->withQueryString()
             ->through(fn (WorkerShift $shift): array => [
                 'id' => $shift->id,
-                'worker_name' => $shift->worker?->display_name ?? 'Worker',
+                'worker_name' => $shift->worker->display_name ?? 'Worker',
                 'worker_code' => $shift->worker?->worker_code,
                 'zone_name' => $shift->zone?->name,
                 'shift_date' => $shift->shift_date->toDateString(),

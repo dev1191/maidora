@@ -5,6 +5,10 @@ namespace App\Domain\Payment\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property array<string, mixed>|null $request_payload
+ * @property array<string, mixed>|null $response_payload
+ */
 class PaymentAttempt extends Model
 {
     protected $fillable = [
@@ -31,6 +35,9 @@ class PaymentAttempt extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Payment, $this>
+     */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);

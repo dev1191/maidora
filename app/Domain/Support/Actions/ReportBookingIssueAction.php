@@ -30,8 +30,8 @@ class ReportBookingIssueAction
         ?array $attachments = null,
     ): BookingIssue {
         $booking->loadMissing(['activeAssignment', 'assignments']);
-        $workerId = $booking->activeAssignment?->worker_id
-            ?? $booking->assignments->sortByDesc('id')->first()?->worker_id;
+        $workerId = $booking->activeAssignment->worker_id
+    ?? $booking->assignments->sortByDesc('id')->first()?->worker_id;
 
         $isCustomer = $booking->customer_id === $reporter->id;
         $isAssignedWorker = $reporter->workerProfile?->id !== null

@@ -30,7 +30,7 @@ class AdminWalletController extends Controller
             ->through(fn (CustomerWallet $wallet): array => [
                 'id' => $wallet->id,
                 'customer_id' => $wallet->customer_id,
-                'customer_name' => $wallet->customer?->name ?? $wallet->customer?->phone ?? 'Customer',
+                'customer_name' => $wallet->customer->name ?? $wallet->customer->phone ?? 'Customer',
                 'customer_phone' => $wallet->customer?->phone,
                 'currency' => $wallet->currency,
                 'balance' => (float) $wallet->balance,
@@ -45,7 +45,7 @@ class AdminWalletController extends Controller
             ->get()
             ->map(fn (CustomerWalletTransaction $tx): array => [
                 'id' => $tx->id,
-                'customer_name' => $tx->customer?->name ?? $tx->customer?->phone ?? 'Customer',
+                'customer_name' => $tx->customer->name ?? $tx->customer->phone ?? 'Customer',
                 'direction' => $tx->direction->value,
                 'amount' => (float) $tx->amount,
                 'balance_after' => (float) $tx->balance_after,

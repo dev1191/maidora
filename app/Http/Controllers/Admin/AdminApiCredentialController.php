@@ -28,9 +28,9 @@ class AdminApiCredentialController extends Controller
         ]);
 
         $existing = ApiCredential::forProvider($normalizedProvider);
-        $credentials = $existing?->credentials ?? [];
+        $credentials = $existing->credentials ?? [];
         $filePath = $existing?->file_path;
-        $meta = $existing?->meta ?? [];
+        $meta = $existing->meta ?? [];
 
         if ($request->hasFile('credentials_file')) {
             $uploaded = $request->file('credentials_file');
@@ -95,7 +95,7 @@ class AdminApiCredentialController extends Controller
                 'description' => $validated['description'] ?? $existing?->description,
                 'credentials' => $credentials,
                 'file_path' => $filePath,
-                'is_active' => (bool) ($validated['is_active'] ?? ($existing?->is_active ?? false)),
+                'is_active' => (bool) ($validated['is_active'] ?? ($existing->is_active ?? false)),
                 'meta' => $meta,
                 'updated_by' => $actor->id,
             ],

@@ -57,7 +57,7 @@ class AdminDashboardController extends Controller
             ->limit(200)
             ->get(['bookings.created_at as booking_created_at', 'booking_assignments.assigned_at as assigned_at'])
             ->map(function ($row): int {
-                $created = Carbon::parse($row->booking_created_at);
+                $created = Carbon::parse((string) $row->getAttribute('booking_created_at'));
                 $assigned = Carbon::parse($row->assigned_at);
 
                 return max(0, (int) $created->diffInSeconds($assigned));
@@ -65,8 +65,8 @@ class AdminDashboardController extends Controller
             ->sort()
             ->values();
 
-        $latencyMedianSeconds = $this->percentile($latenciesSeconds->all(), 50);
-        $latencyP95Seconds = $this->percentile($latenciesSeconds->all(), 95);
+        $latencyMedianSeconds = $this->percentile(array_values($latenciesSeconds->all()), 50);
+        $latencyP95Seconds = $this->percentile(array_values($latenciesSeconds->all()), 95);
 
         $onlineWorkersCount = WorkerProfile::query()
             ->where('availability_status', WorkerAvailabilityStatus::Online)

@@ -48,7 +48,7 @@ class AdminCompensationPlanController extends Controller
             ->get()
             ->map(fn (WorkerCompensationPlanAssignment $assignment): array => [
                 'id' => $assignment->id,
-                'worker_name' => $assignment->worker?->display_name ?? 'Worker',
+                'worker_name' => $assignment->worker->display_name ?? 'Worker',
                 'worker_code' => $assignment->worker?->worker_code,
                 'plan_name' => $assignment->plan?->name,
                 'plan_code' => $assignment->plan?->code,
@@ -108,8 +108,8 @@ class AdminCompensationPlanController extends Controller
 
         /** @var User $actor */
         $actor = $request->user();
-        $worker = WorkerProfile::query()->findOrFail($validated['worker_profile_id']);
-        $plan = WorkerCompensationPlan::query()->findOrFail($validated['compensation_plan_id']);
+        $worker = WorkerProfile::query()->findOrFail((int) $validated['worker_profile_id']);
+        $plan = WorkerCompensationPlan::query()->findOrFail((int) $validated['compensation_plan_id']);
 
         $action->execute(
             worker: $worker,

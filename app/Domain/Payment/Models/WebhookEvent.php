@@ -5,6 +5,10 @@ namespace App\Domain\Payment\Models;
 use App\Enums\WebhookEventStatus;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property WebhookEventStatus $status
+ * @property array<string, mixed>|null $payload
+ */
 class WebhookEvent extends Model
 {
     protected $fillable = [
