@@ -18,7 +18,8 @@ WORKDIR /var/www/html
 COPY . /var/www/html
 COPY docker/frankenphp/Caddyfile /etc/caddy/Caddyfile
 
-RUN composer install --no-dev --optimize-autoloader --no-interaction \
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts \
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 8000
