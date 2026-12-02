@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin\Catalog;
 
+use App\Domain\Catalog\Models\Coupon;
 use App\Enums\CouponDiscountType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -28,7 +29,7 @@ class SaveCouponRequest extends FormRequest
     public function rules(): array
     {
         $coupon = $this->route('coupon');
-        $couponId = is_object($coupon) ? $coupon->id : $coupon;
+        $couponId = $coupon instanceof Coupon ? $coupon->id : $coupon;
 
         return [
             'code' => [
