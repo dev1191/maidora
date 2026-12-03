@@ -9,7 +9,9 @@ use App\Domain\Dispatch\Models\BookingAssignment;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\AssignmentType;
 use App\Enums\BookingAssignmentStatus;
+use App\Jobs\SendTemplatedNotificationJob;
 use App\Settings\BookingSettings;
+use App\Settings\NotificationSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -51,6 +53,33 @@ class CreateWorkerOfferAction
         });
 
         WorkerOfferCreated::dispatch($assignment);
+
+        if ($worker->user_id) {
+            $booking->loadMissing(['service', 'zone']);
+            $offerData = [
+                'app_name' => config('app.name', 'Maidora'),
+                'booking_number' => $booking->booking_number,
+                'service_name' => $booking->service?->name ?? 'Service',
+                'area' => $booking->zone?->name ?? '',
+                'scheduled_at' => $booking->scheduled_start_at?->format('M d, H:i') ?? 'ASAP',
+                'worker_payout' => (string) $booking->total_amount,
+            ];
+
+            SendTemplatedNotificationJob::dispatch(
+                userId: $worker->user_id,
+                templateKey: 'worker.offer_received',
+                data: $offerData,
+                pushData: ['assignment_id' => (string) $assignment->id, 'booking_id' => (string) $booking->id],
+            );
+
+            if (app(NotificationSettings::class)->sms_fallback_for_offers) {
+                SendTemplatedNotificationJob::dispatch(
+                    userId: $worker->user_id,
+                    templateKey: 'worker.offer_sms',
+                    data: $offerData,
+                );
+            }
+        }
 
         ExpireOfferJob::dispatch($assignment->id)
             ->delay($expiresAt)

@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             ReferralAndCampaignSeeder::class,
             InitialContentSeeder::class,
             PaymentGatewaySeeder::class,
+            NotificationTemplateSeeder::class,
         ]);
 
         if (app()->environment(['local', 'testing'])) {

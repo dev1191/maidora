@@ -33,4 +33,5 @@ jobs:
             docker compose -f docker-compose.prod.yml up -d --build
             docker compose -f docker-compose.prod.yml exec -T api php artisan migrate --force
             docker compose -f docker-compose.prod.yml exec -T api php artisan optimize
+            docker compose -f docker-compose.prod.yml exec -T api php artisan storage:link
             docker compose -f docker-compose.prod.yml exec -T api php artisan queue:restart

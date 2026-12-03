@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class SaveNotificationTemplateRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('settings.manage') ?? false;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        $templateId = $this->route('notificationTemplate')?->id;
+
+        return [
+            'key' => [
+                'required',
+                'string',
+                'max:120',
+                'regex:/^[a-z0-9._-]+$/',
+                Rule::unique('notification_templates', 'key')->ignore($templateId),
+            ],
+            'name' => ['required', 'string', 'max:150'],
+            'channel' => ['required', 'string', Rule::in(['email', 'push', 'sms', 'in_app'])],
+            'subject' => ['nullable', 'string', 'max:255'],
+            'body' => ['required', 'string'],
+            'variables' => ['nullable', 'array'],
+            'variables.*' => ['string', 'max:80'],
+            'is_active' => ['sometimes', 'boolean'],
+        ];
+    }
+}

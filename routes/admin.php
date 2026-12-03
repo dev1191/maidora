@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminDispatchController;
 use App\Http\Controllers\Admin\AdminEarningController;
 use App\Http\Controllers\Admin\AdminIssueController;
+use App\Http\Controllers\Admin\AdminNotificationTemplateController;
 use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminPaymentGatewayController;
 use App\Http\Controllers\Admin\AdminPayoutController;
@@ -171,6 +172,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
         ->name('settings.api-credentials.upsert');
     Route::delete('/settings/api-credentials/{provider}', [AdminApiCredentialController::class, 'destroy'])
         ->name('settings.api-credentials.destroy');
+
+    Route::get('/notification-templates', [AdminNotificationTemplateController::class, 'index'])
+        ->name('notification-templates.index');
+    Route::post('/notification-templates', [AdminNotificationTemplateController::class, 'store'])
+        ->name('notification-templates.store');
+    Route::put('/notification-templates/{notificationTemplate}', [AdminNotificationTemplateController::class, 'update'])
+        ->name('notification-templates.update');
+    Route::patch('/notification-templates/{notificationTemplate}/toggle', [AdminNotificationTemplateController::class, 'toggle'])
+        ->name('notification-templates.toggle');
+    Route::delete('/notification-templates/{notificationTemplate}', [AdminNotificationTemplateController::class, 'destroy'])
+        ->name('notification-templates.destroy');
 
     Route::get('/content', [AdminContentController::class, 'index'])->name('content.index');
     Route::post('/content/faqs', [AdminContentController::class, 'storeFaq'])->name('content.faqs.store');

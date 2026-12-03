@@ -14,6 +14,7 @@ use App\Domain\Notification\Drivers\FcmPushProvider;
 use App\Domain\Notification\Drivers\LogOtpProvider;
 use App\Domain\Notification\Drivers\LogSmsProvider;
 use App\Models\User;
+use App\Settings\EmailSettings;
 use Carbon\CarbonImmutable;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -47,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureGates();
         $this->configureRateLimiters();
+        $this->configureMailSettings();
 
         Scramble::configure()
             ->withDocumentTransformers(function (OpenApi $openApi): void {
@@ -54,6 +57,41 @@ class AppServiceProvider extends ServiceProvider
                     SecurityScheme::http('bearer', 'Sanctum Bearer Token'),
                 );
             });
+    }
+
+    private function configureMailSettings(): void
+    {
+        try {
+            if (! Schema::hasTable('settings')) {
+                return;
+            }
+
+            $email = $this->app->make(EmailSettings::class);
+        } catch (\Throwable) {
+            return;
+        }
+
+        config([
+            'mail.default' => $email->mailer,
+            'mail.from.address' => $email->from_address,
+            'mail.from.name' => $email->from_name,
+        ]);
+
+        if ($email->mailer === 'smtp' && $email->host !== '') {
+            config([
+                'mail.mailers.smtp.host' => $email->host,
+                'mail.mailers.smtp.port' => $email->port,
+                'mail.mailers.smtp.username' => $email->username,
+                'mail.mailers.smtp.password' => $email->password,
+                'mail.mailers.smtp.encryption' => $email->encryption,
+            ]);
+        }
+
+        if ($email->mailer === 'resend' && filled($email->api_key)) {
+            config([
+                'resend.api_key' => $email->api_key,
+            ]);
+        }
     }
 
     /**

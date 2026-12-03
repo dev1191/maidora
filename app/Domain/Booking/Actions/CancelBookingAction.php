@@ -8,6 +8,7 @@ use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Booking\States\BookingStateMachine;
 use App\Enums\BookingStatus;
 use App\Enums\BookingType;
+use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
 use App\Settings\BookingSettings;
 use App\Settings\PricingSettings;
@@ -75,6 +76,19 @@ class CancelBookingAction
         });
 
         BookingCancelled::dispatch($cancelled);
+
+        if ($cancelled->customer_id) {
+            $cancelled->loadMissing('customer');
+            $data = [
+                'customer_name' => $cancelled->customer?->name ?? 'Customer',
+                'booking_number' => $cancelled->booking_number,
+                'reason' => $note ?? $reasonCode,
+            ];
+            $pushData = ['booking_id' => (string) $cancelled->id];
+
+            SendTemplatedNotificationJob::dispatch($cancelled->customer_id, 'booking.cancelled', $data, $pushData);
+            SendTemplatedNotificationJob::dispatch($cancelled->customer_id, 'booking.cancelled_push', $data, $pushData);
+        }
 
         return $cancelled;
     }

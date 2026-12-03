@@ -6,6 +6,7 @@ use App\Domain\Identity\Models\OtpChallenge;
 use App\Domain\Notification\Contracts\OtpProvider;
 use App\Enums\OtpChallengeStatus;
 use App\Enums\OtpPurpose;
+use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -85,6 +86,29 @@ class RequestOtpAction
 
         if ($providerReference !== null) {
             $challenge->update(['provider_reference' => $providerReference]);
+        }
+
+        if (! $isDemo && $user !== null) {
+            $otpData = [
+                'app_name' => config('app.name', 'Maidora'),
+                'user_name' => $user->name,
+                'otp_code' => $code,
+                'expires_in' => self::OTP_TTL_MINUTES,
+            ];
+
+            SendTemplatedNotificationJob::dispatch(
+                userId: $user->id,
+                templateKey: 'otp.sms',
+                data: $otpData,
+            );
+
+            if (filled($user->email)) {
+                SendTemplatedNotificationJob::dispatch(
+                    userId: $user->id,
+                    templateKey: 'otp.verification',
+                    data: $otpData,
+                );
+            }
         }
 
         return [

@@ -6,6 +6,7 @@ use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Booking\States\BookingStateMachine;
 use App\Enums\BookingStatus;
+use App\Jobs\SendTemplatedNotificationJob;
 use Illuminate\Support\Facades\DB;
 
 class TransitionBookingStatusAction
@@ -54,5 +55,48 @@ class TransitionBookingStatusAction
 
             return $locked->refresh();
         });
+
+        $this->dispatchStatusNotifications($booking->refresh(), $toStatus, $reasonCode);
+
+        return $booking->refresh();
+    }
+
+    private function dispatchStatusNotifications(Booking $booking, BookingStatus $toStatus, ?string $reasonCode): void
+    {
+        if (! $booking->customer_id) {
+            return;
+        }
+
+        $booking->loadMissing(['customer', 'service', 'worker']);
+
+        $data = [
+            'customer_name' => $booking->customer?->name ?? 'Customer',
+            'worker_name' => $booking->worker?->name ?? 'Professional',
+            'booking_number' => $booking->booking_number,
+            'service_name' => $booking->service?->name ?? 'Service',
+            'scheduled_at' => $booking->scheduled_start_at?->format('M d, Y H:i') ?? '',
+            'total_amount' => (string) $booking->total_amount,
+            'address' => (string) ($booking->address_snapshot['address_line'] ?? ''),
+            'reason' => $reasonCode ?? 'Cancelled',
+        ];
+
+        $pushData = ['booking_id' => (string) $booking->id];
+
+        $keys = match ($toStatus) {
+            BookingStatus::Confirmed => ['booking.confirmed', 'booking.confirmed_push'],
+            BookingStatus::InProgress => ['booking.started_push'],
+            BookingStatus::Completed => ['booking.completed', 'booking.completed_push'],
+            BookingStatus::Cancelled => ['booking.cancelled', 'booking.cancelled_push'],
+            default => [],
+        };
+
+        foreach ($keys as $key) {
+            SendTemplatedNotificationJob::dispatch(
+                userId: $booking->customer_id,
+                templateKey: $key,
+                data: $data,
+                pushData: $pushData,
+            );
+        }
     }
 }

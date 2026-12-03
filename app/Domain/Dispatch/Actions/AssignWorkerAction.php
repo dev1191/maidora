@@ -15,6 +15,7 @@ use App\Enums\BookingType;
 use App\Enums\UserStatus;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
+use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -180,6 +181,18 @@ class AssignWorkerAction
             });
 
         WorkerAssigned::dispatch($result['booking'], $result['assignment']);
+
+        if ($result['booking']->customer_id) {
+            SendTemplatedNotificationJob::dispatch(
+                userId: $result['booking']->customer_id,
+                templateKey: 'booking.worker_assigned_push',
+                data: [
+                    'worker_name' => $worker->user?->name ?? 'Professional',
+                    'booking_number' => $result['booking']->booking_number,
+                ],
+                pushData: ['booking_id' => (string) $result['booking']->id],
+            );
+        }
 
         return $result['booking'];
     }

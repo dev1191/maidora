@@ -5,6 +5,7 @@ import {
     CalendarClock,
     CreditCard,
     KeyRound,
+    Mail,
     Save,
     Settings2,
     UserCheck,
@@ -24,6 +25,10 @@ import {
     type BookingSettingsData,
     BookingSettingsTab,
 } from './partials/booking';
+import {
+    type EmailSettingsData,
+    EmailSettingsTab,
+} from './partials/email';
 import {
     type GeneralSettingsData,
     GeneralSettingsTab,
@@ -52,6 +57,7 @@ type Props = {
     worker: WorkerSettingsData;
     pricing: PricingSettingsData;
     notifications: NotificationSettingsData;
+    email: EmailSettingsData;
     paymentGateways: PaymentGatewayItem[];
     apiCredentials: ApiCredentialItem[];
     timezones: string[];
@@ -67,6 +73,7 @@ type SettingsTab =
     | 'worker'
     | 'pricing'
     | 'notifications'
+    | 'email'
     | 'payment-gateways'
     | 'api-credentials';
 
@@ -84,6 +91,7 @@ function getInitialTab(): SettingsTab {
         param === 'worker' ||
         param === 'pricing' ||
         param === 'notifications' ||
+        param === 'email' ||
         param === 'payment-gateways' ||
         param === 'api-credentials'
     ) {
@@ -100,6 +108,7 @@ export default function AdminSettings({
     worker,
     pricing,
     notifications,
+    email,
     paymentGateways,
     apiCredentials,
     timezones,
@@ -118,6 +127,7 @@ export default function AdminSettings({
             ...worker,
             ...pricing,
             ...notifications,
+            ...email,
             light_logo: null as File | null,
             dark_logo: null as File | null,
             favicon: null as File | null,
@@ -229,6 +239,12 @@ export default function AdminSettings({
             label: 'Notifications',
             description: 'Push, SMS & realtime',
             icon: Bell,
+        },
+        {
+            id: 'email',
+            label: 'Email & SMTP',
+            description: 'Mailer, host & sender',
+            icon: Mail,
         },
         {
             id: 'payment-gateways',
@@ -436,6 +452,22 @@ export default function AdminSettings({
                             <form onSubmit={submit} className="space-y-6">
                                 <NotificationSettingsTab
                                     data={data}
+                                    onChange={(key, value) =>
+                                        setData((prev) => ({
+                                            ...prev,
+                                            [key]: value,
+                                        }))
+                                    }
+                                />
+                                {platformSaveBar}
+                            </form>
+                        )}
+
+                        {activeTab === 'email' && (
+                            <form onSubmit={submit} className="space-y-6">
+                                <EmailSettingsTab
+                                    data={data}
+                                    errors={errors}
                                     onChange={(key, value) =>
                                         setData((prev) => ({
                                             ...prev,

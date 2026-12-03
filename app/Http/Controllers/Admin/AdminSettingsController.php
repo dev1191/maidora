@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdatePlatformSettingsRequest;
 use App\Models\ApiCredential;
 use App\Settings\BookingSettings;
+use App\Settings\EmailSettings;
 use App\Settings\GeneralSettings;
 use App\Settings\NotificationSettings;
 use App\Settings\PayoutSettings;
@@ -32,6 +33,7 @@ class AdminSettingsController extends Controller
         WorkerSettings $worker,
         PricingSettings $pricing,
         NotificationSettings $notifications,
+        EmailSettings $email,
     ): Response {
         Gate::authorize('settings.manage');
 
@@ -129,6 +131,19 @@ class AdminSettingsController extends Controller
                 'realtime_enabled' => $notifications->realtime_enabled,
                 'sms_fallback_for_offers' => $notifications->sms_fallback_for_offers,
             ],
+            'email' => [
+                'mailer' => $email->mailer,
+                'host' => $email->host,
+                'port' => $email->port,
+                'username' => demo_mask_email($email->username) ?? '',
+                'password' => '',
+                'has_password' => filled($email->password),
+                'encryption' => $email->encryption ?? 'tls',
+                'from_address' => demo_mask_email($email->from_address) ?? $email->from_address,
+                'from_name' => $email->from_name,
+                'api_key' => '',
+                'has_api_key' => filled($email->api_key),
+            ],
             'paymentGateways' => PaymentGateway::query()
                 ->orderBy('sort_order')
                 ->orderBy('id')
@@ -179,6 +194,7 @@ class AdminSettingsController extends Controller
         WorkerSettings $worker,
         PricingSettings $pricing,
         NotificationSettings $notifications,
+        EmailSettings $email,
     ): RedirectResponse {
         Gate::authorize('settings.manage');
 
@@ -258,6 +274,23 @@ class AdminSettingsController extends Controller
             $notifications->realtime_enabled = (bool) ($validated['realtime_enabled'] ?? $notifications->realtime_enabled);
             $notifications->sms_fallback_for_offers = (bool) ($validated['sms_fallback_for_offers'] ?? $notifications->sms_fallback_for_offers);
             $notifications->save();
+        }
+
+        if (array_key_exists('mailer', $validated)) {
+            $email->mailer = (string) $validated['mailer'];
+            $email->host = (string) ($validated['host'] ?? '');
+            $email->port = (int) ($validated['port'] ?? $email->port);
+            $email->username = filled($validated['username'] ?? null) ? (string) $validated['username'] : null;
+            if (filled($validated['password'] ?? null)) {
+                $email->password = (string) $validated['password'];
+            }
+            if (filled($validated['api_key'] ?? null)) {
+                $email->api_key = (string) $validated['api_key'];
+            }
+            $email->encryption = filled($validated['encryption'] ?? null) ? (string) $validated['encryption'] : null;
+            $email->from_address = (string) ($validated['from_address'] ?? $email->from_address);
+            $email->from_name = (string) ($validated['from_name'] ?? $email->from_name);
+            $email->save();
         }
 
         activity('settings')

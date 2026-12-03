@@ -78,6 +78,15 @@ class UpdatePlatformSettingsRequest extends FormRequest
             'sms_enabled' => ['sometimes', 'boolean'],
             'realtime_enabled' => ['sometimes', 'boolean'],
             'sms_fallback_for_offers' => ['sometimes', 'boolean'],
+            'mailer' => ['sometimes', 'string', Rule::in(['smtp', 'resend', 'postmark', 'ses', 'mailgun', 'log', 'sendmail'])],
+            'host' => ['nullable', 'string', 'max:255'],
+            'port' => ['sometimes', 'integer', 'min:1', 'max:65535'],
+            'username' => ['nullable', 'string', 'max:255'],
+            'password' => ['nullable', 'string', 'max:255'],
+            'api_key' => ['nullable', 'string', 'max:255'],
+            'encryption' => ['nullable', 'string', Rule::in(['tls', 'ssl', ''])],
+            'from_address' => ['sometimes', 'email', 'max:255'],
+            'from_name' => ['sometimes', 'string', 'max:120'],
             'reason' => ['nullable', 'string', 'max:255'],
         ];
     }
