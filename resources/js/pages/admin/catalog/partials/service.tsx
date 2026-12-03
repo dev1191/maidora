@@ -32,6 +32,8 @@ export type ServiceItem = {
     name: string;
     slug: string;
     description: string | null;
+    included_items?: string[];
+    excluded_items?: string[];
     active: boolean;
     requires_skill: boolean;
     default_duration_minutes: number;
@@ -54,6 +56,8 @@ export function ServicePartial({
         category_id: defaultCategoryId,
         name: '',
         description: '',
+        included_items_text: '',
+        excluded_items_text: '',
         default_duration_minutes: '60',
         pricing_model: 'package',
         requires_skill: false,
@@ -76,6 +80,8 @@ export function ServicePartial({
             category_id: String(service.category_id),
             name: service.name,
             description: service.description ?? '',
+            included_items_text: (service.included_items ?? []).join('\n'),
+            excluded_items_text: (service.excluded_items ?? []).join('\n'),
             default_duration_minutes: String(service.default_duration_minutes),
             pricing_model: service.pricing_model,
             requires_skill: service.requires_skill,
@@ -90,6 +96,8 @@ export function ServicePartial({
             category_id: defaultCategoryId,
             name: '',
             description: '',
+            included_items_text: '',
+            excluded_items_text: '',
             default_duration_minutes: '60',
             pricing_model: 'package',
             requires_skill: false,
@@ -106,6 +114,14 @@ export function ServicePartial({
                 category_id: data.category_id,
                 name: data.name,
                 description: data.description,
+                included_items: data.included_items_text
+                    .split('\n')
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                excluded_items: data.excluded_items_text
+                    .split('\n')
+                    .map((s) => s.trim())
+                    .filter(Boolean),
                 default_duration_minutes: data.default_duration_minutes,
                 pricing_model: data.pricing_model,
                 requires_skill: data.requires_skill,
@@ -185,6 +201,42 @@ export function ServicePartial({
                             }
                             error={serviceForm.errors.description}
                         />
+                        <div className="grid gap-1.5">
+                            <Label htmlFor="service-included-items">
+                                What&apos;s Included (one per line)
+                            </Label>
+                            <textarea
+                                id="service-included-items"
+                                rows={3}
+                                value={serviceForm.data.included_items_text}
+                                onChange={(e) =>
+                                    serviceForm.setData(
+                                        'included_items_text',
+                                        e.target.value,
+                                    )
+                                }
+                                placeholder="Dusting & wiping&#10;Floor mopping"
+                                className="flex w-full rounded-[10px] border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            />
+                        </div>
+                        <div className="grid gap-1.5">
+                            <Label htmlFor="service-excluded-items">
+                                Not Included (one per line)
+                            </Label>
+                            <textarea
+                                id="service-excluded-items"
+                                rows={3}
+                                value={serviceForm.data.excluded_items_text}
+                                onChange={(e) =>
+                                    serviceForm.setData(
+                                        'excluded_items_text',
+                                        e.target.value,
+                                    )
+                                }
+                                placeholder="Deep carpet shampooing&#10;Exterior windows"
+                                className="flex w-full rounded-[10px] border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            />
+                        </div>
                         <AppInput
                             id="service-duration"
                             label="Default Duration (mins)"

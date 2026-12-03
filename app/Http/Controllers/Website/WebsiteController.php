@@ -35,6 +35,8 @@ class WebsiteController extends Controller
                 'name' => $service->name,
                 'slug' => $service->slug,
                 'description' => $service->description,
+                'included_items' => $service->included_items ?? [],
+                'excluded_items' => $service->excluded_items ?? [],
                 'default_duration_minutes' => $service->default_duration_minutes,
                 'image_url' => $service->getFirstMediaUrl('image', 'card') ?: ($service->getFirstMediaUrl('image') ?: null),
             ]);
@@ -67,6 +69,8 @@ class WebsiteController extends Controller
                 'name' => $service->name,
                 'slug' => $service->slug,
                 'description' => $service->description,
+                'included_items' => $service->included_items ?? [],
+                'excluded_items' => $service->excluded_items ?? [],
                 'category_name' => $service->category?->name,
                 'default_duration_minutes' => $service->default_duration_minutes,
                 'starting_price' => $service->packages->min('base_price'),
@@ -98,6 +102,8 @@ class WebsiteController extends Controller
                 'name' => $service->name,
                 'slug' => $service->slug,
                 'description' => $service->description,
+                'included_items' => $service->included_items ?? [],
+                'excluded_items' => $service->excluded_items ?? [],
                 'category_name' => $service->category?->name,
                 'default_duration_minutes' => $service->default_duration_minutes,
                 'packages' => $service->packages->map(fn (ServicePackage $pkg): array => [

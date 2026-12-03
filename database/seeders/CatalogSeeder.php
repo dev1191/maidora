@@ -77,6 +77,16 @@ class CatalogSeeder extends Seeder
                 'category_id' => $homeCategory->id,
                 'name' => 'Basic Home Cleaning',
                 'description' => 'Floor sweeping, mopping, dusting, surface wiping, and general tidy-up.',
+                'included_items' => [
+                    'Floor sweeping and wet mopping',
+                    'Furniture, shelf, and surface dusting',
+                    'Cobweb removal and general tidy-up',
+                ],
+                'excluded_items' => [
+                    'Deep carpet or sofa shampooing',
+                    'Exterior window cleaning at height',
+                    'Heavy post-renovation debris removal',
+                ],
                 'active' => true,
                 'requires_skill' => false,
                 'default_duration_minutes' => 60,
@@ -93,6 +103,15 @@ class CatalogSeeder extends Seeder
                 'category_id' => $kitchenBathCategory->id,
                 'name' => 'Kitchen Cleaning',
                 'description' => 'Countertops, sink sanitization, stovetop exterior, and floor degreasing.',
+                'included_items' => [
+                    'Countertop and backsplash degreasing',
+                    'Sink, tap, and drain sanitization',
+                    'Stovetop exterior and exhaust hood wipe-down',
+                ],
+                'excluded_items' => [
+                    'Chimney motor dismantling',
+                    'Inside-oven deep carbon scraping',
+                ],
                 'active' => true,
                 'requires_skill' => true,
                 'default_duration_minutes' => 60,
@@ -109,6 +128,15 @@ class CatalogSeeder extends Seeder
                 'category_id' => $kitchenBathCategory->id,
                 'name' => 'Bathroom Cleaning',
                 'description' => 'Tiles, sanitary fixtures, mirrors, and floor scrubbing.',
+                'included_items' => [
+                    'Wall tile and floor scrubbing',
+                    'Toilet, basin, and faucet descaling',
+                    'Mirror and glass partition wiping',
+                ],
+                'excluded_items' => [
+                    'Plumbing or grout repair',
+                    'Hard-water acid etching restoration',
+                ],
                 'active' => true,
                 'requires_skill' => false,
                 'default_duration_minutes' => 45,

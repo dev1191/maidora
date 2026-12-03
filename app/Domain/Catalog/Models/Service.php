@@ -39,6 +39,8 @@ class Service extends Model implements HasMedia
         'name',
         'slug',
         'description',
+        'included_items',
+        'excluded_items',
         'active',
         'requires_skill',
         'default_duration_minutes',
@@ -54,6 +56,8 @@ class Service extends Model implements HasMedia
     protected function casts(): array
     {
         return [
+            'included_items' => 'array',
+            'excluded_items' => 'array',
             'active' => 'boolean',
             'requires_skill' => 'boolean',
             'default_duration_minutes' => 'integer',

@@ -2,8 +2,8 @@ import { Form } from '@inertiajs/react';
 import { FileText, Save } from 'lucide-react';
 import { useState } from 'react';
 import { AppButton } from '@/components/app-button';
+import { AppEditor } from '@/components/app-editor';
 import { AppInput } from '@/components/app-input';
-import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -108,6 +108,7 @@ export function CmsPagesPartial({ pages }: CmsPagesPartialProps) {
 
 function CmsPageEditor({ page }: { page: CmsPageItem }) {
     const [published, setPublished] = useState(page.is_published);
+    const [content, setContent] = useState(page.content);
 
     return (
         <Card>
@@ -158,20 +159,17 @@ function CmsPageEditor({ page }: { page: CmsPageItem }) {
                                 />
                             </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor={`content-${page.id}`}>
-                                    Content
-                                </Label>
-                                <textarea
-                                    id={`content-${page.id}`}
-                                    name="content"
-                                    rows={10}
-                                    defaultValue={page.content}
-                                    required
-                                    className="flex w-full rounded-[10px] border border-input bg-transparent px-3 py-2 text-sm leading-relaxed shadow-xs transition-[color,border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20"
-                                />
-                                <InputError message={errors.content} />
-                            </div>
+                            <input
+                                type="hidden"
+                                name="content"
+                                value={content}
+                            />
+                            <AppEditor
+                                label="Content"
+                                value={content}
+                                onChange={setContent}
+                                error={errors.content}
+                            />
 
                             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
                                 <div className="flex items-center gap-2">
