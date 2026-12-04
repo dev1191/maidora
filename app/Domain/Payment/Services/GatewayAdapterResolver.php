@@ -3,17 +3,18 @@
 namespace App\Domain\Payment\Services;
 
 use App\Domain\Payment\Contracts\PaymentGatewayAdapter;
-use App\Domain\Payment\Drivers\CashGatewayAdapter;
-use App\Domain\Payment\Drivers\LocalGatewayAdapter;
+use App\Domain\Payment\Drivers\RazorpayGatewayAdapter;
+use App\Domain\Payment\Drivers\StripeGatewayAdapter;
+use InvalidArgumentException;
 
 class GatewayAdapterResolver
 {
     public function resolve(string $provider): PaymentGatewayAdapter
     {
         return match (strtolower(trim($provider))) {
-            'cash' => new CashGatewayAdapter,
-            'razorpay', 'stripe', 'wallet' => new LocalGatewayAdapter(strtolower(trim($provider))),
-            default => new LocalGatewayAdapter(strtolower(trim($provider))),
+            'stripe' => new StripeGatewayAdapter,
+            'razorpay' => new RazorpayGatewayAdapter,
+            default => throw new InvalidArgumentException("Unsupported payment gateway [{$provider}]."),
         };
     }
 }

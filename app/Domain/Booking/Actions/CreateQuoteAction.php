@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Settings\BookingSettings;
 use App\Settings\PricingSettings;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CreateQuoteAction
@@ -35,22 +36,7 @@ class CreateQuoteAction
         ?int $addressId = null,
         ?float $latitude = null,
         ?float $longitude = null,
-        ?string $idempotencyKey = null,
     ): BookingQuote {
-        if ($idempotencyKey !== null && $idempotencyKey !== '') {
-            /** @var BookingQuote|null $existing */
-            $existing = BookingQuote::query()
-                ->where('customer_id', $customer->id)
-                ->where('idempotency_key', $idempotencyKey)
-                ->where('status', BookingQuoteStatus::Valid)
-                ->where('expires_at', '>', now())
-                ->first();
-
-            if ($existing !== null) {
-                return $existing;
-            }
-        }
-
         /** @var ServicePackage|null $package */
         $package = ServicePackage::query()
             ->where('id', $packageId)
@@ -100,7 +86,8 @@ class CreateQuoteAction
 
         if (count($uniqueAddonIds) !== $selectedAddons->count()) {
             throw ValidationException::withMessages([
-                'addon_ids' => ['One or more selected add-ons are invalid or inactive for this package.'],
+                'addon_ids' => [$uniqueAddonIds, 'One or more selected add-ons are invalid or inactive for this package.'],
+
             ]);
         }
 
@@ -201,7 +188,7 @@ class CreateQuoteAction
             'total_amount' => $this->fromCents($totalCents),
             'status' => BookingQuoteStatus::Valid,
             'expires_at' => now()->addMinutes($bookingSettings->quote_expiry_minutes),
-            'idempotency_key' => $idempotencyKey ?: null,
+            'idempotency_key' => Str::uuid()->toString(),
         ]));
     }
 

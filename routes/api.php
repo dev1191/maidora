@@ -96,6 +96,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('support/tickets/{ticket}', [SupportTicketController::class, 'show'])->name('support.tickets.show');
         Route::post('support/tickets/{ticket}/messages', [SupportTicketController::class, 'storeMessage'])->name('support.tickets.messages.store');
 
+        Route::get('payment-gateways', [PaymentController::class, 'gateways'])->name('payment-gateways.index');
         Route::post('payments/checkout', [PaymentController::class, 'checkout'])->name('payments.checkout');
         Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
         Route::post('payments/{payment}/retry', [PaymentController::class, 'retry'])->name('payments.retry');

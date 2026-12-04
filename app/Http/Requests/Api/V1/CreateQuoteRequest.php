@@ -26,7 +26,6 @@ class CreateQuoteRequest extends FormRequest
             'service_package_id' => ['required', 'integer', 'exists:service_packages,id'],
             'addon_ids' => ['sometimes', 'array'],
             'addon_ids.*' => ['integer', 'distinct'],
-            'idempotency_key' => ['nullable', 'string', 'max:128'],
         ];
     }
 }

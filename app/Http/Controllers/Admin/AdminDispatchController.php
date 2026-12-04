@@ -71,7 +71,7 @@ class AdminDispatchController extends Controller
                     'zone_name' => $booking->zone?->name,
                     'customer_name' => $booking->customer->name ?? $booking->customer->phone ?? 'Customer',
                     'customer_phone' => $booking->customer?->phone,
-                    'scheduled_start_at' => $booking->scheduled_start_at->toIso8601String(),
+                    'scheduled_start_at' => $booking->scheduled_start_at?->toIso8601String(),
                     'duration_minutes' => $booking->duration_minutes,
                     'total_amount' => (float) $booking->total_amount,
                     'currency' => $booking->currency,

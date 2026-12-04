@@ -1,14 +1,19 @@
-import { useForm } from '@inertiajs/react';
-import { CheckCircle2, CreditCard, KeyRound, Save } from 'lucide-react';
-import { AppButton } from '@/components/app-button';
-import { AppInput } from '@/components/app-input';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { update as updatePaymentGateway } from '@/routes/admin/settings/payment-gateways';
+import { useForm } from "@inertiajs/react";
+import { CheckCircle2, CreditCard, KeyRound, Save } from "lucide-react";
+import { AppButton } from "@/components/app-button";
+import { AppInput } from "@/components/app-input";
+import InputError from "@/components/input-error";
+import PasswordInput from "@/components/password-input";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { update as updatePaymentGateway } from "@/routes/admin/settings/payment-gateways";
+
+const GATEWAY_LOGOS: Record<string, string> = {
+    stripe: "/storage/gateways/stripe.png",
+    razorpay: "/storage/gateways/razorpay.svg",
+};
 
 export type PaymentGatewayCredentialField = {
     key: string;
@@ -40,7 +45,7 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
     const initialCredentials = Object.fromEntries(
         gateway.credential_fields.map((field) => [
             field.key,
-            gateway.credentials[field.key]?.value ?? '',
+            gateway.credentials[field.key]?.value ?? "",
         ]),
     );
 
@@ -74,16 +79,21 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
             <div className="flex flex-wrap items-start justify-between gap-4 p-5">
                 <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2.5">
-                        <h2 className="text-lg font-semibold tracking-tight">
-                            {gateway.name}
-                        </h2>
+                        {GATEWAY_LOGOS[gateway.code] && (
+                            <img
+                                src={GATEWAY_LOGOS[gateway.code]}
+                                alt={gateway.name}
+                                className="h-6 w-auto rounded object-contain"
+                            />
+                        )}
+
                         <Badge
-                            variant={data.is_active ? 'default' : 'secondary'}
+                            variant={data.is_active ? "default" : "secondary"}
                         >
-                            {data.is_active ? 'Active' : 'Inactive'}
+                            {data.is_active ? "Active" : "Inactive"}
                         </Badge>
                         <Badge variant="outline">
-                            {data.is_test_mode ? 'Test Mode' : 'Live Mode'}
+                            {data.is_test_mode ? "Test Mode" : "Live Mode"}
                         </Badge>
                     </div>
                     {gateway.description && (
@@ -97,7 +107,7 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
                         <KeyRound className="size-3.5" />
                         <span>
-                            {configuredSecretsCount}/{secretFields.length}{' '}
+                            {configuredSecretsCount}/{secretFields.length}{" "}
                             secrets saved
                         </span>
                     </div>
@@ -113,7 +123,7 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
                         id={`${gateway.code}_is_active`}
                         checked={data.is_active}
                         onCheckedChange={(checked) =>
-                            setData('is_active', checked === true)
+                            setData("is_active", checked === true)
                         }
                     />
                     <span className="text-sm font-medium">
@@ -129,7 +139,7 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
                         id={`${gateway.code}_is_test_mode`}
                         checked={data.is_test_mode}
                         onCheckedChange={(checked) =>
-                            setData('is_test_mode', checked === true)
+                            setData("is_test_mode", checked === true)
                         }
                     />
                     <span className="text-sm font-medium">
@@ -145,7 +155,7 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
                     max={100}
                     value={data.sort_order}
                     onChange={(e) =>
-                        setData('sort_order', Number(e.target.value))
+                        setData("sort_order", Number(e.target.value))
                     }
                     error={errors.sort_order}
                 />
@@ -175,12 +185,12 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
                                     key={field.key}
                                     id={fieldId}
                                     label={field.label}
-                                    value={data.credentials[field.key] ?? ''}
+                                    value={data.credentials[field.key] ?? ""}
                                     placeholder={
                                         stored?.masked ?? field.placeholder
                                     }
                                     onChange={(e) =>
-                                        setData('credentials', {
+                                        setData("credentials", {
                                             ...data.credentials,
                                             [field.key]: e.target.value,
                                         })
@@ -211,14 +221,14 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
                                 <PasswordInput
                                     id={fieldId}
                                     className="h-11 rounded-[10px]"
-                                    value={data.credentials[field.key] ?? ''}
+                                    value={data.credentials[field.key] ?? ""}
                                     placeholder={
                                         stored?.has_value
-                                            ? 'Leave blank to keep existing secret'
+                                            ? "Leave blank to keep existing secret"
                                             : field.placeholder
                                     }
                                     onChange={(e) =>
-                                        setData('credentials', {
+                                        setData("credentials", {
                                             ...data.credentials,
                                             [field.key]: e.target.value,
                                         })
@@ -277,18 +287,18 @@ export function PaymentGatewaysTab({
                                 </span>
                                 <span className="block text-xs font-normal text-muted-foreground">
                                     {gateway.is_test_mode
-                                        ? 'Test mode'
-                                        : 'Live mode'}
+                                        ? "Test mode"
+                                        : "Live mode"}
                                 </span>
                             </span>
                         </span>
 
                         <Badge
                             variant={
-                                gateway.is_active ? 'default' : 'secondary'
+                                gateway.is_active ? "default" : "secondary"
                             }
                         >
-                            {gateway.is_active ? 'Active' : 'Inactive'}
+                            {gateway.is_active ? "Active" : "Inactive"}
                         </Badge>
                     </TabsTrigger>
                 ))}

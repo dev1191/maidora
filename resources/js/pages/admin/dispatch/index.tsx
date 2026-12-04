@@ -1,6 +1,9 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { AppButton } from '@/components/app-button';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,53 +13,13 @@ import { Label } from '@/components/ui/label';
 import { dashboard } from '@/routes/admin';
 import { show as bookingShow } from '@/routes/admin/bookings';
 import { assign, candidates, index, start } from '@/routes/admin/dispatch';
-
-type DispatchBooking = {
-    id: number;
-    booking_number: string;
-    booking_type: string;
-    status: string;
-    zone_id: number;
-    zone_name: string | null;
-    customer_name: string;
-    customer_phone: string | null;
-    scheduled_start_at: string;
-    duration_minutes: number;
-    total_amount: number;
-    currency: string;
-    items_summary: string;
-    assigned_worker: {
-        id: number;
-        worker_code: string;
-        display_name: string;
-        rating_average: number;
-    } | null;
-    assignment_status: string | null;
-    offer_round: number | null;
-    offer_expires_at: string | null;
-};
-
-type OnlineWorker = {
-    id: number;
-    worker_code: string;
-    display_name: string;
-    availability_status: string;
-    rating_average: number;
-    home_zone_name: string | null;
-    current_latitude: number | null;
-    current_longitude: number | null;
-    location_updated_at: string | null;
-};
-
-type RankedCandidate = {
-    id: number;
-    worker_code: string;
-    display_name: string;
-    availability_status: string;
-    rating_average: number;
-    distance_meters: number;
-    score: number;
-};
+import { DispatchStats } from './partials/dispatch-stats';
+import { ManualAssignCard } from './partials/manual-assign-card';
+import type {
+    DispatchBooking,
+    OnlineWorker,
+    RankedCandidate,
+} from './partials/types';
 
 type Props = {
     activeBookings: DispatchBooking[];
@@ -167,91 +130,48 @@ export default function AdminDispatchIndex({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        <select
-                            className="h-9 rounded-md border bg-background px-3 text-sm"
-                            value={filters.zone_id}
-                            onChange={(e) =>
-                                applyFilter({ zone_id: e.target.value })
-                            }
-                        >
-                            <option value="">All Zones</option>
-                            {zones.map((zone) => (
-                                <option key={zone.id} value={zone.id}>
-                                    {zone.name}
-                                </option>
-                            ))}
-                        </select>
+                        <div className="w-44">
+                            <AppSelect
+                                value={filters.zone_id}
+                                onValueChange={(value) =>
+                                    applyFilter({ zone_id: value })
+                                }
+                                options={[
+                                    { value: '', label: 'All Zones' },
+                                    ...zones.map((zone) => ({
+                                        value: String(zone.id),
+                                        label: zone.name,
+                                    })),
+                                ]}
+                            />
+                        </div>
 
-                        <select
-                            className="h-9 rounded-md border bg-background px-3 text-sm"
-                            value={filters.status}
-                            onChange={(e) =>
-                                applyFilter({ status: e.target.value })
-                            }
-                        >
-                            <option value="">All Active Statuses</option>
-                            <option value="pending">Pending</option>
-                            <option value="searching">Searching</option>
-                            <option value="assigned">Assigned</option>
-                            <option value="accepted">Accepted</option>
-                            <option value="arriving">Arriving</option>
-                            <option value="arrived">Arrived</option>
-                            <option value="in_progress">In Progress</option>
-                            <option value="failed">Failed</option>
-                        </select>
+                        <div className="w-48">
+                            <AppSelect
+                                value={filters.status}
+                                onValueChange={(value) =>
+                                    applyFilter({ status: value })
+                                }
+                                options={[
+                                    { value: '', label: 'All Active Statuses' },
+                                    { value: 'pending', label: 'Pending' },
+                                    { value: 'searching', label: 'Searching' },
+                                    { value: 'assigned', label: 'Assigned' },
+                                    { value: 'accepted', label: 'Accepted' },
+                                    { value: 'arriving', label: 'Arriving' },
+                                    { value: 'arrived', label: 'Arrived' },
+                                    {
+                                        value: 'in_progress',
+                                        label: 'In Progress',
+                                    },
+                                    { value: 'failed', label: 'Failed' },
+                                ]}
+                            />
+                        </div>
                     </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Searching
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">
-                                {stats.searching}
-                            </div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Failed / Needs Override
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-destructive">
-                                {stats.failed}
-                            </div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                In-Flight Jobs
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">
-                                {stats.in_flight}
-                            </div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Online Workers
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">
-                                {stats.online_workers}
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
+                <DispatchStats stats={stats} />
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     <Card className="lg:col-span-2">
@@ -322,7 +242,7 @@ export default function AdminDispatchIndex({
                                             {['pending', 'searching'].includes(
                                                 booking.status,
                                             ) && (
-                                                <Button
+                                                <AppButton
                                                     type="button"
                                                     size="sm"
                                                     variant="outline"
@@ -333,14 +253,14 @@ export default function AdminDispatchIndex({
                                                     }
                                                 >
                                                     Run Auto-Dispatch
-                                                </Button>
+                                                </AppButton>
                                             )}
                                             {[
                                                 'pending',
                                                 'searching',
                                                 'assigned',
                                             ].includes(booking.status) && (
-                                                <Button
+                                                <AppButton
                                                     type="button"
                                                     size="sm"
                                                     onClick={() =>
@@ -348,7 +268,7 @@ export default function AdminDispatchIndex({
                                                     }
                                                 >
                                                     Assign Worker
-                                                </Button>
+                                                </AppButton>
                                             )}
                                         </div>
                                     </div>
@@ -419,84 +339,13 @@ export default function AdminDispatchIndex({
                                             )}
                                         </div>
 
-                                        <div className="space-y-1.5">
-                                            <Label htmlFor="worker_id">
-                                                Worker
-                                            </Label>
-                                            <select
-                                                id="worker_id"
-                                                className="h-9 w-full rounded-md border bg-background px-3 text-sm"
-                                                value={
-                                                    assignForm.data.worker_id
-                                                }
-                                                onChange={(e) =>
-                                                    assignForm.setData(
-                                                        'worker_id',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                required
-                                            >
-                                                <option value="">
-                                                    Select worker...
-                                                </option>
-                                                {onlineWorkers.map((w) => (
-                                                    <option
-                                                        key={w.id}
-                                                        value={w.id}
-                                                    >
-                                                        {w.display_name} (
-                                                        {w.worker_code}) —{' '}
-                                                        {w.availability_status}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <InputError
-                                                message={
-                                                    assignForm.errors.worker_id
-                                                }
-                                            />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                            <Label htmlFor="override_reason">
-                                                Override Reason (optional)
-                                            </Label>
-                                            <Input
-                                                id="override_reason"
-                                                value={
-                                                    assignForm.data
-                                                        .override_reason
-                                                }
-                                                onChange={(e) =>
-                                                    assignForm.setData(
-                                                        'override_reason',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="Manual ops override"
-                                            />
-                                        </div>
-
-                                        <div className="flex items-center gap-2">
-                                            <Button
-                                                type="submit"
-                                                size="sm"
-                                                disabled={assignForm.processing}
-                                            >
-                                                Confirm Assignment
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                variant="ghost"
-                                                onClick={() =>
-                                                    setSelectedBooking(null)
-                                                }
-                                            >
-                                                Cancel
-                                            </Button>
-                                        </div>
+                                        <ManualAssignCard
+                                            booking={selectedBooking}
+                                            onlineWorkers={onlineWorkers}
+                                            onClose={() =>
+                                                setSelectedBooking(null)
+                                            }
+                                        />
                                     </form>
                                 </CardContent>
                             </Card>

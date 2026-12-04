@@ -5,21 +5,48 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Payment\Actions\CreateCheckoutAction;
 use App\Domain\Payment\Models\Payment;
+use App\Domain\Payment\Models\PaymentGateway;
 use App\Enums\PaymentMethod;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class PaymentController extends ApiController
 {
+    /**
+     * List active payment gateways available for checkout.
+     */
+    public function gateways(): JsonResponse
+    {
+        $gateways = PaymentGateway::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (PaymentGateway $gateway): array => [
+                'code' => $gateway->code,
+                'name' => $gateway->name,
+                'driver' => $gateway->driver,
+                'description' => $gateway->description,
+                'is_test_mode' => (bool) $gateway->is_test_mode,
+            ])
+            ->values();
+
+        return $this->success($gateways);
+    }
+
+    /**
+     * Initiate a payment checkout session for a booking.
+     *
+     * Returns `checkout_payload.checkout_url` for hosted WebView checkout (Stripe / Razorpay).
+     */
     public function checkout(Request $request, CreateCheckoutAction $action): JsonResponse
     {
         $validated = $request->validate([
             'booking_id' => ['required', 'integer', 'exists:bookings,id'],
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
-            'amount' => ['nullable', 'numeric', 'min:0.01'],
-            'idempotency_key' => ['nullable', 'string', 'max:120'],
         ]);
 
         /** @var User $customer */
@@ -31,8 +58,8 @@ class PaymentController extends ApiController
             booking: $booking,
             customer: $customer,
             method: PaymentMethod::from((string) $validated['payment_method']),
-            amount: isset($validated['amount']) ? (float) $validated['amount'] : null,
-            idempotencyKey: $validated['idempotency_key'] ?? null,
+            amount: null,
+            idempotencyKey: Str::uuid()->toString(),
         );
 
         return $this->success([

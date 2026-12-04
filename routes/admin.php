@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminDispatchController;
 use App\Http\Controllers\Admin\AdminEarningController;
 use App\Http\Controllers\Admin\AdminIssueController;
+use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminNotificationTemplateController;
 use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminPaymentGatewayController;
@@ -172,6 +173,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
         ->name('settings.api-credentials.upsert');
     Route::delete('/settings/api-credentials/{provider}', [AdminApiCredentialController::class, 'destroy'])
         ->name('settings.api-credentials.destroy');
+
+    Route::patch('/notifications/{id}/read', [AdminNotificationController::class, 'markRead'])
+        ->name('notifications.read');
+    Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])
+        ->name('notifications.read-all');
 
     Route::get('/notification-templates', [AdminNotificationTemplateController::class, 'index'])
         ->name('notification-templates.index');
