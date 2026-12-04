@@ -16,8 +16,6 @@ use App\Enums\BookingType;
 use App\Enums\PaymentStatus;
 use App\Models\User;
 use App\Notifications\NewBookingAdminNotification;
-use App\Notifications\NewBookingAdminNotification;
-use Illuminate\Support\Facades\Notification;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
