@@ -9,9 +9,13 @@ use App\Http\Requests\Api\V1\CancelBookingRequest;
 use App\Http\Requests\Api\V1\CreateBookingRequest;
 use App\Http\Resources\Api\V1\BookingResource;
 use App\Models\User;
+use App\Settings\GeneralSettings;
+use App\Settings\PricingSettings;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class BookingController extends ApiController
@@ -88,5 +92,34 @@ class BookingController extends ApiController
         $cancelled->load(['items', 'statusHistory']);
 
         return $this->success(BookingResource::make($cancelled));
+    }
+
+    /**
+     * Download the PDF invoice for a customer's booking.
+     */
+    public function invoice(Request $request, Booking $booking): Response
+    {
+        Gate::authorize('view', $booking);
+
+        $booking->load(['customer', 'items']);
+        $general = app(GeneralSettings::class);
+        $pricing = app(PricingSettings::class);
+        $appearance = app(AppearanceSettings::class);
+
+        $logoDataUri = null;
+        if (filled($general->light_logo) && Storage::disk('public')->exists($general->light_logo)) {
+            $mime = Storage::disk('public')->mimeType($general->light_logo) ?: 'image/png';
+            $logoDataUri = 'data:'.$mime.';base64,'.base64_encode(Storage::disk('public')->get($general->light_logo));
+        }
+
+        return Pdf::loadView('invoices.booking', [
+            'booking' => $booking,
+            'platformName' => $general->platform_name,
+            'supportEmail' => $general->support_email,
+            'supportPhone' => $general->support_phone,
+            'taxLabel' => $pricing->tax_label,
+            'primaryColor' => $appearance->primary_color ?: '#14532d',
+            'logoDataUri' => $logoDataUri,
+        ])->download("invoice-{$booking->booking_number}.pdf");
     }
 }

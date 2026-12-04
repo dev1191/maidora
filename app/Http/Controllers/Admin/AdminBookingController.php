@@ -9,9 +9,14 @@ use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Settings\AppearanceSettings;
+use App\Settings\GeneralSettings;
+use App\Settings\PricingSettings;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -176,5 +181,31 @@ class AdminBookingController extends Controller
         );
 
         return back()->with('success', 'Booking cancelled.');
+    }
+
+    public function invoice(Request $request, Booking $booking): \Illuminate\Http\Response
+    {
+        abort_unless($request->user()?->can('bookings.view'), 403);
+
+        $booking->load(['customer', 'items']);
+        $general = app(GeneralSettings::class);
+        $pricing = app(PricingSettings::class);
+        $appearance = app(AppearanceSettings::class);
+
+        $logoDataUri = null;
+        if (filled($general->light_logo) && Storage::disk('public')->exists($general->light_logo)) {
+            $mime = Storage::disk('public')->mimeType($general->light_logo) ?: 'image/png';
+            $logoDataUri = 'data:'.$mime.';base64,'.base64_encode(Storage::disk('public')->get($general->light_logo));
+        }
+
+        return Pdf::loadView('invoices.booking', [
+            'booking' => $booking,
+            'platformName' => $general->platform_name,
+            'supportEmail' => $general->support_email,
+            'supportPhone' => $general->support_phone,
+            'taxLabel' => $pricing->tax_label,
+            'primaryColor' => $appearance->primary_color ?: '#14532d',
+            'logoDataUri' => $logoDataUri,
+        ])->download("invoice-{$booking->booking_number}.pdf");
     }
 }

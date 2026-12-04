@@ -1,15 +1,17 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { type ColumnDef } from '@tanstack/react-table';
+import { useMemo, useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { AppButton } from '@/components/app-button';
 import {
-    DataTablePagination,
-    type PaginatedResponse,
-} from '@/components/tables/data-table-pagination';
+    AppDataTable,
+    AppDataTableFeatures,
+} from '@/components/app-datatable';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import { type PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { dashboard } from '@/routes/admin';
 import { index, show } from '@/routes/admin/bookings';
 
 type BookingRow = {
@@ -53,6 +55,89 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
         );
     }
 
+    const columns = useMemo<ColumnDef<AppDataTableFeatures, BookingRow>[]>(
+        () => [
+            {
+                accessorKey: 'booking_number',
+                header: 'Booking #',
+                cell: ({ row }) => (
+                    <Link
+                        href={show(row.original.id)}
+                        className="font-medium text-primary hover:underline"
+                    >
+                        {row.original.booking_number}
+                    </Link>
+                ),
+            },
+            {
+                accessorKey: 'customer_name',
+                header: 'Customer',
+                cell: ({ row }) => (
+                    <div>
+                        <div className="font-medium">
+                            {row.original.customer_name}
+                        </div>
+                        {row.original.customer_phone && (
+                            <div className="text-xs text-muted-foreground">
+                                {row.original.customer_phone}
+                            </div>
+                        )}
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'zone_name',
+                header: 'Zone',
+                cell: ({ row }) => row.original.zone_name ?? '—',
+            },
+            {
+                accessorKey: 'booking_type',
+                header: 'Type',
+                cell: ({ row }) => (
+                    <Badge variant="outline" className="capitalize">
+                        {row.original.booking_type.replace('_', ' ')}
+                    </Badge>
+                ),
+            },
+            {
+                accessorKey: 'status',
+                header: 'Status',
+                cell: ({ row }) => (
+                    <StatusBadge status={row.original.status} />
+                ),
+            },
+            {
+                accessorKey: 'payment_status',
+                header: 'Payment',
+                cell: ({ row }) => (
+                    <StatusBadge status={row.original.payment_status} />
+                ),
+            },
+            {
+                accessorKey: 'total_amount',
+                header: 'Total',
+                cell: ({ row }) => (
+                    <span className="font-medium tabular-nums">
+                        {row.original.currency}{' '}
+                        {row.original.total_amount.toFixed(2)}
+                    </span>
+                ),
+            },
+            {
+                id: 'actions',
+                header: '',
+                cell: ({ row }) => (
+                    <div className="text-right">
+                        <AppButton asChild size="sm" variant="outline">
+                            <Link href={show(row.original.id)}>View</Link>
+                        </AppButton>
+                    </div>
+                ),
+            },
+        ],
+        [],
+    );
+
     return (
         <>
             <Head title="Bookings" />
@@ -73,119 +158,93 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                         <CardTitle>Booking Queue</CardTitle>
                         <form
                             onSubmit={applyFilters}
-                            className="mt-2 flex flex-wrap gap-2"
+                            className="mt-2 flex flex-wrap items-end gap-2"
                         >
-                            <Input
-                                placeholder="Booking # or customer..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                className="max-w-xs"
-                            />
-                            <select
-                                value={status}
-                                onChange={(e) => setStatus(e.target.value)}
-                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                            >
-                                <option value="">All statuses</option>
-                                {[
-                                    'pending',
-                                    'searching',
-                                    'assigned',
-                                    'accepted',
-                                    'arriving',
-                                    'arrived',
-                                    'in_progress',
-                                    'completed',
-                                    'cancelled',
-                                    'failed',
-                                ].map((st) => (
-                                    <option key={st} value={st}>
-                                        {st}
-                                    </option>
-                                ))}
-                            </select>
-                            <select
-                                value={bookingType}
-                                onChange={(e) => setBookingType(e.target.value)}
-                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                            >
-                                <option value="">All types</option>
-                                <option value="instant">instant</option>
-                                <option value="scheduled">scheduled</option>
-                            </select>
-                            <select
-                                value={zoneId}
-                                onChange={(e) => setZoneId(e.target.value)}
-                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                            >
-                                <option value="">All zones</option>
-                                {zones.map((z) => (
-                                    <option key={z.id} value={String(z.id)}>
-                                        {z.name}
-                                    </option>
-                                ))}
-                            </select>
-                            <Button type="submit" size="sm" variant="secondary">
+                            <div className="w-60">
+                                <AppInput
+                                    placeholder="Booking # or customer..."
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                />
+                            </div>
+                            <div className="w-44">
+                                <AppSelect
+                                    value={status}
+                                    onValueChange={setStatus}
+                                    options={[
+                                        { value: '', label: 'All statuses' },
+                                        { value: 'pending', label: 'Pending' },
+                                        {
+                                            value: 'searching',
+                                            label: 'Searching',
+                                        },
+                                        {
+                                            value: 'assigned',
+                                            label: 'Assigned',
+                                        },
+                                        {
+                                            value: 'accepted',
+                                            label: 'Accepted',
+                                        },
+                                        {
+                                            value: 'in_progress',
+                                            label: 'In Progress',
+                                        },
+                                        {
+                                            value: 'completed',
+                                            label: 'Completed',
+                                        },
+                                        {
+                                            value: 'cancelled',
+                                            label: 'Cancelled',
+                                        },
+                                    ]}
+                                />
+                            </div>
+                            <div className="w-40">
+                                <AppSelect
+                                    value={bookingType}
+                                    onValueChange={setBookingType}
+                                    options={[
+                                        { value: '', label: 'All types' },
+                                        {
+                                            value: 'instant',
+                                            label: 'Instant',
+                                        },
+                                        {
+                                            value: 'scheduled',
+                                            label: 'Scheduled',
+                                        },
+                                    ]}
+                                />
+                            </div>
+                            <div className="w-44">
+                                <AppSelect
+                                    value={zoneId}
+                                    onValueChange={setZoneId}
+                                    options={[
+                                        { value: '', label: 'All zones' },
+                                        ...zones.map((z) => ({
+                                            value: String(z.id),
+                                            label: z.name,
+                                        })),
+                                    ]}
+                                />
+                            </div>
+                            <AppButton type="submit" size="sm">
                                 Filter
-                            </Button>
+                            </AppButton>
                         </form>
                     </CardHeader>
-                    <CardContent className="divide-y">
-                        {bookings.data.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                No bookings found.
-                            </p>
-                        ) : (
-                            bookings.data.map((booking) => (
-                                <div
-                                    key={booking.id}
-                                    className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
-                                >
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-semibold">
-                                                {booking.booking_number}
-                                            </span>
-                                            <Badge variant="outline">
-                                                {booking.booking_type}
-                                            </Badge>
-                                        </div>
-                                        <p className="text-xs text-muted-foreground">
-                                            {booking.customer_name} ·{' '}
-                                            {booking.zone_name} ·{' '}
-                                            {booking.currency}{' '}
-                                            {booking.total_amount}
-                                        </p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <StatusBadge status={booking.status} />
-                                        <StatusBadge
-                                            status={booking.payment_status}
-                                        />
-                                        <Button
-                                            asChild
-                                            size="sm"
-                                            variant="outline"
-                                        >
-                                            <Link href={show(booking.id)}>
-                                                View
-                                            </Link>
-                                        </Button>
-                                    </div>
-                                </div>
-                            ))
-                        )}
-                        <DataTablePagination paginated={bookings} />
+                    <CardContent>
+                        <AppDataTable
+                            columns={columns}
+                            data={bookings.data}
+                            paginated={bookings}
+                        />
                     </CardContent>
                 </Card>
             </div>
         </>
     );
 }
-
-BookingsIndex.layout = {
-    breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Bookings', href: index() },
-    ],
-};

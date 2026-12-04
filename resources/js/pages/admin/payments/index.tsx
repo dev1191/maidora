@@ -1,10 +1,13 @@
 import { Head, router } from '@inertiajs/react';
+import { type ColumnDef } from '@tanstack/react-table';
+import { useMemo } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
 import {
-    DataTablePagination,
-    type PaginatedResponse,
-} from '@/components/tables/data-table-pagination';
+    AppDataTable,
+    type AppDataTableFeatures,
+} from '@/components/app-datatable';
+import { type PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -13,7 +16,6 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { dashboard } from '@/routes/admin';
 import { capture, index } from '@/routes/admin/payments';
 
 type PaymentRow = {
@@ -46,6 +48,85 @@ export default function AdminPaymentsIndex({
         refunded_count: number;
     };
 }) {
+    const columns = useMemo<ColumnDef<AppDataTableFeatures, PaymentRow>[]>(
+        () => [
+            {
+                accessorKey: 'payment_reference',
+                header: 'Reference',
+                cell: ({ row }) => (
+                    <span className="font-mono text-xs font-medium">
+                        {row.original.payment_reference}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'booking_number',
+                header: 'Booking',
+                cell: ({ row }) => row.original.booking_number ?? '—',
+            },
+            {
+                accessorKey: 'customer_name',
+                header: 'Customer',
+            },
+            {
+                accessorKey: 'provider',
+                header: 'Gateway',
+                cell: ({ row }) => (
+                    <Badge variant="outline" className="capitalize">
+                        {row.original.provider}
+                    </Badge>
+                ),
+            },
+            {
+                accessorKey: 'amount',
+                header: 'Amount',
+                cell: ({ row }) => (
+                    <span className="font-medium tabular-nums">
+                        {row.original.currency} {row.original.amount.toFixed(2)}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'status',
+                header: 'Status',
+                cell: ({ row }) => <StatusBadge status={row.original.status} />,
+            },
+            {
+                accessorKey: 'created_at',
+                header: 'Created',
+                cell: ({ row }) => (
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                        {row.original.created_at ?? '—'}
+                    </span>
+                ),
+            },
+            {
+                id: 'actions',
+                header: '',
+                cell: ({ row }) =>
+                    row.original.status === 'pending' ? (
+                        <div className="text-right">
+                            <AppButton
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() =>
+                                    router.post(
+                                        capture.url(row.original.id),
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                Capture
+                            </AppButton>
+                        </div>
+                    ) : null,
+            },
+        ],
+        [],
+    );
+
     return (
         <>
             <Head title="Payments" />
@@ -90,106 +171,41 @@ export default function AdminPaymentsIndex({
                             type="button"
                             size="sm"
                             variant={
-                                filters.status === st ? 'default' : 'outline'
+                                (filters.status || 'all') === st
+                                    ? 'default'
+                                    : 'outline'
                             }
                             onClick={() =>
                                 router.get(
                                     index().url,
-                                    { status: st },
-                                    { preserveState: true },
+                                    st === 'all' ? {} : { status: st },
+                                    { preserveState: true, replace: true },
                                 )
                             }
-                            className="h-8 capitalize"
+                            className="capitalize"
                         >
-                            {st.replace(/_/g, ' ')}
+                            {st.replace('_', ' ')}
                         </AppButton>
                     ))}
                 </div>
 
                 <Card>
-                    <CardHeader className="border-b border-border pb-4">
-                        <CardTitle>Payment Transactions</CardTitle>
+                    <CardHeader>
+                        <CardTitle>Payment Records</CardTitle>
                         <CardDescription>
-                            All checkout, wallet, and cash payment tenders.
+                            All payment attempts and settlements across
+                            gateways.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="divide-y divide-border">
-                        {payments.data.length === 0 ? (
-                            <div className="py-10 text-center text-sm text-muted-foreground">
-                                No payments found for this filter.
-                            </div>
-                        ) : (
-                            payments.data.map((payment) => (
-                                <div
-                                    key={payment.id}
-                                    className="flex flex-wrap items-center justify-between gap-4 py-3.5 text-sm"
-                                >
-                                    <div className="min-w-0 space-y-1">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="font-mono font-medium">
-                                                {payment.payment_reference}
-                                            </span>
-                                            <StatusBadge
-                                                status={payment.status}
-                                            />
-                                            <Badge variant="outline">
-                                                {payment.payment_method}
-                                            </Badge>
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground tabular-nums">
-                                            <span>{payment.customer_name}</span>
-                                            {payment.booking_number && (
-                                                <span>
-                                                    Booking{' '}
-                                                    {payment.booking_number}
-                                                </span>
-                                            )}
-                                            <span>
-                                                {payment.currency}{' '}
-                                                {payment.amount.toFixed(2)}
-                                            </span>
-                                            {payment.refunded_amount > 0 && (
-                                                <span>
-                                                    Refunded {payment.currency}{' '}
-                                                    {payment.refunded_amount.toFixed(
-                                                        2,
-                                                    )}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {payment.status === 'pending' && (
-                                        <AppButton
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() =>
-                                                router.post(
-                                                    capture.url(payment.id),
-                                                    {},
-                                                    { preserveScroll: true },
-                                                )
-                                            }
-                                            className="h-8"
-                                        >
-                                            Mark Captured
-                                        </AppButton>
-                                    )}
-                                </div>
-                            ))
-                        )}
-                        <DataTablePagination paginated={payments} />
+                    <CardContent>
+                        <AppDataTable
+                            columns={columns}
+                            data={payments.data}
+                            paginated={payments}
+                        />
                     </CardContent>
                 </Card>
             </div>
         </>
     );
 }
-
-AdminPaymentsIndex.layout = {
-    breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Payments', href: index() },
-    ],
-};

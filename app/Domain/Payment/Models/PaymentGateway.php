@@ -35,6 +35,11 @@ use Illuminate\Support\Carbon;
 #[Hidden(['credentials'])]
 class PaymentGateway extends Model
 {
+    public function credential(string $key, mixed $default = null): mixed
+    {
+        return $this->credentials[$key] ?? $default;
+    }
+
     /**
      * @return array<string, string>
      */

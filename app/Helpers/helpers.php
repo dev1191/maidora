@@ -83,6 +83,25 @@ if (! function_exists('demo_mask_secret')) {
     }
 }
 
+if (! function_exists('format_duration')) {
+    function format_duration(int $minutes): string
+    {
+        if ($minutes < 60) {
+            return $minutes.' '.($minutes === 1 ? 'min' : 'mins');
+        }
+
+        $hours = intdiv($minutes, 60);
+        $remaining = $minutes % 60;
+        $hourLabel = $hours.' '.($hours === 1 ? 'hour' : 'hours');
+
+        if ($remaining === 0) {
+            return $hourLabel;
+        }
+
+        return $hourLabel.' '.$remaining.' '.($remaining === 1 ? 'min' : 'mins');
+    }
+}
+
 if (! function_exists('default_currency')) {
     /**
      * Resolve the platform default ISO 4217 currency code from GeneralSettings.

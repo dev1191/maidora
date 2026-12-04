@@ -1,13 +1,11 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { ArrowLeft, Calendar, Download, MapPin, User } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/status-badge';
-import InputError from '@/components/input-error';
+import { AppButton } from '@/components/app-button';
+import { AppInput } from '@/components/app-input';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { dashboard } from '@/routes/admin';
-import { cancel, index, show } from '@/routes/admin/bookings';
+import { cancel, index, invoice } from '@/routes/admin/bookings';
 
 type BookingDetail = {
     id: number;
@@ -88,138 +86,286 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
         'disputed',
     ].includes(booking.status);
 
-    function submitCancel(e: React.FormEvent<HTMLFormElement>) {
+    function handleCancel(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        cancelForm.post(cancel.url(booking.id), { preserveScroll: true });
+        cancelForm.post(cancel.url(booking.id), {
+            preserveScroll: true,
+        });
     }
 
     return (
         <>
-            <Head title={`Booking ${booking.booking_number}`} />
+            <Head title={`Booking #${booking.booking_number}`} />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">
-                            {booking.booking_number}
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            {booking.customer.name} ({booking.customer.phone}) ·{' '}
-                            {booking.zone.name} ({booking.booking_type})
+            <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-1.5">
+                        <Link
+                            href={index()}
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                            Back to bookings
+                        </Link>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                                Booking #{booking.booking_number}
+                            </h1>
+                            <StatusBadge status={booking.status} />
+                            <StatusBadge status={booking.payment_status} />
+                            <Badge variant="outline" className="capitalize">
+                                {booking.booking_type.replace('_', ' ')}
+                            </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground tabular-nums">
+                            Created {booking.created_at ?? '—'} — Duration{' '}
+                            {booking.duration_minutes} mins
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <StatusBadge status={booking.status} />
-                        <StatusBadge status={booking.payment_status} />
+
+                    <div className="flex flex-col items-end gap-2">
+                        <div className="text-right">
+                            <p className="text-xs text-muted-foreground">
+                                Total
+                            </p>
+                            <p className="text-2xl font-semibold text-foreground tabular-nums">
+                                {booking.currency}{' '}
+                                {booking.total_amount.toFixed(2)}
+                            </p>
+                        </div>
+                        <AppButton asChild size="sm" variant="outline">
+                            <a href={invoice.url(booking.id)}>
+                                <Download className="mr-1.5 h-3.5 w-3.5" />
+                                Download Invoice
+                            </a>
+                        </AppButton>
                     </div>
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Service & Pricing Snapshot</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4 text-sm">
-                            <div className="divide-y">
-                                {booking.items.map((item) => (
-                                    <div
-                                        key={item.id}
-                                        className="flex items-center justify-between py-2"
-                                    >
-                                        <div>
-                                            <span className="font-medium">
-                                                {item.name}
-                                            </span>{' '}
-                                            <Badge variant="outline">
-                                                {item.item_type}
-                                            </Badge>
+                <div className="grid items-start gap-6 lg:grid-cols-12">
+                    <div className="space-y-6 lg:col-span-8">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base">
+                                    Service Items & Pricing
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div className="divide-y divide-border">
+                                    {booking.items.map((item) => (
+                                        <div
+                                            key={item.id}
+                                            className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                                        >
+                                            <div>
+                                                <p className="text-sm font-medium text-foreground">
+                                                    {item.name}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground capitalize tabular-nums">
+                                                    {item.item_type} —{' '}
+                                                    {item.duration_minutes} mins
+                                                    × {item.quantity}
+                                                </p>
+                                            </div>
+                                            <span className="text-sm font-medium text-foreground tabular-nums">
+                                                {booking.currency}{' '}
+                                                {item.total_price.toFixed(2)}
+                                            </span>
                                         </div>
-                                        <span>
+                                    ))}
+                                </div>
+
+                                <div className="space-y-1.5 border-t border-border pt-4 text-sm">
+                                    <div className="flex justify-between text-muted-foreground">
+                                        <span>Subtotal</span>
+                                        <span className="tabular-nums">
                                             {booking.currency}{' '}
-                                            {item.total_price}
+                                            {booking.subtotal.toFixed(2)}
                                         </span>
                                     </div>
-                                ))}
-                            </div>
-
-                            <div className="space-y-1 border-t pt-3">
-                                <div className="flex justify-between">
-                                    <span className="text-muted-foreground">
-                                        Duration
-                                    </span>
-                                    <span>{booking.duration_minutes} mins</span>
+                                    {booking.addon_total > 0 && (
+                                        <div className="flex justify-between text-muted-foreground">
+                                            <span>Add-ons</span>
+                                            <span className="tabular-nums">
+                                                {booking.currency}{' '}
+                                                {booking.addon_total.toFixed(2)}
+                                            </span>
+                                        </div>
+                                    )}
+                                    {booking.discount_total > 0 && (
+                                        <div className="flex justify-between text-emerald-600">
+                                            <span>Discount</span>
+                                            <span className="tabular-nums">
+                                                -{booking.currency}{' '}
+                                                {booking.discount_total.toFixed(
+                                                    2,
+                                                )}
+                                            </span>
+                                        </div>
+                                    )}
+                                    <div className="flex justify-between text-muted-foreground">
+                                        <span>Tax</span>
+                                        <span className="tabular-nums">
+                                            {booking.currency}{' '}
+                                            {booking.tax_total.toFixed(2)}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between border-t border-border pt-2 font-semibold text-foreground">
+                                        <span>Total</span>
+                                        <span className="tabular-nums">
+                                            {booking.currency}{' '}
+                                            {booking.total_amount.toFixed(2)}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span className="text-muted-foreground">
-                                        Tax
-                                    </span>
-                                    <span>
-                                        {booking.currency} {booking.tax_total}
-                                    </span>
-                                </div>
-                                <div className="flex justify-between text-base font-bold">
-                                    <span>Total</span>
-                                    <span>
-                                        {booking.currency}{' '}
-                                        {booking.total_amount}
-                                    </span>
-                                </div>
-                            </div>
+                            </CardContent>
+                        </Card>
 
-                            <div className="border-t pt-3">
-                                <p className="font-medium">Address Snapshot</p>
-                                <p className="text-xs text-muted-foreground">
-                                    {booking.address_snapshot.label} —{' '}
-                                    {booking.address_snapshot.address_text}
-                                </p>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Status Timeline</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="divide-y text-sm">
-                                {booking.status_history.map((entry) => (
-                                    <div
-                                        key={entry.id}
-                                        className="flex items-center justify-between py-2.5"
-                                    >
-                                        <div>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base">
+                                    Status History
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="divide-y divide-border">
+                                {booking.status_history.length === 0 ? (
+                                    <p className="text-sm text-muted-foreground">
+                                        No status transitions recorded.
+                                    </p>
+                                ) : (
+                                    booking.status_history.map((entry) => (
+                                        <div
+                                            key={entry.id}
+                                            className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
+                                        >
                                             <div className="flex items-center gap-2">
                                                 <StatusBadge
                                                     status={entry.to_status}
                                                 />
                                                 <span className="text-xs text-muted-foreground">
                                                     by {entry.actor_type}
+                                                    {entry.reason_code
+                                                        ? ` (${entry.reason_code})`
+                                                        : ''}
                                                 </span>
                                             </div>
-                                            {entry.reason_code && (
-                                                <p className="mt-1 text-xs text-muted-foreground">
-                                                    Reason: {entry.reason_code}
-                                                </p>
-                                            )}
+                                            <span className="text-xs text-muted-foreground tabular-nums">
+                                                {entry.created_at}
+                                            </span>
                                         </div>
-                                        <span className="text-xs text-muted-foreground">
-                                            {entry.created_at}
+                                    ))
+                                )}
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                    <div className="space-y-6 lg:col-span-4">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base">
+                                    <User className="h-4 w-4 text-muted-foreground" />
+                                    Customer & Location
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-3 text-sm">
+                                <div>
+                                    <p className="font-medium text-foreground">
+                                        {booking.customer.name}
+                                    </p>
+                                    {booking.customer.phone && (
+                                        <p className="text-xs text-muted-foreground tabular-nums">
+                                            {booking.customer.phone}
+                                        </p>
+                                    )}
+                                </div>
+                                <div className="flex items-start gap-2 border-t border-border pt-3">
+                                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                                    <div className="space-y-0.5">
+                                        <p className="font-medium text-foreground">
+                                            {booking.address_snapshot.label ??
+                                                booking.zone.name ??
+                                                'Service Address'}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {booking.address_snapshot
+                                                .address_text ?? '—'}
+                                        </p>
+                                        {booking.address_snapshot
+                                            .instructions && (
+                                            <p className="text-xs text-muted-foreground">
+                                                Note:{' '}
+                                                {
+                                                    booking.address_snapshot
+                                                        .instructions
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                                {booking.scheduled_start_at && (
+                                    <div className="flex items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground tabular-nums">
+                                        <Calendar className="h-4 w-4 shrink-0" />
+                                        <span>
+                                            Scheduled:{' '}
+                                            {booking.scheduled_start_at}
                                         </span>
                                     </div>
-                                ))}
-                            </div>
+                                )}
+                            </CardContent>
+                        </Card>
 
-                            {isCancellable && (
-                                <form
-                                    onSubmit={submitCancel}
-                                    className="space-y-3 border-t pt-4"
-                                >
-                                    <h3 className="text-sm font-semibold">
-                                        Admin Cancel Booking
-                                    </h3>
-                                    <div className="grid gap-1.5">
-                                        <Label>Reason Code</Label>
-                                        <Input
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base">
+                                    Assigned Worker
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-2 text-sm">
+                                {booking.active_assignment?.worker ? (
+                                    <>
+                                        <p className="font-medium text-foreground">
+                                            {
+                                                booking.active_assignment.worker
+                                                    .display_name
+                                            }{' '}
+                                            (
+                                            {
+                                                booking.active_assignment.worker
+                                                    .worker_code
+                                            }
+                                            )
+                                        </p>
+                                        <p className="text-xs text-muted-foreground tabular-nums">
+                                            Rating{' '}
+                                            {booking.active_assignment.worker.rating_average.toFixed(
+                                                1,
+                                            )}{' '}
+                                            — Status{' '}
+                                            {booking.active_assignment.status}
+                                        </p>
+                                    </>
+                                ) : (
+                                    <p className="text-xs text-muted-foreground">
+                                        No worker assigned yet.
+                                    </p>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        {isCancellable && (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base">
+                                        Cancel Booking
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <form
+                                        onSubmit={handleCancel}
+                                        className="space-y-3"
+                                    >
+                                        <AppInput
+                                            label="Reason Code"
                                             value={cancelForm.data.reason_code}
                                             onChange={(e) =>
                                                 cancelForm.setData(
@@ -227,17 +373,13 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                                     e.target.value,
                                                 )
                                             }
-                                            required
-                                        />
-                                        <InputError
-                                            message={
+                                            error={
                                                 cancelForm.errors.reason_code
                                             }
+                                            required
                                         />
-                                    </div>
-                                    <div className="grid gap-1.5">
-                                        <Label>Note (optional)</Label>
-                                        <Input
+                                        <AppInput
+                                            label="Note (optional)"
                                             value={cancelForm.data.note}
                                             onChange={(e) =>
                                                 cancelForm.setData(
@@ -245,97 +387,23 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                                     e.target.value,
                                                 )
                                             }
+                                            error={cancelForm.errors.note}
                                         />
-                                    </div>
-                                    <Button
-                                        type="submit"
-                                        variant="destructive"
-                                        size="sm"
-                                        disabled={cancelForm.processing}
-                                    >
-                                        Cancel Booking
-                                    </Button>
-                                </form>
-                            )}
-                        </CardContent>
-                    </Card>
+                                        <AppButton
+                                            type="submit"
+                                            variant="destructive"
+                                            size="sm"
+                                            disabled={cancelForm.processing}
+                                        >
+                                            Cancel Booking
+                                        </AppButton>
+                                    </form>
+                                </CardContent>
+                            </Card>
+                        )}
+                    </div>
                 </div>
-
-                {(booking.active_assignment || booking.execution) && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base">
-                                Dispatch &amp; Service Execution
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="grid gap-4 md:grid-cols-2">
-                            {booking.active_assignment && (
-                                <div className="space-y-1 text-sm">
-                                    <p className="font-medium">
-                                        Assignment (
-                                        {
-                                            booking.active_assignment
-                                                .assignment_type
-                                        }
-                                        )
-                                    </p>
-                                    <p className="text-muted-foreground">
-                                        Worker:{' '}
-                                        {booking.active_assignment.worker
-                                            ? `${booking.active_assignment.worker.display_name} (${booking.active_assignment.worker.worker_code})`
-                                            : 'Unassigned'}
-                                    </p>
-                                    <p className="text-muted-foreground">
-                                        Status:{' '}
-                                        {booking.active_assignment.status}
-                                    </p>
-                                    {booking.active_assignment
-                                        .override_reason && (
-                                        <p className="text-xs text-muted-foreground">
-                                            Override Reason:{' '}
-                                            {
-                                                booking.active_assignment
-                                                    .override_reason
-                                            }
-                                        </p>
-                                    )}
-                                </div>
-                            )}
-
-                            {booking.execution && (
-                                <div className="space-y-1 text-sm">
-                                    <p className="font-medium">
-                                        Execution Timestamps
-                                    </p>
-                                    <p className="text-muted-foreground">
-                                        Arrived:{' '}
-                                        {booking.execution.arrival_at ??
-                                            'Pending'}
-                                    </p>
-                                    <p className="text-muted-foreground">
-                                        Started:{' '}
-                                        {booking.execution.start_at ??
-                                            'Pending'}
-                                    </p>
-                                    <p className="text-muted-foreground">
-                                        Finished:{' '}
-                                        {booking.execution.finish_at ??
-                                            'Pending'}
-                                    </p>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-                )}
             </div>
         </>
     );
 }
-
-BookingShow.layout = {
-    breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Bookings', href: index() },
-        { title: 'Booking Detail', href: show(1) },
-    ],
-};
