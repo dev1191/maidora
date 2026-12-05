@@ -27,6 +27,8 @@ export type OnlineWorker = {
     id: number;
     worker_code: string;
     display_name: string;
+    phone?: string | null;
+    avatar_url?: string | null;
     availability_status: string;
     rating_average: number;
     home_zone_name: string | null;
@@ -39,6 +41,8 @@ export type RankedCandidate = {
     id: number;
     worker_code: string;
     display_name: string;
+    phone?: string | null;
+    avatar_url?: string | null;
     availability_status: string;
     rating_average: number;
     distance_meters: number;

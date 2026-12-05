@@ -1,10 +1,17 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Loader2, Radio } from 'lucide-react';
 import { useState } from 'react';
+import { useEcho } from '@laravel/echo-react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
+import { AppDialog } from '@/components/app-dialog';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
 import InputError from '@/components/input-error';
+import {
+    DataTablePagination,
+    type PaginatedResponse,
+} from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,8 +20,10 @@ import { Label } from '@/components/ui/label';
 import { dashboard } from '@/routes/admin';
 import { show as bookingShow } from '@/routes/admin/bookings';
 import { assign, candidates, index, start } from '@/routes/admin/dispatch';
+import { AutoDispatchDialog } from './partials/auto-dispatch-dialog';
 import { DispatchStats } from './partials/dispatch-stats';
 import { ManualAssignCard } from './partials/manual-assign-card';
+import { OnlineWorkersCard } from './partials/online-workers-card';
 import type {
     DispatchBooking,
     OnlineWorker,
@@ -22,7 +31,7 @@ import type {
 } from './partials/types';
 
 type Props = {
-    activeBookings: DispatchBooking[];
+    activeBookings: PaginatedResponse<DispatchBooking>;
     onlineWorkers: OnlineWorker[];
     zones: Array<{ id: number; name: string }>;
     filters: { zone_id: string; status: string };
@@ -113,6 +122,16 @@ export default function AdminDispatchIndex({
         router.post(start.url(bookingId), {}, { preserveScroll: true });
     }
 
+    const [confirmDispatchBooking, setConfirmDispatchBooking] =
+        useState<DispatchBooking | null>(null);
+    const [startingDispatch, setStartingDispatch] = useState(false);
+
+    useEcho('admin.dispatch', '.dispatch.updated', () => {
+        router.reload({
+            only: ['stats', 'activeBookings', 'onlineWorkers'],
+        });
+    });
+
     return (
         <>
             <Head title="Live Dispatch" />
@@ -177,17 +196,18 @@ export default function AdminDispatchIndex({
                     <Card className="lg:col-span-2">
                         <CardHeader>
                             <CardTitle className="text-base">
-                                Active Dispatch Queue ({activeBookings.length})
+                                Active Dispatch Queue ({activeBookings.total})
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                            {activeBookings.length === 0 ? (
+                            {activeBookings.data.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
                                     No active or pending bookings match the
                                     selected filters.
                                 </p>
                             ) : (
-                                activeBookings.map((booking) => (
+                                <>
+                                    {activeBookings.data.map((booking) => (
                                     <div
                                         key={booking.id}
                                         className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -246,11 +266,52 @@ export default function AdminDispatchIndex({
                                                     type="button"
                                                     size="sm"
                                                     variant="outline"
-                                                    onClick={() =>
-                                                        triggerStartDispatch(
-                                                            booking.id,
-                                                        )
-                                                    }
+                                                    onClick={async () => {
+                                                        setConfirmDispatchBooking(
+                                                            booking,
+                                                        );
+                                                        if (
+                                                            booking.booking_type ===
+                                                            'instant'
+                                                        ) {
+                                                            setLoadingCandidates(
+                                                                true,
+                                                            );
+                                                            try {
+                                                                const res =
+                                                                    await fetch(
+                                                                        candidates.url(
+                                                                            {
+                                                                                query: {
+                                                                                    booking_id:
+                                                                                        booking.id,
+                                                                                },
+                                                                            },
+                                                                        ),
+                                                                        {
+                                                                            headers:
+                                                                                {
+                                                                                    Accept: 'application/json',
+                                                                                },
+                                                                        },
+                                                                    );
+                                                                if (res.ok) {
+                                                                    const payload =
+                                                                        (await res.json()) as {
+                                                                            candidates?: RankedCandidate[];
+                                                                        };
+                                                                    setCandidateList(
+                                                                        payload.candidates ??
+                                                                            [],
+                                                                    );
+                                                                }
+                                                            } finally {
+                                                                setLoadingCandidates(
+                                                                    false,
+                                                                );
+                                                            }
+                                                        }
+                                                    }}
                                                 >
                                                     Run Auto-Dispatch
                                                 </AppButton>
@@ -272,7 +333,13 @@ export default function AdminDispatchIndex({
                                             )}
                                         </div>
                                     </div>
-                                ))
+                                    ))}
+                                    <div className="pt-2">
+                                        <DataTablePagination
+                                            paginated={activeBookings}
+                                        />
+                                    </div>
+                                </>
                             )}
                         </CardContent>
                     </Card>
@@ -351,47 +418,41 @@ export default function AdminDispatchIndex({
                             </Card>
                         )}
 
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="text-base">
-                                    Approved Workers ({onlineWorkers.length})
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-2.5">
-                                {onlineWorkers.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">
-                                        No approved workers found.
-                                    </p>
-                                ) : (
-                                    onlineWorkers.map((worker) => (
-                                        <div
-                                            key={worker.id}
-                                            className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
-                                        >
-                                            <div>
-                                                <p className="font-medium">
-                                                    {worker.display_name}
-                                                </p>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {worker.worker_code}
-                                                    {worker.home_zone_name
-                                                        ? ` • ${worker.home_zone_name}`
-                                                        : ''}
-                                                </p>
-                                            </div>
-                                            <StatusBadge
-                                                status={
-                                                    worker.availability_status
-                                                }
-                                            />
-                                        </div>
-                                    ))
-                                )}
-                            </CardContent>
-                        </Card>
+                        <OnlineWorkersCard workers={onlineWorkers} />
                     </div>
                 </div>
             </div>
+            <AutoDispatchDialog
+                booking={confirmDispatchBooking}
+                onlineWorkersCount={onlineWorkers.length}
+                candidates={candidateList}
+                loadingCandidates={loadingCandidates}
+                onSearchWorkers={async () => {
+                    if (!confirmDispatchBooking) {
+                        return;
+                    }
+                    setLoadingCandidates(true);
+                    try {
+                        const res = await fetch(
+                            candidates.url({
+                                query: {
+                                    booking_id: confirmDispatchBooking.id,
+                                },
+                            }),
+                            { headers: { Accept: 'application/json' } },
+                        );
+                        if (res.ok) {
+                            const payload = (await res.json()) as {
+                                candidates?: RankedCandidate[];
+                            };
+                            setCandidateList(payload.candidates ?? []);
+                        }
+                    } finally {
+                        setLoadingCandidates(false);
+                    }
+                }}
+                onClose={() => setConfirmDispatchBooking(null)}
+            />
         </>
     );
 }

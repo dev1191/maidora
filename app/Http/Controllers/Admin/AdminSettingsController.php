@@ -14,6 +14,7 @@ use App\Settings\GeneralSettings;
 use App\Settings\NotificationSettings;
 use App\Settings\PayoutSettings;
 use App\Settings\PricingSettings;
+use App\Settings\ReferralSettings;
 use App\Settings\WorkerSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -34,6 +35,7 @@ class AdminSettingsController extends Controller
         PricingSettings $pricing,
         NotificationSettings $notifications,
         EmailSettings $email,
+        ReferralSettings $referral,
     ): Response {
         Gate::authorize('settings.manage');
 
@@ -144,6 +146,13 @@ class AdminSettingsController extends Controller
                 'api_key' => '',
                 'has_api_key' => filled($email->api_key),
             ],
+            'referral' => [
+                'referrals_enabled' => $referral->referrals_enabled,
+                'customer_reward_amount' => $referral->customer_reward_amount,
+                'worker_reward_amount' => $referral->worker_reward_amount,
+                'min_booking_amount_referral' => $referral->min_booking_amount,
+                'reward_currency' => $referral->reward_currency,
+            ],
             'paymentGateways' => PaymentGateway::query()
                 ->orderBy('sort_order')
                 ->orderBy('id')
@@ -195,6 +204,7 @@ class AdminSettingsController extends Controller
         PricingSettings $pricing,
         NotificationSettings $notifications,
         EmailSettings $email,
+        ReferralSettings $referral,
     ): RedirectResponse {
         Gate::authorize('settings.manage');
 
@@ -291,6 +301,15 @@ class AdminSettingsController extends Controller
             $email->from_address = (string) ($validated['from_address'] ?? $email->from_address);
             $email->from_name = (string) ($validated['from_name'] ?? $email->from_name);
             $email->save();
+        }
+
+        if (array_key_exists('referrals_enabled', $validated)) {
+            $referral->referrals_enabled = (bool) $validated['referrals_enabled'];
+            $referral->customer_reward_amount = (string) ($validated['customer_reward_amount'] ?? $referral->customer_reward_amount);
+            $referral->worker_reward_amount = (string) ($validated['worker_reward_amount'] ?? $referral->worker_reward_amount);
+            $referral->min_booking_amount = (string) ($validated['min_booking_amount_referral'] ?? $referral->min_booking_amount);
+            $referral->reward_currency = strtoupper((string) ($validated['reward_currency'] ?? $referral->reward_currency));
+            $referral->save();
         }
 
         activity('settings')

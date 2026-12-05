@@ -56,9 +56,9 @@ class AdminDispatchController extends Controller
             ->when($status !== '', fn ($query) => $query->where('status', $status))
             ->orderByRaw("CASE status WHEN 'failed' THEN 0 WHEN 'searching' THEN 1 WHEN 'pending' THEN 2 ELSE 3 END")
             ->orderBy('scheduled_start_at')
-            ->limit(50)
-            ->get()
-            ->map(function (Booking $booking): array {
+            ->paginate(15)
+            ->withQueryString()
+            ->through(function (Booking $booking): array {
                 $activeAssignment = $booking->activeAssignment;
                 $assignedWorker = $activeAssignment?->worker;
 
@@ -86,12 +86,10 @@ class AdminDispatchController extends Controller
                     'offer_round' => $activeAssignment?->offer_round,
                     'offer_expires_at' => $activeAssignment?->expires_at->toIso8601String(),
                 ];
-            })
-            ->values()
-            ->all();
+            });
 
         $onlineWorkers = WorkerProfile::query()
-            ->with(['homeZone:id,name', 'user:id,status'])
+            ->with(['homeZone:id,name', 'user:id,status,phone'])
             ->where('approval_status', WorkerApprovalStatus::Approved)
             ->whereHas('user', fn ($query) => $query->where('status', UserStatus::Active))
             ->when($zoneId > 0, fn ($query) => $query->where('home_zone_id', $zoneId))
@@ -103,6 +101,8 @@ class AdminDispatchController extends Controller
                 'id' => $worker->id,
                 'worker_code' => $worker->worker_code,
                 'display_name' => $worker->display_name,
+                'phone' => $worker->user?->phone,
+                'avatar_url' => $worker->user?->avatar ?? null,
                 'availability_status' => $worker->availability_status->value,
                 'rating_average' => (float) $worker->rating_average,
                 'home_zone_name' => $worker->homeZone?->name,

@@ -48,3 +48,7 @@ Broadcast::channel('booking.{bookingId}', function (User $user, int $bookingId):
 Broadcast::channel('operations.{zoneId}', function (User $user, int $zoneId): bool {
     return $user->can('dispatch.manage') || $user->can('bookings.view');
 });
+
+Broadcast::channel('admin.dispatch', function ($user) {
+    return $user->can('bookings.view');
+});

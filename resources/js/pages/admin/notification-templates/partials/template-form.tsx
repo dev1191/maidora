@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { type FormEvent } from 'react';
+import { type SyntheticEvent } from 'react';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
@@ -42,7 +42,7 @@ export function TemplateForm({ editing, channels, onCancel, onSuccess }: Props) 
         is_active: editing?.is_active ?? true,
     });
 
-    function handleSubmit(e: FormEvent) {
+    function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
 
         const variables = form.data.variables_text

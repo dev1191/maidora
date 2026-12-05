@@ -4,6 +4,7 @@ import {
     Bell,
     CalendarClock,
     CreditCard,
+    Gift,
     KeyRound,
     Mail,
     Save,
@@ -48,6 +49,10 @@ import {
     type PricingSettingsData,
     PricingSettingsTab,
 } from './partials/pricing';
+import {
+    type ReferralSettingsData,
+    ReferralSettingsTab,
+} from './partials/referrals';
 import { type WorkerSettingsData, WorkerSettingsTab } from './partials/worker';
 
 type Props = {
@@ -58,6 +63,7 @@ type Props = {
     pricing: PricingSettingsData;
     notifications: NotificationSettingsData;
     email: EmailSettingsData;
+    referral: ReferralSettingsData;
     paymentGateways: PaymentGatewayItem[];
     apiCredentials: ApiCredentialItem[];
     timezones: string[];
@@ -74,6 +80,7 @@ type SettingsTab =
     | 'pricing'
     | 'notifications'
     | 'email'
+    | 'referral'
     | 'payment-gateways'
     | 'api-credentials';
 
@@ -92,6 +99,7 @@ function getInitialTab(): SettingsTab {
         param === 'pricing' ||
         param === 'notifications' ||
         param === 'email' ||
+        param === 'referral' ||
         param === 'payment-gateways' ||
         param === 'api-credentials'
     ) {
@@ -109,6 +117,7 @@ export default function AdminSettings({
     pricing,
     notifications,
     email,
+    referral,
     paymentGateways,
     apiCredentials,
     timezones,
@@ -128,6 +137,7 @@ export default function AdminSettings({
             ...pricing,
             ...notifications,
             ...email,
+        ...referral,
             light_logo: null as File | null,
             dark_logo: null as File | null,
             favicon: null as File | null,
@@ -245,6 +255,12 @@ export default function AdminSettings({
             label: 'Email & SMTP',
             description: 'Mailer, host & sender',
             icon: Mail,
+        },
+        {
+            id: 'referral',
+            label: 'Referrals',
+            description: 'Customer & worker rewards',
+            icon: Gift,
         },
         {
             id: 'payment-gateways',
@@ -466,6 +482,22 @@ export default function AdminSettings({
                         {activeTab === 'email' && (
                             <form onSubmit={submit} className="space-y-6">
                                 <EmailSettingsTab
+                                    data={data}
+                                    errors={errors}
+                                    onChange={(key, value) =>
+                                        setData((prev) => ({
+                                            ...prev,
+                                            [key]: value,
+                                        }))
+                                    }
+                                />
+                                {platformSaveBar}
+                            </form>
+                        )}
+
+                        {activeTab === 'referral' && (
+                            <form onSubmit={submit} className="space-y-6">
+                                <ReferralSettingsTab
                                     data={data}
                                     errors={errors}
                                     onChange={(key, value) =>

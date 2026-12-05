@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\QuoteController;
+use App\Http\Controllers\Api\V1\ReferralController;
 use App\Http\Controllers\Api\V1\SupportTicketController;
 use App\Http\Controllers\Api\V1\WorkerAvailabilityController;
 use App\Http\Controllers\Api\V1\WorkerDocumentController;
@@ -98,6 +99,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('support/tickets/{ticket}/messages', [SupportTicketController::class, 'storeMessage'])->name('support.tickets.messages.store');
 
         Route::get('payment-gateways', [PaymentController::class, 'gateways'])->name('payment-gateways.index');
+        Route::get('referrals', [ReferralController::class, 'index'])->name('referrals.index');
         Route::post('payments/checkout', [PaymentController::class, 'checkout'])->name('payments.checkout');
         Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
         Route::post('payments/{payment}/retry', [PaymentController::class, 'retry'])->name('payments.retry');

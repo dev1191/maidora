@@ -5,6 +5,7 @@ namespace App\Domain\Booking\Actions;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Booking\States\BookingStateMachine;
+use App\Domain\Customer\Actions\RewardReferralOnBookingCompletedAction;
 use App\Enums\BookingStatus;
 use App\Jobs\SendTemplatedNotificationJob;
 use Illuminate\Support\Facades\DB;
@@ -56,9 +57,14 @@ class TransitionBookingStatusAction
             return $locked->refresh();
         });
 
-        $this->dispatchStatusNotifications($booking->refresh(), $toStatus, $reasonCode);
+        $updated = $booking->refresh();
+        $this->dispatchStatusNotifications($updated, $toStatus, $reasonCode);
 
-        return $booking->refresh();
+        if ($toStatus === BookingStatus::Completed) {
+            app(RewardReferralOnBookingCompletedAction::class)->execute($updated);
+        }
+
+        return $updated;
     }
 
     private function dispatchStatusNotifications(Booking $booking, BookingStatus $toStatus, ?string $reasonCode): void
