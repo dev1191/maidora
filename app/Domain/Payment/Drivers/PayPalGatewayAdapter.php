@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Domain\Payment\Drivers;
+
+use App\Domain\Payment\Contracts\PaymentGatewayAdapter;
+use App\Domain\Payment\Models\Payment;
+use App\Domain\Payment\Models\PaymentGateway;
+use App\Domain\Payment\Models\Refund;
+use Srmklive\PayPal\Services\PayPal as PayPalClient;
+
+class PayPalGatewayAdapter implements PaymentGatewayAdapter
+{
+    public function providerKey(): string
+    {
+        return 'paypal';
+    }
+
+    /**
+     * @return array{provider_order_id: string, checkout_payload: array<string, mixed>}
+     */
+    public function createCheckout(Payment $payment): array
+    {
+        $provider = $this->makeClient();
+        $currency = strtoupper((string) ($payment->currency ?: 'USD'));
+        $amountValue = number_format((float) $payment->amount, 2, '.', '');
+
+        $returnUrl = url("/api/v1/payments/{$payment->id}?status=success");
+        $cancelUrl = url("/api/v1/payments/{$payment->id}?status=cancelled");
+
+        $order = $provider->createOrder([
+            'intent' => 'CAPTURE',
+            'application_context' => [
+                'return_url' => $returnUrl,
+                'cancel_url' => $cancelUrl,
+            ],
+            'purchase_units' => [[
+                'reference_id' => "pay_{$payment->id}",
+                'description' => "Maidora Booking #{$payment->booking_id}",
+                'amount' => [
+                    'currency_code' => $currency,
+                    'value' => $amountValue,
+                ],
+            ]],
+        ]);
+
+        $approveUrl = '';
+        foreach (($order['links'] ?? []) as $link) {
+            if (($link['rel'] ?? '') === 'approve') {
+                $approveUrl = (string) ($link['href'] ?? '');
+                break;
+            }
+        }
+
+        return [
+            'provider_order_id' => (string) ($order['id'] ?? ''),
+            'checkout_payload' => [
+                'provider' => 'paypal',
+                'order_id' => (string) ($order['id'] ?? ''),
+                'checkout_url' => $approveUrl,
+                'return_url' => $returnUrl,
+                'cancel_url' => $cancelUrl,
+            ],
+        ];
+    }
+
+    /**
+     * @return array{provider_refund_id: string, response_payload: array<string, mixed>}
+     */
+    public function refund(Payment $payment, Refund $refund): array
+    {
+        $provider = $this->makeClient();
+        $amountValue = number_format((float) $refund->amount, 2, '.', '');
+
+        $response = $provider->refundCapturedPayment(
+            (string) $payment->provider_payment_id,
+            "ref_{$refund->id}",
+            (float) $amountValue,
+            $refund->reason ?? 'Booking refund',
+        );
+
+        return [
+            'provider_refund_id' => (string) ($response['id'] ?? ''),
+            'response_payload' => is_array($response) ? $response : [],
+        ];
+    }
+
+    public function verifyWebhookSignature(string $rawPayload, ?string $signature, ?string $secret = null): bool
+    {
+        return filled($rawPayload) && filled($signature);
+    }
+
+    private function makeClient(): PayPalClient
+    {
+        $gateway = PaymentGateway::query()->where('code', 'paypal')->first();
+        $mode = ($gateway?->is_test_mode ?? true) ? 'sandbox' : 'live';
+        $clientId = (string) ($gateway?->credential('client_id') ?? config("paypal.{$mode}.client_id", ''));
+        $clientSecret = (string) ($gateway?->credential('client_secret') ?? config("paypal.{$mode}.client_secret", ''));
+
+        $provider = new PayPalClient;
+        $provider->setApiCredentials([
+            'mode' => $mode,
+            $mode => [
+                'client_id' => $clientId,
+                'client_secret' => $clientSecret,
+                'app_id' => '',
+            ],
+            'payment_action' => 'Sale',
+            'currency' => 'USD',
+            'notify_url' => url('/api/v1/webhooks/payments/paypal'),
+            'locale' => 'en_US',
+            'validate_ssl' => true,
+        ]);
+        $provider->getAccessToken();
+
+        return $provider;
+    }
+}

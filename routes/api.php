@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\BookingSlotController;
 use App\Http\Controllers\Api\V1\BookingTrackingController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CatalogController;
+use App\Http\Controllers\Api\V1\CouponController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -91,6 +92,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('bookings/{booking}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
         Route::get('bookings/{booking}/tracking', [BookingTrackingController::class, 'show'])->name('bookings.tracking');
         Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+        Route::post('bookings/{booking}/reschedule', [BookingController::class, 'reschedule'])->name('bookings.reschedule');
         Route::post('bookings/{booking}/rating', [BookingReviewController::class, 'store'])->name('bookings.rating');
         Route::post('bookings/{booking}/issues', [BookingIssueController::class, 'store'])->name('bookings.issues');
 
@@ -100,6 +102,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::get('payment-gateways', [PaymentController::class, 'gateways'])->name('payment-gateways.index');
         Route::get('referrals', [ReferralController::class, 'index'])->name('referrals.index');
+        Route::post('coupons/validate', [CouponController::class, 'validateCode'])->name('coupons.validate');
         Route::post('payments/checkout', [PaymentController::class, 'checkout'])->name('payments.checkout');
         Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
         Route::post('payments/{payment}/retry', [PaymentController::class, 'retry'])->name('payments.retry');

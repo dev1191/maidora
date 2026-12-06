@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Settings\GeneralSettings;
 use App\Settings\PricingSettings;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -121,5 +122,44 @@ class BookingController extends ApiController
             'primaryColor' => $appearance->primary_color ?: '#14532d',
             'logoDataUri' => $logoDataUri,
         ])->download("invoice-{$booking->booking_number}.pdf");
+    }
+
+    /**
+     * Reschedule a customer's booking to a new start time.
+     */
+    public function reschedule(Request $request, Booking $booking): JsonResponse
+    {
+        Gate::authorize('update', $booking);
+
+        $validated = $request->validate([
+            'scheduled_start_at' => ['required', 'date', 'after:now'],
+        ]);
+
+        $cutoffMinutes = app(BookingSettings::class)->reschedule_cutoff_minutes;
+        if ($booking->scheduled_start_at !== null && now()->addMinutes($cutoffMinutes)->gt($booking->scheduled_start_at)) {
+            return $this->error('Reschedule cutoff window has passed.', 422);
+        }
+
+        $newStart = CarbonImmutable::parse((string) $validated['scheduled_start_at']);
+        $booking->update([
+            'scheduled_start_at' => $newStart,
+            'scheduled_end_at' => $newStart->addMinutes($booking->duration_minutes),
+        ]);
+
+        if ($booking->customer_id) {
+            $booking->loadMissing(['customer', 'service']);
+            SendTemplatedNotificationJob::dispatch(
+                userId: $booking->customer_id,
+                templateKey: 'booking.rescheduled',
+                data: [
+                    'customer_name' => $booking->customer?->name ?? 'Customer',
+                    'booking_number' => $booking->booking_number,
+                    'service_name' => $booking->service?->name ?? 'Service',
+                    'scheduled_at' => $newStart->format('M d, Y H:i'),
+                ],
+            );
+        }
+
+        return $this->success(BookingResource::make($booking->fresh(['items', 'statusHistory'])));
     }
 }

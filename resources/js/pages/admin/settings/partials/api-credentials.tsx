@@ -3,6 +3,7 @@ import { KeyRound, Trash2, Upload } from 'lucide-react';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,12 +41,22 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
         description: string;
         is_active: boolean;
         credentials_file: File | null;
+        credentials: {
+            account_sid: string;
+            auth_token: string;
+            from_number: string;
+        };
     }>({
         _method: 'PUT',
         name: item.name,
         description: item.description ?? '',
         is_active: item.is_active,
         credentials_file: null,
+        credentials: {
+            account_sid: '',
+            auth_token: '',
+            from_number: '',
+        },
     });
 
     function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -136,25 +147,78 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                             error={form.errors.name}
                             required
                         />
-                        <div className="grid gap-2">
-                            <Label htmlFor={`cred-file-${item.provider}`}>
-                                Service Account JSON
-                            </Label>
-                            <Input
-                                id={`cred-file-${item.provider}`}
-                                type="file"
-                                accept=".json,application/json"
-                                onChange={(e) =>
-                                    form.setData(
-                                        'credentials_file',
-                                        e.target.files?.[0] ?? null,
-                                    )
-                                }
-                            />
-                            <InputError
-                                message={form.errors.credentials_file}
-                            />
-                        </div>
+                        {item.provider === 'twilio' ? (
+                            <>
+                                <AppInput
+                                    label="Account SID"
+                                    placeholder={
+                                        item.has_credentials
+                                            ? 'Leave blank to keep existing'
+                                            : 'AC...'
+                                    }
+                                    value={form.data.credentials.account_sid}
+                                    onChange={(e) =>
+                                        form.setData('credentials', {
+                                            ...form.data.credentials,
+                                            account_sid: e.target.value,
+                                        })
+                                    }
+                                />
+                                <div className="grid gap-2">
+                                    <Label
+                                        htmlFor={`cred-token-${item.provider}`}
+                                    >
+                                        Auth Token
+                                    </Label>
+                                    <PasswordInput
+                                        id={`cred-token-${item.provider}`}
+                                        placeholder={
+                                            item.has_credentials
+                                                ? 'Leave blank to keep existing'
+                                                : 'Enter Twilio Auth Token'
+                                        }
+                                        value={form.data.credentials.auth_token}
+                                        onChange={(e) =>
+                                            form.setData('credentials', {
+                                                ...form.data.credentials,
+                                                auth_token: e.target.value,
+                                            })
+                                        }
+                                    />
+                                </div>
+                                <AppInput
+                                    label="From Number"
+                                    placeholder="+1234567890"
+                                    value={form.data.credentials.from_number}
+                                    onChange={(e) =>
+                                        form.setData('credentials', {
+                                            ...form.data.credentials,
+                                            from_number: e.target.value,
+                                        })
+                                    }
+                                />
+                            </>
+                        ) : (
+                            <div className="grid gap-2">
+                                <Label htmlFor={`cred-file-${item.provider}`}>
+                                    Service Account JSON
+                                </Label>
+                                <Input
+                                    id={`cred-file-${item.provider}`}
+                                    type="file"
+                                    accept=".json,application/json"
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'credentials_file',
+                                            e.target.files?.[0] ?? null,
+                                        )
+                                    }
+                                />
+                                <InputError
+                                    message={form.errors.credentials_file}
+                                />
+                            </div>
+                        )}
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

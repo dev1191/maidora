@@ -3,6 +3,7 @@
 namespace App\Domain\Booking\Actions;
 
 use App\Domain\Booking\Models\BookingQuote;
+use App\Domain\Catalog\Actions\ValidateCouponAction;
 use App\Domain\Catalog\Models\Addon;
 use App\Domain\Catalog\Models\PricingRule;
 use App\Domain\Catalog\Models\ServicePackage;
@@ -36,6 +37,7 @@ class CreateQuoteAction
         ?int $addressId = null,
         ?float $latitude = null,
         ?float $longitude = null,
+        ?string $couponCode = null,
     ): BookingQuote {
         /** @var ServicePackage|null $package */
         $package = ServicePackage::query()
@@ -123,6 +125,26 @@ class CreateQuoteAction
             ? (int) round(($subtotalCents + $addonsCents) * ((float) $pricingSettings->platform_fee_amount / 100))
             : $this->toCents($rule->platform_fee_amount ?? $pricingSettings->platform_fee_amount);
         $discountCents = 0;
+        $appliedCoupon = null;
+        if (filled($couponCode)) {
+            $couponResult = app(ValidateCouponAction::class)->execute(
+                user: $customer,
+                rawCode: (string) $couponCode,
+                orderSubtotalCents: $subtotalCents + $addonsCents,
+            );
+            $appliedCoupon = $couponResult['coupon'];
+            $discountCents = $couponResult['discount_cents'];
+        }
+        $appliedCoupon = null;
+        if (filled($couponCode)) {
+            $couponResult = app(ValidateCouponAction::class)->execute(
+                user: $customer,
+                rawCode: (string) $couponCode,
+                orderSubtotalCents: $subtotalCents + $addonsCents,
+            );
+            $appliedCoupon = $couponResult['coupon'];
+            $discountCents = $couponResult['discount_cents'];
+        }
 
         $taxableCents = max(0, $subtotalCents + $addonsCents + $platformFeeCents - $discountCents);
         $taxRatePercent = (float) ($rule->tax_rate_percent ?? $pricingSettings->default_tax_rate);
@@ -163,6 +185,8 @@ class CreateQuoteAction
 
         $pricingSnapshot = [
             'policy_version' => $policyVersion,
+            'coupon_id' => $appliedCoupon?->id,
+            'coupon_code' => $appliedCoupon?->code,
             'pricing_rule_id' => $rule?->id,
             'pricing_rule_code' => $rule?->code,
             'zone_adjustment' => $this->fromCents($zoneAdjustmentCents),

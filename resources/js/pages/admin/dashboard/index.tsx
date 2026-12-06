@@ -1,30 +1,31 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from "@inertiajs/react";
 import {
     Activity,
     AlertTriangle,
     CalendarCheck,
     CheckCircle2,
-    Clock,
     FileText,
     Mail,
-    Radio,
     Settings,
-    Shield,
     UserCheck,
-    Users,
-} from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+} from "lucide-react";
+import { AppButton } from "@/components/app-button";
+import { Badge } from "@/components/ui/badge";
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
-import { dashboard } from '@/routes/admin';
-import { index as contentIndex } from '@/routes/admin/content';
-import { edit as settingsEdit } from '@/routes/admin/settings';
+} from "@/components/ui/card";
+import { dashboard } from "@/routes/admin";
+import { index as contentIndex } from "@/routes/admin/content";
+import { edit as settingsEdit } from "@/routes/admin/settings";
+import {
+    type BookingTrendPoint,
+    BookingsTrendChart,
+} from "./partials/bookings-trend-chart";
+import { WorkerAvailabilityChart } from "./partials/worker-availability-chart";
 
 type Props = {
     metrics: {
@@ -50,189 +51,221 @@ type Props = {
         status: string;
         created_at: string;
     }>;
+    bookingsTrend?: BookingTrendPoint[];
 };
 
-export default function AdminDashboard({ metrics, recentContacts }: Props) {
+export default function AdminDashboard({
+    metrics,
+    recentContacts,
+    bookingsTrend = [],
+}: Props) {
     const { name, auth } = usePage().props;
     const permissions = new Set(auth.permissions ?? []);
-    const isSuperAdmin = (auth.roles ?? []).includes('super_admin');
+    const isSuperAdmin = (auth.roles ?? []).includes("super_admin");
     const can = (perm: string): boolean =>
         isSuperAdmin || permissions.has(perm);
-
-    const kpiCards = [
-        {
-            label: 'Bookings Today',
-            value: metrics.bookingsToday,
-            sub: `${metrics.searchingCount} searching now`,
-            icon: CalendarCheck,
-        },
-        {
-            label: 'Searching Queue',
-            value: metrics.searchingCount,
-            sub: 'Awaiting worker match',
-            icon: Radio,
-        },
-        {
-            label: 'Assign Latency',
-            value: `${metrics.assignmentLatencyMedianSeconds}s`,
-            sub: `P95: ${metrics.assignmentLatencyP95Seconds}s`,
-            icon: Clock,
-        },
-        {
-            label: 'Fulfilment Rate',
-            value: `${metrics.fulfilmentRatePercent}%`,
-            sub: 'Completed vs terminal',
-            icon: CheckCircle2,
-        },
-        {
-            label: 'Workers Online',
-            value: metrics.workersOnlineCount,
-            sub: `${metrics.workersIdleCount} idle · ${metrics.workersBusyCount} busy`,
-            icon: Activity,
-        },
-        {
-            label: 'Open Complaints',
-            value: metrics.openComplaintsCount,
-            sub: 'Booking issues open',
-            icon: AlertTriangle,
-        },
-    ];
-
-    const cards = [
-        {
-            label: 'Staff Accounts',
-            value: metrics.staffCount,
-            icon: Shield,
-        },
-        {
-            label: 'Customer Profiles',
-            value: metrics.customerCount,
-            icon: Users,
-        },
-        {
-            label: 'Worker Profiles',
-            value: metrics.workerCount,
-            icon: UserCheck,
-        },
-        {
-            label: 'New Inquiries',
-            value: metrics.openContactsCount,
-            icon: Mail,
-        },
-        {
-            label: 'Published FAQs',
-            value: metrics.publishedFaqsCount,
-            icon: FileText,
-        },
-    ];
 
     return (
         <>
             <Head title="Admin Dashboard" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">
-                            {name} Operations Portal
+            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-6 p-4 md:p-6">
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+                    <div className="space-y-1">
+                        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                            {name} Overview
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Phase 1 foundation active — identity, roles, public
-                            content, and platform settings.
+                            Live operations, dispatch fulfilment, and platform
+                            activity.
                         </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                        {can('content.manage') && (
-                            <Button asChild variant="outline" size="sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {can("content.manage") && (
+                            <AppButton asChild size="sm" variant="outline">
                                 <Link href={contentIndex()}>
-                                    <FileText className="mr-2 size-4" />
-                                    Manage Content
+                                    <FileText className="mr-1.5 h-3.5 w-3.5" />
+                                    Content
                                 </Link>
-                            </Button>
+                            </AppButton>
                         )}
-                        {can('settings.manage') && (
-                            <Button asChild size="sm">
+                        {can("settings.manage") && (
+                            <AppButton asChild size="sm">
                                 <Link href={settingsEdit()}>
-                                    <Settings className="mr-2 size-4" />
-                                    Platform Settings
+                                    <Settings className="mr-1.5 h-3.5 w-3.5" />
+                                    Settings
                                 </Link>
-                            </Button>
+                            </AppButton>
                         )}
                     </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-                    {kpiCards.map((kpi) => (
-                        <Card key={kpi.label}>
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardDescription>{kpi.label}</CardDescription>
-                                <kpi.icon className="size-4 text-muted-foreground" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold tabular-nums">
-                                    {kpi.value}
-                                </div>
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                    {kpi.sub}
-                                </p>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                    {cards.map((card) => (
-                        <Card key={card.label}>
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardDescription>{card.label}</CardDescription>
-                                <card.icon className="size-4 text-muted-foreground" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold">
-                                    {card.value}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Recent Contact Inquiries</CardTitle>
-                        <CardDescription>
-                            Latest submissions received through the public
-                            website contact form.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        {recentContacts.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                No contact submissions yet.
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Bookings Today
+                            </CardTitle>
+                            <CalendarCheck className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {metrics.bookingsToday}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                {metrics.searchingCount} searching for worker
                             </p>
-                        ) : (
-                            <div className="divide-y">
-                                {recentContacts.map((item) => (
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Fulfilment Rate
+                            </CardTitle>
+                            <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {metrics.fulfilmentRatePercent}%
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                Median latency{" "}
+                                {metrics.assignmentLatencyMedianSeconds}s
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Workers Online
+                            </CardTitle>
+                            <UserCheck className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {metrics.workersOnlineCount}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                {metrics.workersIdleCount} idle,{" "}
+                                {metrics.workersBusyCount} busy
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Open Issues
+                            </CardTitle>
+                            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {metrics.openComplaintsCount}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                {metrics.openContactsCount} unread contacts
+                            </p>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <BookingsTrendChart data={bookingsTrend} />
+                    <WorkerAvailabilityChart
+                        online={metrics.workersOnlineCount}
+                        idle={metrics.workersIdleCount}
+                        busy={metrics.workersBusyCount}
+                    />
+                </div>
+
+                <div className="grid gap-6 lg:grid-cols-12">
+                    <Card className="lg:col-span-7">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-base">
+                                <Mail className="h-4 w-4 text-muted-foreground" />
+                                Recent Contact Submissions
+                            </CardTitle>
+                            <CardDescription>
+                                Latest customer and partner inquiries.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="divide-y divide-border">
+                            {recentContacts.length === 0 ? (
+                                <p className="py-4 text-sm text-muted-foreground">
+                                    No contact submissions yet.
+                                </p>
+                            ) : (
+                                recentContacts.map((item) => (
                                     <div
                                         key={item.id}
-                                        className="flex items-center justify-between py-3 text-sm"
+                                        className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
                                     >
-                                        <div>
-                                            <p className="font-medium">
+                                        <div className="min-w-0">
+                                            <p className="truncate text-sm font-medium text-foreground">
                                                 {item.subject}
                                             </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                {item.name}
+                                            <p className="truncate text-xs text-muted-foreground tabular-nums">
+                                                {item.name} — {item.created_at}
                                             </p>
                                         </div>
                                         <Badge variant="secondary">
                                             {item.status}
                                         </Badge>
                                     </div>
-                                ))}
+                                ))
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card className="lg:col-span-5">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-base">
+                                <Activity className="h-4 w-4 text-muted-foreground" />
+                                Platform Directory
+                            </CardTitle>
+                            <CardDescription>
+                                Active accounts and published content.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="divide-y divide-border text-sm">
+                            <div className="flex justify-between py-2.5 first:pt-0">
+                                <span className="text-muted-foreground">
+                                    Customers
+                                </span>
+                                <span className="font-medium text-foreground tabular-nums">
+                                    {metrics.customerCount}
+                                </span>
                             </div>
-                        )}
-                    </CardContent>
-                </Card>
+                            <div className="flex justify-between py-2.5">
+                                <span className="text-muted-foreground">
+                                    Workers
+                                </span>
+                                <span className="font-medium text-foreground tabular-nums">
+                                    {metrics.workerCount}
+                                </span>
+                            </div>
+                            <div className="flex justify-between py-2.5">
+                                <span className="text-muted-foreground">
+                                    Staff & Admins
+                                </span>
+                                <span className="font-medium text-foreground tabular-nums">
+                                    {metrics.staffCount}
+                                </span>
+                            </div>
+                            <div className="flex justify-between py-2.5 last:pb-0">
+                                <span className="text-muted-foreground">
+                                    Published FAQs
+                                </span>
+                                <span className="font-medium text-foreground tabular-nums">
+                                    {metrics.publishedFaqsCount}
+                                </span>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
         </>
     );
@@ -241,7 +274,7 @@ export default function AdminDashboard({ metrics, recentContacts }: Props) {
 AdminDashboard.layout = {
     breadcrumbs: [
         {
-            title: 'Dashboard',
+            title: "Dashboard",
             href: dashboard(),
         },
     ],

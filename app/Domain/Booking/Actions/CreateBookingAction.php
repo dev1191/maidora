@@ -7,6 +7,8 @@ use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingItem;
 use App\Domain\Booking\Models\BookingQuote;
 use App\Domain\Booking\Models\BookingStatusHistory;
+use App\Domain\Catalog\Models\Coupon;
+use App\Domain\Catalog\Models\CouponUsage;
 use App\Domain\Customer\Models\UserAddress;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\BookingItemType;
@@ -14,6 +16,7 @@ use App\Enums\BookingQuoteStatus;
 use App\Enums\BookingStatus;
 use App\Enums\BookingType;
 use App\Enums\PaymentStatus;
+use App\Events\DispatchUpdated;
 use App\Models\User;
 use App\Notifications\NewBookingAdminNotification;
 use Carbon\CarbonImmutable;
@@ -205,6 +208,19 @@ class CreateBookingAction
                 'created_at' => now(),
             ]);
 
+            $couponId = $quote->pricing_snapshot['coupon_id'] ?? null;
+            if ($couponId !== null) {
+                CouponUsage::query()->create([
+                    'coupon_id' => (int) $couponId,
+                    'user_id' => $customer->id,
+                    'booking_id' => $booking->id,
+                    'discount_amount' => $booking->discount_total,
+                    'used_at' => now(),
+                ]);
+
+                Coupon::query()->whereKey((int) $couponId)->increment('used_count');
+            }
+
             return ['ok' => true, 'booking' => $booking->load(['items', 'statusHistory'])];
         });
 
@@ -221,6 +237,11 @@ class CreateBookingAction
             if ($admins->isNotEmpty()) {
                 Notification::send($admins, new NewBookingAdminNotification($booking));
             }
+        } catch (\Throwable) {
+        }
+
+        try {
+            DispatchUpdated::dispatch();
         } catch (\Throwable) {
         }
 

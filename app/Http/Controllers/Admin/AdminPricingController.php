@@ -135,4 +135,23 @@ class AdminPricingController extends Controller
 
         return back()->with('success', 'Pricing rule status updated.');
     }
+
+    public function updatePricingRule(Request $request, PricingRule $pricingRule): RedirectResponse
+    {
+        Gate::authorize('pricing.manage');
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'code' => ['required', 'string', 'max:80'],
+            'zone_id' => ['required', 'integer', 'exists:service_zones,id'],
+            'service_id' => ['required', 'integer', 'exists:services,id'],
+            'modifier_type' => ['required', 'in:percentage,fixed_fee'],
+            'modifier_value' => ['required', 'numeric'],
+            'policy_version' => ['required', 'string', 'max:32'],
+        ]);
+
+        $pricingRule->update($validated);
+
+        return back()->with('success', 'Pricing rule updated.');
+    }
 }

@@ -11,8 +11,7 @@ use App\Domain\Notification\Contracts\OtpProvider;
 use App\Domain\Notification\Contracts\PushProvider;
 use App\Domain\Notification\Contracts\SmsProvider;
 use App\Domain\Notification\Drivers\FcmPushProvider;
-use App\Domain\Notification\Drivers\LogOtpProvider;
-use App\Domain\Notification\Drivers\LogSmsProvider;
+use App\Domain\Notification\Services\SmsProviderResolver;
 use App\Models\User;
 use App\Settings\EmailSettings;
 use Carbon\CarbonImmutable;
@@ -36,8 +35,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(SmsProvider::class, LogSmsProvider::class);
-        $this->app->bind(OtpProvider::class, LogOtpProvider::class);
+        $this->app->bind(SmsProvider::class, fn (): SmsProvider => (new SmsProviderResolver)->resolveSms());
+        $this->app->bind(OtpProvider::class, fn (): OtpProvider => (new SmsProviderResolver)->resolveOtp());
         $this->app->bind(PushProvider::class, FcmPushProvider::class);
     }
 

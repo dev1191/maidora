@@ -15,6 +15,7 @@ use App\Enums\BookingType;
 use App\Enums\UserStatus;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
+use App\Events\DispatchUpdated;
 use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
@@ -181,6 +182,10 @@ class AssignWorkerAction
             });
 
         WorkerAssigned::dispatch($result['booking'], $result['assignment']);
+        try {
+            DispatchUpdated::dispatch();
+        } catch (\Throwable) {
+        }
 
         if ($result['booking']->customer_id) {
             SendTemplatedNotificationJob::dispatch(

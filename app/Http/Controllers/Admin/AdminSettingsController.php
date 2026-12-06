@@ -180,6 +180,7 @@ class AdminSettingsController extends Controller
     private function apiCredentialSummaries(): array
     {
         $firebase = ApiCredential::forProvider('firebase');
+        $twilio = ApiCredential::forProvider('twilio');
 
         return [
             $firebase?->safeSummary() ?? [
@@ -187,6 +188,16 @@ class AdminSettingsController extends Controller
                 'provider' => 'firebase',
                 'name' => 'Firebase Cloud Messaging (FCM)',
                 'description' => 'Upload your Firebase Admin SDK service account JSON to send push notifications to customer and worker mobile apps.',
+                'is_active' => false,
+                'has_credentials' => false,
+                'meta' => [],
+                'updated_at_formatted' => null,
+            ],
+            $twilio?->safeSummary() ?? [
+                'id' => null,
+                'provider' => 'twilio',
+                'name' => 'Twilio SMS & OTP',
+                'description' => 'Configure Twilio Account SID, Auth Token, and From Number for production SMS and OTP delivery.',
                 'is_active' => false,
                 'has_credentials' => false,
                 'meta' => [],

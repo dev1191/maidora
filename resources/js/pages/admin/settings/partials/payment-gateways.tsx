@@ -13,6 +13,7 @@ import { update as updatePaymentGateway } from "@/routes/admin/settings/payment-
 const GATEWAY_LOGOS: Record<string, string> = {
     stripe: "/storage/gateways/stripe.png",
     razorpay: "/storage/gateways/razorpay.svg",
+    paypal: "/storage/gateways/paypal.png",
 };
 
 export type PaymentGatewayCredentialField = {

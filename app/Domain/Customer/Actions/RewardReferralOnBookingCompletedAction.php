@@ -6,6 +6,7 @@ use App\Domain\Booking\Models\Booking;
 use App\Domain\Customer\Models\Referral;
 use App\Domain\Customer\Models\ReferralCode;
 use App\Enums\ReferralStatus;
+use App\Settings\ReferralSettings;
 use Illuminate\Support\Facades\DB;
 
 class RewardReferralOnBookingCompletedAction
@@ -13,6 +14,15 @@ class RewardReferralOnBookingCompletedAction
     public function execute(Booking $booking): void
     {
         if (! $booking->customer_id) {
+            return;
+        }
+
+        $settings = app(ReferralSettings::class);
+        if (! $settings->referrals_enabled) {
+            return;
+        }
+
+        if ((float) $booking->total_amount < (float) $settings->min_booking_amount) {
             return;
         }
 

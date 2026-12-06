@@ -9,6 +9,7 @@ use App\Domain\Dispatch\Models\BookingAssignment;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\AssignmentType;
 use App\Enums\BookingAssignmentStatus;
+use App\Events\DispatchUpdated;
 use App\Jobs\SendTemplatedNotificationJob;
 use App\Settings\BookingSettings;
 use App\Settings\NotificationSettings;
@@ -53,6 +54,10 @@ class CreateWorkerOfferAction
         });
 
         WorkerOfferCreated::dispatch($assignment);
+        try {
+            DispatchUpdated::dispatch();
+        } catch (\Throwable) {
+        }
 
         if ($worker->user_id) {
             $booking->loadMissing(['service', 'zone']);

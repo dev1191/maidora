@@ -62,6 +62,20 @@ class PaymentGateway extends Model
     public function credentialFields(): array
     {
         return match ($this->driver) {
+            'paypal' => [
+                [
+                    'key' => 'client_id',
+                    'label' => 'Client ID',
+                    'secret' => false,
+                    'placeholder' => 'Enter PayPal Client ID',
+                ],
+                [
+                    'key' => 'client_secret',
+                    'label' => 'Client Secret',
+                    'secret' => true,
+                    'placeholder' => 'Enter PayPal Client Secret',
+                ],
+            ],
             'razorpay' => [
                 [
                     'key' => 'key_id',

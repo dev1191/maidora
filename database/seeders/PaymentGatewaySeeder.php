@@ -34,6 +34,18 @@ class PaymentGatewaySeeder extends Seeder
                     'supported_currencies' => ['USD', 'INR', 'NPR', 'EUR', 'GBP'],
                 ],
             ],
+            [
+                'code' => 'paypal',
+                'name' => 'PayPal',
+                'driver' => 'paypal',
+                'description' => 'Accept PayPal and international cards via PayPal Orders v2.',
+                'is_active' => false,
+                'is_test_mode' => true,
+                'sort_order' => 3,
+                'config' => [
+                    'supported_currencies' => ['USD', 'EUR', 'GBP'],
+                ],
+            ],
         ];
 
         foreach ($gateways as $gateway) {

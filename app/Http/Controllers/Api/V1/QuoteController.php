@@ -27,6 +27,7 @@ class QuoteController extends ApiController
             addressId: isset($validated['address_id']) ? (int) $validated['address_id'] : null,
             latitude: isset($validated['latitude']) ? (float) $validated['latitude'] : null,
             longitude: isset($validated['longitude']) ? (float) $validated['longitude'] : null,
+            couponCode: $validated['coupon_code'] ?? null,
         );
 
         return $this->success([

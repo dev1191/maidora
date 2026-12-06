@@ -86,6 +86,20 @@ class AdminDashboardController extends Controller
             ->whereIn('status', [BookingIssueStatus::Open, BookingIssueStatus::Investigating])
             ->count();
 
+        $bookingsTrend = collect(range(6, 0))
+            ->map(function (int $daysAgo): array {
+                $day = now()->subDays($daysAgo);
+                $dayQuery = Booking::query()->whereDate('created_at', $day->toDateString());
+
+                return [
+                    'date' => $day->format('M d'),
+                    'bookings' => (clone $dayQuery)->count(),
+                    'revenue' => round((float) (clone $dayQuery)->sum('total_amount'), 2),
+                ];
+            })
+            ->values()
+            ->all();
+
         return Inertia::render('admin/dashboard/index', [
             'metrics' => [
                 'staffCount' => User::query()->whereHas('roles')->count(),
@@ -109,6 +123,7 @@ class AdminDashboardController extends Controller
                 ->latest('id')
                 ->limit(5)
                 ->get(['id', 'name', 'subject', 'status', 'created_at']),
+            'bookingsTrend' => $bookingsTrend,
         ]);
     }
 
