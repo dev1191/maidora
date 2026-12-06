@@ -73,13 +73,13 @@ class TransitionBookingStatusAction
             return;
         }
 
-        $booking->loadMissing(['customer', 'service', 'worker']);
+        $booking->loadMissing(['customer', 'items', 'worker']);
 
         $data = [
             'customer_name' => $booking->customer?->name ?? 'Customer',
             'worker_name' => $booking->worker?->name ?? 'Professional',
             'booking_number' => $booking->booking_number,
-            'service_name' => $booking->service?->name ?? 'Service',
+            'service_name' => $booking->items->first()?->name_snapshot ?? 'Service',
             'scheduled_at' => $booking->scheduled_start_at?->format('M d, Y H:i') ?? '',
             'total_amount' => (string) $booking->total_amount,
             'address' => (string) ($booking->address_snapshot['address_line'] ?? ''),

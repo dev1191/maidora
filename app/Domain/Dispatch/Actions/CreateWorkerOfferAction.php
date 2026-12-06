@@ -60,11 +60,11 @@ class CreateWorkerOfferAction
         }
 
         if ($worker->user_id) {
-            $booking->loadMissing(['service', 'zone']);
+            $booking->loadMissing(['items', 'zone']);
             $offerData = [
                 'app_name' => config('app.name', 'Maidora'),
                 'booking_number' => $booking->booking_number,
-                'service_name' => $booking->service?->name ?? 'Service',
+                'service_name' => $booking->items->first()?->name_snapshot ?? 'Service',
                 'area' => $booking->zone?->name ?? '',
                 'scheduled_at' => $booking->scheduled_start_at?->format('M d, H:i') ?? 'ASAP',
                 'worker_payout' => (string) $booking->total_amount,

@@ -12,7 +12,7 @@ use Spatie\Permission\Models\Role;
 
 uses(RefreshDatabase::class);
 
-function makeSettingsAdmin(): User
+function makeEmailSettingsAdmin(): User
 {
     $permission = Permission::query()->firstOrCreate([
         'name' => 'settings.manage',
@@ -32,7 +32,7 @@ function makeSettingsAdmin(): User
 }
 
 it('updates email settings from admin settings', function (): void {
-    $admin = makeSettingsAdmin();
+    $admin = makeEmailSettingsAdmin();
 
     $response = $this->actingAs($admin)->put(route('admin.settings.update'), [
         'platform_name' => 'Maidora',
@@ -77,7 +77,7 @@ it('updates email settings from admin settings', function (): void {
 });
 
 it('creates, updates, toggles, renders, and deletes notification templates', function (): void {
-    $admin = makeSettingsAdmin();
+    $admin = makeEmailSettingsAdmin();
 
     $this->actingAs($admin)
         ->post(route('admin.notification-templates.store'), [

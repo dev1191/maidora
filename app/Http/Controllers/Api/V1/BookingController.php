@@ -147,14 +147,14 @@ class BookingController extends ApiController
         ]);
 
         if ($booking->customer_id) {
-            $booking->loadMissing(['customer', 'service']);
+            $booking->loadMissing(['customer', 'items']);
             SendTemplatedNotificationJob::dispatch(
                 userId: $booking->customer_id,
                 templateKey: 'booking.rescheduled',
                 data: [
                     'customer_name' => $booking->customer?->name ?? 'Customer',
                     'booking_number' => $booking->booking_number,
-                    'service_name' => $booking->service?->name ?? 'Service',
+                    'service_name' => $booking->items->first()?->name_snapshot ?? 'Service',
                     'scheduled_at' => $newStart->format('M d, Y H:i'),
                 ],
             );

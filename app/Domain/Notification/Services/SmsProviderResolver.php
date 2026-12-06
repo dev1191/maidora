@@ -36,7 +36,7 @@ class SmsProviderResolver
 
         return match ($activeProvider) {
             'twilio' => new TwilioOtpProvider(new TwilioSmsProvider),
-            default => new LogOtpProvider,
+            default => new LogOtpProvider(new LogSmsProvider),
         };
     }
 

@@ -15,7 +15,7 @@ test('super admin can view and update payment gateways while masking and preserv
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/settings/index')
-            ->has('paymentGateways', 2)
+            ->has('paymentGateways', 3)
             ->where('paymentGateways.0.code', 'razorpay')
             ->where('paymentGateways.1.code', 'stripe')
         );

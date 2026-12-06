@@ -117,7 +117,7 @@ it('renders live dispatch board and returns ranked candidates for authorized adm
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/dispatch/index')
-            ->has('activeBookings', 1)
+            ->has('activeBookings.data', 1)
             ->has('onlineWorkers', 1)
         );
 

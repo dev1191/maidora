@@ -38,7 +38,22 @@ class CreateQuoteAction
         ?float $latitude = null,
         ?float $longitude = null,
         ?string $couponCode = null,
+        ?string $idempotencyKey = null,
     ): BookingQuote {
+        if ($idempotencyKey !== null && $idempotencyKey !== '') {
+            /** @var BookingQuote|null $existing */
+            $existing = BookingQuote::query()
+                ->where('customer_id', $customer->id)
+                ->where('idempotency_key', $idempotencyKey)
+                ->where('status', BookingQuoteStatus::Valid)
+                ->where('expires_at', '>', now())
+                ->first();
+
+            if ($existing !== null) {
+                return $existing;
+            }
+        }
+
         /** @var ServicePackage|null $package */
         $package = ServicePackage::query()
             ->where('id', $packageId)
@@ -212,7 +227,7 @@ class CreateQuoteAction
             'total_amount' => $this->fromCents($totalCents),
             'status' => BookingQuoteStatus::Valid,
             'expires_at' => now()->addMinutes($bookingSettings->quote_expiry_minutes),
-            'idempotency_key' => Str::uuid()->toString(),
+            'idempotency_key' => $idempotencyKey ?: Str::uuid()->toString(),
         ]));
     }
 
