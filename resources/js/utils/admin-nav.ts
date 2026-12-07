@@ -1,7 +1,10 @@
 import {
     AlertTriangle,
     BadgeDollarSign,
+    Banknote,
     CalendarCheck,
+    CalendarClock,
+    CreditCard,
     FileCheck2,
     FileText,
     Gift,
@@ -13,11 +16,14 @@ import {
     MapPin,
     Megaphone,
     Radio,
+    RotateCcw,
     Settings,
     ShieldCheck,
+    SlidersHorizontal,
     TicketPercent,
     UserCheck,
     Users,
+    Wallet,
 } from 'lucide-react';
 import { dashboard } from '@/routes/admin';
 import { index as auditLogsIndex } from '@/routes/admin/audit-logs';
@@ -149,63 +155,67 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         permission: 'pricing.manage',
     },
     {
-        title: 'Growth & Marketing',
+        title: 'Coupons',
         group: 'Growth & Marketing',
-        icon: Megaphone,
-        items: [
-            {
-                title: 'Coupons',
-                href: couponsIndex(),
-                permission: 'coupons.view',
-            },
-            {
-                title: 'Campaigns',
-                href: campaignsIndex(),
-                permission: 'campaigns.view',
-            },
-            {
-                title: 'Referrals',
-                href: referralsIndex(),
-                permission: 'referrals.view',
-            },
-        ],
+        href: couponsIndex(),
+        icon: TicketPercent,
+        permission: 'coupons.view',
     },
     {
-        title: 'Finance',
+        title: 'Campaigns',
+        group: 'Growth & Marketing',
+        href: campaignsIndex(),
+        icon: Megaphone,
+        permission: 'campaigns.view',
+    },
+    {
+        title: 'Referrals',
+        group: 'Growth & Marketing',
+        href: referralsIndex(),
+        icon: Gift,
+        permission: 'referrals.view',
+    },
+    {
+        title: 'Payments',
         group: 'Finance',
-        icon: BadgeDollarSign,
-        items: [
-            {
-                title: 'Payments',
-                href: paymentsIndex(),
-                permission: 'payments.view',
-            },
-            {
-                title: 'Refunds',
-                href: refundsIndex(),
-                permission: 'refunds.manage',
-            },
-            {
-                title: 'Compensation Plans',
-                href: compensationPlansIndex(),
-                permission: 'compensation.manage',
-            },
-            {
-                title: 'Worker Earnings',
-                href: earningsIndex(),
-                permission: 'compensation.manage',
-            },
-            {
-                title: 'Payout Periods',
-                href: payoutPeriodsIndex(),
-                permission: 'payouts.manage',
-            },
-            {
-                title: 'Payouts',
-                href: payoutsIndex(),
-                permission: 'payouts.manage',
-            },
-        ],
+        href: paymentsIndex(),
+        icon: CreditCard,
+        permission: 'payments.view',
+    },
+    {
+        title: 'Refunds',
+        group: 'Finance',
+        href: refundsIndex(),
+        icon: RotateCcw,
+        permission: 'refunds.manage',
+    },
+    {
+        title: 'Compensation Plans',
+        group: 'Finance',
+        href: compensationPlansIndex(),
+        icon: SlidersHorizontal,
+        permission: 'compensation.manage',
+    },
+    {
+        title: 'Worker Earnings',
+        group: 'Finance',
+        href: earningsIndex(),
+        icon: Wallet,
+        permission: 'compensation.manage',
+    },
+    {
+        title: 'Payout Periods',
+        group: 'Finance',
+        href: payoutPeriodsIndex(),
+        icon: CalendarClock,
+        permission: 'payouts.manage',
+    },
+    {
+        title: 'Payouts',
+        group: 'Finance',
+        href: payoutsIndex(),
+        icon: Banknote,
+        permission: 'payouts.manage',
     },
     {
         title: 'Service Zones',
@@ -220,11 +230,11 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         permission: 'issues.manage',
     },
     {
-        title: 'Staff & Roles',
+        title: 'Team & Roles',
         icon: ShieldCheck,
         items: [
             {
-                title: 'Staff Users',
+                title: 'Team Users',
                 href: staffIndex(),
                 permission: 'staff.manage',
             },
@@ -236,7 +246,7 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         ],
     },
     {
-        title: 'System & Settings',
+        title: 'Settings',
         group: 'System',
         icon: Settings,
         items: [
@@ -294,6 +304,9 @@ export function getAdminNavItems(
             ? [
                   {
                       title: entry.title,
+                      ...(entry as { group?: string }).group
+                          ? { group: (entry as { group?: string }).group }
+                          : {},
                       href: entry.href,
                       icon: entry.icon,
                   },

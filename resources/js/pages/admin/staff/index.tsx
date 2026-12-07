@@ -1,26 +1,26 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
-import { StatusBadge } from '@/components/admin/status-badge';
-import InputError from '@/components/input-error';
+import { Head, router, useForm } from "@inertiajs/react";
+import { useState } from "react";
+import { StatusBadge } from "@/components/admin/status-badge";
+import InputError from "@/components/input-error";
 import {
     DataTablePagination,
     type PaginatedResponse,
-} from '@/components/tables/data-table-pagination';
-import { AppButton } from '@/components/app-button';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+} from "@/components/tables/data-table-pagination";
+import { AppButton } from "@/components/app-button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { PhoneInput } from '@/components/ui/phone-input';
-import { dashboard } from '@/routes/admin';
-import { index, store, update } from '@/routes/admin/staff';
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { dashboard } from "@/routes/admin";
+import { index, store, update } from "@/routes/admin/staff";
 
 type StaffRow = {
     id: number;
@@ -48,17 +48,17 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
     const [editing, setEditing] = useState<StaffRow | null>(null);
 
     const createForm = useForm({
-        name: '',
-        email: '',
-        phone: '',
-        password: '',
-        role: roles[0] ?? 'operations_manager',
+        name: "",
+        email: "",
+        phone: "",
+        password: "",
+        role: roles[0] ?? "operations_manager",
     });
 
     const editForm = useForm({
-        name: '',
-        role: roles[0] ?? 'operations_manager',
-        status: 'active',
+        name: "",
+        role: roles[0] ?? "operations_manager",
+        status: "active",
     });
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
@@ -81,8 +81,8 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
     function openEdit(member: StaffRow) {
         setEditing(member);
         editForm.setData({
-            name: member.name ?? '',
-            role: member.roles[0] ?? roles[0] ?? 'operations_manager',
+            name: member.name ?? "",
+            role: member.roles[0] ?? roles[0] ?? "operations_manager",
             status: member.status,
         });
     }
@@ -100,24 +100,24 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
 
     return (
         <>
-            <Head title="Staff Management" />
+            <Head title="Team Members Management" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">
-                        Staff & Access Accounts
+                        Team Members & Access Accounts
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Provision staff accounts and assign operational roles.
+                        Provision team accounts and assign operational roles.
                     </p>
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Add Staff Member</CardTitle>
+                            <CardTitle>Add Team Member</CardTitle>
                             <CardDescription>
-                                Only staff accounts can sign in at /admin/login.
+                                Only team accounts can sign in at /admin/login.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -131,7 +131,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                         value={createForm.data.name}
                                         onChange={(e) =>
                                             createForm.setData(
-                                                'name',
+                                                "name",
                                                 e.target.value,
                                             )
                                         }
@@ -149,7 +149,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                         value={createForm.data.email}
                                         onChange={(e) =>
                                             createForm.setData(
-                                                'email',
+                                                "email",
                                                 e.target.value,
                                             )
                                         }
@@ -167,7 +167,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                         id="staff-phone"
                                         value={createForm.data.phone}
                                         onChange={(val) =>
-                                            createForm.setData('phone', val)
+                                            createForm.setData("phone", val)
                                         }
                                     />
                                     <InputError
@@ -184,7 +184,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                         value={createForm.data.password}
                                         onChange={(e) =>
                                             createForm.setData(
-                                                'password',
+                                                "password",
                                                 e.target.value,
                                             )
                                         }
@@ -201,7 +201,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                         value={createForm.data.role}
                                         onChange={(e) =>
                                             createForm.setData(
-                                                'role',
+                                                "role",
                                                 e.target.value,
                                             )
                                         }
@@ -288,7 +288,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                             value={editForm.data.name}
                                             onChange={(e) =>
                                                 editForm.setData(
-                                                    'name',
+                                                    "name",
                                                     e.target.value,
                                                 )
                                             }
@@ -298,7 +298,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                             value={editForm.data.role}
                                             onChange={(e) =>
                                                 editForm.setData(
-                                                    'role',
+                                                    "role",
                                                     e.target.value,
                                                 )
                                             }
@@ -314,7 +314,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                             value={editForm.data.status}
                                             onChange={(e) =>
                                                 editForm.setData(
-                                                    'status',
+                                                    "status",
                                                     e.target.value,
                                                 )
                                             }
@@ -358,7 +358,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                                 {member.email}
                                                 {member.phone
                                                     ? ` · ${member.phone}`
-                                                    : ''}
+                                                    : ""}
                                             </p>
                                         </div>
                                         <div className="flex items-center gap-2">
@@ -396,7 +396,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
 
 StaffIndex.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Staff', href: index() },
+        { title: "Dashboard", href: dashboard() },
+        { title: "Staff", href: index() },
     ],
 };
