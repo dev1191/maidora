@@ -44,6 +44,10 @@ class DatabaseSeeder extends Seeder
             $admin->syncRoles([PermissionCatalog::ROLE_SUPER_ADMIN]);
 
             $this->call(UserSeeder::class);
+            $this->call(WorkerSeeder::class);
+            $this->call(WorkerCompensationPlanSeeder::class);
+            $this->call(WorkerShiftSeeder::class);
+
         }
     }
 }

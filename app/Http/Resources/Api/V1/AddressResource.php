@@ -25,6 +25,7 @@ class AddressResource extends JsonResource
             'place_id' => $this->place_id,
             'zone_id' => $this->zone_id,
             'instructions' => $this->instructions,
+            'home_preferences' => $this->home_preferences,
             'is_default' => $this->is_default,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

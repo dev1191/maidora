@@ -1,4 +1,4 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -93,6 +93,11 @@ export default function WorkerShow({ worker }: { worker: WorkerDetail }) {
                     <div className="flex items-center gap-2">
                         <StatusBadge status={worker.approval_status} />
                         <StatusBadge status={worker.availability_status} />
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={`/admin/workers/${worker.id}/edit`}>
+                                Edit Worker
+                            </Link>
+                        </Button>
                     </div>
                 </div>
 

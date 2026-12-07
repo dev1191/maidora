@@ -43,7 +43,7 @@ class AdminNotificationTemplateController extends Controller
                 'updated_at' => $template->updated_at?->toIso8601String(),
             ]);
 
-        return Inertia::render('admin/notification-templates/index', [
+        return Inertia::render('admin/message-templates/index', [
             'templates' => $templates,
             'filters' => [
                 'search' => $search,

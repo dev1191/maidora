@@ -38,6 +38,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
     Route::get('/workers', [AdminWorkerController::class, 'index'])->name('workers.index');
+    Route::get('/workers/create', [AdminWorkerController::class, 'create'])->name('workers.create');
+    Route::post('/workers', [AdminWorkerController::class, 'store'])->name('workers.store');
+    Route::get('/workers/{worker}/edit', [AdminWorkerController::class, 'edit'])->name('workers.edit');
+    Route::patch('/workers/{worker}', [AdminWorkerController::class, 'update'])->name('workers.update');
     Route::get('/workers/{worker}', [AdminWorkerController::class, 'show'])->name('workers.show');
     Route::patch('/workers/{worker}/approval', [AdminWorkerController::class, 'updateApproval'])
         ->name('workers.approval');
@@ -68,6 +72,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
         ->name('customers.status');
 
     Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+    Route::get('/bookings/scheduled', [AdminBookingController::class, 'scheduled'])->name('bookings.scheduled');
     Route::get('/bookings/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
     Route::get('/bookings/{booking}/invoice', [AdminBookingController::class, 'invoice'])->name('bookings.invoice');
     Route::post('/bookings/{booking}/cancel', [AdminBookingController::class, 'cancel'])->name('bookings.cancel');

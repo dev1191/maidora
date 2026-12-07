@@ -89,6 +89,12 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         permission: 'bookings.view',
     },
     {
+        title: 'Schedule',
+        href: '/admin/bookings/scheduled',
+        icon: CalendarClock,
+        permission: 'bookings.view',
+    },
+    {
         title: 'Live Dispatch',
         href: dispatchIndex(),
         icon: Radio,

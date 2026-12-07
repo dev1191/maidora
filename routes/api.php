@@ -4,14 +4,17 @@ use App\Http\Controllers\Api\V1\AddressController;
 use App\Http\Controllers\Api\V1\AuthOtpController;
 use App\Http\Controllers\Api\V1\AuthRegistrationController;
 use App\Http\Controllers\Api\V1\BookingController;
+use App\Http\Controllers\Api\V1\BookingExtendController;
 use App\Http\Controllers\Api\V1\BookingIssueController;
 use App\Http\Controllers\Api\V1\BookingReviewController;
 use App\Http\Controllers\Api\V1\BookingSlotController;
+use App\Http\Controllers\Api\V1\BookingTipController;
 use App\Http\Controllers\Api\V1\BookingTrackingController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CouponController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\FavoriteWorkerController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -19,6 +22,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use App\Http\Controllers\Api\V1\ReferralController;
+use App\Http\Controllers\Api\V1\ServicePackController;
 use App\Http\Controllers\Api\V1\SupportTicketController;
 use App\Http\Controllers\Api\V1\WorkerAvailabilityController;
 use App\Http\Controllers\Api\V1\WorkerDocumentController;
@@ -28,6 +32,7 @@ use App\Http\Controllers\Api\V1\WorkerOfferController;
 use App\Http\Controllers\Api\V1\WorkerOnboardingController;
 use App\Http\Controllers\Api\V1\WorkerServiceController;
 use App\Http\Controllers\Api\V1\WorkerShiftController;
+use App\Http\Controllers\Api\V1\WorkerVerificationController;
 use App\Http\Controllers\Api\V1\ZoneController;
 use Illuminate\Support\Facades\Route;
 
@@ -94,6 +99,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
         Route::post('bookings/{booking}/reschedule', [BookingController::class, 'reschedule'])->name('bookings.reschedule');
         Route::post('bookings/{booking}/rating', [BookingReviewController::class, 'store'])->name('bookings.rating');
+        Route::post('bookings/{booking}/tip', [BookingTipController::class, 'store'])->name('bookings.tip');
+        Route::post('bookings/{booking}/extend', [BookingExtendController::class, 'store'])->name('bookings.extend');
         Route::post('bookings/{booking}/issues', [BookingIssueController::class, 'store'])->name('bookings.issues');
 
         Route::get('support/tickets', [SupportTicketController::class, 'index'])->name('support.tickets.index');
@@ -102,7 +109,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::get('payment-gateways', [PaymentController::class, 'gateways'])->name('payment-gateways.index');
         Route::get('rating-tags', [BookingReviewController::class, 'tags'])->name('rating-tags.index');
+        Route::get('favorites/workers', [FavoriteWorkerController::class, 'index'])->name('favorites.workers.index');
+        Route::post('workers/{worker}/favorite', [FavoriteWorkerController::class, 'store'])->name('workers.favorite.store');
+        Route::delete('workers/{worker}/favorite', [FavoriteWorkerController::class, 'destroy'])->name('workers.favorite.destroy');
+        Route::get('workers/{worker}/verification-certificate', [WorkerVerificationController::class, 'show'])->name('workers.verification-certificate');
         Route::get('referrals', [ReferralController::class, 'index'])->name('referrals.index');
+        Route::get('packs', [ServicePackController::class, 'index'])->name('packs.index');
+        Route::get('me/packs', [ServicePackController::class, 'myPacks'])->name('me.packs');
+        Route::post('packs/{pack}/purchase', [ServicePackController::class, 'purchase'])->name('packs.purchase');
         Route::post('coupons/validate', [CouponController::class, 'validateCode'])->name('coupons.validate');
         Route::post('payments/checkout', [PaymentController::class, 'checkout'])->name('payments.checkout');
         Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');

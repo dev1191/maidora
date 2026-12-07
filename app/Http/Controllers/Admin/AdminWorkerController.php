@@ -2,19 +2,28 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Catalog\Models\Service;
+use App\Domain\Compensation\Models\WorkerCompensationPlan;
+use App\Domain\Worker\Actions\CreateWorkerAction;
 use App\Domain\Worker\Actions\ReviewWorkerServiceAction;
+use App\Domain\Worker\Actions\UpdateWorkerAction;
 use App\Domain\Worker\Actions\UpdateWorkerApprovalAction;
 use App\Domain\Worker\Models\WorkerDocument;
+use App\Domain\Worker\Models\WorkerDocumentType;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Domain\Worker\Models\WorkerService;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\WorkerApprovalStatus;
+use App\Enums\WorkerDocumentStatus;
 use App\Enums\WorkerServiceEligibilityStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -60,12 +69,116 @@ class AdminWorkerController extends Controller
         return Inertia::render('admin/workers/index', [
             'workers' => $workers,
             'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
+            'services' => Service::query()->orderBy('name')->get(['id', 'name']),
+            'compensationPlans' => WorkerCompensationPlan::query()->orderBy('id')->get(['id', 'name']),
+            'documentTypes' => WorkerDocumentType::query()->orderBy('name')->get(['id', 'name']),
             'filters' => [
                 'search' => $search,
                 'status' => $status,
                 'zone_id' => $zoneId > 0 ? (string) $zoneId : '',
             ],
         ]);
+    }
+
+    public function create(): Response
+    {
+        Gate::authorize('workers.manage');
+
+        return Inertia::render('admin/workers/create', [
+            'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
+            'services' => Service::query()->orderBy('name')->get(['id', 'name']),
+            'compensationPlans' => WorkerCompensationPlan::query()->orderBy('id')->get(['id', 'name']),
+            'documentTypes' => WorkerDocumentType::query()->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function store(Request $request, CreateWorkerAction $action): RedirectResponse
+    {
+        Gate::authorize('workers.manage');
+
+        $validated = $request->validate([
+            'display_name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:20', 'unique:users,phone'],
+            'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['nullable', 'string', 'min:8', 'max:100'],
+            'home_zone_id' => ['nullable', 'integer', 'exists:service_zones,id'],
+            'approval_status' => ['sometimes', Rule::enum(WorkerApprovalStatus::class)],
+            'availability_status' => ['sometimes', 'string', 'in:online,offline'],
+            'compensation_plan_id' => ['nullable', 'integer', 'exists:worker_compensation_plans,id'],
+            'service_ids' => ['sometimes', 'array'],
+            'service_ids.*' => ['integer', 'exists:services,id'],
+            'documents' => ['sometimes', 'array'],
+            'documents.*.document_type_id' => ['required', 'integer', 'exists:worker_document_types,id'],
+            'documents.*.document_file' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+        ]);
+
+        $documentFiles = [];
+        foreach ($validated['documents'] ?? [] as $idx => $doc) {
+            $documentFiles[$idx] = $request->file("documents.{$idx}.document_file");
+        }
+
+        $action->execute($validated, $documentFiles);
+
+        return redirect()->route('admin.workers.index')->with('success', 'Worker created successfully.');
+    }
+
+    public function edit(WorkerProfile $worker): Response
+    {
+        Gate::authorize('workers.manage');
+
+        $worker->load(['user:id,name,phone,email']);
+
+        $serviceIds = WorkerService::query()
+            ->where('worker_id', $worker->id)
+            ->pluck('service_id')
+            ->values()
+            ->all();
+
+        return Inertia::render('admin/workers/edit', [
+            'worker' => [
+                'id' => $worker->id,
+                'display_name' => $worker->display_name,
+                'phone' => $worker->user?->phone ?? '',
+                'email' => $worker->user?->email ?? '',
+                'home_zone_id' => $worker->home_zone_id ? (string) $worker->home_zone_id : '',
+                'approval_status' => $worker->approval_status->value,
+                'availability_status' => $worker->availability_status->value,
+                'service_ids' => $serviceIds,
+            ],
+            'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
+            'services' => Service::query()->orderBy('name')->get(['id', 'name']),
+            'compensationPlans' => WorkerCompensationPlan::query()->orderBy('id')->get(['id', 'name']),
+            'documentTypes' => WorkerDocumentType::query()->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function update(Request $request, WorkerProfile $worker, UpdateWorkerAction $action): RedirectResponse
+    {
+        Gate::authorize('workers.manage');
+
+        $validated = $request->validate([
+            'display_name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($worker->user_id)],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($worker->user_id)],
+            'password' => ['nullable', 'string', 'min:8', 'max:100'],
+            'home_zone_id' => ['nullable', 'integer', 'exists:service_zones,id'],
+            'approval_status' => ['sometimes', Rule::enum(WorkerApprovalStatus::class)],
+            'availability_status' => ['sometimes', 'string', 'in:online,offline'],
+            'service_ids' => ['sometimes', 'array'],
+            'service_ids.*' => ['integer', 'exists:services,id'],
+            'documents' => ['sometimes', 'array'],
+            'documents.*.document_type_id' => ['required', 'integer', 'exists:worker_document_types,id'],
+            'documents.*.document_file' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+        ]);
+
+        $documentFiles = [];
+        foreach ($validated['documents'] ?? [] as $idx => $doc) {
+            $documentFiles[$idx] = $request->file("documents.{$idx}.document_file");
+        }
+
+        $action->execute($worker, $validated, $documentFiles);
+
+        return redirect()->route('admin.workers.index')->with('success', 'Worker updated successfully.');
     }
 
     public function show(WorkerProfile $worker): Response

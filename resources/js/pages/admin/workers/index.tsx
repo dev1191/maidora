@@ -1,13 +1,23 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
+import InputError from '@/components/input-error';
 import {
     DataTablePagination,
     type PaginatedResponse,
 } from '@/components/tables/data-table-pagination';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { dashboard } from '@/routes/admin';
 import { index, show } from '@/routes/admin/workers';
 
@@ -27,13 +37,59 @@ type WorkerRow = {
 type Props = {
     workers: PaginatedResponse<WorkerRow>;
     zones: Array<{ id: number; name: string }>;
+    services: Array<{ id: number; name: string }>;
+    compensationPlans: Array<{ id: number; name: string }>;
+    documentTypes: Array<{ id: number; name: string }>;
     filters: { search: string; status: string; zone_id: string };
 };
 
-export default function WorkersIndex({ workers, zones, filters }: Props) {
+export default function WorkersIndex({
+    workers,
+    zones,
+    services,
+    compensationPlans,
+    documentTypes,
+    filters,
+}: Props) {
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [zoneId, setZoneId] = useState(filters.zone_id);
+    const [createOpen, setCreateOpen] = useState(false);
+
+    const createForm = useForm({
+        display_name: '',
+        phone: '',
+        email: '',
+        password: '',
+        home_zone_id: '',
+        approval_status: 'approved',
+        availability_status: 'offline',
+        compensation_plan_id: compensationPlans[0]?.id ? String(compensationPlans[0].id) : '',
+        service_ids: [] as number[],
+        document_type_id: '',
+        document_file: null as File | null,
+    });
+
+    function toggleService(serviceId: number) {
+        const current = createForm.data.service_ids;
+        createForm.setData(
+            'service_ids',
+            current.includes(serviceId)
+                ? current.filter((id) => id !== serviceId)
+                : [...current, serviceId],
+        );
+    }
+
+    function submitCreate(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        createForm.post('/admin/workers', {
+            preserveScroll: true,
+            onSuccess: () => {
+                createForm.reset();
+                setCreateOpen(false);
+            },
+        });
+    }
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -49,14 +105,19 @@ export default function WorkersIndex({ workers, zones, filters }: Props) {
             <Head title="Workers" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">
-                        Workers
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Review worker onboarding, verification status, and
-                        assigned home zones.
-                    </p>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight">
+                            Workers
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            Review worker onboarding, verification status, and
+                            assigned home zones.
+                        </p>
+                    </div>
+                    <Button asChild>
+                        <Link href="/admin/workers/create">Add Worker</Link>
+                    </Button>
                 </div>
 
                 <Card>

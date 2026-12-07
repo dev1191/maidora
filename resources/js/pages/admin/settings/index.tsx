@@ -39,7 +39,7 @@ import {
 import {
     type NotificationSettingsData,
     NotificationSettingsTab,
-} from './partials/notifications';
+} from './partials/message-templates';
 import {
     type PaymentGatewayItem,
     PaymentGatewaysTab,

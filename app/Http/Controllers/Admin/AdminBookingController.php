@@ -72,6 +72,60 @@ class AdminBookingController extends Controller
         ]);
     }
 
+    public function scheduled(Request $request): Response
+    {
+        Gate::authorize('bookings.view');
+
+        $search = trim((string) $request->string('search'));
+        $status = trim((string) $request->string('status'));
+        $zoneId = $request->integer('zone_id');
+
+        $baseQuery = Booking::query()->where('booking_type', 'scheduled');
+
+        $stats = [
+            'total' => (clone $baseQuery)->count(),
+            'today' => (clone $baseQuery)->whereDate('scheduled_start_at', today())->count(),
+            'confirmed' => (clone $baseQuery)->whereIn('status', ['confirmed', 'assigned', 'accepted'])->count(),
+            'unassigned' => (clone $baseQuery)->whereDoesntHave('assignments')->whereNotIn('status', ['cancelled', 'completed'])->count(),
+        ];
+
+        $bookings = (clone $baseQuery)
+            ->with(['customer:id,name,phone', 'zone:id,name,code'])
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($sub) use ($search): void {
+                    $sub->where('booking_number', 'like', "%{$search}%")
+                        ->orWhereHas('customer', fn ($c) => $c->where('phone', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%"));
+                });
+            })
+            ->when($status !== '', fn ($q) => $q->where('status', $status))
+            ->when($zoneId > 0, fn ($q) => $q->where('zone_id', $zoneId))
+            ->orderBy('scheduled_start_at')
+            ->paginate(15)
+            ->withQueryString()
+            ->through(fn (Booking $booking): array => [
+                'id' => $booking->id,
+                'booking_number' => $booking->booking_number,
+                'customer_name' => $booking->customer?->name,
+                'customer_phone' => demo_mask_phone($booking->customer?->phone),
+                'zone' => $booking->zone?->name,
+                'status' => $booking->status->value,
+                'scheduled_for' => $booking->scheduled_start_at?->toDateTimeString(),
+                'duration_minutes' => (int) $booking->duration_minutes,
+                'total_amount' => (float) $booking->total_amount,
+            ]);
+
+        return Inertia::render('admin/bookings/scheduled', [
+            'stats' => $stats,
+            'bookings' => $bookings,
+            'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+                'zone_id' => $zoneId > 0 ? (string) $zoneId : '',
+            ],
+        ]);
+    }
+
     public function show(Booking $booking): Response
     {
         Gate::authorize('bookings.view');

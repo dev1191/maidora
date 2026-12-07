@@ -42,6 +42,7 @@ class CreateAddressAction
                 'place_id' => $attributes['place_id'] ?? null,
                 'zone_id' => $zoneResult['zone']?->id,
                 'instructions' => $attributes['instructions'] ?? null,
+                'home_preferences' => $attributes['home_preferences'] ?? null,
                 'is_default' => $isDefault,
             ]);
         });

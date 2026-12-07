@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Customer\Actions\UpdateCustomerAction;
 use App\Domain\Customer\Models\CustomerProfile;
 use App\Domain\Customer\Models\UserAddress;
 use App\Enums\UserStatus;
@@ -140,26 +141,7 @@ class AdminCustomerController extends Controller
             'status' => ['required', Rule::in([UserStatus::Active->value, UserStatus::Blocked->value])],
         ]);
 
-        DB::transaction(function () use ($customer, $validated): void {
-            $customer->update([
-                'display_name' => $validated['display_name'],
-            ]);
-
-            $user = $customer->user;
-            if ($user !== null) {
-                $targetStatus = UserStatus::from((string) $validated['status']);
-                $user->update([
-                    'name' => $validated['display_name'],
-                    'phone' => $validated['phone'],
-                    'email' => $validated['email'] ?? null,
-                    'status' => $targetStatus,
-                ]);
-
-                if ($targetStatus === UserStatus::Blocked) {
-                    $user->tokens()->delete();
-                }
-            }
-        });
+        $action->execute($customer, $validated);
 
         return back()->with('success', 'Customer updated.');
     }

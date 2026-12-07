@@ -23,6 +23,10 @@ class StoreAddressRequest extends FormRequest
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'place_id' => ['nullable', 'string', 'max:255'],
             'instructions' => ['nullable', 'string', 'max:500'],
+            'home_preferences' => ['sometimes', 'nullable', 'array'],
+            'home_preferences.allow_charging' => ['sometimes', 'boolean'],
+            'home_preferences.allow_water' => ['sometimes', 'boolean'],
+            'home_preferences.allow_washroom' => ['sometimes', 'boolean'],
             'is_default' => ['sometimes', 'boolean'],
         ];
     }
