@@ -26,10 +26,7 @@ import {
     type BookingSettingsData,
     BookingSettingsTab,
 } from './partials/booking';
-import {
-    type EmailSettingsData,
-    EmailSettingsTab,
-} from './partials/email';
+import { type EmailSettingsData, EmailSettingsTab } from './partials/email';
 import {
     type GeneralSettingsData,
     GeneralSettingsTab,
@@ -137,7 +134,7 @@ export default function AdminSettings({
             ...pricing,
             ...notifications,
             ...email,
-        ...referral,
+            ...referral,
             light_logo: null as File | null,
             dark_logo: null as File | null,
             favicon: null as File | null,

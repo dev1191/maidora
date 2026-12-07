@@ -64,7 +64,9 @@ export default function WorkersIndex({
         home_zone_id: '',
         approval_status: 'approved',
         availability_status: 'offline',
-        compensation_plan_id: compensationPlans[0]?.id ? String(compensationPlans[0].id) : '',
+        compensation_plan_id: compensationPlans[0]?.id
+            ? String(compensationPlans[0].id)
+            : '',
         service_ids: [] as number[],
         document_type_id: '',
         document_file: null as File | null,

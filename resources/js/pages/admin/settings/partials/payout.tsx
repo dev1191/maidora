@@ -1,14 +1,14 @@
-import { AppInput } from "@/components/app-input";
-import { AppSelect } from "@/components/app-select";
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+} from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 export type PayoutSettingsData = {
     payouts_enabled: boolean;
@@ -34,8 +34,8 @@ type Props = {
 };
 
 const PAYOUT_METHODS = [
-    { value: "bank_transfer", label: "Bank Transfer" },
-    { value: "manual", label: "Manual" },
+    { value: 'bank_transfer', label: 'Bank Transfer' },
+    { value: 'manual', label: 'Manual' },
 ];
 
 export function PayoutSettingsTab({ data, errors, onChange }: Props) {
@@ -43,7 +43,7 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
         const next = checked
             ? Array.from(new Set([...data.allowed_payout_methods, method]))
             : data.allowed_payout_methods.filter((item) => item !== method);
-        onChange("allowed_payout_methods", next);
+        onChange('allowed_payout_methods', next);
     };
 
     return (
@@ -61,7 +61,7 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
                         <Checkbox
                             checked={data.payouts_enabled}
                             onCheckedChange={(checked) =>
-                                onChange("payouts_enabled", checked === true)
+                                onChange('payouts_enabled', checked === true)
                             }
                         />
                         Payouts enabled
@@ -71,7 +71,7 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
                             checked={data.automatic_payouts_enabled}
                             onCheckedChange={(checked) =>
                                 onChange(
-                                    "automatic_payouts_enabled",
+                                    'automatic_payouts_enabled',
                                     checked === true,
                                 )
                             }
@@ -85,11 +85,11 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
                         label="Payout Mode"
                         value={data.payout_mode}
                         onValueChange={(value) =>
-                            onChange("payout_mode", value)
+                            onChange('payout_mode', value)
                         }
                         options={[
-                            { value: "manual", label: "Manual" },
-                            { value: "automatic", label: "Automatic" },
+                            { value: 'manual', label: 'Manual' },
+                            { value: 'automatic', label: 'Automatic' },
                         ]}
                         error={errors.payout_mode}
                     />
@@ -97,13 +97,13 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
                         label="Payout Schedule"
                         value={data.payout_schedule}
                         onValueChange={(value) =>
-                            onChange("payout_schedule", value)
+                            onChange('payout_schedule', value)
                         }
                         options={[
-                            { value: "daily", label: "Daily" },
-                            { value: "weekly", label: "Weekly" },
-                            { value: "biweekly", label: "Biweekly" },
-                            { value: "monthly", label: "Monthly" },
+                            { value: 'daily', label: 'Daily' },
+                            { value: 'weekly', label: 'Weekly' },
+                            { value: 'biweekly', label: 'Biweekly' },
+                            { value: 'monthly', label: 'Monthly' },
                         ]}
                         error={errors.payout_schedule}
                     />
@@ -111,7 +111,7 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
                         label="Default Payout Method"
                         value={data.default_payout_method}
                         onValueChange={(value) =>
-                            onChange("default_payout_method", value)
+                            onChange('default_payout_method', value)
                         }
                         options={PAYOUT_METHODS}
                         error={errors.default_payout_method}
@@ -126,7 +126,7 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
                         min="0"
                         value={data.minimum_payout_amount}
                         onChange={(e) =>
-                            onChange("minimum_payout_amount", e.target.value)
+                            onChange('minimum_payout_amount', e.target.value)
                         }
                         error={errors.minimum_payout_amount}
                     />
@@ -136,7 +136,7 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
                         value={data.payout_currency}
                         onChange={(e) =>
                             onChange(
-                                "payout_currency",
+                                'payout_currency',
                                 e.target.value.toUpperCase(),
                             )
                         }
@@ -149,7 +149,7 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
                         value={String(data.earning_hold_hours)}
                         onChange={(e) =>
                             onChange(
-                                "earning_hold_hours",
+                                'earning_hold_hours',
                                 Number(e.target.value) || 0,
                             )
                         }
@@ -162,7 +162,7 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
                         min="0"
                         value={data.platform_payout_fee}
                         onChange={(e) =>
-                            onChange("platform_payout_fee", e.target.value)
+                            onChange('platform_payout_fee', e.target.value)
                         }
                         error={errors.platform_payout_fee}
                     />

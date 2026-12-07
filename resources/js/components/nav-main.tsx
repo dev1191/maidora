@@ -55,77 +55,89 @@ export function NavMain({ items }: { items: NavItem[] }) {
                     <SidebarGroupLabel>{groupLabel}</SidebarGroupLabel>
                     <SidebarMenu>
                         {groupItems.map((item) => {
-                    if (item.items && item.items.length > 0) {
-                        const isGroupActive = item.items.some((subItem) =>
-                            isCurrentUrl(subItem.href),
-                        );
+                            if (item.items && item.items.length > 0) {
+                                const isGroupActive = item.items.some(
+                                    (subItem) => isCurrentUrl(subItem.href),
+                                );
 
-                        return (
-                            <Collapsible
-                                key={item.title}
-                                asChild
-                                open={openGroup === item.title}
-                                onOpenChange={(open) =>
-                                    setOpenGroup(open ? item.title : null)
-                                }
-                                className="group/collapsible"
-                            >
-                                <SidebarMenuItem>
-                                    <CollapsibleTrigger asChild>
-                                        <SidebarMenuButton
-                                            isActive={isGroupActive}
-                                            tooltip={{ children: item.title }}
-                                        >
+                                return (
+                                    <Collapsible
+                                        key={item.title}
+                                        asChild
+                                        open={openGroup === item.title}
+                                        onOpenChange={(open) =>
+                                            setOpenGroup(
+                                                open ? item.title : null,
+                                            )
+                                        }
+                                        className="group/collapsible"
+                                    >
+                                        <SidebarMenuItem>
+                                            <CollapsibleTrigger asChild>
+                                                <SidebarMenuButton
+                                                    isActive={isGroupActive}
+                                                    tooltip={{
+                                                        children: item.title,
+                                                    }}
+                                                >
+                                                    {item.icon && <item.icon />}
+                                                    <span>{item.title}</span>
+                                                    <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                                                </SidebarMenuButton>
+                                            </CollapsibleTrigger>
+                                            <CollapsibleContent>
+                                                <SidebarMenuSub>
+                                                    {item.items.map(
+                                                        (subItem) => (
+                                                            <SidebarMenuSubItem
+                                                                key={
+                                                                    subItem.title
+                                                                }
+                                                            >
+                                                                <SidebarMenuSubButton
+                                                                    asChild
+                                                                    isActive={isCurrentUrl(
+                                                                        subItem.href,
+                                                                    )}
+                                                                >
+                                                                    <Link
+                                                                        href={
+                                                                            subItem.href
+                                                                        }
+                                                                        prefetch
+                                                                    >
+                                                                        <span>
+                                                                            {
+                                                                                subItem.title
+                                                                            }
+                                                                        </span>
+                                                                    </Link>
+                                                                </SidebarMenuSubButton>
+                                                            </SidebarMenuSubItem>
+                                                        ),
+                                                    )}
+                                                </SidebarMenuSub>
+                                            </CollapsibleContent>
+                                        </SidebarMenuItem>
+                                    </Collapsible>
+                                );
+                            }
+
+                            return (
+                                <SidebarMenuItem key={item.title}>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(item.href)}
+                                        tooltip={{ children: item.title }}
+                                    >
+                                        <Link href={item.href} prefetch>
                                             {item.icon && <item.icon />}
                                             <span>{item.title}</span>
-                                            <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                                        </SidebarMenuButton>
-                                    </CollapsibleTrigger>
-                                    <CollapsibleContent>
-                                        <SidebarMenuSub>
-                                            {item.items.map((subItem) => (
-                                                <SidebarMenuSubItem
-                                                    key={subItem.title}
-                                                >
-                                                    <SidebarMenuSubButton
-                                                        asChild
-                                                        isActive={isCurrentUrl(
-                                                            subItem.href,
-                                                        )}
-                                                    >
-                                                        <Link
-                                                            href={subItem.href}
-                                                            prefetch
-                                                        >
-                                                            <span>
-                                                                {subItem.title}
-                                                            </span>
-                                                        </Link>
-                                                    </SidebarMenuSubButton>
-                                                </SidebarMenuSubItem>
-                                            ))}
-                                        </SidebarMenuSub>
-                                    </CollapsibleContent>
+                                        </Link>
+                                    </SidebarMenuButton>
                                 </SidebarMenuItem>
-                            </Collapsible>
-                        );
-                    }
-
-                    return (
-                        <SidebarMenuItem key={item.title}>
-                            <SidebarMenuButton
-                                asChild
-                                isActive={isCurrentUrl(item.href)}
-                                tooltip={{ children: item.title }}
-                            >
-                                <Link href={item.href} prefetch>
-                                    {item.icon && <item.icon />}
-                                    <span>{item.title}</span>
-                                </Link>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    );
-                })}
+                            );
+                        })}
                     </SidebarMenu>
                 </SidebarGroup>
             ))}

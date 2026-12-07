@@ -10,18 +10,34 @@ type Props = {
         password: string;
         avatar?: File | string | null;
     };
-    errors: Partial<Record<'display_name' | 'phone' | 'email' | 'password' | 'avatar', string>>;
-    onChange: (field: 'display_name' | 'phone' | 'email' | 'password', value: string) => void;
+    errors: Partial<
+        Record<
+            'display_name' | 'phone' | 'email' | 'password' | 'avatar',
+            string
+        >
+    >;
+    onChange: (
+        field: 'display_name' | 'phone' | 'email' | 'password',
+        value: string,
+    ) => void;
     onAvatarChange?: (file: File | null) => void;
 };
 
-export function WorkerIdentitySection({ data, errors, onChange, onAvatarChange }: Props) {
+export function WorkerIdentitySection({
+    data,
+    errors,
+    onChange,
+    onAvatarChange,
+}: Props) {
     return (
         <section className="space-y-4 rounded-xl border bg-card p-6">
             <div className="space-y-1">
-                <h2 className="text-base font-semibold">Identity &amp; access</h2>
+                <h2 className="text-base font-semibold">
+                    Identity &amp; access
+                </h2>
                 <p className="text-sm text-muted-foreground">
-                    Basic contact details used for worker app login and dispatch.
+                    Basic contact details used for worker app login and
+                    dispatch.
                 </p>
             </div>
 

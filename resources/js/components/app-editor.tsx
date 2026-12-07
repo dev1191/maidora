@@ -1,7 +1,7 @@
-import Image from "@tiptap/extension-image";
-import Link from "@tiptap/extension-link";
-import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
+import Image from '@tiptap/extension-image';
+import Link from '@tiptap/extension-link';
+import { EditorContent, useEditor } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
 import {
     Bold,
     Heading1,
@@ -16,11 +16,11 @@ import {
     Redo2,
     Strikethrough,
     Undo2,
-} from "lucide-react";
-import { useEffect } from "react";
-import InputError from "@/components/input-error";
-import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
+} from 'lucide-react';
+import { useEffect } from 'react';
+import InputError from '@/components/input-error';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 type AppEditorProps = {
     label?: string;
@@ -53,9 +53,9 @@ function ToolbarButton({
             disabled={disabled}
             onClick={onClick}
             className={cn(
-                "inline-flex h-8 w-8 items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:pointer-events-none disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
+                'inline-flex h-8 w-8 items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:pointer-events-none disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100',
                 active &&
-                    "bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100",
+                    'bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100',
             )}
         >
             {children}
@@ -79,7 +79,7 @@ export function AppEditor({
             Link.configure({
                 openOnClick: false,
                 HTMLAttributes: {
-                    class: "text-brand-600 underline",
+                    class: 'text-brand-600 underline',
                 },
             }),
             Image,
@@ -88,7 +88,7 @@ export function AppEditor({
         editable: !disabled,
         editorProps: {
             attributes: {
-                class: "prose prose-sm dark:prose-invert max-w-none min-h-[160px] px-3 py-2.5 focus:outline-none",
+                class: 'prose prose-sm dark:prose-invert max-w-none min-h-[160px] px-3 py-2.5 focus:outline-none',
             },
         },
         onUpdate: ({ editor: currentEditor }) => {
@@ -110,7 +110,7 @@ export function AppEditor({
         }
 
         if (value !== editor.getHTML()) {
-            editor.commands.setContent(value || "", { emitUpdate: false });
+            editor.commands.setContent(value || '', { emitUpdate: false });
         }
     }, [editor, value]);
 
@@ -119,44 +119,44 @@ export function AppEditor({
             return;
         }
 
-        const previousUrl = editor.getAttributes("link").href as
+        const previousUrl = editor.getAttributes('link').href as
             | string
             | undefined;
-        const url = window.prompt("Enter URL", previousUrl ?? "https://");
+        const url = window.prompt('Enter URL', previousUrl ?? 'https://');
 
         if (url === null) {
             return;
         }
 
-        if (url === "") {
-            editor.chain().focus().extendMarkRange("link").unsetLink().run();
+        if (url === '') {
+            editor.chain().focus().extendMarkRange('link').unsetLink().run();
             return;
         }
 
         editor
             .chain()
             .focus()
-            .extendMarkRange("link")
+            .extendMarkRange('link')
             .setLink({ href: url })
             .run();
     }
 
     return (
-        <div className={cn("grid gap-2", className)}>
+        <div className={cn('grid gap-2', className)}>
             {label && <Label>{label}</Label>}
 
             <div
                 className={cn(
-                    "overflow-hidden rounded-[10px] border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950",
-                    error && "border-red-500",
-                    disabled && "opacity-60",
+                    'overflow-hidden rounded-[10px] border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950',
+                    error && 'border-red-500',
+                    disabled && 'opacity-60',
                 )}
             >
                 <div className="flex flex-wrap items-center gap-0.5 border-b border-neutral-200 bg-neutral-50 px-2 py-1.5 dark:border-neutral-800 dark:bg-neutral-900">
                     <ToolbarButton
                         title="Bold"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("bold")}
+                        active={editor?.isActive('bold')}
                         onClick={() =>
                             editor?.chain().focus().toggleBold().run()
                         }
@@ -166,7 +166,7 @@ export function AppEditor({
                     <ToolbarButton
                         title="Italic"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("italic")}
+                        active={editor?.isActive('italic')}
                         onClick={() =>
                             editor?.chain().focus().toggleItalic().run()
                         }
@@ -176,7 +176,7 @@ export function AppEditor({
                     <ToolbarButton
                         title="Strikethrough"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("strike")}
+                        active={editor?.isActive('strike')}
                         onClick={() =>
                             editor?.chain().focus().toggleStrike().run()
                         }
@@ -186,7 +186,7 @@ export function AppEditor({
                     <ToolbarButton
                         title="Heading 1"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("heading", { level: 1 })}
+                        active={editor?.isActive('heading', { level: 1 })}
                         onClick={() =>
                             editor
                                 ?.chain()
@@ -200,7 +200,7 @@ export function AppEditor({
                     <ToolbarButton
                         title="Heading 2"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("heading", { level: 2 })}
+                        active={editor?.isActive('heading', { level: 2 })}
                         onClick={() =>
                             editor
                                 ?.chain()
@@ -214,7 +214,7 @@ export function AppEditor({
                     <ToolbarButton
                         title="Heading 3"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("heading", { level: 3 })}
+                        active={editor?.isActive('heading', { level: 3 })}
                         onClick={() =>
                             editor
                                 ?.chain()
@@ -228,7 +228,7 @@ export function AppEditor({
                     <ToolbarButton
                         title="Heading 4"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("heading", { level: 4 })}
+                        active={editor?.isActive('heading', { level: 4 })}
                         onClick={() =>
                             editor
                                 ?.chain()
@@ -242,7 +242,7 @@ export function AppEditor({
                     <ToolbarButton
                         title="Bullet List"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("bulletList")}
+                        active={editor?.isActive('bulletList')}
                         onClick={() =>
                             editor?.chain().focus().toggleBulletList().run()
                         }
@@ -252,7 +252,7 @@ export function AppEditor({
                     <ToolbarButton
                         title="Ordered List"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("orderedList")}
+                        active={editor?.isActive('orderedList')}
                         onClick={() =>
                             editor?.chain().focus().toggleOrderedList().run()
                         }
@@ -262,7 +262,7 @@ export function AppEditor({
                     <ToolbarButton
                         title="Quote"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("blockquote")}
+                        active={editor?.isActive('blockquote')}
                         onClick={() =>
                             editor?.chain().focus().toggleBlockquote().run()
                         }
@@ -272,7 +272,7 @@ export function AppEditor({
                     <ToolbarButton
                         title="Link"
                         disabled={disabled || !editor}
-                        active={editor?.isActive("link")}
+                        active={editor?.isActive('link')}
                         onClick={setLink}
                     >
                         <Link2 className="h-4 w-4" />

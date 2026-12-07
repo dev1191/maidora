@@ -37,16 +37,16 @@ Both run an **assisted pipeline**: source, screen, verify, train in person, then
 
 ## 2. Proposed Maidora onboarding pipeline
 
-| # | Stage | Owner | Output |
-|---|-------|-------|--------|
-| 1 | **Apply** | Worker (app) or ops (on behalf) | Phone-verified applicant with basic profile, area and services offered |
-| 2 | **Screening** | Ops / recruiter | Short call or in-person interview; pass/reject with notes |
-| 3 | **Documents** | Worker + Worker Verification role | Required documents uploaded and reviewed |
-| 4 | **Background check** | Verification role / provider | Check result recorded (runs in parallel with training) |
-| 5 | **Training & assessment** | Trainer | Attendance, assessment result per service, safety briefing |
-| 6 | **Approval** | Operations manager | Worker approved; per-service eligibility granted |
-| 7 | **Activation** | Ops / finance | Payout account verified, compensation plan assigned, first shifts scheduled |
-| 8 | **Probation** | Ops / QA | First N jobs monitored; confirm or extend probation |
+| #   | Stage                     | Owner                             | Output                                                                      |
+| --- | ------------------------- | --------------------------------- | --------------------------------------------------------------------------- |
+| 1   | **Apply**                 | Worker (app) or ops (on behalf)   | Phone-verified applicant with basic profile, area and services offered      |
+| 2   | **Screening**             | Ops / recruiter                   | Short call or in-person interview; pass/reject with notes                   |
+| 3   | **Documents**             | Worker + Worker Verification role | Required documents uploaded and reviewed                                    |
+| 4   | **Background check**      | Verification role / provider      | Check result recorded (runs in parallel with training)                      |
+| 5   | **Training & assessment** | Trainer                           | Attendance, assessment result per service, safety briefing                  |
+| 6   | **Approval**              | Operations manager                | Worker approved; per-service eligibility granted                            |
+| 7   | **Activation**            | Ops / finance                     | Payout account verified, compensation plan assigned, first shifts scheduled |
+| 8   | **Probation**             | Ops / QA                          | First N jobs monitored; confirm or extend probation                         |
 
 ### Stage rules
 
@@ -184,25 +184,25 @@ All endpoints are under `/api/v1`, use the existing OTP-based token auth (Sanctu
 
 ### 8.1 Endpoints
 
-| Method | Endpoint | Purpose |
-|--------|----------|---------|
-| POST | `/auth/otp/request`, `/auth/otp/verify` | Phone login (existing) |
-| POST | `/worker/apply` | Create the application/profile after OTP; sets stage `applied` |
-| PATCH | `/worker/profile` | Update profile fields while onboarding is open |
-| GET | `/worker/onboarding` | Current stage, checklist, next step, blocking reasons |
-| GET | `/worker/documents/requirements` | Active document types (required, expiry rule) |
-| POST | `/worker/documents` | Upload a private document (multipart); idempotent per type and file hash |
-| GET | `/worker/documents` | Own submissions with status and rejection reason |
-| GET | `/worker/training/sessions` | Sessions assigned to or open for the worker |
-| POST | `/worker/training/sessions/{id}/confirm` | Confirm or decline attendance (where self-confirmation is allowed) |
-| GET | `/worker/assessments` | Own assessment results per service |
-| GET | `/worker/agreements` | Agreements and versions required, with accepted status |
-| POST | `/worker/agreements/{type}/accept` | Accept the current version |
-| GET | `/worker/services` | Service eligibility status (existing) |
-| POST | `/worker/payout-accounts` | Submit payout destination for verification |
-| GET | `/worker/payout-accounts` | Own destinations (masked) and verification status |
-| POST | `/worker/devices` | Register or refresh the FCM push token |
-| POST | `/worker/withdraw` | Withdraw the application |
+| Method | Endpoint                                 | Purpose                                                                  |
+| ------ | ---------------------------------------- | ------------------------------------------------------------------------ |
+| POST   | `/auth/otp/request`, `/auth/otp/verify`  | Phone login (existing)                                                   |
+| POST   | `/worker/apply`                          | Create the application/profile after OTP; sets stage `applied`           |
+| PATCH  | `/worker/profile`                        | Update profile fields while onboarding is open                           |
+| GET    | `/worker/onboarding`                     | Current stage, checklist, next step, blocking reasons                    |
+| GET    | `/worker/documents/requirements`         | Active document types (required, expiry rule)                            |
+| POST   | `/worker/documents`                      | Upload a private document (multipart); idempotent per type and file hash |
+| GET    | `/worker/documents`                      | Own submissions with status and rejection reason                         |
+| GET    | `/worker/training/sessions`              | Sessions assigned to or open for the worker                              |
+| POST   | `/worker/training/sessions/{id}/confirm` | Confirm or decline attendance (where self-confirmation is allowed)       |
+| GET    | `/worker/assessments`                    | Own assessment results per service                                       |
+| GET    | `/worker/agreements`                     | Agreements and versions required, with accepted status                   |
+| POST   | `/worker/agreements/{type}/accept`       | Accept the current version                                               |
+| GET    | `/worker/services`                       | Service eligibility status (existing)                                    |
+| POST   | `/worker/payout-accounts`                | Submit payout destination for verification                               |
+| GET    | `/worker/payout-accounts`                | Own destinations (masked) and verification status                        |
+| POST   | `/worker/devices`                        | Register or refresh the FCM push token                                   |
+| POST   | `/worker/withdraw`                       | Withdraw the application                                                 |
 
 After activation the existing worker endpoints (availability, offers, bookings, earnings, shifts, payouts) apply unchanged.
 
@@ -210,26 +210,30 @@ After activation the existing worker endpoints (availability, offers, bookings, 
 
 ```json
 {
-  "data": {
-    "stage": "documents",
-    "approval_status": "pending",
-    "can_go_online": false,
-    "next_step": {
-      "code": "upload_documents",
-      "title": "Upload required documents",
-      "blocking": true
-    },
-    "checklist": [
-      { "code": "profile", "status": "complete" },
-      { "code": "documents", "status": "in_progress", "detail": "2 of 3 approved" },
-      { "code": "background_check", "status": "pending" },
-      { "code": "training", "status": "not_started" },
-      { "code": "agreements", "status": "not_started" },
-      { "code": "payout_account", "status": "not_started" }
-    ],
-    "rejection": null,
-    "updated_at": "2026-12-07T10:30:00Z"
-  }
+    "data": {
+        "stage": "documents",
+        "approval_status": "pending",
+        "can_go_online": false,
+        "next_step": {
+            "code": "upload_documents",
+            "title": "Upload required documents",
+            "blocking": true
+        },
+        "checklist": [
+            { "code": "profile", "status": "complete" },
+            {
+                "code": "documents",
+                "status": "in_progress",
+                "detail": "2 of 3 approved"
+            },
+            { "code": "background_check", "status": "pending" },
+            { "code": "training", "status": "not_started" },
+            { "code": "agreements", "status": "not_started" },
+            { "code": "payout_account", "status": "not_started" }
+        ],
+        "rejection": null,
+        "updated_at": "2026-12-07T10:30:00Z"
+    }
 }
 ```
 

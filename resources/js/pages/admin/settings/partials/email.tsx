@@ -1,15 +1,15 @@
-import { AppInput } from "@/components/app-input";
-import { AppSelect } from "@/components/app-select";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+} from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
 
 export type EmailSettingsData = {
     mailer: string;
@@ -48,23 +48,23 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                 <AppSelect
                     label="Mailer"
                     value={data.mailer}
-                    onValueChange={(value) => onChange("mailer", value)}
+                    onValueChange={(value) => onChange('mailer', value)}
                     options={[
-                        { value: "smtp", label: "SMTP" },
-                        { value: "resend", label: "Resend" },
-                        { value: "postmark", label: "Postmark" },
-                        { value: "ses", label: "Amazon SES" },
-                        { value: "mailgun", label: "Mailgun" },
+                        { value: 'smtp', label: 'SMTP' },
+                        { value: 'resend', label: 'Resend' },
+                        { value: 'postmark', label: 'Postmark' },
+                        { value: 'ses', label: 'Amazon SES' },
+                        { value: 'mailgun', label: 'Mailgun' },
                     ]}
                     error={errors.mailer}
                 />
-                {data.mailer === "smtp" && (
+                {data.mailer === 'smtp' && (
                     <>
                         <AppInput
                             label="SMTP Host"
                             placeholder="smtp.mailgun.org"
                             value={data.host}
-                            onChange={(e) => onChange("host", e.target.value)}
+                            onChange={(e) => onChange('host', e.target.value)}
                             error={errors.host}
                         />
                         <AppInput
@@ -74,7 +74,7 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                             max="65535"
                             value={String(data.port)}
                             onChange={(e) =>
-                                onChange("port", Number(e.target.value) || 587)
+                                onChange('port', Number(e.target.value) || 587)
                             }
                             error={errors.port}
                         />
@@ -83,7 +83,7 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                             placeholder="postmaster@example.com"
                             value={data.username}
                             onChange={(e) =>
-                                onChange("username", e.target.value)
+                                onChange('username', e.target.value)
                             }
                             error={errors.username}
                         />
@@ -97,28 +97,28 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                                 value={data.password}
                                 placeholder={
                                     data.has_password
-                                        ? "Leave blank to keep existing password"
-                                        : "Enter SMTP password"
+                                        ? 'Leave blank to keep existing password'
+                                        : 'Enter SMTP password'
                                 }
                                 onChange={(e) =>
-                                    onChange("password", e.target.value)
+                                    onChange('password', e.target.value)
                                 }
                             />
                             <InputError message={errors.password} />
                         </div>
                         <AppSelect
                             label="Encryption"
-                            value={data.encryption || "none"}
+                            value={data.encryption || 'none'}
                             onValueChange={(value) =>
                                 onChange(
-                                    "encryption",
-                                    value === "none" ? "" : value,
+                                    'encryption',
+                                    value === 'none' ? '' : value,
                                 )
                             }
                             options={[
-                                { value: "tls", label: "TLS" },
-                                { value: "ssl", label: "SSL" },
-                                { value: "none", label: "None" },
+                                { value: 'tls', label: 'TLS' },
+                                { value: 'ssl', label: 'SSL' },
+                                { value: 'none', label: 'None' },
                             ]}
                             error={errors.encryption}
                         />
@@ -128,13 +128,13 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                     label="From Address"
                     type="email"
                     value={data.from_address}
-                    onChange={(e) => onChange("from_address", e.target.value)}
+                    onChange={(e) => onChange('from_address', e.target.value)}
                     error={errors.from_address}
                 />
                 <AppInput
                     label="From Name"
                     value={data.from_name}
-                    onChange={(e) => onChange("from_name", e.target.value)}
+                    onChange={(e) => onChange('from_name', e.target.value)}
                     error={errors.from_name}
                 />
                 {['resend', 'postmark', 'ses', 'mailgun'].includes(
@@ -143,18 +143,18 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                     <div className="space-y-1.5 sm:col-span-3">
                         <Label htmlFor="email-api-key">
                             API Key
-                            {data.has_api_key ? " (saved)" : ""}
+                            {data.has_api_key ? ' (saved)' : ''}
                         </Label>
                         <PasswordInput
                             id="email-api-key"
                             placeholder={
                                 data.has_api_key
-                                    ? "Leave blank to keep existing key"
-                                    : "re_..."
+                                    ? 'Leave blank to keep existing key'
+                                    : 're_...'
                             }
                             value={data.api_key}
                             onChange={(e) =>
-                                onChange("api_key", e.target.value)
+                                onChange('api_key', e.target.value)
                             }
                         />
                         <InputError message={errors.api_key} />

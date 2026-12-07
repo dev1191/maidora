@@ -11,7 +11,11 @@ type Props = {
     zones: Array<{ id: number; name: string }>;
     compensationPlans: Array<{ id: number; name: string }>;
     onChange: (
-        field: 'home_zone_id' | 'compensation_plan_id' | 'approval_status' | 'availability_status',
+        field:
+            | 'home_zone_id'
+            | 'compensation_plan_id'
+            | 'approval_status'
+            | 'availability_status',
         value: string,
     ) => void;
 };
@@ -26,7 +30,9 @@ export function WorkerOperationsSection({
     return (
         <section className="space-y-4 rounded-xl border bg-card p-6">
             <div className="space-y-1">
-                <h2 className="text-base font-semibold">Operations &amp; compensation</h2>
+                <h2 className="text-base font-semibold">
+                    Operations &amp; compensation
+                </h2>
                 <p className="text-sm text-muted-foreground">
                     Assign home zone, initial approval state, and payout tier.
                 </p>
@@ -39,7 +45,10 @@ export function WorkerOperationsSection({
                     placeholder="Select home zone"
                     value={data.home_zone_id || undefined}
                     onValueChange={(val) => onChange('home_zone_id', val)}
-                    options={zones.map((z) => ({ label: z.name, value: String(z.id) }))}
+                    options={zones.map((z) => ({
+                        label: z.name,
+                        value: String(z.id),
+                    }))}
                     error={errors.home_zone_id}
                 />
                 <AppSelect
@@ -47,8 +56,13 @@ export function WorkerOperationsSection({
                     label="Compensation plan"
                     placeholder="Select plan"
                     value={data.compensation_plan_id || undefined}
-                    onValueChange={(val) => onChange('compensation_plan_id', val)}
-                    options={compensationPlans.map((p) => ({ label: p.name, value: String(p.id) }))}
+                    onValueChange={(val) =>
+                        onChange('compensation_plan_id', val)
+                    }
+                    options={compensationPlans.map((p) => ({
+                        label: p.name,
+                        value: String(p.id),
+                    }))}
                 />
                 <AppSelect
                     id="worker-approval"
@@ -64,7 +78,9 @@ export function WorkerOperationsSection({
                     id="worker-availability"
                     label="Initial availability"
                     value={data.availability_status}
-                    onValueChange={(val) => onChange('availability_status', val)}
+                    onValueChange={(val) =>
+                        onChange('availability_status', val)
+                    }
                     options={[
                         { label: 'Offline', value: 'offline' },
                         { label: 'Online', value: 'online' },

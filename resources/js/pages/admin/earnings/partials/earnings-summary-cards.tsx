@@ -12,8 +12,14 @@ type Props = {
 
 export function EarningsSummaryCards({ summary, formatMinor }: Props) {
     const cards = [
-        { title: 'Gross Earnings', value: formatMinor(summary.gross_minor, 'INR') },
-        { title: 'Reversals / Deductions', value: formatMinor(summary.reversal_minor, 'INR') },
+        {
+            title: 'Gross Earnings',
+            value: formatMinor(summary.gross_minor, 'INR'),
+        },
+        {
+            title: 'Reversals / Deductions',
+            value: formatMinor(summary.reversal_minor, 'INR'),
+        },
         { title: 'Net Payable', value: formatMinor(summary.net_minor, 'INR') },
         { title: 'Paid Out', value: formatMinor(summary.paid_minor, 'INR') },
     ];

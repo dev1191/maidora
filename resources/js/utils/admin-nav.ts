@@ -304,9 +304,9 @@ export function getAdminNavItems(
             return [
                 {
                     title: entry.title,
-                    ...(entry as { group?: string }).group
+                    ...((entry as { group?: string }).group
                         ? { group: (entry as { group?: string }).group }
-                        : {},
+                        : {}),
                     href: visibleChildren[0].href,
                     icon: entry.icon,
                     items: visibleChildren,
@@ -318,9 +318,9 @@ export function getAdminNavItems(
             ? [
                   {
                       title: entry.title,
-                      ...(entry as { group?: string }).group
+                      ...((entry as { group?: string }).group
                           ? { group: (entry as { group?: string }).group }
-                          : {},
+                          : {}),
                       href: entry.href,
                       icon: entry.icon,
                   },

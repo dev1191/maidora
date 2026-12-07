@@ -39,29 +39,53 @@ export function ScheduledBookingList({
                         <table className="w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b text-muted-foreground">
-                                    <th className="py-2 pr-4 font-medium">Booking #</th>
-                                    <th className="py-2 pr-4 font-medium">Customer</th>
-                                    <th className="py-2 pr-4 font-medium">Zone</th>
-                                    <th className="py-2 pr-4 font-medium">Scheduled for</th>
-                                    <th className="py-2 pr-4 font-medium">Duration</th>
-                                    <th className="py-2 pr-4 font-medium">Status</th>
-                                    <th className="py-2 pr-4 font-medium">Amount</th>
-                                    <th className="py-2 text-right font-medium">Action</th>
+                                    <th className="py-2 pr-4 font-medium">
+                                        Booking #
+                                    </th>
+                                    <th className="py-2 pr-4 font-medium">
+                                        Customer
+                                    </th>
+                                    <th className="py-2 pr-4 font-medium">
+                                        Zone
+                                    </th>
+                                    <th className="py-2 pr-4 font-medium">
+                                        Scheduled for
+                                    </th>
+                                    <th className="py-2 pr-4 font-medium">
+                                        Duration
+                                    </th>
+                                    <th className="py-2 pr-4 font-medium">
+                                        Status
+                                    </th>
+                                    <th className="py-2 pr-4 font-medium">
+                                        Amount
+                                    </th>
+                                    <th className="py-2 text-right font-medium">
+                                        Action
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {bookings.data.map((booking) => (
-                                    <tr key={booking.id} className="border-b last:border-0">
+                                    <tr
+                                        key={booking.id}
+                                        className="border-b last:border-0"
+                                    >
                                         <td className="py-3 pr-4 font-medium">
                                             {booking.booking_number}
                                         </td>
                                         <td className="py-3 pr-4">
-                                            <div>{booking.customer_name ?? 'Guest'}</div>
+                                            <div>
+                                                {booking.customer_name ??
+                                                    'Guest'}
+                                            </div>
                                             <div className="text-xs text-muted-foreground">
                                                 {booking.customer_phone ?? '—'}
                                             </div>
                                         </td>
-                                        <td className="py-3 pr-4">{booking.zone ?? '—'}</td>
+                                        <td className="py-3 pr-4">
+                                            {booking.zone ?? '—'}
+                                        </td>
                                         <td className="py-3 pr-4">
                                             {booking.scheduled_for ?? '—'}
                                         </td>
@@ -69,14 +93,22 @@ export function ScheduledBookingList({
                                             {booking.duration_minutes} min
                                         </td>
                                         <td className="py-3 pr-4">
-                                            <StatusBadge status={booking.status} />
+                                            <StatusBadge
+                                                status={booking.status}
+                                            />
                                         </td>
                                         <td className="py-3 pr-4">
                                             ₹{booking.total_amount.toFixed(2)}
                                         </td>
                                         <td className="py-3 text-right">
-                                            <AppButton variant="outline" size="sm" asChild>
-                                                <Link href={`/admin/bookings/${booking.id}`}>
+                                            <AppButton
+                                                variant="outline"
+                                                size="sm"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={`/admin/bookings/${booking.id}`}
+                                                >
                                                     View
                                                 </Link>
                                             </AppButton>

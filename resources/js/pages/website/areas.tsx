@@ -1,9 +1,9 @@
-import { Head, Link } from "@inertiajs/react";
-import { type CSSProperties, useState } from "react";
+import { Head, Link } from '@inertiajs/react';
+import { type CSSProperties, useState } from 'react';
 import {
     type LatLngPair,
     ZoneGeofenceMap,
-} from "@/components/admin/zone-geofence-map";
+} from '@/components/admin/zone-geofence-map';
 
 type ZoneItem = {
     id: number;
@@ -42,14 +42,14 @@ export default function Areas({ zones }: { zones: ZoneItem[] }) {
                 <section className="grid gap-10 lg:grid-cols-12 lg:items-center">
                     <div className="min-w-0 space-y-6 lg:col-span-5">
                         <h1
-                            className="hm-enter text-[clamp(2.25rem,3.6vw,3.5rem)] leading-[1.05] font-bold tracking-tight text-foreground [overflow-wrap:break-word]"
-                            style={{ "--i": 0 } as CSSProperties}
+                            className="hm-enter text-[clamp(2.25rem,3.6vw,3.5rem)] leading-[1.05] font-bold tracking-tight [overflow-wrap:break-word] text-foreground"
+                            style={{ '--i': 0 } as CSSProperties}
                         >
                             Areas We Serve
                         </h1>
                         <p
                             className="hm-enter max-w-[46ch] text-base leading-relaxed text-muted-foreground sm:text-lg"
-                            style={{ "--i": 1 } as CSSProperties}
+                            style={{ '--i': 1 } as CSSProperties}
                         >
                             We launch in focused zones to ensure fast arrival
                             times and dependable worker availability.
@@ -64,8 +64,8 @@ export default function Areas({ zones }: { zones: ZoneItem[] }) {
                             </Link>
                             {selectedZone && (
                                 <span className="num inline-flex h-11 items-center rounded-[10px] border border-border bg-secondary/60 px-4 text-xs font-medium text-foreground">
-                                    {zones.length} active{" "}
-                                    {zones.length === 1 ? "zone" : "zones"}
+                                    {zones.length} active{' '}
+                                    {zones.length === 1 ? 'zone' : 'zones'}
                                 </span>
                             )}
                         </div>
@@ -123,12 +123,12 @@ export default function Areas({ zones }: { zones: ZoneItem[] }) {
                                         }
                                         data-reveal=""
                                         style={
-                                            { "--i": index } as CSSProperties
+                                            { '--i': index } as CSSProperties
                                         }
                                         className={`grid w-full gap-3 border-l-2 px-4 py-6 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:grid-cols-12 sm:items-center ${
                                             isSelected
-                                                ? "border-l-primary bg-secondary/50"
-                                                : "border-l-transparent hover:bg-secondary/30"
+                                                ? 'border-l-primary bg-secondary/50'
+                                                : 'border-l-transparent hover:bg-secondary/30'
                                         }`}
                                     >
                                         <h2 className="text-xl font-bold text-foreground sm:col-span-5">

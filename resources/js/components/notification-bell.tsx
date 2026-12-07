@@ -5,7 +5,10 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { read as markRead, readAll as markAllRead } from '@/routes/admin/notifications';
+import {
+    read as markRead,
+    readAll as markAllRead,
+} from '@/routes/admin/notifications';
 
 type NotificationItem = {
     id: string;

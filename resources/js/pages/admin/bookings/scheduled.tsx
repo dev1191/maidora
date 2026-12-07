@@ -55,12 +55,14 @@ export default function ScheduledBookingsPage({
                             Scheduled Bookings
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Monitor upcoming scheduled visits, assignment status, and
-                            zone coverage.
+                            Monitor upcoming scheduled visits, assignment
+                            status, and zone coverage.
                         </p>
                     </div>
                     <AppButton variant="outline" size="sm" asChild>
-                        <a href="/admin/bookings/export?booking_type=scheduled">Export Excel</a>
+                        <a href="/admin/bookings/export?booking_type=scheduled">
+                            Export Excel
+                        </a>
                     </AppButton>
                 </div>
 

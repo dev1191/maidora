@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from "@inertiajs/react";
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     Activity,
     AlertTriangle,
@@ -8,24 +8,24 @@ import {
     Mail,
     Settings,
     UserCheck,
-} from "lucide-react";
-import { AppButton } from "@/components/app-button";
-import { Badge } from "@/components/ui/badge";
+} from 'lucide-react';
+import { AppButton } from '@/components/app-button';
+import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { dashboard } from "@/routes/admin";
-import { index as contentIndex } from "@/routes/admin/content";
-import { edit as settingsEdit } from "@/routes/admin/settings";
+} from '@/components/ui/card';
+import { dashboard } from '@/routes/admin';
+import { index as contentIndex } from '@/routes/admin/content';
+import { edit as settingsEdit } from '@/routes/admin/settings';
 import {
     type BookingTrendPoint,
     BookingsTrendChart,
-} from "./partials/bookings-trend-chart";
-import { WorkerAvailabilityChart } from "./partials/worker-availability-chart";
+} from './partials/bookings-trend-chart';
+import { WorkerAvailabilityChart } from './partials/worker-availability-chart';
 
 type Props = {
     metrics: {
@@ -61,7 +61,7 @@ export default function AdminDashboard({
 }: Props) {
     const { name, auth } = usePage().props;
     const permissions = new Set(auth.permissions ?? []);
-    const isSuperAdmin = (auth.roles ?? []).includes("super_admin");
+    const isSuperAdmin = (auth.roles ?? []).includes('super_admin');
     const can = (perm: string): boolean =>
         isSuperAdmin || permissions.has(perm);
 
@@ -69,7 +69,7 @@ export default function AdminDashboard({
         <>
             <Head title="Admin Dashboard" />
 
-            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -81,7 +81,7 @@ export default function AdminDashboard({
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        {can("content.manage") && (
+                        {can('content.manage') && (
                             <AppButton asChild size="sm" variant="outline">
                                 <Link href={contentIndex()}>
                                     <FileText className="mr-1.5 h-3.5 w-3.5" />
@@ -89,7 +89,7 @@ export default function AdminDashboard({
                                 </Link>
                             </AppButton>
                         )}
-                        {can("settings.manage") && (
+                        {can('settings.manage') && (
                             <AppButton asChild size="sm">
                                 <Link href={settingsEdit()}>
                                     <Settings className="mr-1.5 h-3.5 w-3.5" />
@@ -130,7 +130,7 @@ export default function AdminDashboard({
                                 {metrics.fulfilmentRatePercent}%
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                Median latency{" "}
+                                Median latency{' '}
                                 {metrics.assignmentLatencyMedianSeconds}s
                             </p>
                         </CardContent>
@@ -148,7 +148,7 @@ export default function AdminDashboard({
                                 {metrics.workersOnlineCount}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                {metrics.workersIdleCount} idle,{" "}
+                                {metrics.workersIdleCount} idle,{' '}
                                 {metrics.workersBusyCount} busy
                             </p>
                         </CardContent>
@@ -274,7 +274,7 @@ export default function AdminDashboard({
 AdminDashboard.layout = {
     breadcrumbs: [
         {
-            title: "Dashboard",
+            title: 'Dashboard',
             href: dashboard(),
         },
     ],

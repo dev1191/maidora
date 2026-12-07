@@ -16,14 +16,14 @@ Maidora uses a **centralized, platform-managed workforce**:
 
 Use the roles already defined in the design. This section clarifies their day-to-day responsibilities; it does not add a new organizational hierarchy.
 
-| Role | Operational responsibility | Authority boundary |
-|---|---|---|
-| Operations Manager | Monitors queues, handles escalations, reallocates work between agents and reviews unresolved operational cases | Can perform only the booking, worker and support actions granted by permissions; sensitive financial approvals remain separate |
-| Dispatcher | Monitors searching/failed bookings, checks eligible workers, performs permitted manual assignment or reassignment and records override reasons | Cannot bypass worker eligibility or booking constraints without an explicitly authorized override |
-| Worker Verification | Reviews worker profiles and documents, records missing/rejected items and approves workers/services when permitted | Cannot approve their own submissions; suspension and appeal actions require the designated permission |
-| Support Agent | Owns assigned customer/worker support tickets, replies, records internal notes and follows the case through resolution | Cannot approve refunds or change worker/booking state unless separately permitted |
-| Finance Agent | Reviews payment exceptions, prepares refund/payout work and reconciles settlements | Refund and payout approval/processing require the relevant finance permissions and approval limits |
-| Catalog Manager | Maintains service, package, add-on, zone and pricing records | Cannot change live pricing or policy without the required approval permission, where approval is configured |
+| Role                | Operational responsibility                                                                                                                     | Authority boundary                                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Operations Manager  | Monitors queues, handles escalations, reallocates work between agents and reviews unresolved operational cases                                 | Can perform only the booking, worker and support actions granted by permissions; sensitive financial approvals remain separate |
+| Dispatcher          | Monitors searching/failed bookings, checks eligible workers, performs permitted manual assignment or reassignment and records override reasons | Cannot bypass worker eligibility or booking constraints without an explicitly authorized override                              |
+| Worker Verification | Reviews worker profiles and documents, records missing/rejected items and approves workers/services when permitted                             | Cannot approve their own submissions; suspension and appeal actions require the designated permission                          |
+| Support Agent       | Owns assigned customer/worker support tickets, replies, records internal notes and follows the case through resolution                         | Cannot approve refunds or change worker/booking state unless separately permitted                                              |
+| Finance Agent       | Reviews payment exceptions, prepares refund/payout work and reconciles settlements                                                             | Refund and payout approval/processing require the relevant finance permissions and approval limits                             |
+| Catalog Manager     | Maintains service, package, add-on, zone and pricing records                                                                                   | Cannot change live pricing or policy without the required approval permission, where approval is configured                    |
 
 A staff member may hold more than one role in the MVP. Enforce permissions server-side.
 
@@ -49,15 +49,15 @@ Normal bookings should continue through automated dispatch. Human agents interve
 
 ## 4. Exception handling procedures
 
-| Trigger | First action | Escalation / resolution |
-|---|---|---|
-| Booking remains in `searching` beyond the configured dispatch threshold | Dispatcher checks candidate availability, offer history and dispatch failure reason | Retry/expand dispatch according to policy or manually assign an eligible worker; escalate if no eligible worker exists |
-| All offers expire or are declined | Dispatcher reviews offer history and eligible candidates | Retry only within configured limits; otherwise contact the customer or follow the no-worker fallback policy |
-| Worker is late or does not arrive | Dispatcher/support contacts the worker and checks booking status/location information permitted by policy | Reassign or cancel under booking policy; notify the customer and record the reason |
-| Worker or customer reports a service issue | Create/link a `booking_issue` and support ticket when customer/worker communication or follow-up is required | Support Agent owns the ticket; safety, damage or serious complaints go to the Operations Manager |
-| Customer requests a refund | Support Agent records the request and reason | Finance reviews and an authorized user approves/processes it under the refund policy |
-| Worker verification is incomplete | Verification staff records missing/rejected documents and required correction | Worker remains unapproved or service-ineligible until requirements are met |
-| Payment, payout or reconciliation fails | Finance Agent reviews provider/reference details and records the exception | Retry or escalate according to the finance procedure; never mark a failed transaction as paid manually without reconciliation evidence |
+| Trigger                                                                 | First action                                                                                                 | Escalation / resolution                                                                                                                |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Booking remains in `searching` beyond the configured dispatch threshold | Dispatcher checks candidate availability, offer history and dispatch failure reason                          | Retry/expand dispatch according to policy or manually assign an eligible worker; escalate if no eligible worker exists                 |
+| All offers expire or are declined                                       | Dispatcher reviews offer history and eligible candidates                                                     | Retry only within configured limits; otherwise contact the customer or follow the no-worker fallback policy                            |
+| Worker is late or does not arrive                                       | Dispatcher/support contacts the worker and checks booking status/location information permitted by policy    | Reassign or cancel under booking policy; notify the customer and record the reason                                                     |
+| Worker or customer reports a service issue                              | Create/link a `booking_issue` and support ticket when customer/worker communication or follow-up is required | Support Agent owns the ticket; safety, damage or serious complaints go to the Operations Manager                                       |
+| Customer requests a refund                                              | Support Agent records the request and reason                                                                 | Finance reviews and an authorized user approves/processes it under the refund policy                                                   |
+| Worker verification is incomplete                                       | Verification staff records missing/rejected documents and required correction                                | Worker remains unapproved or service-ineligible until requirements are met                                                             |
+| Payment, payout or reconciliation fails                                 | Finance Agent reviews provider/reference details and records the exception                                   | Retry or escalate according to the finance procedure; never mark a failed transaction as paid manually without reconciliation evidence |
 
 Every manual booking/worker override must have an authorized actor and a recorded reason. Keep booking status, worker assignment, support-ticket status, payment status and payout status as separate lifecycles, as defined elsewhere in the design.
 

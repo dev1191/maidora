@@ -61,12 +61,15 @@ export default function AdminEarningsIndex({
     zones: Array<{ id: number; name: string }>;
     filters: { period: string; search: string; zone_id: string };
 }) {
-    const [selectedStatement, setSelectedStatement] = useState<StatementRow | null>(null);
+    const [selectedStatement, setSelectedStatement] =
+        useState<StatementRow | null>(null);
     const [search, setSearch] = useState(filters.search);
     const formatMinor = (minor: number, currency: string) =>
         `${currency} ${(minor / 100).toFixed(2)}`;
 
-    function applyFilter(patch: Partial<{ period: string; search: string; zone_id: string }>) {
+    function applyFilter(
+        patch: Partial<{ period: string; search: string; zone_id: string }>,
+    ) {
         router.get(
             '/admin/earnings',
             { ...filters, search, ...patch },
@@ -98,16 +101,28 @@ export default function AdminEarningsIndex({
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        {(['daily', 'weekly', 'monthly', 'all'] as const).map((p) => (
-                            <AppButton
-                                key={p}
-                                size="sm"
-                                variant={filters.period === p ? 'default' : 'outline'}
-                                onClick={() => applyFilter({ period: p })}
-                            >
-                                {p === 'daily' ? 'Today' : p === 'weekly' ? 'Weekly' : p === 'monthly' ? 'Monthly' : 'All'}
-                            </AppButton>
-                        ))}
+                        {(['daily', 'weekly', 'monthly', 'all'] as const).map(
+                            (p) => (
+                                <AppButton
+                                    key={p}
+                                    size="sm"
+                                    variant={
+                                        filters.period === p
+                                            ? 'default'
+                                            : 'outline'
+                                    }
+                                    onClick={() => applyFilter({ period: p })}
+                                >
+                                    {p === 'daily'
+                                        ? 'Today'
+                                        : p === 'weekly'
+                                          ? 'Weekly'
+                                          : p === 'monthly'
+                                            ? 'Monthly'
+                                            : 'All'}
+                                </AppButton>
+                            ),
+                        )}
                         <AppInput
                             containerClassName="w-52"
                             placeholder="Search worker name or code"
@@ -123,7 +138,9 @@ export default function AdminEarningsIndex({
                             containerClassName="w-44"
                             placeholder="All zones"
                             value={filters.zone_id || undefined}
-                            onValueChange={(val) => applyFilter({ zone_id: val })}
+                            onValueChange={(val) =>
+                                applyFilter({ zone_id: val })
+                            }
                             options={zones.map((z) => ({
                                 label: z.name,
                                 value: String(z.id),
@@ -140,7 +157,10 @@ export default function AdminEarningsIndex({
                     </div>
                 </div>
 
-                <EarningsSummaryCards summary={summary} formatMinor={formatMinor} />
+                <EarningsSummaryCards
+                    summary={summary}
+                    formatMinor={formatMinor}
+                />
 
                 <StatementDetailDrawer
                     statement={selectedStatement}
@@ -170,7 +190,9 @@ export default function AdminEarningsIndex({
                                 {statements.data.map((row) => (
                                     <tr
                                         key={row.id}
-                                        onClick={() => setSelectedStatement(row)}
+                                        onClick={() =>
+                                            setSelectedStatement(row)
+                                        }
                                         className="cursor-pointer transition-colors hover:bg-muted/50"
                                     >
                                         <td className="py-2.5 pr-4 tabular-nums">

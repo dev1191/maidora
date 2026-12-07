@@ -208,131 +208,141 @@ export default function AdminDispatchIndex({
                             ) : (
                                 <>
                                     {activeBookings.data.map((booking) => (
-                                    <div
-                                        key={booking.id}
-                                        className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
-                                    >
-                                        <div className="space-y-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <Link
-                                                    href={bookingShow(
-                                                        booking.id,
+                                        <div
+                                            key={booking.id}
+                                            className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+                                        >
+                                            <div className="space-y-1">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <Link
+                                                        href={bookingShow(
+                                                            booking.id,
+                                                        )}
+                                                        className="font-semibold hover:underline"
+                                                    >
+                                                        {booking.booking_number}
+                                                    </Link>
+                                                    <StatusBadge
+                                                        status={booking.status}
+                                                    />
+                                                    <Badge variant="outline">
+                                                        {booking.booking_type}
+                                                    </Badge>
+                                                    {booking.zone_name && (
+                                                        <span className="text-xs text-muted-foreground">
+                                                            {booking.zone_name}
+                                                        </span>
                                                     )}
-                                                    className="font-semibold hover:underline"
-                                                >
-                                                    {booking.booking_number}
-                                                </Link>
-                                                <StatusBadge
-                                                    status={booking.status}
-                                                />
-                                                <Badge variant="outline">
-                                                    {booking.booking_type}
-                                                </Badge>
-                                                {booking.zone_name && (
-                                                    <span className="text-xs text-muted-foreground">
-                                                        {booking.zone_name}
-                                                    </span>
+                                                </div>
+                                                <p className="text-sm text-muted-foreground">
+                                                    {booking.customer_name} •{' '}
+                                                    {booking.items_summary ||
+                                                        'Service'}{' '}
+                                                    ({booking.duration_minutes}
+                                                    m)
+                                                </p>
+                                                {booking.assigned_worker && (
+                                                    <p className="text-xs text-muted-foreground">
+                                                        Worker:{' '}
+                                                        {
+                                                            booking
+                                                                .assigned_worker
+                                                                .display_name
+                                                        }{' '}
+                                                        (
+                                                        {
+                                                            booking
+                                                                .assigned_worker
+                                                                .worker_code
+                                                        }
+                                                        ) —{' '}
+                                                        {
+                                                            booking.assignment_status
+                                                        }
+                                                    </p>
                                                 )}
                                             </div>
-                                            <p className="text-sm text-muted-foreground">
-                                                {booking.customer_name} •{' '}
-                                                {booking.items_summary ||
-                                                    'Service'}{' '}
-                                                ({booking.duration_minutes}m)
-                                            </p>
-                                            {booking.assigned_worker && (
-                                                <p className="text-xs text-muted-foreground">
-                                                    Worker:{' '}
-                                                    {
-                                                        booking.assigned_worker
-                                                            .display_name
-                                                    }{' '}
-                                                    (
-                                                    {
-                                                        booking.assigned_worker
-                                                            .worker_code
-                                                    }
-                                                    ) —{' '}
-                                                    {booking.assignment_status}
-                                                </p>
-                                            )}
-                                        </div>
 
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            {['pending', 'searching'].includes(
-                                                booking.status,
-                                            ) && (
-                                                <AppButton
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={async () => {
-                                                        setConfirmDispatchBooking(
-                                                            booking,
-                                                        );
-                                                        if (
-                                                            booking.booking_type ===
-                                                            'instant'
-                                                        ) {
-                                                            setLoadingCandidates(
-                                                                true,
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                {[
+                                                    'pending',
+                                                    'searching',
+                                                ].includes(booking.status) && (
+                                                    <AppButton
+                                                        type="button"
+                                                        size="sm"
+                                                        variant="outline"
+                                                        onClick={async () => {
+                                                            setConfirmDispatchBooking(
+                                                                booking,
                                                             );
-                                                            try {
-                                                                const res =
-                                                                    await fetch(
-                                                                        candidates.url(
-                                                                            {
-                                                                                query: {
-                                                                                    booking_id:
-                                                                                        booking.id,
-                                                                                },
-                                                                            },
-                                                                        ),
-                                                                        {
-                                                                            headers:
+                                                            if (
+                                                                booking.booking_type ===
+                                                                'instant'
+                                                            ) {
+                                                                setLoadingCandidates(
+                                                                    true,
+                                                                );
+                                                                try {
+                                                                    const res =
+                                                                        await fetch(
+                                                                            candidates.url(
                                                                                 {
-                                                                                    Accept: 'application/json',
+                                                                                    query: {
+                                                                                        booking_id:
+                                                                                            booking.id,
+                                                                                    },
                                                                                 },
-                                                                        },
-                                                                    );
-                                                                if (res.ok) {
-                                                                    const payload =
-                                                                        (await res.json()) as {
-                                                                            candidates?: RankedCandidate[];
-                                                                        };
-                                                                    setCandidateList(
-                                                                        payload.candidates ??
-                                                                            [],
+                                                                            ),
+                                                                            {
+                                                                                headers:
+                                                                                    {
+                                                                                        Accept: 'application/json',
+                                                                                    },
+                                                                            },
+                                                                        );
+                                                                    if (
+                                                                        res.ok
+                                                                    ) {
+                                                                        const payload =
+                                                                            (await res.json()) as {
+                                                                                candidates?: RankedCandidate[];
+                                                                            };
+                                                                        setCandidateList(
+                                                                            payload.candidates ??
+                                                                                [],
+                                                                        );
+                                                                    }
+                                                                } finally {
+                                                                    setLoadingCandidates(
+                                                                        false,
                                                                     );
                                                                 }
-                                                            } finally {
-                                                                setLoadingCandidates(
-                                                                    false,
-                                                                );
                                                             }
+                                                        }}
+                                                    >
+                                                        Run Auto-Dispatch
+                                                    </AppButton>
+                                                )}
+                                                {[
+                                                    'pending',
+                                                    'searching',
+                                                    'assigned',
+                                                ].includes(booking.status) && (
+                                                    <AppButton
+                                                        type="button"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            openAssignPanel(
+                                                                booking,
+                                                            )
                                                         }
-                                                    }}
-                                                >
-                                                    Run Auto-Dispatch
-                                                </AppButton>
-                                            )}
-                                            {[
-                                                'pending',
-                                                'searching',
-                                                'assigned',
-                                            ].includes(booking.status) && (
-                                                <AppButton
-                                                    type="button"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        openAssignPanel(booking)
-                                                    }
-                                                >
-                                                    Assign Worker
-                                                </AppButton>
-                                            )}
+                                                    >
+                                                        Assign Worker
+                                                    </AppButton>
+                                                )}
+                                            </div>
                                         </div>
-                                    </div>
                                     ))}
                                     <div className="pt-2">
                                         <DataTablePagination

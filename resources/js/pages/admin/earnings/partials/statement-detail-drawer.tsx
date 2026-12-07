@@ -21,7 +21,11 @@ type Props = {
     formatMinor: (minor: number, currency: string) => string;
 };
 
-export function StatementDetailDrawer({ statement, onClose, formatMinor }: Props) {
+export function StatementDetailDrawer({
+    statement,
+    onClose,
+    formatMinor,
+}: Props) {
     if (!statement) {
         return null;
     }
@@ -47,7 +51,10 @@ export function StatementDetailDrawer({ statement, onClose, formatMinor }: Props
                 <div className="flex justify-between">
                     <dt className="text-muted-foreground">Reversals</dt>
                     <dd className="font-medium">
-                        {formatMinor(statement.reversal_minor, statement.currency)}
+                        {formatMinor(
+                            statement.reversal_minor,
+                            statement.currency,
+                        )}
                     </dd>
                 </div>
                 <div className="flex justify-between">
@@ -58,11 +65,18 @@ export function StatementDetailDrawer({ statement, onClose, formatMinor }: Props
                 </div>
                 <div className="flex justify-between">
                     <dt className="text-muted-foreground">Available</dt>
-                    <dd>{formatMinor(statement.available_minor, statement.currency)}</dd>
+                    <dd>
+                        {formatMinor(
+                            statement.available_minor,
+                            statement.currency,
+                        )}
+                    </dd>
                 </div>
                 <div className="flex justify-between">
                     <dt className="text-muted-foreground">Paid</dt>
-                    <dd>{formatMinor(statement.paid_minor, statement.currency)}</dd>
+                    <dd>
+                        {formatMinor(statement.paid_minor, statement.currency)}
+                    </dd>
                 </div>
             </dl>
         </AppDrawer>

@@ -72,23 +72,23 @@ export default function AdminPayoutsIndex({
                             <a href="/admin/payouts/export">Export Excel</a>
                         </AppButton>
                         <select
-                        className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-                        value={statusFilter}
-                        onChange={(e) =>
-                            router.get(
-                                index.url({
-                                    query: { status: e.target.value },
-                                }),
-                            )
-                        }
-                    >
-                        <option value="all">All statuses</option>
-                        {statuses.map((status) => (
-                            <option key={status} value={status}>
-                                {status}
-                            </option>
-                        ))}
-                    </select>
+                            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                            value={statusFilter}
+                            onChange={(e) =>
+                                router.get(
+                                    index.url({
+                                        query: { status: e.target.value },
+                                    }),
+                                )
+                            }
+                        >
+                            <option value="all">All statuses</option>
+                            {statuses.map((status) => (
+                                <option key={status} value={status}>
+                                    {status}
+                                </option>
+                            ))}
+                        </select>
                     </div>
                 </div>
 

@@ -162,7 +162,10 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                                 form.setData('modifier_type', v)
                             }
                             options={[
-                                { value: 'percentage', label: 'Percentage (%)' },
+                                {
+                                    value: 'percentage',
+                                    label: 'Percentage (%)',
+                                },
                                 { value: 'fixed_fee', label: 'Fixed Fee' },
                             ]}
                             error={form.errors.modifier_type}

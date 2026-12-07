@@ -27,9 +27,12 @@ export function WorkerDocumentsSection({
         <section className="space-y-4 rounded-xl border bg-card p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
-                    <h2 className="text-base font-semibold">Verification documents</h2>
+                    <h2 className="text-base font-semibold">
+                        Verification documents
+                    </h2>
                     <p className="text-sm text-muted-foreground">
-                        Attach Aadhaar, PAN, or background check files (JPG, PNG, or PDF).
+                        Attach Aadhaar, PAN, or background check files (JPG,
+                        PNG, or PDF).
                     </p>
                 </div>
                 <AppButton
@@ -46,9 +49,12 @@ export function WorkerDocumentsSection({
             {documents.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-8 text-center">
                     <FileText className="mb-2 size-6 text-muted-foreground" />
-                    <p className="text-sm font-medium">No documents attached yet</p>
+                    <p className="text-sm font-medium">
+                        No documents attached yet
+                    </p>
                     <p className="text-xs text-muted-foreground">
-                        Click &ldquo;Add document&rdquo; to upload one or more IDs.
+                        Click &ldquo;Add document&rdquo; to upload one or more
+                        IDs.
                     </p>
                 </div>
             ) : (
@@ -62,7 +68,9 @@ export function WorkerDocumentsSection({
                                 label="Document type"
                                 placeholder="Select type"
                                 value={doc.document_type_id || undefined}
-                                onValueChange={(val) => onUpdate(idx, { document_type_id: val })}
+                                onValueChange={(val) =>
+                                    onUpdate(idx, { document_type_id: val })
+                                }
                                 options={documentTypes.map((dt) => ({
                                     label: dt.name,
                                     value: String(dt.id),
@@ -73,7 +81,9 @@ export function WorkerDocumentsSection({
                                 value={doc.document_file}
                                 accept=".jpg,.jpeg,.png,.pdf"
                                 maxSizeMB={5}
-                                onChange={(file) => onUpdate(idx, { document_file: file })}
+                                onChange={(file) =>
+                                    onUpdate(idx, { document_file: file })
+                                }
                                 required
                             />
                             <AppButton

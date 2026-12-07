@@ -1,14 +1,14 @@
-import { Form, Head } from "@inertiajs/react";
-import { AppButton } from "@/components/app-button";
-import { AppInput } from "@/components/app-input";
-import InputError from "@/components/input-error";
-import PasskeyVerify from "@/components/passkey-verify";
-import PasswordInput from "@/components/password-input";
-import TextLink from "@/components/text-link";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { store } from "@/routes/login";
-import { request } from "@/routes/password";
+import { Form, Head } from '@inertiajs/react';
+import { AppButton } from '@/components/app-button';
+import { AppInput } from '@/components/app-input';
+import InputError from '@/components/input-error';
+import PasskeyVerify from '@/components/passkey-verify';
+import PasswordInput from '@/components/password-input';
+import TextLink from '@/components/text-link';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { store } from '@/routes/login';
+import { request } from '@/routes/password';
 
 type Props = {
     status?: string;
@@ -30,7 +30,7 @@ export default function Login({ status, canResetPassword }: Props) {
 
             <Form
                 {...store.form()}
-                resetOnSuccess={["password"]}
+                resetOnSuccess={['password']}
                 className="space-y-4"
             >
                 {({ processing, errors }) => (
@@ -105,6 +105,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: "Maidora Admin & Staff Portal",
-    description: "Sign in for super admins, managers, and authorized staff",
+    title: 'Maidora Admin & Staff Portal',
+    description: 'Sign in for super admins, managers, and authorized staff',
 };

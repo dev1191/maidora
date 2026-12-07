@@ -66,7 +66,7 @@ export default function AdminNotificationTemplates({
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="flex items-center gap-2 text-xl font-semibold text-neutral-900 dark:text-neutral-100">
-                        <Mail className="h-5 w-5 text-brand-500" />
+                        <Mail className="text-brand-500 h-5 w-5" />
                         Notification Templates
                     </h1>
                     <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
@@ -132,7 +132,7 @@ export default function AdminNotificationTemplates({
 
             <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
                 <table className="w-full text-left text-sm">
-                    <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400">
+                    <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500 uppercase dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400">
                         <tr>
                             <th className="px-4 py-3">Key / Name</th>
                             <th className="px-4 py-3">Channel</th>

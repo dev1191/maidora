@@ -3,10 +3,7 @@ import { type ColumnDef } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
-import {
-    AppDataTable,
-    AppDataTableFeatures,
-} from '@/components/app-datatable';
+import { AppDataTable, AppDataTableFeatures } from '@/components/app-datatable';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
 import { type PaginatedResponse } from '@/components/tables/data-table-pagination';
@@ -102,9 +99,7 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
             {
                 accessorKey: 'status',
                 header: 'Status',
-                cell: ({ row }) => (
-                    <StatusBadge status={row.original.status} />
-                ),
+                cell: ({ row }) => <StatusBadge status={row.original.status} />,
             },
             {
                 accessorKey: 'payment_status',

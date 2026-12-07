@@ -1,14 +1,14 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import { ArrowLeft } from "lucide-react";
-import { index } from "@/routes/admin/workers";
+import { Head, Link, useForm } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
+import { index } from '@/routes/admin/workers';
 import {
     WorkerDocumentsSection,
     type WorkerDocumentRow,
-} from "./partials/worker-documents-section";
-import { WorkerIdentitySection } from "./partials/worker-identity-section";
-import { WorkerOperationsSection } from "./partials/worker-operations-section";
-import { WorkerServicesSection } from "./partials/worker-services-section";
-import { WorkerSummarySidebar } from "./partials/worker-summary-sidebar";
+} from './partials/worker-documents-section';
+import { WorkerIdentitySection } from './partials/worker-identity-section';
+import { WorkerOperationsSection } from './partials/worker-operations-section';
+import { WorkerServicesSection } from './partials/worker-services-section';
+import { WorkerSummarySidebar } from './partials/worker-summary-sidebar';
 
 type Props = {
     zones: Array<{ id: number; name: string }>;
@@ -24,16 +24,16 @@ export default function WorkersCreate({
     documentTypes,
 }: Props) {
     const form = useForm({
-        display_name: "",
-        phone: "",
-        email: "",
-        password: "",
-        home_zone_id: "",
-        approval_status: "approved",
-        availability_status: "offline",
+        display_name: '',
+        phone: '',
+        email: '',
+        password: '',
+        home_zone_id: '',
+        approval_status: 'approved',
+        availability_status: 'offline',
         compensation_plan_id: compensationPlans[0]?.id
             ? String(compensationPlans[0].id)
-            : "",
+            : '',
         service_ids: [] as number[],
         documents: [] as WorkerDocumentRow[],
     });
@@ -41,7 +41,7 @@ export default function WorkersCreate({
     function toggleService(serviceId: number) {
         const current = form.data.service_ids;
         form.setData(
-            "service_ids",
+            'service_ids',
             current.includes(serviceId)
                 ? current.filter((id) => id !== serviceId)
                 : [...current, serviceId],
@@ -49,12 +49,12 @@ export default function WorkersCreate({
     }
 
     function addDocumentRow() {
-        form.setData("documents", [
+        form.setData('documents', [
             ...form.data.documents,
             {
                 document_type_id: documentTypes[0]?.id
                     ? String(documentTypes[0].id)
-                    : "",
+                    : '',
                 document_file: null,
             },
         ]);
@@ -62,14 +62,14 @@ export default function WorkersCreate({
 
     function removeDocumentRow(idx: number) {
         form.setData(
-            "documents",
+            'documents',
             form.data.documents.filter((_, i) => i !== idx),
         );
     }
 
     function updateDocumentRow(idx: number, patch: Partial<WorkerDocumentRow>) {
         form.setData(
-            "documents",
+            'documents',
             form.data.documents.map((row, i) =>
                 i === idx ? { ...row, ...patch } : row,
             ),
@@ -78,22 +78,22 @@ export default function WorkersCreate({
 
     function submit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        form.post("/admin/workers");
+        form.post('/admin/workers');
     }
 
     const selectedZoneName =
         zones.find((z) => String(z.id) === form.data.home_zone_id)?.name ??
-        "Unassigned";
+        'Unassigned';
     const selectedPlanName =
         compensationPlans.find(
             (p) => String(p.id) === form.data.compensation_plan_id,
-        )?.name ?? "Default";
+        )?.name ?? 'Default';
 
     return (
         <>
             <Head title="Create Worker" />
 
-            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-8 p-4 md:p-8">
+            <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-8">
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b pb-6">
                     <div className="space-y-1">
                         <Link

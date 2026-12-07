@@ -1,7 +1,13 @@
 import { useForm } from '@inertiajs/react';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 
 export type OperationsSlaSettingsData = {
     dispatch_searching_alert_minutes: number;
@@ -12,7 +18,11 @@ export type OperationsSlaSettingsData = {
     finance_exception_review_hours: number;
 };
 
-export function OperationsSlaTab({ initial }: { initial: OperationsSlaSettingsData }) {
+export function OperationsSlaTab({
+    initial,
+}: {
+    initial: OperationsSlaSettingsData;
+}) {
     const form = useForm(initial);
 
     function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -25,7 +35,8 @@ export function OperationsSlaTab({ initial }: { initial: OperationsSlaSettingsDa
             <CardHeader>
                 <CardTitle>Operations SLA Thresholds</CardTitle>
                 <CardDescription>
-                    Configure alert thresholds for dispatch, support tickets, verification, and finance exceptions.
+                    Configure alert thresholds for dispatch, support tickets,
+                    verification, and finance exceptions.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -35,7 +46,12 @@ export function OperationsSlaTab({ initial }: { initial: OperationsSlaSettingsDa
                         type="number"
                         min={1}
                         value={form.data.dispatch_searching_alert_minutes}
-                        onChange={(e) => form.setData('dispatch_searching_alert_minutes', Number(e.target.value))}
+                        onChange={(e) =>
+                            form.setData(
+                                'dispatch_searching_alert_minutes',
+                                Number(e.target.value),
+                            )
+                        }
                         error={form.errors.dispatch_searching_alert_minutes}
                     />
                     <AppInput
@@ -43,15 +59,27 @@ export function OperationsSlaTab({ initial }: { initial: OperationsSlaSettingsDa
                         type="number"
                         min={1}
                         value={form.data.ticket_high_priority_response_minutes}
-                        onChange={(e) => form.setData('ticket_high_priority_response_minutes', Number(e.target.value))}
-                        error={form.errors.ticket_high_priority_response_minutes}
+                        onChange={(e) =>
+                            form.setData(
+                                'ticket_high_priority_response_minutes',
+                                Number(e.target.value),
+                            )
+                        }
+                        error={
+                            form.errors.ticket_high_priority_response_minutes
+                        }
                     />
                     <AppInput
                         label="Normal ticket response (minutes)"
                         type="number"
                         min={1}
                         value={form.data.ticket_normal_response_minutes}
-                        onChange={(e) => form.setData('ticket_normal_response_minutes', Number(e.target.value))}
+                        onChange={(e) =>
+                            form.setData(
+                                'ticket_normal_response_minutes',
+                                Number(e.target.value),
+                            )
+                        }
                         error={form.errors.ticket_normal_response_minutes}
                     />
                     <AppInput
@@ -59,7 +87,12 @@ export function OperationsSlaTab({ initial }: { initial: OperationsSlaSettingsDa
                         type="number"
                         min={1}
                         value={form.data.worker_verification_review_hours}
-                        onChange={(e) => form.setData('worker_verification_review_hours', Number(e.target.value))}
+                        onChange={(e) =>
+                            form.setData(
+                                'worker_verification_review_hours',
+                                Number(e.target.value),
+                            )
+                        }
                         error={form.errors.worker_verification_review_hours}
                     />
                     <AppInput
@@ -67,7 +100,12 @@ export function OperationsSlaTab({ initial }: { initial: OperationsSlaSettingsDa
                         type="number"
                         min={1}
                         value={form.data.safety_issue_acknowledge_minutes}
-                        onChange={(e) => form.setData('safety_issue_acknowledge_minutes', Number(e.target.value))}
+                        onChange={(e) =>
+                            form.setData(
+                                'safety_issue_acknowledge_minutes',
+                                Number(e.target.value),
+                            )
+                        }
                         error={form.errors.safety_issue_acknowledge_minutes}
                     />
                     <AppInput
@@ -75,7 +113,12 @@ export function OperationsSlaTab({ initial }: { initial: OperationsSlaSettingsDa
                         type="number"
                         min={1}
                         value={form.data.finance_exception_review_hours}
-                        onChange={(e) => form.setData('finance_exception_review_hours', Number(e.target.value))}
+                        onChange={(e) =>
+                            form.setData(
+                                'finance_exception_review_hours',
+                                Number(e.target.value),
+                            )
+                        }
                         error={form.errors.finance_exception_review_hours}
                     />
                     <div className="md:col-span-2">

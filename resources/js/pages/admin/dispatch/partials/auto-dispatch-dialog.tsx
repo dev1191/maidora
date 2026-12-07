@@ -1,10 +1,10 @@
-import { router } from "@inertiajs/react";
-import { Loader2, Radio, RefreshCw } from "lucide-react";
-import { useState } from "react";
-import { AppButton } from "@/components/app-button";
-import { AppDialog } from "@/components/app-dialog";
-import { start } from "@/routes/admin/dispatch";
-import type { DispatchBooking, RankedCandidate } from "./types";
+import { router } from '@inertiajs/react';
+import { Loader2, Radio, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { AppButton } from '@/components/app-button';
+import { AppDialog } from '@/components/app-dialog';
+import { start } from '@/routes/admin/dispatch';
+import type { DispatchBooking, RankedCandidate } from './types';
 
 type Props = {
     booking: DispatchBooking | null;
@@ -25,7 +25,7 @@ export function AutoDispatchDialog({
 }: Props) {
     const [starting, setStarting] = useState(false);
     const noWorkersForInstant =
-        booking?.booking_type === "instant" &&
+        booking?.booking_type === 'instant' &&
         !loadingCandidates &&
         candidates.length === 0;
 
@@ -42,7 +42,7 @@ export function AutoDispatchDialog({
             title={
                 booking
                     ? `Run Auto-Dispatch — #${booking.booking_number}`
-                    : "Run Auto-Dispatch"
+                    : 'Run Auto-Dispatch'
             }
             description="This will search and send job offers to eligible online workers in the booking zone."
             footer={
@@ -118,7 +118,7 @@ export function AutoDispatchDialog({
                     <div className="flex justify-between gap-2">
                         <span className="text-muted-foreground">Zone</span>
                         <span className="font-medium text-foreground">
-                            {booking.zone_name ?? "—"}
+                            {booking.zone_name ?? '—'}
                         </span>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -135,7 +135,7 @@ export function AutoDispatchDialog({
                             {onlineWorkersCount}
                         </span>
                     </div>
-                    {booking.booking_type === "instant" && (
+                    {booking.booking_type === 'instant' && (
                         <div className="space-y-1.5 border-t border-border pt-2">
                             <p className="font-medium text-foreground">
                                 Nearby Online Workers (by distance)
@@ -164,8 +164,8 @@ export function AutoDispatchDialog({
                                                 <span className="shrink-0 text-muted-foreground tabular-nums">
                                                     {(
                                                         w.distance_meters / 1000
-                                                    ).toFixed(1)}{" "}
-                                                    km — ★{" "}
+                                                    ).toFixed(1)}{' '}
+                                                    km — ★{' '}
                                                     {w.rating_average.toFixed(
                                                         1,
                                                     )}

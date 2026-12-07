@@ -6,12 +6,18 @@ type Props = {
     onToggle: (serviceId: number) => void;
 };
 
-export function WorkerServicesSection({ services, selectedIds, onToggle }: Props) {
+export function WorkerServicesSection({
+    services,
+    selectedIds,
+    onToggle,
+}: Props) {
     return (
         <section className="space-y-4 rounded-xl border bg-card p-6">
             <div className="flex items-center justify-between gap-2">
                 <div className="space-y-1">
-                    <h2 className="text-base font-semibold">Eligible services</h2>
+                    <h2 className="text-base font-semibold">
+                        Eligible services
+                    </h2>
                     <p className="text-sm text-muted-foreground">
                         Select the services this worker is qualified to perform.
                     </p>
@@ -36,7 +42,9 @@ export function WorkerServicesSection({ services, selectedIds, onToggle }: Props
                             }`}
                         >
                             <span className="truncate">{service.name}</span>
-                            {active && <Check className="size-4 shrink-0 text-primary" />}
+                            {active && (
+                                <Check className="size-4 shrink-0 text-primary" />
+                            )}
                         </button>
                     );
                 })}
