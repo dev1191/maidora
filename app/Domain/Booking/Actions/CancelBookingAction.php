@@ -80,7 +80,7 @@ class CancelBookingAction
         if ($cancelled->customer_id) {
             $cancelled->loadMissing('customer');
             $data = [
-                'customer_name' => $cancelled->customer?->name ?? 'Customer',
+                'customer_name' => $cancelled->customer->name ?? 'Customer',
                 'booking_number' => $cancelled->booking_number,
                 'reason' => $note ?? $reasonCode,
             ];

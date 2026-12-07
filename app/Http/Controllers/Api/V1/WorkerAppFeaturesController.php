@@ -88,7 +88,7 @@ class WorkerAppFeaturesController extends ApiController
             ->latest('effective_from')
             ->first();
 
-        $rules = $assignment?->plan?->rules ?? [];
+        $rules = $assignment?->plan->rules ?? [];
 
         $shiftsThisMonth = WorkerShift::query()
             ->where('worker_profile_id', $worker->id)
@@ -97,7 +97,7 @@ class WorkerAppFeaturesController extends ApiController
             ->count();
 
         return $this->success([
-            'plan_name' => $assignment?->plan?->name ?? 'Silver',
+            'plan_name' => $assignment?->plan->name ?? 'Silver',
             'full_shifts_completed' => $shiftsThisMonth,
             'required_full_shifts' => (int) ($rules['required_full_shifts'] ?? 28),
             'current_rating' => (float) ($worker->rating_average ?? 0),

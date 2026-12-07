@@ -2,7 +2,7 @@
 
 namespace App\Domain\Growth\Actions;
 
-use App\Domain\Growth\Models\Referral;
+use App\Domain\Customer\Models\Referral;
 use App\Enums\ReferralStatus;
 use Illuminate\Support\Facades\DB;
 

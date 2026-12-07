@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Domain\Notification\Models\NotificationTemplate;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,7 +18,8 @@ class SaveNotificationTemplateRequest extends FormRequest
      */
     public function rules(): array
     {
-        $templateId = $this->route('notificationTemplate')?->id;
+        $routeTemplate = $this->route('notificationTemplate');
+        $templateId = $routeTemplate instanceof NotificationTemplate ? $routeTemplate->id : $routeTemplate;
 
         return [
             'key' => [

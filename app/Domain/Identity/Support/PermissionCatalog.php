@@ -90,7 +90,7 @@ final class PermissionCatalog
                 'bookings.view',
                 'bookings.manage',
                 'dispatch.manage',
-            'dispatch.override_eligibility',
+                'dispatch.override_eligibility',
                 'zones.manage',
                 'coupons.view',
                 'referrals.view',
@@ -106,7 +106,7 @@ final class PermissionCatalog
                 'bookings.view',
                 'bookings.manage',
                 'dispatch.manage',
-            'dispatch.override_eligibility',
+                'dispatch.override_eligibility',
             ],
             StaffRole::WorkerVerifier->value => [
                 'admin.access',

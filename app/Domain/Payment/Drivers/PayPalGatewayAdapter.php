@@ -7,6 +7,7 @@ use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentGateway;
 use App\Domain\Payment\Models\Refund;
 use Srmklive\PayPal\Services\PayPal as PayPalClient;
+use UnexpectedValueException;
 
 class PayPalGatewayAdapter implements PaymentGatewayAdapter
 {
@@ -43,6 +44,10 @@ class PayPalGatewayAdapter implements PaymentGatewayAdapter
             ]],
         ]);
 
+        if (! is_array($order)) {
+            throw new UnexpectedValueException('PayPal returned an unexpected order response.');
+        }
+
         $approveUrl = '';
         foreach (($order['links'] ?? []) as $link) {
             if (($link['rel'] ?? '') === 'approve') {
@@ -78,9 +83,13 @@ class PayPalGatewayAdapter implements PaymentGatewayAdapter
             $refund->reason ?? 'Booking refund',
         );
 
+        if (! is_array($response)) {
+            throw new UnexpectedValueException('PayPal returned an unexpected refund response.');
+        }
+
         return [
             'provider_refund_id' => (string) ($response['id'] ?? ''),
-            'response_payload' => is_array($response) ? $response : [],
+            'response_payload' => $response,
         ];
     }
 
@@ -92,7 +101,7 @@ class PayPalGatewayAdapter implements PaymentGatewayAdapter
     private function makeClient(): PayPalClient
     {
         $gateway = PaymentGateway::query()->where('code', 'paypal')->first();
-        $mode = ($gateway?->is_test_mode ?? true) ? 'sandbox' : 'live';
+        $mode = ($gateway === null || $gateway->is_test_mode) ? 'sandbox' : 'live';
         $clientId = (string) ($gateway?->credential('client_id') ?? config("paypal.{$mode}.client_id", ''));
         $clientSecret = (string) ($gateway?->credential('client_secret') ?? config("paypal.{$mode}.client_secret", ''));
 

@@ -189,6 +189,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
 
     Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
     Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+    Route::put('/settings/sla', [AdminSettingsController::class, 'updateSla'])->name('settings.sla.update');
     Route::put('/settings/payment-gateways/{paymentGateway:code}', [AdminPaymentGatewayController::class, 'update'])
         ->name('settings.payment-gateways.update');
     Route::put('/settings/api-credentials/{provider}', [AdminApiCredentialController::class, 'upsert'])

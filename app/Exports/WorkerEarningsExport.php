@@ -54,8 +54,8 @@ class WorkerEarningsExport implements FromQuery, WithHeadings, WithMapping
     {
         return [
             $row->earning_date->toDateString(),
-            $row->worker?->display_name ?? 'Worker',
-            $row->worker?->worker_code ?? '',
+            $row->worker->display_name ?? 'Worker',
+            $row->worker->worker_code ?? '',
             $row->currency,
             round($row->gross_minor / 100, 2),
             round($row->reversal_minor / 100, 2),

@@ -42,26 +42,26 @@ class ValidateCouponAction
             ]);
         }
 
-        if ($coupon->max_uses !== null && $coupon->used_count >= $coupon->max_uses) {
+        if ($coupon->usage_limit_total !== null && $coupon->used_count >= $coupon->usage_limit_total) {
             throw ValidationException::withMessages([
                 'coupon_code' => ['This coupon has reached its usage limit.'],
             ]);
         }
 
-        if ($coupon->per_user_limit !== null) {
+        if ($coupon->usage_limit_per_user !== null) {
             $userUses = CouponUsage::query()
                 ->where('coupon_id', $coupon->id)
                 ->where('user_id', $user->id)
                 ->count();
 
-            if ($userUses >= $coupon->per_user_limit) {
+            if ($userUses >= $coupon->usage_limit_per_user) {
                 throw ValidationException::withMessages([
                     'coupon_code' => ['You have already used this coupon the maximum number of times.'],
                 ]);
             }
         }
 
-        $minOrderCents = (int) round(((float) $coupon->min_order_amount) * 100);
+        $minOrderCents = (int) round(((float) $coupon->min_booking_amount) * 100);
         if ($orderSubtotalCents < $minOrderCents) {
             throw ValidationException::withMessages([
                 'coupon_code' => ['Order amount does not meet the minimum required for this coupon.'],

@@ -2,7 +2,7 @@
 
 namespace App\Domain\Growth\Actions;
 
-use App\Domain\Growth\Models\Coupon;
+use App\Domain\Catalog\Models\Coupon;
 use Illuminate\Support\Facades\DB;
 
 class SaveCouponAction

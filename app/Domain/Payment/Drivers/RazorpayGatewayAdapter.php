@@ -7,6 +7,8 @@ use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentGateway;
 use App\Domain\Payment\Models\Refund;
 use Razorpay\Api\Api;
+use Razorpay\Api\Payment as RazorpayPayment;
+use Razorpay\Api\PaymentLink;
 
 class RazorpayGatewayAdapter implements PaymentGatewayAdapter
 {
@@ -40,9 +42,9 @@ class RazorpayGatewayAdapter implements PaymentGatewayAdapter
             ];
         }
 
-        $api = new Api($keyId, $keySecret);
+        new Api($keyId, $keySecret);
 
-        $link = $api->paymentLink->create([
+        $link = (new PaymentLink)->create([
             'amount' => $amountMinor,
             'currency' => $currency,
             'accept_partial' => false,
@@ -76,8 +78,8 @@ class RazorpayGatewayAdapter implements PaymentGatewayAdapter
         $keyId = (string) ($gateway?->credential('key_id') ?? config('services.razorpay.key', ''));
         $keySecret = (string) ($gateway?->credential('key_secret') ?? config('services.razorpay.secret', ''));
 
-        $api = new Api($keyId, $keySecret);
-        $razorpayRefund = $api->payment
+        new Api($keyId, $keySecret);
+        $razorpayRefund = (new RazorpayPayment)
             ->fetch((string) $payment->provider_payment_id)
             ->refund(['amount' => (int) round(((float) $refund->amount) * 100)]);
 

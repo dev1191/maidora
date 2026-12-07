@@ -27,11 +27,11 @@ class PaymentsExport implements FromQuery, WithHeadings, WithMapping
     {
         return [
             $row->id,
-            $row->booking?->booking_number ?? '',
-            $row->customer?->name ?? '',
-            $row->payment_method?->value ?? (string) $row->payment_method,
+            $row->booking->booking_number ?? '',
+            $row->customer->name ?? '',
+            $row->payment_method->value,
             (float) $row->amount,
-            $row->status?->value ?? (string) $row->status,
+            $row->status->value,
             $row->created_at?->toDateTimeString() ?? '',
         ];
     }

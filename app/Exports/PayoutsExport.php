@@ -2,7 +2,7 @@
 
 namespace App\Exports;
 
-use App\Domain\Compensation\Models\WorkerPayout;
+use App\Domain\Compensation\Models\Payout;
 use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -12,7 +12,7 @@ class PayoutsExport implements FromQuery, WithHeadings, WithMapping
 {
     public function query(): Builder
     {
-        return WorkerPayout::query()
+        return Payout::query()
             ->with('worker:id,display_name,worker_code')
             ->latest('id');
     }
@@ -22,16 +22,16 @@ class PayoutsExport implements FromQuery, WithHeadings, WithMapping
         return ['ID', 'Worker', 'Worker Code', 'Currency', 'Net Amount', 'Status', 'Paid At'];
     }
 
-    /** @param WorkerPayout $row */
+    /** @param Payout $row */
     public function map(mixed $row): array
     {
         return [
             $row->id,
-            $row->worker?->display_name ?? '',
-            $row->worker?->worker_code ?? '',
+            $row->worker->display_name ?? '',
+            $row->worker->worker_code ?? '',
             $row->currency,
             round($row->net_minor / 100, 2),
-            $row->status?->value ?? (string) $row->status,
+            $row->status->value,
             $row->paid_at?->toDateTimeString() ?? '',
         ];
     }

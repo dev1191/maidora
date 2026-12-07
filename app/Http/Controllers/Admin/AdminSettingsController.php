@@ -12,11 +12,13 @@ use App\Settings\BookingSettings;
 use App\Settings\EmailSettings;
 use App\Settings\GeneralSettings;
 use App\Settings\NotificationSettings;
+use App\Settings\OperationsSlaSettings;
 use App\Settings\PayoutSettings;
 use App\Settings\PricingSettings;
 use App\Settings\ReferralSettings;
 use App\Settings\WorkerSettings;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -36,6 +38,7 @@ class AdminSettingsController extends Controller
         NotificationSettings $notifications,
         EmailSettings $email,
         ReferralSettings $referral,
+        OperationsSlaSettings $sla,
     ): Response {
         Gate::authorize('settings.manage');
 
@@ -66,6 +69,14 @@ class AdminSettingsController extends Controller
         }
 
         return Inertia::render('admin/settings/index', [
+            'operations_sla' => [
+                'dispatch_searching_alert_minutes' => $sla->dispatch_searching_alert_minutes,
+                'ticket_high_priority_response_minutes' => $sla->ticket_high_priority_response_minutes,
+                'ticket_normal_response_minutes' => $sla->ticket_normal_response_minutes,
+                'worker_verification_review_hours' => $sla->worker_verification_review_hours,
+                'safety_issue_acknowledge_minutes' => $sla->safety_issue_acknowledge_minutes,
+                'finance_exception_review_hours' => $sla->finance_exception_review_hours,
+            ],
             'timezones' => $timezones,
             'currencies' => $currencies,
             'dateFormats' => DateFormat::options(),
@@ -359,5 +370,24 @@ class AdminSettingsController extends Controller
         $general->{$field} = $hasNewFile
             ? $request->file($field)->store('branding', 'public')
             : null;
+    }
+
+    public function updateSla(Request $request, OperationsSlaSettings $sla): RedirectResponse
+    {
+        Gate::authorize('settings.manage');
+
+        $validated = $request->validate([
+            'dispatch_searching_alert_minutes' => ['required', 'integer', 'min:1'],
+            'ticket_high_priority_response_minutes' => ['required', 'integer', 'min:1'],
+            'ticket_normal_response_minutes' => ['required', 'integer', 'min:1'],
+            'worker_verification_review_hours' => ['required', 'integer', 'min:1'],
+            'safety_issue_acknowledge_minutes' => ['required', 'integer', 'min:1'],
+            'finance_exception_review_hours' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $sla->fill($validated);
+        $sla->save();
+
+        return back()->with('success', 'Operations SLA settings updated.');
     }
 }

@@ -10,7 +10,6 @@ use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -130,8 +129,11 @@ class AdminCustomerController extends Controller
         return back()->with('success', 'Customer account status updated.');
     }
 
-    public function update(Request $request, CustomerProfile $customer): RedirectResponse
-    {
+    public function update(
+        Request $request,
+        CustomerProfile $customer,
+        UpdateCustomerAction $action,
+    ): RedirectResponse {
         Gate::authorize('customers.manage');
 
         $validated = $request->validate([

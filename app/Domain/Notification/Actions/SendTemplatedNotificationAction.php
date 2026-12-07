@@ -37,7 +37,7 @@ class SendTemplatedNotificationAction
 
         return match ($template->channel) {
             'email' => $this->sendEmail($user, $rendered['subject'] ?? $template->name, $rendered['body']),
-            'push' => $this->sendPush($user, $rendered['subject'] ?? $template->name, $rendered['body'], $pushData),
+            'push' => $this->sendPush($user, $templateKey, $rendered['subject'] ?? $template->name, $rendered['body'], $pushData),
             'sms' => $this->sendSms($user, $rendered['body']),
             default => false,
         };
@@ -59,10 +59,11 @@ class SendTemplatedNotificationAction
     /**
      * @param  array<string, scalar>  $pushData
      */
-    private function sendPush(User $user, string $title, string $body, array $pushData): bool
+    private function sendPush(User $user, string $eventType, string $title, string $body, array $pushData): bool
     {
         $this->sendUserPushAction->execute(
             user: $user,
+            eventType: $eventType,
             title: $title,
             body: $body,
             data: $pushData,
@@ -77,6 +78,6 @@ class SendTemplatedNotificationAction
             return false;
         }
 
-        return $this->smsProvider->send($user->phone, $body);
+        return $this->smsProvider->send($user->phone, $body) !== null;
     }
 }

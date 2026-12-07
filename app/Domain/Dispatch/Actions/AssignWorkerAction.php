@@ -192,7 +192,7 @@ class AssignWorkerAction
                 userId: $result['booking']->customer_id,
                 templateKey: 'booking.worker_assigned_push',
                 data: [
-                    'worker_name' => $worker->user?->name ?? 'Professional',
+                    'worker_name' => $worker->user->name ?? 'Professional',
                     'booking_number' => $result['booking']->booking_number,
                 ],
                 pushData: ['booking_id' => (string) $result['booking']->id],

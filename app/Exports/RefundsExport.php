@@ -27,7 +27,7 @@ class RefundsExport implements FromQuery, WithHeadings, WithMapping
             $row->id,
             $row->payment_id,
             (float) $row->amount,
-            $row->status?->value ?? (string) $row->status,
+            $row->status->value,
             $row->reason ?? '',
             $row->created_at?->toDateTimeString() ?? '',
         ];

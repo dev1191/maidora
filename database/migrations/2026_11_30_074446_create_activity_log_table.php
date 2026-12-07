@@ -21,12 +21,11 @@ return new class extends Migration
         });
     }
 
-
-       /**
+    /**
      * Reverse the migrations.
      */
     public function down(): void
     {
-         Schema::dropIfExists('activity_log');
+        Schema::dropIfExists('activity_log');
     }
 };

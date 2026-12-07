@@ -6,6 +6,7 @@ use App\Domain\Customer\Models\Referral;
 use App\Domain\Customer\Models\ReferralCode;
 use App\Enums\ReferralStatus;
 use App\Models\User;
+use App\Settings\ReferralSettings;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class ReferralController extends ApiController
             ],
         );
 
+        $referralSettings = app(ReferralSettings::class);
         $referrals = Referral::query()
             ->where('referrer_user_id', $user->id)
             ->with('referred:id,name')
@@ -39,10 +41,10 @@ class ReferralController extends ApiController
             ->get()
             ->map(fn (Referral $referral): array => [
                 'id' => $referral->id,
-                'referred_name' => $referral->referred?->name ?? 'User',
+                'referred_name' => $referral->referred->name ?? 'User',
                 'status' => $referral->status->value,
-                'reward_amount' => (float) $referral->reward_amount,
-                'reward_currency' => $referral->reward_currency,
+                'reward_amount' => (float) $referral->referrer_reward_amount,
+                'reward_currency' => $referralSettings->reward_currency,
                 'rewarded_at' => $referral->rewarded_at?->toIso8601String(),
                 'created_at' => $referral->created_at?->toIso8601String(),
             ])

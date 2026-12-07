@@ -23,7 +23,7 @@ class TransitionBookingStatusAction
         ?string $reasonCode = null,
         ?array $metadata = null,
     ): Booking {
-        return DB::transaction(function () use (
+        $updated = DB::transaction(function () use (
             $booking,
             $toStatus,
             $actorType,
@@ -57,7 +57,6 @@ class TransitionBookingStatusAction
             return $locked->refresh();
         });
 
-        $updated = $booking->refresh();
         $this->dispatchStatusNotifications($updated, $toStatus, $reasonCode);
 
         if ($toStatus === BookingStatus::Completed) {
@@ -73,13 +72,17 @@ class TransitionBookingStatusAction
             return;
         }
 
-        $booking->loadMissing(['customer', 'items', 'worker']);
+        $booking->loadMissing(['customer', 'items', 'activeAssignment.worker']);
+
+        $customer = $booking->customer;
+        $worker = $booking->activeAssignment?->worker;
+        $firstItem = $booking->items->first();
 
         $data = [
-            'customer_name' => $booking->customer?->name ?? 'Customer',
-            'worker_name' => $booking->worker?->name ?? 'Professional',
+            'customer_name' => $customer !== null ? $customer->name : 'Customer',
+            'worker_name' => $worker !== null ? $worker->display_name : 'Professional',
             'booking_number' => $booking->booking_number,
-            'service_name' => $booking->items->first()?->name_snapshot ?? 'Service',
+            'service_name' => $firstItem !== null ? $firstItem->name_snapshot : 'Service',
             'scheduled_at' => $booking->scheduled_start_at?->format('M d, Y H:i') ?? '',
             'total_amount' => (string) $booking->total_amount,
             'address' => (string) ($booking->address_snapshot['address_line'] ?? ''),
@@ -89,7 +92,7 @@ class TransitionBookingStatusAction
         $pushData = ['booking_id' => (string) $booking->id];
 
         $keys = match ($toStatus) {
-            BookingStatus::Confirmed => ['booking.confirmed', 'booking.confirmed_push'],
+            BookingStatus::Assigned => ['booking.confirmed', 'booking.confirmed_push'],
             BookingStatus::InProgress => ['booking.started_push'],
             BookingStatus::Completed => ['booking.completed', 'booking.completed_push'],
             BookingStatus::Cancelled => ['booking.cancelled', 'booking.cancelled_push'],

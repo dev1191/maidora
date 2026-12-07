@@ -23,4 +23,14 @@ abstract class ApiController extends Controller
             'errors' => [],
         ], $status);
     }
+
+    protected function error(string $message, int $status = 400): JsonResponse
+    {
+        return response()->json([
+            'message' => $message,
+            'data' => null,
+            'meta' => (object) [],
+            'errors' => [],
+        ], $status);
+    }
 }

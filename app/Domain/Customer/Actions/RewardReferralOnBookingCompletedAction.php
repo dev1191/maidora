@@ -48,10 +48,10 @@ class RewardReferralOnBookingCompletedAction
                     ->whereKey($referral->referral_code_id)
                     ->increment('total_referrals');
 
-                if ((float) $referral->reward_amount > 0) {
+                if ((float) $referral->referrer_reward_amount > 0) {
                     ReferralCode::query()
                         ->whereKey($referral->referral_code_id)
-                        ->increment('total_reward_earned', (float) $referral->reward_amount);
+                        ->increment('total_reward_earned', (float) $referral->referrer_reward_amount);
                 }
             }
         });

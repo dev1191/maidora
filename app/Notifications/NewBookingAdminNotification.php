@@ -29,7 +29,7 @@ class NewBookingAdminNotification extends Notification
             'booking_id' => $this->booking->id,
             'booking_number' => $this->booking->booking_number,
             'title' => "New booking #{$this->booking->booking_number}",
-            'message' => ($this->booking->customer?->name ?? 'Customer').' placed a '.$this->booking->booking_type->value.' booking.',
+            'message' => ($this->booking->customer->name ?? 'Customer').' placed a '.$this->booking->booking_type->value.' booking.',
             'url' => route('admin.bookings.show', $this->booking->id, false),
         ];
     }

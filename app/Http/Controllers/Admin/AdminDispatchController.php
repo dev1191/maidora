@@ -102,7 +102,7 @@ class AdminDispatchController extends Controller
                 'worker_code' => $worker->worker_code,
                 'display_name' => $worker->display_name,
                 'phone' => $worker->user?->phone,
-                'avatar_url' => $worker->user?->avatar ?? null,
+                'avatar_url' => $worker->user->avatar,
                 'availability_status' => $worker->availability_status->value,
                 'rating_average' => (float) $worker->rating_average,
                 'home_zone_name' => $worker->homeZone?->name,

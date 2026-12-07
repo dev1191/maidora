@@ -28,11 +28,11 @@ class WorkersExport implements FromQuery, WithHeadings, WithMapping
         return [
             $row->worker_code,
             $row->display_name,
-            $row->user?->phone ?? '',
-            $row->user?->email ?? '',
-            $row->homeZone?->name ?? '',
-            $row->approval_status?->value ?? (string) $row->approval_status,
-            $row->availability_status?->value ?? (string) $row->availability_status,
+            $row->user->phone ?? '',
+            $row->user->email ?? '',
+            $row->homeZone->name ?? '',
+            $row->approval_status->value,
+            $row->availability_status->value,
             (float) ($row->rating_average ?? 0),
         ];
     }

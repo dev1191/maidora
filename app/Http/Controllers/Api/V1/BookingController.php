@@ -8,7 +8,10 @@ use App\Domain\Booking\Models\Booking;
 use App\Http\Requests\Api\V1\CancelBookingRequest;
 use App\Http\Requests\Api\V1\CreateBookingRequest;
 use App\Http\Resources\Api\V1\BookingResource;
+use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
+use App\Settings\AppearanceSettings;
+use App\Settings\BookingSettings;
 use App\Settings\GeneralSettings;
 use App\Settings\PricingSettings;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -19,6 +22,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 #[Group('Customer - Bookings')]
 class BookingController extends ApiController
@@ -154,9 +158,9 @@ class BookingController extends ApiController
                 userId: $booking->customer_id,
                 templateKey: 'booking.rescheduled',
                 data: [
-                    'customer_name' => $booking->customer?->name ?? 'Customer',
+                    'customer_name' => $booking->customer->name ?? 'Customer',
                     'booking_number' => $booking->booking_number,
-                    'service_name' => $booking->items->first()?->name_snapshot ?? 'Service',
+                    'service_name' => $booking->items->first()->name_snapshot ?? 'Service',
                     'scheduled_at' => $newStart->format('M d, Y H:i'),
                 ],
             );

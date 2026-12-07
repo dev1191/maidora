@@ -28,9 +28,9 @@ class CustomersExport implements FromQuery, WithHeadings, WithMapping
         return [
             $row->id,
             $row->display_name,
-            $row->user?->phone ?? '',
-            $row->user?->email ?? '',
-            $row->user?->status?->value ?? (string) ($row->user?->status ?? ''),
+            $row->user->phone ?? '',
+            $row->user->email ?? '',
+            $row->user->status->value,
             $row->created_at?->toDateTimeString() ?? '',
         ];
     }

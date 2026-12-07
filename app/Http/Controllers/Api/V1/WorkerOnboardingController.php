@@ -81,7 +81,7 @@ class WorkerOnboardingController extends ApiController
             'onboarded' => $profile !== null,
             'worker_code' => $profile?->worker_code,
             'approval_status' => $profile?->approval_status->value,
-            'onboarding_stage' => $profile?->onboarding_stage ?? 'applied',
+            'onboarding_stage' => $profile->onboarding_stage ?? 'applied',
             'availability_status' => $profile?->availability_status->value,
             'approved_at' => $profile?->approved_at?->toIso8601String(),
             'documents_checklist' => $checklist,

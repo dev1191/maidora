@@ -2,7 +2,7 @@
 
 namespace App\Domain\Growth\Actions;
 
-use App\Domain\Growth\Models\Campaign;
+use App\Domain\Catalog\Models\Campaign;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 

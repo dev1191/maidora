@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Domain\Catalog\Models\Service;
 use App\Domain\Compensation\Models\WorkerCompensationPlan;
+use App\Domain\Compensation\Models\WorkerShift;
 use App\Domain\Worker\Actions\CreateWorkerAction;
 use App\Domain\Worker\Actions\ReviewWorkerServiceAction;
 use App\Domain\Worker\Actions\UpdateWorkerAction;
@@ -15,7 +16,6 @@ use App\Domain\Worker\Models\WorkerService;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerOnboardingStage;
-use App\Enums\WorkerDocumentStatus;
 use App\Enums\WorkerServiceEligibilityStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -23,8 +23,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -140,8 +138,8 @@ class AdminWorkerController extends Controller
             'worker' => [
                 'id' => $worker->id,
                 'display_name' => $worker->display_name,
-                'phone' => $worker->user?->phone ?? '',
-                'email' => $worker->user?->email ?? '',
+                'phone' => $worker->user->phone ?? '',
+                'email' => $worker->user->email ?? '',
                 'home_zone_id' => $worker->home_zone_id ? (string) $worker->home_zone_id : '',
                 'approval_status' => $worker->approval_status->value,
                 'onboarding_stage' => $worker->onboarding_stage ?? WorkerOnboardingStage::Applied->value,
@@ -199,17 +197,17 @@ class AdminWorkerController extends Controller
             default => now()->startOfMonth(),
         };
 
-        $eligibleMinutes = (int) \App\Domain\Compensation\Models\WorkerShift::query()
+        $eligibleMinutes = (int) WorkerShift::query()
             ->where('worker_profile_id', $worker->id)
             ->where('shift_date', '>=', $startDate->toDateString())
             ->sum('eligible_minutes');
 
-        $shiftsCount = \App\Domain\Compensation\Models\WorkerShift::query()
+        $shiftsCount = WorkerShift::query()
             ->where('worker_profile_id', $worker->id)
             ->where('shift_date', '>=', $startDate->toDateString())
             ->count();
 
-        $earningsMinor = (int) \Illuminate\Support\Facades\DB::table('worker_earnings')
+        $earningsMinor = (int) DB::table('worker_earnings')
             ->where('worker_profile_id', $worker->id)
             ->where('created_at', '>=', $startDate)
             ->sum('net_amount_minor');

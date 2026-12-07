@@ -32,11 +32,11 @@ class BookingsExport implements FromQuery, WithHeadings, WithMapping
     {
         return [
             $row->booking_number,
-            $row->booking_type?->value ?? (string) $row->booking_type,
-            $row->customer?->name ?? 'Guest',
-            $row->customer?->phone ?? '',
-            $row->zone?->name ?? '',
-            $row->status?->value ?? (string) $row->status,
+            $row->booking_type->value,
+            $row->customer->name ?? 'Guest',
+            $row->customer->phone ?? '',
+            $row->zone->name ?? '',
+            $row->status->value,
             (int) $row->duration_minutes,
             (float) $row->total_amount,
             $row->created_at?->toDateTimeString() ?? '',
