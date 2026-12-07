@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\AdminEarningController;
 use App\Http\Controllers\Admin\AdminIssueController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminNotificationTemplateController;
+use App\Http\Controllers\Admin\AdminOperationsController;
 use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminPaymentGatewayController;
 use App\Http\Controllers\Admin\AdminPayoutController;
@@ -36,6 +37,9 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'verified', 'demo.readonly'])->group(function () {
     Route::redirect('/', '/admin/dashboard')->name('index');
     Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+    Route::get('/operations/queues', [AdminOperationsController::class, 'queues'])->name('operations.queues');
+    Route::post('/tickets/{ticket}/claim', [AdminOperationsController::class, 'claimTicket'])->name('tickets.claim');
+    Route::post('/tickets/{ticket}/transfer', [AdminOperationsController::class, 'transferTicket'])->name('tickets.transfer');
 
     Route::get('/workers', [AdminWorkerController::class, 'index'])->name('workers.index');
     Route::get('/workers/create', [AdminWorkerController::class, 'create'])->name('workers.create');

@@ -101,6 +101,12 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         permission: 'dispatch.manage',
     },
     {
+        title: 'Operations Queues',
+        href: '/admin/operations/queues',
+        icon: AlertTriangle,
+        permission: 'dashboard.view',
+    },
+    {
         title: 'Workers',
         icon: UserCheck,
         items: [
