@@ -38,6 +38,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::redirect('/', '/admin/dashboard')->name('index');
     Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
     Route::get('/operations/queues', [AdminOperationsController::class, 'queues'])->name('operations.queues');
+    Route::post('/operations/sos/{alert}/acknowledge', [AdminOperationsController::class, 'acknowledgeSos'])->name('operations.sos.acknowledge');
     Route::post('/tickets/{ticket}/claim', [AdminOperationsController::class, 'claimTicket'])->name('tickets.claim');
     Route::post('/tickets/{ticket}/transfer', [AdminOperationsController::class, 'transferTicket'])->name('tickets.transfer');
 

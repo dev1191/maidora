@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\V1\ReferralController;
 use App\Http\Controllers\Api\V1\ServicePackController;
 use App\Http\Controllers\Api\V1\SupportTicketController;
 use App\Http\Controllers\Api\V1\WorkerAvailabilityController;
+use App\Http\Controllers\Api\V1\WorkerAppFeaturesController;
 use App\Http\Controllers\Api\V1\WorkerDocumentController;
 use App\Http\Controllers\Api\V1\WorkerEarningController;
 use App\Http\Controllers\Api\V1\WorkerJobController;
@@ -131,6 +132,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::patch('services', [WorkerServiceController::class, 'update'])->name('services.update');
 
             Route::post('availability/online', [WorkerAvailabilityController::class, 'goOnline'])->name('availability.online');
+            Route::post('sos', [WorkerAppFeaturesController::class, 'sos'])->name('sos');
+            Route::get('performance', [WorkerAppFeaturesController::class, 'performance'])->name('performance');
+            Route::get('bonus-progress', [WorkerAppFeaturesController::class, 'bonusProgress'])->name('bonus-progress');
+            Route::get('red-cards', [WorkerAppFeaturesController::class, 'redCards'])->name('red-cards');
             Route::post('availability/offline', [WorkerAvailabilityController::class, 'goOffline'])->name('availability.offline');
             Route::post('availability/pause', [WorkerAvailabilityController::class, 'pause'])->name('availability.pause');
             Route::post('location', [WorkerAvailabilityController::class, 'updateLocation'])->name('location.update');

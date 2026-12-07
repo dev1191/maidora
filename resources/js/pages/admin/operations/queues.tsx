@@ -25,6 +25,14 @@ type Props = {
     };
     overdue_tickets_count: number;
     agent_workload: Array<{ id: number; name: string; email: string; open_cases_count: number }>;
+    sos_alerts?: Array<{
+        id: number;
+        worker_name: string;
+        worker_code: string;
+        booking_id: number | null;
+        notes: string | null;
+        created_at: string;
+    }>;
 };
 
 export default function OperationsQueuesPage({
@@ -32,9 +40,14 @@ export default function OperationsQueuesPage({
     queues,
     overdue_tickets_count,
     agent_workload,
+    sos_alerts = [],
 }: Props) {
     function claimTicket(ticketId: number) {
         router.post(`/admin/tickets/${ticketId}/claim`, {}, { preserveScroll: true });
+    }
+
+    function acknowledgeSos(alertId: number) {
+        router.post(`/admin/operations/sos/${alertId}/acknowledge`, {}, { preserveScroll: true });
     }
 
     return (
@@ -97,6 +110,33 @@ export default function OperationsQueuesPage({
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-2">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>SOS Alerts ({sos_alerts.length})</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                            {sos_alerts.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">No active SOS alerts.</p>
+                            ) : (
+                                sos_alerts.map((alert) => (
+                                    <div key={alert.id} className="flex items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                                        <div>
+                                            <p className="font-medium">
+                                                {alert.worker_name} ({alert.worker_code})
+                                            </p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {alert.notes ?? 'Emergency alert triggered'}
+                                            </p>
+                                        </div>
+                                        <AppButton size="sm" variant="destructive" onClick={() => acknowledgeSos(alert.id)}>
+                                            Acknowledge
+                                        </AppButton>
+                                    </div>
+                                ))
+                            )}
+                        </CardContent>
+                    </Card>
+
                     <Card>
                         <CardHeader>
                             <CardTitle>Support Queue</CardTitle>

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Settings\OperationsSlaSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -71,7 +72,36 @@ class AdminOperationsController extends Controller
                 ->where('created_at', '<=', $ticketCutoff)
                 ->count(),
             'agent_workload' => $agentWorkload,
+            'sos_alerts' => DB::table('worker_sos_alerts')
+                ->join('worker_profiles', 'worker_sos_alerts.worker_profile_id', '=', 'worker_profiles.id')
+                ->where('worker_sos_alerts.status', 'open')
+                ->select([
+                    'worker_sos_alerts.id',
+                    'worker_profiles.display_name as worker_name',
+                    'worker_profiles.worker_code',
+                    'worker_sos_alerts.booking_id',
+                    'worker_sos_alerts.notes',
+                    'worker_sos_alerts.created_at',
+                ])
+                ->latest('worker_sos_alerts.id')
+                ->get(),
         ]);
+    }
+
+    public function acknowledgeSos(Request $request, int $alert): RedirectResponse
+    {
+        Gate::authorize('dashboard.view');
+
+        DB::table('worker_sos_alerts')
+            ->where('id', $alert)
+            ->update([
+                'status' => 'acknowledged',
+                'acknowledged_by' => $request->user()?->id,
+                'acknowledged_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+        return back()->with('success', 'SOS alert acknowledged.');
     }
 
     public function claimTicket(Request $request, SupportTicket $ticket): RedirectResponse

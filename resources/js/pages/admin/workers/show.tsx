@@ -58,7 +58,20 @@ type WorkerDetail = {
     }>;
 };
 
-export default function WorkerShow({ worker }: { worker: WorkerDetail }) {
+export default function WorkerShow({
+    worker,
+    report,
+}: {
+    worker: WorkerDetail;
+    report: {
+        period: 'daily' | 'weekly' | 'monthly';
+        hours_worked: number;
+        shifts_count: number;
+        earnings_inr: number;
+        rating_average: number;
+        rating_count: number;
+    };
+}) {
     const approvalForm = useForm({
         approval_status: 'approved',
         reason: '',
@@ -100,6 +113,55 @@ export default function WorkerShow({ worker }: { worker: WorkerDetail }) {
                         </Button>
                     </div>
                 </div>
+
+                <Card>
+                    <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <CardTitle>Worker Report</CardTitle>
+                            <CardDescription>
+                                Hours worked, shifts, earnings, and rating summary.
+                            </CardDescription>
+                        </div>
+                        <div className="flex items-center gap-1">
+                            {(['daily', 'weekly', 'monthly'] as const).map((p) => (
+                                <Button
+                                    key={p}
+                                    size="sm"
+                                    variant={report.period === p ? 'default' : 'outline'}
+                                    onClick={() =>
+                                        router.get(
+                                            `/admin/workers/${worker.id}`,
+                                            { period: p },
+                                            { preserveState: true, preserveScroll: true, replace: true },
+                                        )
+                                    }
+                                >
+                                    {p === 'daily' ? 'Today' : p === 'weekly' ? 'Weekly' : 'Monthly'}
+                                </Button>
+                            ))}
+                        </div>
+                    </CardHeader>
+                    <CardContent className="grid gap-4 sm:grid-cols-4">
+                        <div className="rounded-lg border p-3">
+                            <p className="text-xs text-muted-foreground">Hours worked</p>
+                            <p className="text-2xl font-bold">{report.hours_worked}h</p>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <p className="text-xs text-muted-foreground">Shifts</p>
+                            <p className="text-2xl font-bold">{report.shifts_count}</p>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <p className="text-xs text-muted-foreground">Earnings</p>
+                            <p className="text-2xl font-bold">₹{report.earnings_inr.toFixed(2)}</p>
+                        </div>
+                        <div className="rounded-lg border p-3">
+                            <p className="text-xs text-muted-foreground">Rating</p>
+                            <p className="text-2xl font-bold">
+                                {report.rating_average.toFixed(1)} ({report.rating_count})
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
 
                 <Card>
                     <CardHeader>

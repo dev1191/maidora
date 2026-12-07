@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Domain\Customer\Models\CustomerProfile;
 use App\Domain\Customer\Models\UserAddress;
 use App\Domain\Identity\Models\OtpChallenge;
+use App\Domain\Support\Models\SupportTicket;
 use App\Domain\Identity\Models\UserDevice;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\UserStatus;
@@ -117,6 +118,14 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail, Passkey
     public function otpChallenges(): HasMany
     {
         return $this->hasMany(OtpChallenge::class);
+    }
+
+    /**
+     * @return HasMany<SupportTicket, $this>
+     */
+    public function assignedTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class, 'assigned_to');
     }
 
     public function isActive(): bool

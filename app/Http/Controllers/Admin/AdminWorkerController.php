@@ -181,9 +181,35 @@ class AdminWorkerController extends Controller
         return redirect()->route('admin.workers.index')->with('success', 'Worker updated successfully.');
     }
 
-    public function show(WorkerProfile $worker): Response
+    public function show(Request $request, WorkerProfile $worker): Response
     {
         Gate::authorize('workers.view');
+
+        $period = (string) $request->string('period', 'monthly');
+        if (! in_array($period, ['daily', 'weekly', 'monthly'], true)) {
+            $period = 'monthly';
+        }
+
+        $startDate = match ($period) {
+            'daily' => now()->startOfDay(),
+            'weekly' => now()->startOfWeek(),
+            default => now()->startOfMonth(),
+        };
+
+        $eligibleMinutes = (int) \App\Domain\Compensation\Models\WorkerShift::query()
+            ->where('worker_profile_id', $worker->id)
+            ->where('shift_date', '>=', $startDate->toDateString())
+            ->sum('eligible_minutes');
+
+        $shiftsCount = \App\Domain\Compensation\Models\WorkerShift::query()
+            ->where('worker_profile_id', $worker->id)
+            ->where('shift_date', '>=', $startDate->toDateString())
+            ->count();
+
+        $earningsMinor = (int) \Illuminate\Support\Facades\DB::table('worker_earnings')
+            ->where('worker_profile_id', $worker->id)
+            ->where('created_at', '>=', $startDate)
+            ->sum('net_amount_minor');
 
         $worker->load([
             'user:id,name,phone,email,status',
@@ -194,6 +220,14 @@ class AdminWorkerController extends Controller
         ]);
 
         return Inertia::render('admin/workers/show', [
+            'report' => [
+                'period' => $period,
+                'hours_worked' => round($eligibleMinutes / 60, 1),
+                'shifts_count' => $shiftsCount,
+                'earnings_inr' => round($earningsMinor / 100, 2),
+                'rating_average' => (float) ($worker->rating_average ?? 0),
+                'rating_count' => (int) ($worker->rating_count ?? 0),
+            ],
             'worker' => [
                 'id' => $worker->id,
                 'worker_code' => $worker->worker_code,
