@@ -191,6 +191,17 @@ class Booking extends Model
             ->latestOfMany();
     }
 
+    public function isChatWritable(): bool
+    {
+        return in_array($this->status, [
+            BookingStatus::Assigned,
+            BookingStatus::Accepted,
+            BookingStatus::Arriving,
+            BookingStatus::Arrived,
+            BookingStatus::InProgress,
+        ], true) && $this->activeAssignment !== null;
+    }
+
     /**
      * @return HasOne<ServiceExecution, $this>
      */

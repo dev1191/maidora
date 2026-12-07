@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AddressController;
 use App\Http\Controllers\Api\V1\AuthOtpController;
 use App\Http\Controllers\Api\V1\AuthRegistrationController;
+use App\Http\Controllers\Api\V1\BookingChatController;
 use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\BookingExtendController;
 use App\Http\Controllers\Api\V1\BookingIssueController;
@@ -35,7 +36,10 @@ use App\Http\Controllers\Api\V1\WorkerServiceController;
 use App\Http\Controllers\Api\V1\WorkerShiftController;
 use App\Http\Controllers\Api\V1\WorkerVerificationController;
 use App\Http\Controllers\Api\V1\ZoneController;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
+
+Broadcast::routes(['middleware' => ['auth:sanctum', 'throttle:api']]);
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('health', HealthController::class)->name('health');
@@ -95,6 +99,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
         Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
         Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+        Route::get('bookings/{booking}/chat', [BookingChatController::class, 'show'])->name('bookings.chat.show');
+        Route::get('conversations/{conversation}/messages', [BookingChatController::class, 'indexMessages'])->name('conversations.messages.index');
+        Route::post('conversations/{conversation}/messages', [BookingChatController::class, 'storeMessage'])->name('conversations.messages.store');
+        Route::get('chat/messages/{message}/attachments/{attachment}', [BookingChatController::class, 'showAttachment'])
+            ->whereNumber('attachment')
+            ->name('chat.messages.attachments.show');
         Route::get('bookings/{booking}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
         Route::get('bookings/{booking}/tracking', [BookingTrackingController::class, 'show'])->name('bookings.tracking');
         Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');

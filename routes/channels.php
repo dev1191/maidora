@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Booking\Models\BookingConversation;
 use App\Enums\BookingAssignmentStatus;
 use App\Models\User;
 use Illuminate\Support\Facades\Broadcast;
@@ -43,6 +44,12 @@ Broadcast::channel('booking.{bookingId}', function (User $user, int $bookingId):
     }
 
     return $user->can('bookings.view');
+});
+
+Broadcast::channel('conversation.{conversationId}', function (User $user, int $conversationId): bool {
+    $conversation = BookingConversation::query()->find($conversationId);
+
+    return $conversation !== null && $conversation->isParticipant($user);
 });
 
 Broadcast::channel('operations.{zoneId}', function (User $user, int $zoneId): bool {
