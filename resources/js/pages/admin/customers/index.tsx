@@ -50,14 +50,19 @@ export default function CustomersIndex({
             <Head title="Customers" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">
-                        Customers
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Staff view of customer accounts and saved service
-                        addresses.
-                    </p>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight">
+                            Customers
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            Staff view of customer accounts and saved service
+                            addresses.
+                        </p>
+                    </div>
+                    <Button variant="outline" asChild>
+                        <a href="/admin/customers/export">Export Excel</a>
+                    </Button>
                 </div>
 
                 <Card>

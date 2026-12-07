@@ -143,6 +143,9 @@ export default function AdminPaymentsIndex({
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 tabular-nums">
+                        <AppButton variant="outline" size="sm" asChild>
+                            <a href="/admin/payments/export">Export Excel</a>
+                        </AppButton>
                         <Badge variant="secondary">
                             {stats.paid_count} paid
                         </Badge>

@@ -115,9 +115,14 @@ export default function WorkersIndex({
                             assigned home zones.
                         </p>
                     </div>
-                    <Button asChild>
-                        <Link href="/admin/workers/create">Add Worker</Link>
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" asChild>
+                            <a href="/admin/workers/export">Export Excel</a>
+                        </Button>
+                        <Button asChild>
+                            <Link href="/admin/workers/create">Add Worker</Link>
+                        </Button>
+                    </div>
                 </div>
 
                 <Card>

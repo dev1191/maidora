@@ -14,6 +14,7 @@ use App\Domain\Worker\Models\WorkerProfile;
 use App\Domain\Worker\Models\WorkerService;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\WorkerApprovalStatus;
+use App\Enums\WorkerOnboardingStage;
 use App\Enums\WorkerDocumentStatus;
 use App\Enums\WorkerServiceEligibilityStatus;
 use App\Http\Controllers\Controller;
@@ -59,6 +60,7 @@ class AdminWorkerController extends Controller
                 'display_name' => $worker->display_name,
                 'phone' => demo_mask_phone($worker->user?->phone),
                 'approval_status' => $worker->approval_status->value,
+                'onboarding_stage' => $worker->onboarding_stage ?? WorkerOnboardingStage::Applied->value,
                 'availability_status' => $worker->availability_status->value,
                 'home_zone' => $worker->homeZone?->name,
                 'documents_count' => $worker->documents_count,
@@ -142,6 +144,7 @@ class AdminWorkerController extends Controller
                 'email' => $worker->user?->email ?? '',
                 'home_zone_id' => $worker->home_zone_id ? (string) $worker->home_zone_id : '',
                 'approval_status' => $worker->approval_status->value,
+                'onboarding_stage' => $worker->onboarding_stage ?? WorkerOnboardingStage::Applied->value,
                 'availability_status' => $worker->availability_status->value,
                 'service_ids' => $serviceIds,
             ],
@@ -233,6 +236,7 @@ class AdminWorkerController extends Controller
                 'worker_code' => $worker->worker_code,
                 'display_name' => $worker->display_name,
                 'approval_status' => $worker->approval_status->value,
+                'onboarding_stage' => $worker->onboarding_stage ?? WorkerOnboardingStage::Applied->value,
                 'availability_status' => $worker->availability_status->value,
                 'rating_average' => $worker->rating_average,
                 'rating_count' => $worker->rating_count,

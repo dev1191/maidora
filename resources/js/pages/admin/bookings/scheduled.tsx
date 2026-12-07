@@ -49,14 +49,19 @@ export default function ScheduledBookingsPage({
             <Head title="Scheduled Bookings" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">
-                        Scheduled Bookings
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Monitor upcoming scheduled visits, assignment status, and
-                        zone coverage.
-                    </p>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight">
+                            Scheduled Bookings
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            Monitor upcoming scheduled visits, assignment status, and
+                            zone coverage.
+                        </p>
+                    </div>
+                    <AppButton variant="outline" size="sm" asChild>
+                        <a href="/admin/bookings/export?booking_type=scheduled">Export Excel</a>
+                    </AppButton>
                 </div>
 
                 <ScheduledBookingStats stats={stats} />

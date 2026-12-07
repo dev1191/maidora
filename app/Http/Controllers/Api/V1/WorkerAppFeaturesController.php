@@ -6,11 +6,13 @@ use App\Domain\Compensation\Models\WorkerCompensationPlanAssignment;
 use App\Domain\Compensation\Models\WorkerShift;
 use App\Models\User;
 use App\Notifications\WorkerSosAlertNotification;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
+#[Group('Worker - SOS, Performance & Bonuses')]
 class WorkerAppFeaturesController extends ApiController
 {
     public function sos(Request $request): JsonResponse

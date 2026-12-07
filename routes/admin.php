@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminDispatchController;
 use App\Http\Controllers\Admin\AdminEarningController;
+use App\Http\Controllers\Admin\AdminExportController;
 use App\Http\Controllers\Admin\AdminIssueController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminNotificationTemplateController;
@@ -50,6 +51,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/workers/{worker}', [AdminWorkerController::class, 'show'])->name('workers.show');
     Route::patch('/workers/{worker}/approval', [AdminWorkerController::class, 'updateApproval'])
         ->name('workers.approval');
+    Route::patch('/workers/{worker}/onboarding-stage', [AdminWorkerController::class, 'updateOnboardingStage'])
+        ->name('workers.onboarding-stage');
     Route::patch('/workers/{worker}/services/{workerService}', [AdminWorkerController::class, 'reviewService'])
         ->name('workers.services.review');
 
@@ -148,6 +151,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::post('/shifts/{shift}/reject', [AdminShiftController::class, 'reject'])->name('shifts.reject');
 
     Route::get('/earnings', [AdminEarningController::class, 'index'])->name('earnings.index');
+    Route::get('/earnings/export', [AdminEarningController::class, 'export'])->name('earnings.export');
+    Route::get('/bookings/export', [AdminExportController::class, 'bookings'])->name('bookings.export');
+    Route::get('/payments/export', [AdminExportController::class, 'payments'])->name('payments.export');
+    Route::get('/refunds/export', [AdminExportController::class, 'refunds'])->name('refunds.export');
+    Route::get('/payouts/export', [AdminExportController::class, 'payouts'])->name('payouts.export');
+    Route::get('/workers/export', [AdminExportController::class, 'workers'])->name('workers.export');
+    Route::get('/customers/export', [AdminExportController::class, 'customers'])->name('customers.export');
     Route::post('/earnings/entries/{entry}/reverse', [AdminEarningController::class, 'reverse'])->name('earnings.entries.reverse');
 
     Route::get('/payout-periods', [AdminPayoutPeriodController::class, 'index'])->name('payout-periods.index');

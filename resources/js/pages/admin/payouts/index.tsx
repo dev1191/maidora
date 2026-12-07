@@ -67,7 +67,11 @@ export default function AdminPayoutsIndex({
                             masked worker payout accounts.
                         </p>
                     </div>
-                    <select
+                    <div className="flex items-center gap-2">
+                        <AppButton variant="outline" size="sm" asChild>
+                            <a href="/admin/payouts/export">Export Excel</a>
+                        </AppButton>
+                        <select
                         className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                         value={statusFilter}
                         onChange={(e) =>
@@ -85,6 +89,7 @@ export default function AdminPayoutsIndex({
                             </option>
                         ))}
                     </select>
+                    </div>
                 </div>
 
                 <Card>

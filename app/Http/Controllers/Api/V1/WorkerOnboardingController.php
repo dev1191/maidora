@@ -6,11 +6,18 @@ use App\Domain\Worker\Actions\UpsertWorkerOnboardingProfileAction;
 use App\Domain\Worker\Models\WorkerDocumentType;
 use App\Http\Requests\Api\V1\UpsertWorkerProfileRequest;
 use App\Models\User;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+#[Group('Worker - Onboarding')]
 class WorkerOnboardingController extends ApiController
 {
+    /**
+     * Create or update the authenticated worker's onboarding profile.
+     *
+     * Call after registering/logging in via `/api/v1/auth/register/worker` or OTP.
+     */
     public function store(
         UpsertWorkerProfileRequest $request,
         UpsertWorkerOnboardingProfileAction $action,
@@ -30,12 +37,16 @@ class WorkerOnboardingController extends ApiController
             'worker_code' => $profile->worker_code,
             'display_name' => $profile->display_name,
             'approval_status' => $profile->approval_status->value,
+            'onboarding_stage' => $profile->onboarding_stage ?? 'applied',
             'availability_status' => $profile->availability_status->value,
             'home_zone_id' => $profile->home_zone_id,
             'approved_at' => $profile->approved_at?->toIso8601String(),
         ]);
     }
 
+    /**
+     * Get the worker's current onboarding stage, approval status, and KYC document checklist.
+     */
     public function status(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -70,6 +81,7 @@ class WorkerOnboardingController extends ApiController
             'onboarded' => $profile !== null,
             'worker_code' => $profile?->worker_code,
             'approval_status' => $profile?->approval_status->value,
+            'onboarding_stage' => $profile?->onboarding_stage ?? 'applied',
             'availability_status' => $profile?->availability_status->value,
             'approved_at' => $profile?->approved_at?->toIso8601String(),
             'documents_checklist' => $checklist,
