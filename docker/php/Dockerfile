@@ -21,6 +21,7 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 WORKDIR /var/www/html
 
 COPY . /var/www/html
+COPY storage/app/public/branding /opt/maidora/default-branding
 COPY docker/frankenphp/Caddyfile /etc/caddy/Caddyfile
 
 RUN composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress --no-scripts \

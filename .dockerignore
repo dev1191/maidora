@@ -4,6 +4,11 @@
 vendor
 node_modules
 storage/app/*
+!storage/app/public/
+storage/app/public/*
+!storage/app/public/branding/
+storage/app/public/branding/*
+!storage/app/public/branding/*.png
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*

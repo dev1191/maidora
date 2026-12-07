@@ -31,6 +31,7 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             docker compose -f docker-compose.prod.yml up -d --build
+            docker compose -f docker-compose.prod.yml exec -T -u root api sh -c 'mkdir -p /var/www/html/storage/app/public/branding && cp -n /opt/maidora/default-branding/*.png /var/www/html/storage/app/public/branding/ && chown -R www-data:www-data /var/www/html/storage/app/public/branding'
             docker compose -f docker-compose.prod.yml exec -T api php artisan migrate --force
             docker compose -f docker-compose.prod.yml exec -T api php artisan optimize
             docker compose -f docker-compose.prod.yml exec -T api php artisan storage:link
