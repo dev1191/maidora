@@ -13,12 +13,14 @@ use App\Settings\GeneralSettings;
 use App\Settings\PricingSettings;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
+#[Group('Customer - Bookings')]
 class BookingController extends ApiController
 {
     public function index(Request $request): JsonResponse

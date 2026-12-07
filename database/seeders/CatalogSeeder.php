@@ -152,7 +152,7 @@ class CatalogSeeder extends Seeder
             [
                 'description' => 'Ideal for 1-2 room apartments.',
                 'duration_minutes' => 60,
-                'base_price' => '499.00',
+                'base_price' => '249.00',
                 'currency' => 'INR',
                 'active' => true,
                 'sort_order' => 1,
@@ -165,7 +165,7 @@ class CatalogSeeder extends Seeder
             [
                 'description' => 'Thorough clean for 2-3 bedroom homes.',
                 'duration_minutes' => 120,
-                'base_price' => '899.00',
+                'base_price' => '399.00',
                 'currency' => 'INR',
                 'active' => true,
                 'sort_order' => 2,
@@ -178,7 +178,7 @@ class CatalogSeeder extends Seeder
             [
                 'description' => 'Standard kitchen surfaces, sink, and floor care.',
                 'duration_minutes' => 60,
-                'base_price' => '599.00',
+                'base_price' => '299.00',
                 'currency' => 'INR',
                 'active' => true,
                 'sort_order' => 1,
@@ -191,7 +191,7 @@ class CatalogSeeder extends Seeder
             [
                 'description' => 'Complete bathroom fixture and tile sanitization.',
                 'duration_minutes' => 45,
-                'base_price' => '399.00',
+                'base_price' => '199.00',
                 'currency' => 'INR',
                 'active' => true,
                 'sort_order' => 1,
@@ -199,10 +199,138 @@ class CatalogSeeder extends Seeder
         );
         $pkgBath->addons()->sync([]);
 
+        $deepCategory = ServiceCategory::query()->updateOrCreate(
+            ['slug' => 'deep-cleaning-and-upholstery'],
+            [
+                'name' => 'Deep Cleaning & Upholstery',
+                'description' => 'Intensive seasonal deep cleaning, sofa shampooing, and mattress care.',
+                'active' => true,
+                'sort_order' => 3,
+            ],
+        );
+
+        $laundryCategory = ServiceCategory::query()->updateOrCreate(
+            ['slug' => 'laundry-and-home-care'],
+            [
+                'name' => 'Laundry & Home Care',
+                'description' => 'Ironing, wardrobe folding, and everyday household help.',
+                'active' => true,
+                'sort_order' => 4,
+            ],
+        );
+
+        $deepHome = Service::query()->updateOrCreate(
+            ['slug' => 'deep-home-cleaning'],
+            [
+                'category_id' => $deepCategory->id,
+                'name' => 'Deep Home Cleaning',
+                'description' => 'Top-to-bottom scrubbing, window tracks, fans, and hard-to-reach corners.',
+                'included_items' => [
+                    'Ceiling fans, light fixtures, and switchboard wiping',
+                    'Window sills, tracks, and interior glass cleaning',
+                    'Deep floor scrubbing and bathroom/kitchen descaling',
+                ],
+                'excluded_items' => [
+                    'Exterior high-rise glass cleaning',
+                    'Wall painting or structural repairs',
+                ],
+                'active' => true,
+                'requires_skill' => true,
+                'default_duration_minutes' => 180,
+                'pricing_model' => PricingModel::Package,
+                'min_duration_minutes' => 120,
+                'max_duration_minutes' => 360,
+                'sort_order' => 4,
+            ],
+        );
+
+        $sofaCleaning = Service::query()->updateOrCreate(
+            ['slug' => 'sofa-and-carpet-cleaning'],
+            [
+                'category_id' => $deepCategory->id,
+                'name' => 'Sofa & Carpet Cleaning',
+                'description' => 'Dry vacuuming and foam shampooing for fabric sofas and carpets.',
+                'included_items' => [
+                    'HEPA dry vacuuming of cushions and crevices',
+                    'Stain spot-treatment and foam shampooing',
+                    'Moisture extraction',
+                ],
+                'excluded_items' => [
+                    'Leather re-dyeing or tear repair',
+                ],
+                'active' => true,
+                'requires_skill' => true,
+                'default_duration_minutes' => 90,
+                'pricing_model' => PricingModel::Package,
+                'min_duration_minutes' => 60,
+                'max_duration_minutes' => 180,
+                'sort_order' => 5,
+            ],
+        );
+
+        $laundryService = Service::query()->updateOrCreate(
+            ['slug' => 'ironing-and-folding'],
+            [
+                'category_id' => $laundryCategory->id,
+                'name' => 'Ironing & Folding',
+                'description' => 'Steam/dry ironing and neat wardrobe folding at your home.',
+                'included_items' => [
+                    'Steam or dry ironing of garments',
+                    'Wardrobe-ready folding and hanging',
+                ],
+                'excluded_items' => [
+                    'Dry cleaning or chemical stain removal',
+                ],
+                'active' => true,
+                'requires_skill' => false,
+                'default_duration_minutes' => 60,
+                'pricing_model' => PricingModel::Package,
+                'min_duration_minutes' => 60,
+                'max_duration_minutes' => 180,
+                'sort_order' => 6,
+            ],
+        );
+
+        ServicePackage::query()->updateOrCreate(
+            ['service_id' => $deepHome->id, 'name' => '180 Min 2BHK Deep Clean'],
+            [
+                'description' => 'Complete deep clean for 2-bedroom apartments.',
+                'duration_minutes' => 180,
+                'base_price' => '799.00',
+                'currency' => 'INR',
+                'active' => true,
+                'sort_order' => 1,
+            ],
+        );
+
+        ServicePackage::query()->updateOrCreate(
+            ['service_id' => $sofaCleaning->id, 'name' => '5-Seater Sofa Shampoo'],
+            [
+                'description' => 'Deep vacuum and foam shampoo for up to 5 sofa seats.',
+                'duration_minutes' => 90,
+                'base_price' => '499.00',
+                'currency' => 'INR',
+                'active' => true,
+                'sort_order' => 1,
+            ],
+        );
+
+        ServicePackage::query()->updateOrCreate(
+            ['service_id' => $laundryService->id, 'name' => '60 Min Ironing Session'],
+            [
+                'description' => 'Up to 25 garments ironed and folded.',
+                'duration_minutes' => 60,
+                'base_price' => '149.00',
+                'currency' => 'INR',
+                'active' => true,
+                'sort_order' => 1,
+            ],
+        );
+
         $defaultZone = ServiceZone::query()->where('code', 'KTM-CENTRAL')->first();
 
         if ($defaultZone !== null) {
-            foreach ([$basicHome, $kitchen, $bathroom] as $service) {
+            foreach ([$basicHome, $kitchen, $bathroom, $deepHome, $sofaCleaning, $laundryService] as $service) {
                 ZoneServiceRule::query()->updateOrCreate(
                     ['zone_id' => $defaultZone->id, 'service_id' => $service->id],
                     [

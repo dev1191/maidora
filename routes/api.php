@@ -101,6 +101,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('support/tickets/{ticket}/messages', [SupportTicketController::class, 'storeMessage'])->name('support.tickets.messages.store');
 
         Route::get('payment-gateways', [PaymentController::class, 'gateways'])->name('payment-gateways.index');
+        Route::get('rating-tags', [BookingReviewController::class, 'tags'])->name('rating-tags.index');
         Route::get('referrals', [ReferralController::class, 'index'])->name('referrals.index');
         Route::post('coupons/validate', [CouponController::class, 'validateCode'])->name('coupons.validate');
         Route::post('payments/checkout', [PaymentController::class, 'checkout'])->name('payments.checkout');

@@ -36,11 +36,25 @@ export function NavMain({ items }: { items: NavItem[] }) {
         setOpenGroup(activeGroupTitle);
     }, [activeGroupTitle, currentUrl]);
 
+    const grouped = useMemo(() => {
+        const map = new Map<string, NavItem[]>();
+        for (const item of items) {
+            const label =
+                (item as NavItem & { group?: string }).group ?? 'Platform';
+            const list = map.get(label) ?? [];
+            list.push(item);
+            map.set(label, list);
+        }
+        return Array.from(map.entries());
+    }, [items]);
+
     return (
-        <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
-            <SidebarMenu>
-                {items.map((item) => {
+        <>
+            {grouped.map(([groupLabel, groupItems]) => (
+                <SidebarGroup key={groupLabel} className="px-2 py-0">
+                    <SidebarGroupLabel>{groupLabel}</SidebarGroupLabel>
+                    <SidebarMenu>
+                        {groupItems.map((item) => {
                     if (item.items && item.items.length > 0) {
                         const isGroupActive = item.items.some((subItem) =>
                             isCurrentUrl(subItem.href),
@@ -112,7 +126,9 @@ export function NavMain({ items }: { items: NavItem[] }) {
                         </SidebarMenuItem>
                     );
                 })}
-            </SidebarMenu>
-        </SidebarGroup>
+                    </SidebarMenu>
+                </SidebarGroup>
+            ))}
+        </>
     );
 }

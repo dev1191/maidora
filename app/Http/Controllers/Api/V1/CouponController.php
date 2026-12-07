@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Catalog\Actions\ValidateCouponAction;
 use App\Models\User;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+#[Group('Customer - Coupons')]
 class CouponController extends ApiController
 {
     /**

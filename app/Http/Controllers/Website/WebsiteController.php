@@ -38,7 +38,8 @@ class WebsiteController extends Controller
                 'included_items' => $service->included_items ?? [],
                 'excluded_items' => $service->excluded_items ?? [],
                 'default_duration_minutes' => $service->default_duration_minutes,
-                'image_url' => $service->getFirstMediaUrl('image', 'card') ?: ($service->getFirstMediaUrl('image') ?: null),
+                'image_url' => ($service->getFirstMediaUrl('image', 'card') ?: $service->getFirstMediaUrl('image'))
+                    ?: (file_exists(public_path("images/{$service->slug}.jpg")) ? "/images/{$service->slug}.jpg" : null),
             ]);
 
         return Inertia::render('website/home', [
@@ -75,7 +76,8 @@ class WebsiteController extends Controller
                 'default_duration_minutes' => $service->default_duration_minutes,
                 'starting_price' => $service->packages->min('base_price'),
                 'currency' => $service->packages->first()->currency ?? 'NPR',
-                'image_url' => $service->getFirstMediaUrl('image', 'card') ?: ($service->getFirstMediaUrl('image') ?: null),
+                'image_url' => ($service->getFirstMediaUrl('image', 'card') ?: $service->getFirstMediaUrl('image'))
+                    ?: (file_exists(public_path("images/{$service->slug}.jpg")) ? "/images/{$service->slug}.jpg" : null),
             ]);
 
         return Inertia::render('website/services/index', [

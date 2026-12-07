@@ -7,10 +7,12 @@ use App\Domain\Compensation\Models\WorkerEarning;
 use App\Domain\Compensation\Models\WorkerEarningEntry;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Models\User;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
+#[Group('Worker - Earnings')]
 class WorkerEarningController extends ApiController
 {
     public function earnings(Request $request): JsonResponse

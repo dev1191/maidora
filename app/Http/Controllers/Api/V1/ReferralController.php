@@ -6,10 +6,12 @@ use App\Domain\Customer\Models\Referral;
 use App\Domain\Customer\Models\ReferralCode;
 use App\Enums\ReferralStatus;
 use App\Models\User;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
+#[Group('Customer - Referrals')]
 class ReferralController extends ApiController
 {
     /**

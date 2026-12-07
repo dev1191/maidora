@@ -12,9 +12,9 @@ return new class extends SettingsMigration
         $this->migrator->add('general.platform_name', 'Maidora');
         $this->migrator->add('general.tagline', 'Care for Every Corner.');
         $this->migrator->add('general.support_email', 'support@maidora.local');
-        $this->migrator->add('general.support_phone', '+977-01-0000000');
-        $this->migrator->add('general.default_timezone', 'Asia/Kathmandu');
-        $this->migrator->add('general.default_currency', 'NPR');
+        $this->migrator->add('general.support_phone', '+91-01-0000000');
+        $this->migrator->add('general.default_timezone', 'Asia/Kolkata');
+        $this->migrator->add('general.default_currency', 'INR');
         $this->migrator->add('general.maintenance_mode', false);
 
         $this->migrator->add('booking.min_lead_time_minutes', 60);

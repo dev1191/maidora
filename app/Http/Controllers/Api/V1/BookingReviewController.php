@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Support\Actions\SubmitCustomerReviewAction;
+use App\Enums\RatingTag;
 use App\Models\User;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
+#[Group('Customer - Reviews')]
 class BookingReviewController extends ApiController
 {
     public function store(
@@ -19,7 +23,7 @@ class BookingReviewController extends ApiController
             'rating' => ['required', 'integer', 'between:1,5'],
             'comment' => ['nullable', 'string', 'max:2000'],
             'tags' => ['nullable', 'array', 'max:10'],
-            'tags.*' => ['string', 'max:40'],
+            'tags.*' => ['string', Rule::enum(RatingTag::class)],
         ]);
 
         /** @var User $user */
@@ -42,5 +46,23 @@ class BookingReviewController extends ApiController
             'tags' => $review->tags ?? [],
             'created_at' => $review->created_at?->toIso8601String(),
         ], status: 201);
+    }
+
+    /**
+     * List available rating tags for worker or customer reviews.
+     */
+    public function tags(Request $request): JsonResponse
+    {
+        $target = (string) $request->query('target', 'worker');
+
+        $tags = array_map(
+            fn (RatingTag $tag): array => [
+                'key' => $tag->value,
+                'label' => $tag->label(),
+            ],
+            RatingTag::forTarget($target),
+        );
+
+        return $this->success($tags);
     }
 }

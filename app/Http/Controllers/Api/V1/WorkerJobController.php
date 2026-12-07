@@ -12,10 +12,12 @@ use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingAssignmentStatus;
 use App\Http\Requests\Api\V1\CompleteServiceRequest;
 use App\Models\User;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
+#[Group('Worker - Jobs')]
 class WorkerJobController extends ApiController
 {
     public function index(Request $request): JsonResponse

@@ -58,6 +58,7 @@ type NavChildConfig = {
 type NavEntryConfig =
     | {
           title: string;
+          group?: string;
           href: NavItem['href'];
           icon: LucideIcon;
           permission: string;
@@ -148,25 +149,30 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         permission: 'pricing.manage',
     },
     {
-        title: 'Coupons',
-        href: couponsIndex(),
-        icon: TicketPercent,
-        permission: 'coupons.view',
-    },
-    {
-        title: 'Campaigns',
-        href: campaignsIndex(),
+        title: 'Growth & Marketing',
+        group: 'Growth & Marketing',
         icon: Megaphone,
-        permission: 'campaigns.view',
-    },
-    {
-        title: 'Referrals',
-        href: referralsIndex(),
-        icon: Gift,
-        permission: 'referrals.view',
+        items: [
+            {
+                title: 'Coupons',
+                href: couponsIndex(),
+                permission: 'coupons.view',
+            },
+            {
+                title: 'Campaigns',
+                href: campaignsIndex(),
+                permission: 'campaigns.view',
+            },
+            {
+                title: 'Referrals',
+                href: referralsIndex(),
+                permission: 'referrals.view',
+            },
+        ],
     },
     {
         title: 'Finance',
+        group: 'Finance',
         icon: BadgeDollarSign,
         items: [
             {
@@ -230,28 +236,31 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         ],
     },
     {
-        title: 'Content & FAQs',
-        href: contentIndex(),
-        icon: FileText,
-        permission: 'content.manage',
-    },
-    {
-        title: 'Audit Logs',
-        href: auditLogsIndex(),
-        icon: History,
-        permission: 'audit_logs.view',
-    },
-    {
-        title: 'Notification Templates',
-        href: notificationTemplatesIndex(),
-        icon: Mail,
-        permission: 'settings.manage',
-    },
-    {
-        title: 'Platform Settings',
-        href: settingsEdit(),
+        title: 'System & Settings',
+        group: 'System',
         icon: Settings,
-        permission: 'settings.manage',
+        items: [
+            {
+                title: 'Content & FAQs',
+                href: contentIndex(),
+                permission: 'content.manage',
+            },
+            {
+                title: 'Notification Templates',
+                href: notificationTemplatesIndex(),
+                permission: 'settings.manage',
+            },
+            {
+                title: 'Audit Logs',
+                href: auditLogsIndex(),
+                permission: 'audit_logs.view',
+            },
+            {
+                title: 'Platform Settings',
+                href: settingsEdit(),
+                permission: 'settings.manage',
+            },
+        ],
     },
 ];
 
@@ -271,6 +280,9 @@ export function getAdminNavItems(
             return [
                 {
                     title: entry.title,
+                    ...(entry as { group?: string }).group
+                        ? { group: (entry as { group?: string }).group }
+                        : {},
                     href: visibleChildren[0].href,
                     icon: entry.icon,
                     items: visibleChildren,
