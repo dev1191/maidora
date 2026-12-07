@@ -1,25 +1,19 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Loader2, Radio } from 'lucide-react';
 import { useState } from 'react';
 import { useEcho } from '@laravel/echo-react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
-import { AppDialog } from '@/components/app-dialog';
-import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
-import InputError from '@/components/input-error';
 import {
     DataTablePagination,
     type PaginatedResponse,
 } from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { dashboard } from '@/routes/admin';
 import { show as bookingShow } from '@/routes/admin/bookings';
-import { assign, candidates, index, start } from '@/routes/admin/dispatch';
+import { assign, candidates, index } from '@/routes/admin/dispatch';
 import { AutoDispatchDialog } from './partials/auto-dispatch-dialog';
 import { DispatchStats } from './partials/dispatch-stats';
 import { ManualAssignCard } from './partials/manual-assign-card';
@@ -118,13 +112,8 @@ export default function AdminDispatchIndex({
         });
     }
 
-    function triggerStartDispatch(bookingId: number) {
-        router.post(start.url(bookingId), {}, { preserveScroll: true });
-    }
-
     const [confirmDispatchBooking, setConfirmDispatchBooking] =
         useState<DispatchBooking | null>(null);
-    const [startingDispatch, setStartingDispatch] = useState(false);
 
     useEcho('admin.dispatch', '.dispatch.updated', () => {
         router.reload({

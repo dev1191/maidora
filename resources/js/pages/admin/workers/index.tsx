@@ -1,23 +1,13 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
-import InputError from '@/components/input-error';
 import {
     DataTablePagination,
     type PaginatedResponse,
 } from '@/components/tables/data-table-pagination';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { dashboard } from '@/routes/admin';
 import { index, show } from '@/routes/admin/workers';
 
@@ -43,55 +33,10 @@ type Props = {
     filters: { search: string; status: string; zone_id: string };
 };
 
-export default function WorkersIndex({
-    workers,
-    zones,
-    services,
-    compensationPlans,
-    documentTypes,
-    filters,
-}: Props) {
+export default function WorkersIndex({ workers, zones, filters }: Props) {
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [zoneId, setZoneId] = useState(filters.zone_id);
-    const [createOpen, setCreateOpen] = useState(false);
-
-    const createForm = useForm({
-        display_name: '',
-        phone: '',
-        email: '',
-        password: '',
-        home_zone_id: '',
-        approval_status: 'approved',
-        availability_status: 'offline',
-        compensation_plan_id: compensationPlans[0]?.id
-            ? String(compensationPlans[0].id)
-            : '',
-        service_ids: [] as number[],
-        document_type_id: '',
-        document_file: null as File | null,
-    });
-
-    function toggleService(serviceId: number) {
-        const current = createForm.data.service_ids;
-        createForm.setData(
-            'service_ids',
-            current.includes(serviceId)
-                ? current.filter((id) => id !== serviceId)
-                : [...current, serviceId],
-        );
-    }
-
-    function submitCreate(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        createForm.post('/admin/workers', {
-            preserveScroll: true,
-            onSuccess: () => {
-                createForm.reset();
-                setCreateOpen(false);
-            },
-        });
-    }
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();

@@ -2,7 +2,6 @@ import { Form, Head } from '@inertiajs/react';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import InputError from '@/components/input-error';
-import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -25,9 +24,6 @@ export default function Login({ status, canResetPassword }: Props) {
                     {status}
                 </div>
             )}
-            {/* 
-            <PasskeyVerify /> */}
-
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
