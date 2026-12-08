@@ -1,19 +1,19 @@
 {
-    "scanned": "2026-12-07",
+    "scanned": "2026-12-08",
     "findings": {
         "fonts": "Instrument Sans is the UI font stack in resources/css/app.css:14.",
-        "palette": "Neutral light and dark sidebar OKLCH roles are in resources/css/app.css:95-98 and 130-133.",
-        "motion": "The project uses Tailwind transition utilities; reduced-motion rules are in resources/css/base.css:150.",
-        "spacing": "Tailwind utilities and the project spacing scale are in resources/css/tokens.css:2-10.",
+        "palette": "Light and dark semantic OKLCH roles are defined in resources/css/app.css:52-133.",
+        "motion": "Tailwind transition utilities are used; reduced-motion rules are in resources/css/base.css:150.",
+        "spacing": "Tailwind spacing utilities and the project spacing scale are in resources/css/tokens.css:2-10.",
         "framework": "Laravel with React 19, Inertia React v3, Tailwind CSS v4, and Vite Plus; see package.json."
     },
     "preserve": [
-        "existing font and color tokens",
-        "route detection and active group expansion",
-        "navigation labels, icons, links, and prefetching"
+        "demo role labels, emails, prefill callback, and close behavior",
+        "the auth UI semantic color tokens",
+        "the existing demo account data contract"
     ],
     "introduce": [
-        "a token-based active surface and leading route marker",
-        "reduced-motion-safe transitions"
+        "a responsive, keyboard-dismissible account disclosure",
+        "clear list hierarchy with visible focus and reduced-motion-safe controls"
     ]
 }
