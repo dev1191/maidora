@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
+use App\Domain\Identity\Support\PermissionCatalog;
+use App\Enums\StaffRole;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -14,6 +16,7 @@ use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use LogicException;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -71,10 +74,55 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'status' => $request->session()->get('status'),
-        ]));
+        Fortify::loginView(function (Request $request) {
+            $demoAccounts = [];
+
+            if (config('app.is_demo')) {
+                $configuredAccounts = config('app.demo_login.accounts', []);
+
+                if (! is_array($configuredAccounts)) {
+                    throw new LogicException('Demo login accounts must be configured as a role-keyed array.');
+                }
+
+                foreach (array_keys(PermissionCatalog::roleMatrix()) as $role) {
+                    if ($role === PermissionCatalog::ROLE_SUPER_ADMIN) {
+                        continue;
+                    }
+
+                    $credentials = $configuredAccounts[$role] ?? null;
+
+                    if (! is_array($credentials)) {
+                        continue;
+                    }
+
+                    $email = $credentials['email'] ?? null;
+                    $password = $credentials['password'] ?? null;
+
+                    if (
+                        ! is_string($email)
+                        || ! is_string($password)
+                        || trim($email) === ''
+                        || trim($password) === ''
+                        || filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false
+                    ) {
+                        continue;
+                    }
+
+                    $demoAccounts[] = [
+                        'role' => $role,
+                        'label' => StaffRole::from($role)->label(),
+                        'email' => Str::lower(trim($email)),
+                        'password' => $password,
+                    ];
+                }
+            }
+
+            return Inertia::render('auth/login', [
+                'canResetPassword' => Features::enabled(Features::resetPasswords()),
+                'demoAccounts' => $demoAccounts,
+                'status' => $request->session()->get('status'),
+            ]);
+        });
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
             'email' => $request->email,

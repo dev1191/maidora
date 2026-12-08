@@ -43,6 +43,35 @@ return [
 
     'is_demo' => (bool) env('IS_DEMO', false),
 
+    'demo_login' => [
+        'accounts' => [
+            'operations_manager' => [
+                'email' => env('DEMO_LOGIN_OPERATIONS_MANAGER_EMAIL'),
+                'password' => env('DEMO_LOGIN_OPERATIONS_MANAGER_PASSWORD'),
+            ],
+            'dispatcher' => [
+                'email' => env('DEMO_LOGIN_DISPATCHER_EMAIL'),
+                'password' => env('DEMO_LOGIN_DISPATCHER_PASSWORD'),
+            ],
+            'worker_verifier' => [
+                'email' => env('DEMO_LOGIN_WORKER_VERIFIER_EMAIL'),
+                'password' => env('DEMO_LOGIN_WORKER_VERIFIER_PASSWORD'),
+            ],
+            'support_agent' => [
+                'email' => env('DEMO_LOGIN_SUPPORT_AGENT_EMAIL', env('DEMO_LOGIN_EMAIL')),
+                'password' => env('DEMO_LOGIN_SUPPORT_AGENT_PASSWORD', env('DEMO_LOGIN_PASSWORD')),
+            ],
+            'finance' => [
+                'email' => env('DEMO_LOGIN_FINANCE_EMAIL'),
+                'password' => env('DEMO_LOGIN_FINANCE_PASSWORD'),
+            ],
+            'catalog_manager' => [
+                'email' => env('DEMO_LOGIN_CATALOG_MANAGER_EMAIL'),
+                'password' => env('DEMO_LOGIN_CATALOG_MANAGER_PASSWORD'),
+            ],
+        ],
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application URL

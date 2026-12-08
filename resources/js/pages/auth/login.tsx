@@ -1,4 +1,6 @@
+import { DemoCredentialsBubble, type DemoAccount } from '@/components/demo-credentials-bubble';
 import { Form, Head } from "@inertiajs/react";
+import { useState } from "react";
 import { AppButton } from "@/components/app-button";
 import { AppInput } from "@/components/app-input";
 import InputError from "@/components/input-error";
@@ -12,12 +14,26 @@ import { request } from "@/routes/password";
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    demoAccounts?: {
+        role: string;
+        label: string;
+        email: string;
+        password: string;
+    }[];
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({
+    status,
+    canResetPassword,
+    demoAccounts = [],
+}: Props) {
+    const [credentials, setCredentials] = useState({ email: "", password: "" });
+
     return (
         <>
             <Head title="Admin & Team Sign In" />
+
+            <DemoCredentialsBubble accounts={demoAccounts} onSelect={(email, password) => setCredentials({ email, password })} />
 
             {status && (
                 <div className="rounded-[10px] border border-primary/30 bg-secondary/50 px-4 py-3 text-sm font-medium text-foreground">
@@ -38,6 +54,13 @@ export default function Login({ status, canResetPassword }: Props) {
                             label="Work email address"
                             required
                             autoFocus
+                            value={credentials.email}
+                            onChange={(event) =>
+                                setCredentials((current) => ({
+                                    ...current,
+                                    email: event.target.value,
+                                }))
+                            }
                             tabIndex={1}
                             autoComplete="email"
                             placeholder="admin@maidora.local"
@@ -62,6 +85,13 @@ export default function Login({ status, canResetPassword }: Props) {
                                 id="password"
                                 name="password"
                                 required
+                                value={credentials.password}
+                                onChange={(event) =>
+                                    setCredentials((current) => ({
+                                        ...current,
+                                        password: event.target.value,
+                                    }))
+                                }
                                 tabIndex={2}
                                 autoComplete="current-password"
                                 placeholder="Password"

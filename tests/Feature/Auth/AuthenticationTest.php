@@ -1,8 +1,14 @@
 <?php
 
+use App\Domain\Identity\Support\PermissionCatalog;
 use App\Enums\UserStatus;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoLoginSeeder;
+use Database\Seeders\RoleAndPermissionSeeder;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 
 test('admin login screen can be rendered', function () {
@@ -22,6 +28,108 @@ test('staff users can authenticate using the admin login screen', function () {
 
     $this->assertAuthenticatedAs($user);
     $response->assertRedirect(route('admin.dashboard', absolute: false));
+});
+
+test('configured role demo users are seeded and can log in', function () {
+    config()->set('app.is_demo', true);
+    $accounts = [
+        'operations_manager' => ['email' => 'ops@example.com', 'password' => 'ops-demo-password'],
+        'dispatcher' => ['email' => 'dispatcher@example.com', 'password' => 'dispatcher-demo-password'],
+        'worker_verifier' => ['email' => 'verifier@example.com', 'password' => 'verifier-demo-password'],
+        'support_agent' => ['email' => 'support@example.com', 'password' => 'support-demo-password'],
+        'finance' => ['email' => 'finance@example.com', 'password' => 'finance-demo-password'],
+        'catalog_manager' => ['email' => 'catalog@example.com', 'password' => 'catalog-demo-password'],
+    ];
+    config()->set('app.demo_login.accounts', $accounts);
+
+    app(DatabaseSeeder::class)->run();
+
+    foreach ($accounts as $role => $credentials) {
+        $user = User::query()->where('email', $credentials['email'])->firstOrFail();
+        expect($user->hasRole($role))->toBeTrue();
+    }
+
+    $user = User::query()->where('email', 'support@example.com')->firstOrFail();
+
+    $this->post(route('login.store'), [
+        'email' => 'support@example.com',
+        'password' => 'support-demo-password',
+    ]);
+
+    $this->assertAuthenticatedAs($user);
+    expect(is_demo())->toBeTrue();
+});
+
+test('demo users are not seeded when demo mode is disabled', function () {
+    config()->set('app.is_demo', false);
+    config()->set('app.demo_login.accounts', [
+        'support_agent' => ['email' => 'demo@example.com', 'password' => 'public-demo-password'],
+    ]);
+
+    app(RoleAndPermissionSeeder::class)->run();
+    app(DemoLoginSeeder::class)->run();
+
+    $this->assertDatabaseMissing('users', ['email' => 'demo@example.com']);
+});
+
+test('demo seeding rejects incomplete credentials', function () {
+    config()->set('app.is_demo', true);
+    config()->set('app.demo_login.accounts', [
+        'support_agent' => ['email' => 'demo@example.com', 'password' => ''],
+    ]);
+
+    app(RoleAndPermissionSeeder::class)->run();
+
+    expect(fn () => app(DemoLoginSeeder::class)->run())
+        ->toThrow(
+            LogicException::class,
+            'Configure a valid DEMO_LOGIN_SUPPORT_AGENT_EMAIL and non-empty DEMO_LOGIN_SUPPORT_AGENT_PASSWORD.',
+        );
+});
+
+test('demo credentials are rendered only when demo mode is enabled', function () {
+    config()->set('app.is_demo', true);
+    config()->set('app.demo_login.accounts', [
+        'dispatcher' => ['email' => 'dispatcher@example.com', 'password' => 'dispatcher-demo-password'],
+    ]);
+
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('demoAccounts.0.role', 'dispatcher')
+            ->where('demoAccounts.0.label', 'Dispatcher')
+            ->where('demoAccounts.0.email', 'dispatcher@example.com')
+            ->where('demoAccounts.0.password', 'dispatcher-demo-password'));
+});
+
+test('demo login credentials are not exposed outside demo mode', function () {
+    config()->set('app.is_demo', false);
+    config()->set('app.demo_login.accounts', [
+        'support_agent' => ['email' => 'demo@example.com', 'password' => 'public-demo-password'],
+    ]);
+
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('demoAccounts', []));
+});
+
+test('demo seeding does not modify a super admin account', function () {
+    config()->set('app.is_demo', true);
+    config()->set('app.demo_login.accounts', [
+        'support_agent' => ['email' => 'admin@example.com', 'password' => 'public-demo-password'],
+    ]);
+
+    $admin = createStaffUser(attributes: [
+        'email' => 'admin@example.com',
+        'password' => Hash::make('original-password'),
+    ]);
+
+    expect(fn () => app(DemoLoginSeeder::class)->run())
+        ->toThrow(LogicException::class, 'The demo login account cannot use the super_admin role.');
+
+    expect($admin->fresh()->hasRole(PermissionCatalog::ROLE_SUPER_ADMIN))->toBeTrue();
+    expect(Hash::check('original-password', $admin->fresh()->password))->toBeTrue();
 });
 
 test('non-staff customer or worker users cannot authenticate via admin login', function () {
