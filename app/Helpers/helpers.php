@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Identity\Support\PermissionCatalog;
 use App\Enums\DateFormat;
 use App\Enums\TimeFormat;
 use App\Settings\GeneralSettings;
@@ -12,6 +13,10 @@ use Illuminate\Support\Str;
 if (! function_exists('is_demo')) {
     function is_demo(): bool
     {
+        if (auth()->user()?->hasRole(PermissionCatalog::ROLE_SUPER_ADMIN)) {
+            return false;
+        }
+
         return (bool) config('app.is_demo', false);
     }
 }

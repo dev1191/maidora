@@ -12,7 +12,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 test('demo mode blocks admin mutations and shares isDemo flag', function () {
     config()->set('app.is_demo', true);
 
-    $admin = createStaffUser(PermissionCatalog::ROLE_SUPER_ADMIN);
+    $admin = createStaffUser(PermissionCatalog::ROLE_OPERATIONS_MANAGER);
 
     $this->actingAs($admin)
         ->get(route('admin.dashboard'))
@@ -37,7 +37,8 @@ test('demo mode blocks admin mutations and shares isDemo flag', function () {
 test('demo mode masks phone, email, and api credentials in admin responses', function () {
     config()->set('app.is_demo', true);
 
-    $admin = createStaffUser(PermissionCatalog::ROLE_SUPER_ADMIN);
+    $admin = createStaffUser(PermissionCatalog::ROLE_OPERATIONS_MANAGER);
+    $finance = createStaffUser(PermissionCatalog::ROLE_FINANCE);
 
     $customerUser = User::factory()->create([
         'phone' => '+9779812345678',
@@ -98,7 +99,7 @@ test('demo mode masks phone, email, and api credentials in admin responses', fun
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('workers.data.0.phone', '+977********32'));
 
-    $this->actingAs($admin)
+    $this->actingAs($finance)
         ->get(route('admin.settings.edit'))
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
@@ -107,6 +108,14 @@ test('demo mode masks phone, email, and api credentials in admin responses', fun
             ->where('paymentGateways.0.credentials.secret_key.masked', '••••••••wxyz')
             ->where('apiCredentials.0.meta.project_id', '••••••••9999')
             ->where('apiCredentials.0.meta.client_email', 'fi***@maidora-prod.iam.gserviceaccount.com'));
+});
+
+test('demo mode is disabled for super admins', function () {
+    config()->set('app.is_demo', true);
+
+    $this->actingAs(createStaffUser(PermissionCatalog::ROLE_SUPER_ADMIN));
+
+    expect(is_demo())->toBeFalse();
 });
 
 test('demo mode uses fixed 123456 otp and returns demo_otp in otp request response', function () {
