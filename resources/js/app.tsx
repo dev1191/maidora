@@ -20,6 +20,8 @@ void createInertiaApp({
         switch (true) {
             case name.startsWith('website/'):
                 return WebsiteLayout;
+            case name.startsWith('errors/'):
+                return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

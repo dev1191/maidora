@@ -32,7 +32,7 @@ import { index as contentIndex } from '@/routes/admin/content';
 import { index as couponsIndex } from '@/routes/admin/coupons';
 import { index as customersIndex } from '@/routes/admin/customers';
 import { index as dispatchIndex } from '@/routes/admin/dispatch';
-import { index as notificationTemplatesIndex } from '@/routes/admin/notification-templates';
+import { index as messageTemplatesIndex } from '@/routes/admin/message-templates';
 import { index as earningsIndex } from '@/routes/admin/earnings';
 import { index as issuesIndex } from '@/routes/admin/issues';
 import { index as paymentsIndex } from '@/routes/admin/payments';
@@ -267,8 +267,8 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
                 permission: 'content.manage',
             },
             {
-                title: 'Notification Templates',
-                href: notificationTemplatesIndex(),
+                title: 'Message Templates',
+                href: messageTemplatesIndex(),
                 permission: 'settings.manage',
             },
             {

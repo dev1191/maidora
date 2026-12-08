@@ -80,7 +80,7 @@ it('creates, updates, toggles, renders, and deletes notification templates', fun
     $admin = makeEmailSettingsAdmin();
 
     $this->actingAs($admin)
-        ->post(route('admin.notification-templates.store'), [
+        ->post(route('admin.message-templates.store'), [
             'key' => 'booking.reminder',
             'name' => 'Booking Reminder',
             'channel' => 'email',
@@ -102,7 +102,7 @@ it('creates, updates, toggles, renders, and deletes notification templates', fun
         ->and($rendered['body'])->toBe('Hi Asha, your booking is tomorrow.');
 
     $this->actingAs($admin)
-        ->put(route('admin.notification-templates.update', $template), [
+        ->put(route('admin.message-templates.update', $template), [
             'key' => 'booking.reminder',
             'name' => 'Booking Reminder Updated',
             'channel' => 'sms',
@@ -116,13 +116,13 @@ it('creates, updates, toggles, renders, and deletes notification templates', fun
     expect($template->fresh()->channel)->toBe('sms');
 
     $this->actingAs($admin)
-        ->patch(route('admin.notification-templates.toggle', $template))
+        ->patch(route('admin.message-templates.toggle', $template))
         ->assertRedirect();
 
     expect($template->fresh()->is_active)->toBeFalse();
 
     $this->actingAs($admin)
-        ->delete(route('admin.notification-templates.destroy', $template))
+        ->delete(route('admin.message-templates.destroy', $template))
         ->assertRedirect();
 
     expect(NotificationTemplate::query()->whereKey($template->id)->exists())->toBeFalse();

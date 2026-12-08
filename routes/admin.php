@@ -202,16 +202,20 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])
         ->name('notifications.read-all');
 
-    Route::get('/notification-templates', [AdminNotificationTemplateController::class, 'index'])
-        ->name('notification-templates.index');
-    Route::post('/notification-templates', [AdminNotificationTemplateController::class, 'store'])
-        ->name('notification-templates.store');
-    Route::put('/notification-templates/{notificationTemplate}', [AdminNotificationTemplateController::class, 'update'])
-        ->name('notification-templates.update');
-    Route::patch('/notification-templates/{notificationTemplate}/toggle', [AdminNotificationTemplateController::class, 'toggle'])
-        ->name('notification-templates.toggle');
-    Route::delete('/notification-templates/{notificationTemplate}', [AdminNotificationTemplateController::class, 'destroy'])
-        ->name('notification-templates.destroy');
+    Route::get('/message-templates', [AdminNotificationTemplateController::class, 'index'])
+        ->name('message-templates.index');
+    Route::post('/message-templates', [AdminNotificationTemplateController::class, 'store'])
+        ->name('message-templates.store');
+    Route::put('/message-templates/{notificationTemplate}', [AdminNotificationTemplateController::class, 'update'])
+        ->name('message-templates.update');
+    Route::patch('/message-templates/{notificationTemplate}/toggle', [AdminNotificationTemplateController::class, 'toggle'])
+        ->name('message-templates.toggle');
+    Route::post('/message-templates/{notificationTemplate}/send-test', [AdminNotificationTemplateController::class, 'sendTest'])
+        ->name('message-templates.send-test');
+    Route::post('/message-templates/{notificationTemplate}/broadcast', [AdminNotificationTemplateController::class, 'broadcast'])
+        ->name('message-templates.broadcast');
+    Route::delete('/message-templates/{notificationTemplate}', [AdminNotificationTemplateController::class, 'destroy'])
+        ->name('message-templates.destroy');
 
     Route::get('/content', [AdminContentController::class, 'index'])->name('content.index');
     Route::post('/content/faqs', [AdminContentController::class, 'storeFaq'])->name('content.faqs.store');

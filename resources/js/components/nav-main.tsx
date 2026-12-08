@@ -1,3 +1,4 @@
+/* Hallmark · component: sidebar navigation item · genre: modern-minimal · theme: project tokens · states: 8 · contrast: pass · v2.0.0 */
 import { Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -18,6 +19,9 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
+
+export const navItemClassName =
+    "relative before:content-[''] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent/80 active:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground disabled:cursor-not-allowed disabled:opacity-[0.55] aria-disabled:cursor-not-allowed aria-disabled:opacity-[0.55] data-[active=true]:bg-primary data-[active=true]:font-medium data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary/90 data-[active=true]:hover:text-primary-foreground data-[active=true]:active:bg-primary/80 data-[active=true]:active:text-primary-foreground data-[active=true]:before:absolute data-[active=true]:before:inset-y-2 data-[active=true]:before:left-0 data-[active=true]:before:w-0.5 data-[active=true]:before:rounded-full data-[active=true]:before:bg-primary-foreground data-[active=true]:[&>svg]:text-primary-foreground data-[state=open]:data-[active=true]:hover:bg-primary/90 data-[state=open]:data-[active=true]:hover:text-primary-foreground";
 
 export function NavMain({ items }: { items: NavItem[] }) {
     const { currentUrl, isCurrentUrl } = useCurrentUrl();
@@ -76,13 +80,14 @@ export function NavMain({ items }: { items: NavItem[] }) {
                                             <CollapsibleTrigger asChild>
                                                 <SidebarMenuButton
                                                     isActive={isGroupActive}
+                                                    className={navItemClassName}
                                                     tooltip={{
                                                         children: item.title,
                                                     }}
                                                 >
                                                     {item.icon && <item.icon />}
                                                     <span>{item.title}</span>
-                                                    <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                                                    <ChevronRight className="ml-auto duration-200 group-data-[state=open]/collapsible:rotate-90 motion-safe:transition-transform" />
                                                 </SidebarMenuButton>
                                             </CollapsibleTrigger>
                                             <CollapsibleContent>
@@ -99,6 +104,9 @@ export function NavMain({ items }: { items: NavItem[] }) {
                                                                     isActive={isCurrentUrl(
                                                                         subItem.href,
                                                                     )}
+                                                                    className={
+                                                                        navItemClassName
+                                                                    }
                                                                 >
                                                                     <Link
                                                                         href={
@@ -128,6 +136,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                                     <SidebarMenuButton
                                         asChild
                                         isActive={isCurrentUrl(item.href)}
+                                        className={navItemClassName}
                                         tooltip={{ children: item.title }}
                                     >
                                         <Link href={item.href} prefetch>

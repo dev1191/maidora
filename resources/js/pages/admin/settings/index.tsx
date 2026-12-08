@@ -9,6 +9,7 @@ import {
     Mail,
     Save,
     Settings2,
+    Timer,
     UserCheck,
     Wallet,
 } from 'lucide-react';
@@ -38,6 +39,10 @@ import {
     NotificationSettingsTab,
 } from './partials/message-templates';
 import {
+    type OperationsSlaSettingsData,
+    OperationsSlaTab,
+} from './partials/operations-sla';
+import {
     type PaymentGatewayItem,
     PaymentGatewaysTab,
 } from './partials/payment-gateways';
@@ -61,6 +66,7 @@ type Props = {
     notifications: NotificationSettingsData;
     email: EmailSettingsData;
     referral: ReferralSettingsData;
+    operations_sla: OperationsSlaSettingsData;
     paymentGateways: PaymentGatewayItem[];
     apiCredentials: ApiCredentialItem[];
     timezones: string[];
@@ -78,6 +84,7 @@ type SettingsTab =
     | 'notifications'
     | 'email'
     | 'referral'
+    | 'operations-sla'
     | 'payment-gateways'
     | 'api-credentials';
 
@@ -97,6 +104,7 @@ function getInitialTab(): SettingsTab {
         param === 'notifications' ||
         param === 'email' ||
         param === 'referral' ||
+        param === 'operations-sla' ||
         param === 'payment-gateways' ||
         param === 'api-credentials'
     ) {
@@ -115,6 +123,7 @@ export default function AdminSettings({
     notifications,
     email,
     referral,
+    operations_sla,
     paymentGateways,
     apiCredentials,
     timezones,
@@ -234,6 +243,12 @@ export default function AdminSettings({
             label: 'Workers',
             description: 'Onboarding & availability',
             icon: UserCheck,
+        },
+        {
+            id: 'operations-sla',
+            label: 'Operations SLA',
+            description: 'Dispatch, tickets & review times',
+            icon: Timer,
         },
         {
             id: 'pricing',
@@ -443,6 +458,10 @@ export default function AdminSettings({
                                 />
                                 {platformSaveBar}
                             </form>
+                        )}
+
+                        {activeTab === 'operations-sla' && (
+                            <OperationsSlaTab initial={operations_sla} />
                         )}
 
                         {activeTab === 'pricing' && (

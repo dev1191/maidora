@@ -4,7 +4,8 @@ import { AppButton } from '@/components/app-button';
 import { AppDrawer } from '@/components/app-drawer';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
-import { store, update } from '@/routes/admin/notification-templates';
+import { AppToggleGroup } from '@/components/app-toggle-group';
+import { store, update } from '@/routes/admin/message-templates';
 
 export type NotificationTemplateItem = {
     id: number;
@@ -152,14 +153,12 @@ export function TemplateForm({
                                 val as NotificationTemplateItem['channel'],
                             )
                         }
+                        options={channels.map((ch) => ({
+                            label: CHANNEL_LABELS[ch] ?? ch,
+                            value: ch,
+                        }))}
                         error={form.errors.channel}
-                    >
-                        {channels.map((ch) => (
-                            <option key={ch} value={ch}>
-                                {CHANNEL_LABELS[ch] ?? ch}
-                            </option>
-                        ))}
-                    </AppSelect>
+                    />
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
@@ -206,17 +205,16 @@ export function TemplateForm({
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
-                    <label className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-                        <input
-                            type="checkbox"
-                            checked={form.data.is_active}
-                            onChange={(e) =>
-                                form.setData('is_active', e.target.checked)
-                            }
-                            className="text-brand-600 h-4 w-4 rounded border-neutral-300"
-                        />
-                        Active
-                    </label>
+                    <AppToggleGroup
+                        value={form.data.is_active ? 'active' : 'inactive'}
+                        onValueChange={(val) =>
+                            form.setData('is_active', val === 'active')
+                        }
+                        options={[
+                            { label: 'Active', value: 'active' },
+                            { label: 'Inactive', value: 'inactive' },
+                        ]}
+                    />
 
                     <AppButton type="submit" disabled={form.processing}>
                         {editing ? 'Update Template' : 'Create Template'}

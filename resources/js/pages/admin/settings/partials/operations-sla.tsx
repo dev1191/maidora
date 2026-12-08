@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
+import { update } from '@/routes/admin/settings/sla';
 import {
     Card,
     CardContent,
@@ -27,7 +28,7 @@ export function OperationsSlaTab({
 
     function submit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        form.put('/admin/settings/sla', { preserveScroll: true });
+        form.put(update().url, { preserveScroll: true });
     }
 
     return (

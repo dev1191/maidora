@@ -49,7 +49,10 @@ class SendTemplatedNotificationAction
             return false;
         }
 
-        Mail::raw($body, function ($message) use ($user, $subject): void {
+        Mail::send('emails.templated-notification', [
+            'subject' => $subject,
+            'body' => $body,
+        ], function ($message) use ($user, $subject): void {
             $message->to($user->email, $user->name)->subject($subject);
         });
 

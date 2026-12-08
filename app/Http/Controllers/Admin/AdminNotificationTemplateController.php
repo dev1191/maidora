@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\Notification\Models\NotificationTemplate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveNotificationTemplateRequest;
+use App\Jobs\DispatchTemplateBroadcastJob;
+use App\Jobs\SendTemplatedNotificationJob;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -107,5 +109,35 @@ class AdminNotificationTemplateController extends Controller
         $notificationTemplate->delete();
 
         return back()->with('success', 'Notification template deleted.');
+    }
+
+    public function sendTest(Request $request, NotificationTemplate $notificationTemplate): RedirectResponse
+    {
+        abort_unless($request->user()?->can('settings.manage'), 403);
+
+        $userId = (int) ($request->integer('user_id') ?: $request->user()->id);
+
+        SendTemplatedNotificationJob::dispatch(
+            userId: $userId,
+            templateKey: $notificationTemplate->key,
+            data: [
+                'name' => $request->user()->name,
+                'booking_number' => 'BK-TEST-001',
+            ],
+        );
+
+        return back()->with('success', "Test {$notificationTemplate->channel} notification queued.");
+    }
+
+    public function broadcast(Request $request, NotificationTemplate $notificationTemplate): RedirectResponse
+    {
+        abort_unless($request->user()?->can('settings.manage'), 403);
+
+        DispatchTemplateBroadcastJob::dispatch(
+            templateKey: $notificationTemplate->key,
+            channel: (string) $notificationTemplate->channel,
+        );
+
+        return back()->with('success', "Broadcast queued for {$notificationTemplate->name}.");
     }
 }
