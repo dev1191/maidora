@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, CalendarCheck, MapPin, ShieldCheck } from 'lucide-react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppLogo from '@/components/app-logo';
 import { Badge } from '@/components/ui/badge';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
@@ -48,10 +48,7 @@ export default function AuthSplitLayout({
                         href={home()}
                         className="inline-flex items-center gap-2.5 rounded-md font-semibold tracking-tight text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary-foreground/60 focus-visible:outline-none active:scale-[0.98]"
                     >
-                        <span className="flex size-9 items-center justify-center rounded-lg border border-primary-foreground/20 bg-primary-foreground/10">
-                            <AppLogoIcon className="size-5 fill-current text-primary-foreground" />
-                        </span>
-                        <span className="text-lg">Maidora</span>
+                        <AppLogo />
                     </Link>
                     <Badge
                         variant="outline"
@@ -120,10 +117,7 @@ export default function AuthSplitLayout({
                             href={home()}
                             className="inline-flex items-center gap-2 rounded-md font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none active:scale-[0.98]"
                         >
-                            <span className="flex size-8 items-center justify-center rounded-lg border border-border bg-secondary">
-                                <AppLogoIcon className="size-4 fill-current text-primary" />
-                            </span>
-                            <span>Maidora</span>
+                            <AppLogo />
                         </Link>
                         <Link
                             href={home()}
