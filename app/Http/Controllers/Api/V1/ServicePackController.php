@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Payment\Actions\DebitCustomerWalletAction;
+use App\Enums\PaymentMethod;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ServicePackController extends ApiController
 {
@@ -44,10 +47,14 @@ class ServicePackController extends ApiController
         return $this->success($packs);
     }
 
-    public function purchase(Request $request, int $pack): JsonResponse
+    public function purchase(Request $request, int $pack, DebitCustomerWalletAction $debitWallet): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
+
+        $validated = $request->validate([
+            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+        ]);
 
         $servicePack = DB::table('service_packs')
             ->where('id', $pack)
@@ -58,18 +65,33 @@ class ServicePackController extends ApiController
             return $this->error('Service pack not found.', status: 404);
         }
 
+        $method = PaymentMethod::from((string) $validated['payment_method']);
+
+        if ($method === PaymentMethod::Wallet && (int) $servicePack->price > 0) {
+            $debitWallet->execute(
+                customer: $user,
+                amount: (float) $servicePack->price,
+                description: "Purchased service pack: {$servicePack->name}",
+            );
+        }
+
+        $status = $method === PaymentMethod::Wallet ? 'active' : 'pending_payment';
+
         $customerPackId = DB::table('customer_packs')->insertGetId([
             'customer_id' => $user->id,
             'service_pack_id' => $servicePack->id,
             'remaining_visits' => $servicePack->visit_count,
             'expires_at' => now()->addDays((int) $servicePack->validity_days),
-            'status' => 'active',
+            'status' => $status,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
         return $this->success([
             'customer_pack_id' => $customerPackId,
+            'status' => $status,
+            'payment_method' => $method->value,
+            'amount' => (int) $servicePack->price,
             'remaining_visits' => (int) $servicePack->visit_count,
         ], status: 201);
     }

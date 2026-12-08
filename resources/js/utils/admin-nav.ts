@@ -152,6 +152,12 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         permission: 'catalog.view',
     },
     {
+        title: 'Service Packs',
+        href: '/admin/packs',
+        icon: Layers,
+        permission: 'catalog.view',
+    },
+    {
         title: 'Pricing & Zone Rules',
         href: pricingIndex(),
         icon: BadgeDollarSign,

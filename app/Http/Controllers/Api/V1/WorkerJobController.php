@@ -86,6 +86,10 @@ class WorkerJobController extends ApiController
         $worker = $this->requireWorkerProfile($request);
         $validated = $request->validated();
 
+        if ($booking->checkout_otp !== null && (string) $request->input('checkout_otp', '') !== $booking->checkout_otp) {
+            return $this->error('Invalid check-out OTP.', status: 422);
+        }
+
         /** @var array<int, mixed>|null $checklist */
         $checklist = $validated['checklist_snapshot'] ?? null;
         /** @var array<int, string>|null $proofPaths */

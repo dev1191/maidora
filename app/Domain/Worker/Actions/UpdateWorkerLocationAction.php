@@ -8,6 +8,7 @@ use App\Domain\ServiceExecution\Events\WorkerLocationUpdated;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingStatus;
+use Illuminate\Support\Facades\Cache;
 
 class UpdateWorkerLocationAction
 {
@@ -21,14 +22,18 @@ class UpdateWorkerLocationAction
         float $longitude,
         ?int $accuracyMeters = null,
     ): WorkerProfile {
+        $this->locationStore->updateLocation($worker, $latitude, $longitude);
+
+        if (! Cache::add("worker:loc_persist:{$worker->id}", 1, 15)) {
+            return $worker;
+        }
+
         $worker->update([
             'current_latitude' => number_format($latitude, 7, '.', ''),
             'current_longitude' => number_format($longitude, 7, '.', ''),
             'location_accuracy_m' => $accuracyMeters,
             'location_updated_at' => now(),
         ]);
-
-        $this->locationStore->updateLocation($worker, $latitude, $longitude);
 
         $activeBookingIds = Booking::query()
             ->whereIn('status', [

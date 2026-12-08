@@ -7,6 +7,7 @@ use App\Enums\BookingType;
 use App\Http\Requests\Api\V1\CreateQuoteRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class QuoteController extends ApiController
 {
@@ -31,13 +32,26 @@ class QuoteController extends ApiController
             idempotencyKey: $validated['idempotency_key'] ?? null,
         );
 
+        $packApplied = false;
+        $packId = $request->integer('customer_pack_id');
+        if ($packId > 0) {
+            $packApplied = DB::table('customer_packs')
+                ->where('id', $packId)
+                ->where('customer_id', $customer->id)
+                ->where('status', 'active')
+                ->where('remaining_visits', '>', 0)
+                ->where('expires_at', '>', now())
+                ->exists();
+        }
+
         return $this->success([
             'quote_id' => $quote->id,
             'zone_id' => $quote->zone_id,
             'booking_type' => $quote->booking_type->value,
             'currency' => $quote->currency,
             'duration_minutes' => $quote->duration_minutes,
-            'subtotal' => (float) $quote->subtotal,
+            'pack_applied' => $packApplied,
+            'subtotal' => $packApplied ? 0.0 : (float) $quote->subtotal,
             'addons_total' => (float) $quote->addons_total,
             'discount_total' => (float) $quote->discount_total,
             'tax_total' => (float) $quote->tax_total,

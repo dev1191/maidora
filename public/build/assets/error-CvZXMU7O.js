@@ -1,0 +1,17 @@
+import{n as e,t}from"./jsx-runtime-JNKNqq_b.js";import{n,r}from"./dist-BbC2gxNI.js";import{t as i}from"./app-button-DAWzg1RC.js";var a=e(),o=t(),s={403:{title:`Access restricted`,description:`You do not have permission to view this page.`},404:{title:`Page not found`,description:`The page you are looking for may have been moved or removed.`},500:{title:`Something went wrong`,description:`An unexpected server error occurred. Please try again shortly.`},503:{title:`Service unavailable`,description:`Maidora is undergoing brief maintenance. Please check back soon.`}};function c(e){let t=(0,a.c)(21),{status:c}=e,u;t[0]===c?u=t[1]:(u=s[c]??{title:`Unexpected error`,description:`Please try again or return to the home page.`},t[0]=c,t[1]=u);let d=u,f=`${c} — ${d.title}`,p;t[2]===f?p=t[3]:(p=(0,o.jsx)(n,{title:f}),t[2]=f,t[3]=p);let m;t[4]===Symbol.for(`react.memo_cache_sentinel`)?(m=(0,o.jsx)(`style`,{children:`
+                @keyframes hallmarkRise {
+                    from { opacity: 0; transform: translateY(14px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes hallmarkFloat {
+                    0%, 100% { transform: translateY(0); }
+                    50% { transform: translateY(-6px); }
+                }
+                .hm-rise-1 { animation: hallmarkRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+                .hm-rise-2 { animation: hallmarkRise 420ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+                .hm-rise-3 { animation: hallmarkRise 420ms 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+                .hm-float { animation: hallmarkFloat 4.5s ease-in-out infinite; }
+                @media (prefers-reduced-motion: reduce) {
+                    .hm-rise-1, .hm-rise-2, .hm-rise-3, .hm-float { animation: none; }
+                }
+            `}),t[4]=m):m=t[4];let h;t[5]===c?h=t[6]:(h=(0,o.jsx)(`div`,{className:`hm-rise-1 inline-flex items-center justify-center rounded-2xl border border-border bg-card px-5 py-3 shadow-xs`,children:(0,o.jsx)(`p`,{className:`hm-float font-mono text-9xl font-semibold tracking-tight text-primary tabular-nums`,children:c})}),t[5]=c,t[6]=h);let g;t[7]===d.title?g=t[8]:(g=(0,o.jsx)(`h1`,{className:`text-4xl font-semibold tracking-tight`,children:d.title}),t[7]=d.title,t[8]=g);let _;t[9]===d.description?_=t[10]:(_=(0,o.jsx)(`p`,{className:`text-sm leading-relaxed text-muted-foreground`,children:d.description}),t[9]=d.description,t[10]=_);let v;t[11]!==g||t[12]!==_?(v=(0,o.jsxs)(`div`,{className:`hm-rise-2 space-y-2`,children:[g,_]}),t[11]=g,t[12]=_,t[13]=v):v=t[13];let y;t[14]===Symbol.for(`react.memo_cache_sentinel`)?(y=(0,o.jsxs)(`div`,{className:`hm-rise-3 flex flex-wrap items-center gap-3 pt-2`,children:[(0,o.jsx)(i,{asChild:!0,children:(0,o.jsx)(r,{href:`/`,children:`Go home`})}),(0,o.jsx)(i,{type:`button`,variant:`outline`,onClick:l,children:`Go back`})]}),t[14]=y):y=t[14];let b;t[15]!==h||t[16]!==v?(b=(0,o.jsx)(`main`,{className:`flex min-h-screen items-center justify-center bg-background px-6 py-16 text-foreground`,children:(0,o.jsxs)(`div`,{className:`w-full max-w-md space-y-6`,children:[h,v,y]})}),t[15]=h,t[16]=v,t[17]=b):b=t[17];let x;return t[18]!==b||t[19]!==p?(x=(0,o.jsxs)(o.Fragment,{children:[p,m,b]}),t[18]=b,t[19]=p,t[20]=x):x=t[20],x}function l(){return window.history.back()}export{c as default};

@@ -57,7 +57,14 @@ class FindEligibleWorkersAction
             ->where('approval_status', WorkerApprovalStatus::Approved)
             ->whereHas('user', fn ($q) => $q->where('status', UserStatus::Active))
             ->when($excludedWorkerIds !== [], fn ($q) => $q->whereNotIn('id', $excludedWorkerIds))
-            ->when($nearbyMap !== null, fn ($q) => $q->whereIn('id', array_keys($nearbyMap) ?: [0]));
+            ->when($nearbyMap !== null, fn ($q) => $q->whereIn('id', array_keys($nearbyMap) ?: [0]))
+            ->when($nearbyMap === null && ($bookingLat !== 0.0 || $bookingLng !== 0.0), function ($q) use ($bookingLat, $bookingLng, $radiusKm): void {
+                $latDelta = $radiusKm / 111.0;
+                $lngDelta = $radiusKm / (111.0 * max(0.1, cos(deg2rad($bookingLat))));
+                $q->whereBetween('current_latitude', [$bookingLat - $latDelta, $bookingLat + $latDelta])
+                    ->whereBetween('current_longitude', [$bookingLng - $lngDelta, $bookingLng + $lngDelta]);
+            })
+            ->limit(200);
 
         if ($booking->booking_type === BookingType::Instant) {
             $query->where('availability_status', WorkerAvailabilityStatus::Online)

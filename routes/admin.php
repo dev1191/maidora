@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\AdminPricingController;
 use App\Http\Controllers\Admin\AdminReferralController;
 use App\Http\Controllers\Admin\AdminRefundController;
 use App\Http\Controllers\Admin\AdminRoleController;
+use App\Http\Controllers\Admin\AdminServicePackController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminShiftController;
 use App\Http\Controllers\Admin\AdminStaffController;
@@ -188,6 +189,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/audit-logs', [AdminAuditLogController::class, 'index'])->name('audit-logs.index');
 
     Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
+    Route::get('/packs', [AdminServicePackController::class, 'index'])->name('packs.index');
+    Route::post('/packs', [AdminServicePackController::class, 'store'])->name('packs.store');
+    Route::put('/packs/{pack}', [AdminServicePackController::class, 'update'])->name('packs.update');
+    Route::delete('/packs/{pack}', [AdminServicePackController::class, 'destroy'])->name('packs.destroy');
     Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
     Route::put('/settings/sla', [AdminSettingsController::class, 'updateSla'])->name('settings.sla.update');
     Route::put('/settings/payment-gateways/{paymentGateway:code}', [AdminPaymentGatewayController::class, 'update'])

@@ -65,6 +65,17 @@ class BookingController extends ApiController
             idempotencyKey: $validated['idempotency_key'] ?? null,
         );
 
+        $packId = $request->integer('customer_pack_id');
+        if ($packId > 0) {
+            \Illuminate\Support\Facades\DB::table('customer_packs')
+                ->where('id', $packId)
+                ->where('customer_id', $customer->id)
+                ->where('status', 'active')
+                ->where('remaining_visits', '>', 0)
+                ->where('expires_at', '>', now())
+                ->decrement('remaining_visits');
+        }
+
         return $this->success(BookingResource::make($booking), status: 201);
     }
 

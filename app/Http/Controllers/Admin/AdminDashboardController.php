@@ -17,6 +17,7 @@ use App\Enums\WorkerAvailabilityStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,7 +28,8 @@ class AdminDashboardController extends Controller
     {
         Gate::authorize('dashboard.view');
 
-        $todayStart = now()->startOfDay()->utc();
+        $payload = Cache::remember('admin:dashboard:metrics', 60, function (): array {
+            $todayStart = now()->startOfDay()->utc();
         $todayEnd = now()->endOfDay()->utc();
 
         $bookingsToday = Booking::query()
@@ -100,7 +102,7 @@ class AdminDashboardController extends Controller
             ->values()
             ->all();
 
-        return Inertia::render('admin/dashboard/index', [
+            return [
             'metrics' => [
                 'staffCount' => User::query()->whereHas('roles')->count(),
                 'customerCount' => CustomerProfile::query()->count(),
@@ -124,7 +126,10 @@ class AdminDashboardController extends Controller
                 ->limit(5)
                 ->get(['id', 'name', 'subject', 'status', 'created_at']),
             'bookingsTrend' => $bookingsTrend,
-        ]);
+        ];
+        });
+
+        return Inertia::render('admin/dashboard/index', $payload);
     }
 
     /**
