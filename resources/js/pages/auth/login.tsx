@@ -1,4 +1,7 @@
-import { DemoCredentialsBubble, type DemoAccount } from '@/components/demo-credentials-bubble';
+import {
+    DemoCredentialsBubble,
+    type DemoAccount,
+} from "@/components/demo-credentials-bubble";
 import { Form, Head } from "@inertiajs/react";
 import { useState } from "react";
 import { AppButton } from "@/components/app-button";
@@ -33,7 +36,12 @@ export default function Login({
         <>
             <Head title="Admin & Team Sign In" />
 
-            <DemoCredentialsBubble accounts={demoAccounts} onSelect={(email, password) => setCredentials({ email, password })} />
+            <DemoCredentialsBubble
+                accounts={demoAccounts}
+                onSelect={(email, password) =>
+                    setCredentials({ email, password })
+                }
+            />
 
             {status && (
                 <div className="rounded-[10px] border border-primary/30 bg-secondary/50 px-4 py-3 text-sm font-medium text-foreground">
@@ -69,7 +77,7 @@ export default function Login({
                         />
 
                         <div className="grid gap-2">
-                            <div className="flex items-center justify-between gap-2">
+                            {/* <div className="flex items-center justify-between gap-2">
                                 <Label htmlFor="password">Password</Label>
                                 {canResetPassword && (
                                     <TextLink
@@ -80,7 +88,7 @@ export default function Login({
                                         Forgot your password?
                                     </TextLink>
                                 )}
-                            </div>
+                            </div> */}
                             <PasswordInput
                                 id="password"
                                 name="password"
