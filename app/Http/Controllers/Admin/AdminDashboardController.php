@@ -30,103 +30,105 @@ class AdminDashboardController extends Controller
 
         $payload = Cache::remember('admin:dashboard:metrics', 60, function (): array {
             $todayStart = now()->startOfDay()->utc();
-        $todayEnd = now()->endOfDay()->utc();
+            $todayEnd = now()->endOfDay()->utc();
 
-        $bookingsToday = Booking::query()
-            ->whereBetween('created_at', [$todayStart, $todayEnd])
-            ->count();
+            $bookingsToday = Booking::query()
+                ->whereBetween('created_at', [$todayStart, $todayEnd])
+                ->count();
 
-        $searchingCount = Booking::query()
-            ->whereIn('status', [BookingStatus::Searching, BookingStatus::Pending])
-            ->count();
+            $searchingCount = Booking::query()
+                ->whereIn('status', [BookingStatus::Searching, BookingStatus::Pending])
+                ->count();
 
-        $completedCount = Booking::query()
-            ->where('status', BookingStatus::Completed)
-            ->count();
+            $completedCount = Booking::query()
+                ->where('status', BookingStatus::Completed)
+                ->count();
 
-        $terminalCount = Booking::query()
-            ->whereIn('status', [BookingStatus::Completed, BookingStatus::Cancelled, BookingStatus::Failed])
-            ->count();
+            $terminalCount = Booking::query()
+                ->whereIn('status', [BookingStatus::Completed, BookingStatus::Cancelled, BookingStatus::Failed])
+                ->count();
 
-        $fulfilmentRatePercent = $terminalCount > 0
-            ? round(($completedCount / $terminalCount) * 100, 1)
-            : 100.0;
+            $fulfilmentRatePercent = $terminalCount > 0
+                ? round(($completedCount / $terminalCount) * 100, 1)
+                : 100.0;
 
-        $latenciesSeconds = BookingAssignment::query()
-            ->join('bookings', 'bookings.id', '=', 'booking_assignments.booking_id')
-            ->whereNotNull('booking_assignments.assigned_at')
-            ->orderByDesc('booking_assignments.id')
-            ->limit(200)
-            ->get(['bookings.created_at as booking_created_at', 'booking_assignments.assigned_at as assigned_at'])
-            ->map(function ($row): int {
-                $created = Carbon::parse((string) $row->getAttribute('booking_created_at'));
-                $assigned = Carbon::parse($row->assigned_at);
+            $latenciesSeconds = BookingAssignment::query()
+                ->join('bookings', 'bookings.id', '=', 'booking_assignments.booking_id')
+                ->whereNotNull('booking_assignments.assigned_at')
+                ->orderByDesc('booking_assignments.id')
+                ->limit(200)
+                ->get(['bookings.created_at as booking_created_at', 'booking_assignments.assigned_at as assigned_at'])
+                ->map(function ($row): int {
+                    $created = Carbon::parse((string) $row->getAttribute('booking_created_at'));
+                    $assigned = Carbon::parse($row->assigned_at);
 
-                return max(0, (int) $created->diffInSeconds($assigned));
-            })
-            ->sort()
-            ->values();
+                    return max(0, (int) $created->diffInSeconds($assigned));
+                })
+                ->sort()
+                ->values();
 
-        $latencyMedianSeconds = $this->percentile(array_values($latenciesSeconds->all()), 50);
-        $latencyP95Seconds = $this->percentile(array_values($latenciesSeconds->all()), 95);
+            $latencyMedianSeconds = $this->percentile(array_values($latenciesSeconds->all()), 50);
+            $latencyP95Seconds = $this->percentile(array_values($latenciesSeconds->all()), 95);
 
-        $onlineWorkersCount = WorkerProfile::query()
-            ->where('availability_status', WorkerAvailabilityStatus::Online)
-            ->count();
+            $onlineWorkersCount = WorkerProfile::query()
+                ->where('availability_status', WorkerAvailabilityStatus::Online)
+                ->count();
 
-        $busyWorkersCount = WorkerProfile::query()
-            ->where('availability_status', WorkerAvailabilityStatus::Busy)
-            ->orWhereHas('assignments', fn ($q) => $q->whereIn('status', [
-                BookingAssignmentStatus::Assigned,
-                BookingAssignmentStatus::Accepted,
-            ]))
-            ->count();
+            $busyWorkersCount = WorkerProfile::query()
+                ->where('availability_status', WorkerAvailabilityStatus::Busy)
+                ->orWhereHas('assignments', fn ($q) => $q->whereIn('status', [
+                    BookingAssignmentStatus::Assigned,
+                    BookingAssignmentStatus::Accepted,
+                ]))
+                ->count();
 
-        $idleWorkersCount = max(0, $onlineWorkersCount - $busyWorkersCount);
+            $idleWorkersCount = max(0, $onlineWorkersCount - $busyWorkersCount);
 
-        $openComplaintsCount = BookingIssue::query()
-            ->whereIn('status', [BookingIssueStatus::Open, BookingIssueStatus::Investigating])
-            ->count();
+            $openComplaintsCount = BookingIssue::query()
+                ->whereIn('status', [BookingIssueStatus::Open, BookingIssueStatus::Investigating])
+                ->count();
 
-        $bookingsTrend = collect(range(6, 0))
-            ->map(function (int $daysAgo): array {
-                $day = now()->subDays($daysAgo);
-                $dayQuery = Booking::query()->whereDate('created_at', $day->toDateString());
+            $bookingsTrend = collect(range(6, 0))
+                ->map(function (int $daysAgo): array {
+                    $day = now()->subDays($daysAgo);
+                    $dayQuery = Booking::query()->whereDate('created_at', $day->toDateString());
 
-                return [
-                    'date' => $day->format('M d'),
-                    'bookings' => (clone $dayQuery)->count(),
-                    'revenue' => round((float) (clone $dayQuery)->sum('total_amount'), 2),
-                ];
-            })
-            ->values()
-            ->all();
+                    return [
+                        'date' => $day->format('M d'),
+                        'bookings' => (clone $dayQuery)->count(),
+                        'revenue' => round((float) (clone $dayQuery)->sum('total_amount'), 2),
+                    ];
+                })
+                ->values()
+                ->all();
 
             return [
-            'metrics' => [
-                'staffCount' => User::query()->whereHas('roles')->count(),
-                'customerCount' => CustomerProfile::query()->count(),
-                'workerCount' => WorkerProfile::query()->count(),
-                'openContactsCount' => ContactSubmission::query()
-                    ->where('status', ContactSubmissionStatus::New)
-                    ->count(),
-                'publishedFaqsCount' => Faq::query()->where('is_published', true)->count(),
-                'bookingsToday' => $bookingsToday,
-                'searchingCount' => $searchingCount,
-                'assignmentLatencyMedianSeconds' => $latencyMedianSeconds,
-                'assignmentLatencyP95Seconds' => $latencyP95Seconds,
-                'fulfilmentRatePercent' => $fulfilmentRatePercent,
-                'workersOnlineCount' => $onlineWorkersCount,
-                'workersIdleCount' => $idleWorkersCount,
-                'workersBusyCount' => $busyWorkersCount,
-                'openComplaintsCount' => $openComplaintsCount,
-            ],
-            'recentContacts' => ContactSubmission::query()
-                ->latest('id')
-                ->limit(5)
-                ->get(['id', 'name', 'subject', 'status', 'created_at']),
-            'bookingsTrend' => $bookingsTrend,
-        ];
+                'metrics' => [
+                    'staffCount' => User::query()->whereHas('roles')->count(),
+                    'customerCount' => CustomerProfile::query()->count(),
+                    'workerCount' => WorkerProfile::query()->count(),
+                    'openContactsCount' => ContactSubmission::query()
+                        ->where('status', ContactSubmissionStatus::New)
+                        ->count(),
+                    'publishedFaqsCount' => Faq::query()->where('is_published', true)->count(),
+                    'bookingsToday' => $bookingsToday,
+                    'searchingCount' => $searchingCount,
+                    'assignmentLatencyMedianSeconds' => $latencyMedianSeconds,
+                    'assignmentLatencyP95Seconds' => $latencyP95Seconds,
+                    'fulfilmentRatePercent' => $fulfilmentRatePercent,
+                    'workersOnlineCount' => $onlineWorkersCount,
+                    'workersIdleCount' => $idleWorkersCount,
+                    'workersBusyCount' => $busyWorkersCount,
+                    'openComplaintsCount' => $openComplaintsCount,
+                ],
+                'recentContacts' => ContactSubmission::query()
+                    ->latest('id')
+                    ->limit(5)
+                    ->get(['id', 'name', 'subject', 'status', 'created_at'])
+                    ->values()
+                    ->all(),
+                'bookingsTrend' => $bookingsTrend,
+            ];
         });
 
         return Inertia::render('admin/dashboard/index', $payload);
