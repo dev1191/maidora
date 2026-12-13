@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
@@ -34,7 +35,7 @@ class BookingController extends ApiController
 
         $bookings = Booking::query()
             ->where('customer_id', $customer->id)
-            ->with('items')
+            ->with(['items', 'activeAssignment.worker.user'])
             ->latest('id')
             ->paginate(15);
 
@@ -67,7 +68,7 @@ class BookingController extends ApiController
 
         $packId = $request->integer('customer_pack_id');
         if ($packId > 0) {
-            \Illuminate\Support\Facades\DB::table('customer_packs')
+            DB::table('customer_packs')
                 ->where('id', $packId)
                 ->where('customer_id', $customer->id)
                 ->where('status', 'active')
@@ -83,7 +84,7 @@ class BookingController extends ApiController
     {
         Gate::authorize('view', $booking);
 
-        $booking->load(['items', 'statusHistory']);
+        $booking->load(['items', 'statusHistory', 'activeAssignment.worker.user']);
 
         return $this->success(BookingResource::make($booking));
     }

@@ -21,6 +21,7 @@ class BookingChatMessageResource extends JsonResource
             'conversation_id' => $this->booking_conversation_id,
             'sender_id' => $this->sender_id,
             'sender_role' => $this->sender_role,
+            'type' => $this->type,
             'body' => $this->body,
             'attachments' => collect($this->attachments ?? [])
                 ->values()
@@ -30,6 +31,8 @@ class BookingChatMessageResource extends JsonResource
                         'attachment' => $index,
                     ]),
                     'mime_type' => $attachment['mime_type'],
+                    'size' => $attachment['size'] ?? null,
+                    'name' => $attachment['name'] ?? null,
                 ])
                 ->all(),
             'created_at' => $this->created_at?->toIso8601String(),

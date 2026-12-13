@@ -30,6 +30,7 @@ class UpdateMeRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($userId),
             ],
             'preferences' => ['sometimes', 'array'],
+            'locale' => ['sometimes', 'in:en,hi'],
         ];
     }
 }

@@ -88,6 +88,46 @@ it('submits customer reviews once per completed booking and updates worker ratin
         ->and((float) $worker->fresh()->rating_average)->toBe(4.5);
 });
 
+it('allows the assigned worker to rate the customer once', function (): void {
+    $customer = User::factory()->create();
+    $worker = WorkerProfile::factory()->approved()->create();
+
+    $booking = Booking::factory()->create([
+        'customer_id' => $customer->id,
+        'status' => BookingStatus::Completed,
+    ]);
+    BookingAssignment::query()->create([
+        'booking_id' => $booking->id,
+        'worker_id' => $worker->id,
+        'assignment_type' => AssignmentType::Automatic,
+        'offer_token' => (string) Str::uuid(),
+        'offered_at' => now(),
+        'expires_at' => now()->addMinutes(5),
+        'status' => BookingAssignmentStatus::Completed,
+        'assigned_at' => now()->subHour(),
+    ]);
+
+    Sanctum::actingAs($worker->user);
+
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/rating", [
+        'rating' => 5,
+        'comment' => 'Clear instructions',
+        'tags' => ['clear_instructions', 'safe_environment'],
+    ])->assertCreated();
+
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/rating", [
+        'rating' => 3,
+    ])->assertUnprocessable();
+
+    $otherBooking = Booking::factory()->create([
+        'customer_id' => $customer->id,
+        'status' => BookingStatus::Completed,
+    ]);
+    $this->postJson("/api/v1/worker/bookings/{$otherBooking->id}/rating", [
+        'rating' => 4,
+    ])->assertForbidden();
+});
+
 it('never leaks staff internal notes to customer or worker APIs and supports issue resolution', function (): void {
     $customer = User::factory()->create();
     $staff = User::factory()->create(['email_verified_at' => now()]);

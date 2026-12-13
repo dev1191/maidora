@@ -4,6 +4,7 @@ namespace App\Domain\ServiceExecution\Actions;
 
 use App\Domain\Booking\Actions\TransitionBookingStatusAction;
 use App\Domain\Booking\Models\Booking;
+use App\Domain\ServiceExecution\Services\BookingVerificationService;
 use App\Domain\ServiceExecution\Services\ExecutionGuard;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingStatus;
@@ -14,16 +15,22 @@ class StartServiceAction
     public function __construct(
         private readonly ExecutionGuard $guard,
         private readonly TransitionBookingStatusAction $transitionBookingStatus,
+        private readonly BookingVerificationService $verification,
     ) {}
 
     public function execute(
         Booking $booking,
         WorkerProfile $worker,
-        bool $pinVerified = false,
+        string $code,
     ): Booking {
         $this->guard->requireActiveAssignment($booking, $worker);
+        $this->verification->validateStartCode($booking, $code);
 
-        return DB::transaction(function () use ($booking, $worker, $pinVerified): Booking {
+        if ($booking->status === BookingStatus::InProgress) {
+            return $booking->fresh(['activeAssignment.worker', 'execution']);
+        }
+
+        return DB::transaction(function () use ($booking, $worker): Booking {
             $updated = $this->transitionBookingStatus->execute(
                 booking: $booking,
                 toStatus: BookingStatus::InProgress,
@@ -35,8 +42,10 @@ class StartServiceAction
             $execution = $this->guard->ensureExecution($updated, $worker);
             $execution->update([
                 'start_at' => now(),
-                'customer_pin_verified_at' => $pinVerified ? now() : $execution->customer_pin_verified_at,
+                'customer_pin_verified_at' => now(),
             ]);
+
+            $this->verification->issueCompletionCode($updated);
 
             return $updated->fresh(['activeAssignment.worker', 'execution']);
         });

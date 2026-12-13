@@ -5,8 +5,11 @@ namespace App\Http\Resources\Api\V1;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingItem;
 use App\Domain\Booking\Models\BookingStatusHistory;
+use App\Enums\BookingStatus;
+use App\Enums\WorkerApprovalStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Crypt;
 
 /**
  * @mixin Booking
@@ -18,6 +21,57 @@ class BookingResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $worker = null;
+        $activeAssignment = $this->activeAssignment;
+        if (
+            $activeAssignment !== null
+            && in_array($this->status, [
+                BookingStatus::Assigned,
+                BookingStatus::Accepted,
+                BookingStatus::Arriving,
+                BookingStatus::Arrived,
+                BookingStatus::InProgress,
+                BookingStatus::Completed,
+            ], true)
+        ) {
+            $workerProfile = $activeAssignment->worker;
+            $workerUser = $workerProfile?->user;
+            $worker = [
+                'id' => $workerProfile?->id,
+                'name' => $workerProfile?->display_name ?? $workerUser?->name,
+                'photo_url' => $workerUser?->avatar,
+                'rating' => $workerProfile !== null ? (float) $workerProfile->rating_average : null,
+                'jobs_completed' => $workerProfile?->rating_count ?? 0,
+                'languages' => [],
+                'verified' => $workerProfile?->approval_status === WorkerApprovalStatus::Approved,
+            ];
+        }
+
+        $verification = null;
+        $requestUser = $request->user();
+        $isListEndpoint = $request->routeIs('api.v1.bookings.index');
+        if (
+            $requestUser !== null
+            && $requestUser->id === $this->customer_id
+            && ! $isListEndpoint
+        ) {
+            if ($this->status === BookingStatus::Arrived) {
+                $verification = $this->formatVerificationCode(
+                    'start_code_encrypted',
+                    'start_code_expires_at',
+                    'start_code',
+                    'start_expires_at',
+                );
+            } elseif ($this->status === BookingStatus::InProgress) {
+                $verification = $this->formatVerificationCode(
+                    'completion_code_encrypted',
+                    'completion_code_expires_at',
+                    'completion_code',
+                    'completion_expires_at',
+                );
+            }
+        }
+
         return [
             'id' => $this->id,
             'booking_number' => $this->booking_number,
@@ -40,6 +94,8 @@ class BookingResource extends JsonResource
             'pricing_snapshot' => $this->pricing_snapshot,
             'cancellation_reason_code' => $this->cancellation_reason_code,
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),
+            'worker' => $worker,
+            'verification' => $verification,
             'items' => $this->whenLoaded('items', fn (): array => $this->items->map(fn (BookingItem $item): array => [
                 'id' => $item->id,
                 'item_type' => $item->item_type->value,
@@ -57,6 +113,36 @@ class BookingResource extends JsonResource
                 'created_at' => $entry->created_at->toIso8601String(),
             ])->values()->all()),
             'created_at' => $this->created_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @return array<string, string|null>|null
+     */
+    private function formatVerificationCode(
+        string $encryptedColumn,
+        string $expiresColumn,
+        string $codeKey,
+        string $expiresKey,
+    ): ?array {
+        $encrypted = $this->{$encryptedColumn};
+        if (
+            ! is_string($encrypted)
+            || $this->{$expiresColumn} === null
+            || $this->{$expiresColumn}->isPast()
+        ) {
+            return null;
+        }
+
+        try {
+            $code = Crypt::decryptString($encrypted);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return [
+            $codeKey => $code,
+            $expiresKey => $this->{$expiresColumn}->toIso8601String(),
         ];
     }
 }

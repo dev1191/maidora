@@ -7,6 +7,7 @@ use App\Domain\Payment\Actions\CreateCheckoutAction;
 use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentGateway;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Models\User;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
@@ -133,6 +134,16 @@ class PaymentController extends ApiController
      */
     private function formatPayment(Payment $payment): array
     {
+        $latestAttempt = $payment->relationLoaded('attempts')
+            ? $payment->attempts->sortByDesc('attempt_number')->first()
+            : $payment->attempts()->latest('attempt_number')->first();
+        $expiresAt = $latestAttempt?->response_payload['expires_at'] ?? null;
+        $retryAllowed = ! in_array($payment->status, [
+            PaymentStatus::Paid,
+            PaymentStatus::Refunded,
+            PaymentStatus::PartiallyRefunded,
+        ], true);
+
         return [
             'id' => $payment->id,
             'booking_id' => $payment->booking_id,
@@ -146,6 +157,8 @@ class PaymentController extends ApiController
             'status' => $payment->status->value,
             'paid_at' => $payment->paid_at?->toIso8601String(),
             'failed_at' => $payment->failed_at?->toIso8601String(),
+            'checkout_expires_at' => $expiresAt,
+            'retry_allowed' => $retryAllowed,
         ];
     }
 }

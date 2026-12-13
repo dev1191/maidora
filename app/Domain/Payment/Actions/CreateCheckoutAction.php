@@ -6,7 +6,6 @@ use App\Domain\Booking\Models\Booking;
 use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentAttempt;
 use App\Domain\Payment\Services\GatewayAdapterResolver;
-use App\Enums\LedgerDirection;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\User;
@@ -18,8 +17,6 @@ class CreateCheckoutAction
 {
     public function __construct(
         private readonly GatewayAdapterResolver $adapterResolver,
-        private readonly DebitCustomerWalletAction $debitWallet,
-        private readonly AppendLedgerEntryAction $appendLedger,
     ) {}
 
     /**
@@ -86,6 +83,11 @@ class CreateCheckoutAction
                         'payment' => ['This payment has already been captured.'],
                     ]);
                 }
+                if (in_array($payment->status, [PaymentStatus::Refunded, PaymentStatus::PartiallyRefunded], true)) {
+                    throw ValidationException::withMessages([
+                        'payment' => ['This payment is refunded and cannot be retried.'],
+                    ]);
+                }
 
                 $payment->update([
                     'payment_method' => $method,
@@ -110,56 +112,10 @@ class CreateCheckoutAction
 
             $nextAttemptNumber = (int) $payment->attempts()->max('attempt_number') + 1;
 
-            if ($method === PaymentMethod::Wallet) {
-                $walletTx = $this->debitWallet->execute(
-                    customer: $customer,
-                    amount: $resolvedAmount,
-                    sourceType: 'payment',
-                    sourceId: $payment->id,
-                    description: "Wallet payment for booking {$booking->booking_number}",
-                    idempotencyKey: "wallet-pay-{$payment->id}-{$nextAttemptNumber}",
-                    actor: $customer,
-                );
-
-                $payment->update([
-                    'status' => PaymentStatus::Paid,
-                    'provider_payment_id' => 'wallet-tx-'.$walletTx->id,
-                    'paid_at' => now(),
-                ]);
-
-                $this->appendLedger->execute(
-                    accountCode: 'customer_wallet_liability',
-                    direction: LedgerDirection::Debit,
-                    amount: $resolvedAmount,
-                    currency: $payment->currency,
-                    description: "Wallet checkout for {$booking->booking_number}",
-                    bookingId: $booking->id,
-                    paymentId: $payment->id,
-                    idempotencyKey: "ledger-pay-wallet-{$payment->id}",
-                );
-
-                $attempt = PaymentAttempt::query()->create([
-                    'payment_id' => $payment->id,
-                    'attempt_number' => $nextAttemptNumber,
-                    'provider' => 'wallet',
-                    'provider_order_id' => $payment->payment_reference,
-                    'provider_payment_id' => $payment->provider_payment_id,
-                    'status' => 'succeeded',
-                    'response_payload' => [
-                        'wallet_transaction_id' => $walletTx->id,
-                        'balance_after' => (float) $walletTx->balance_after,
-                    ],
-                ]);
-
-                return [
-                    'payment' => $payment->fresh(),
-                    'attempt' => $attempt,
-                    'checkout_payload' => $attempt->response_payload ?? [],
-                ];
-            }
-
             $adapter = $this->adapterResolver->resolve($provider);
             $checkout = $adapter->createCheckout($payment);
+            $checkoutPayload = $checkout['checkout_payload'];
+            $checkoutPayload['expires_at'] = now()->addMinutes(30)->toIso8601String();
 
             $attempt = PaymentAttempt::query()->create([
                 'payment_id' => $payment->id,
@@ -171,13 +127,13 @@ class CreateCheckoutAction
                     'amount' => (float) $payment->amount,
                     'currency' => $payment->currency,
                 ],
-                'response_payload' => $checkout['checkout_payload'],
+                'response_payload' => $checkoutPayload,
             ]);
 
             return [
                 'payment' => $payment->fresh(),
                 'attempt' => $attempt,
-                'checkout_payload' => $checkout['checkout_payload'],
+                'checkout_payload' => $checkoutPayload,
             ];
         });
     }

@@ -47,6 +47,16 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $cancelled_at
  * @property PaymentStatus $payment_status
  * @property string|null $idempotency_key
+ * @property string|null $start_code_hash
+ * @property string|null $start_code_encrypted
+ * @property Carbon|null $start_code_expires_at
+ * @property int $start_code_attempts
+ * @property Carbon|null $start_code_locked_until
+ * @property string|null $completion_code_hash
+ * @property string|null $completion_code_encrypted
+ * @property Carbon|null $completion_code_expires_at
+ * @property int $completion_code_attempts
+ * @property Carbon|null $completion_code_locked_until
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -83,6 +93,16 @@ class Booking extends Model
         'cancelled_at',
         'payment_status',
         'idempotency_key',
+        'start_code_hash',
+        'start_code_encrypted',
+        'start_code_expires_at',
+        'start_code_attempts',
+        'start_code_locked_until',
+        'completion_code_hash',
+        'completion_code_encrypted',
+        'completion_code_expires_at',
+        'completion_code_attempts',
+        'completion_code_locked_until',
         'version',
     ];
 
@@ -109,6 +129,12 @@ class Booking extends Model
             'cancellation_fee_amount' => 'decimal:2',
             'cancelled_at' => 'datetime',
             'payment_status' => PaymentStatus::class,
+            'start_code_expires_at' => 'datetime',
+            'start_code_attempts' => 'integer',
+            'start_code_locked_until' => 'datetime',
+            'completion_code_expires_at' => 'datetime',
+            'completion_code_attempts' => 'integer',
+            'completion_code_locked_until' => 'datetime',
             'version' => 'integer',
         ];
     }

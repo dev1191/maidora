@@ -6,6 +6,7 @@ use App\Domain\Compensation\Models\Payout;
 use App\Domain\Compensation\Models\WorkerEarning;
 use App\Domain\Compensation\Models\WorkerEarningEntry;
 use App\Domain\Worker\Models\WorkerProfile;
+use App\Enums\WorkerEarningSourceType;
 use App\Models\User;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
@@ -18,9 +19,36 @@ class WorkerEarningController extends ApiController
     public function earnings(Request $request): JsonResponse
     {
         $worker = $this->requireWorkerProfile($request);
+        $validated = $request->validate([
+            'from' => ['sometimes', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'date_format:Y-m-d'],
+            'group_by' => ['sometimes', 'in:day,week,month'],
+        ]);
 
-        $statements = WorkerEarning::query()
-            ->where('worker_profile_id', $worker->id)
+        if (
+            isset($validated['from'], $validated['to'])
+            && $validated['from'] > $validated['to']
+        ) {
+            throw ValidationException::withMessages([
+                'to' => ['The to date must be on or after the from date.'],
+            ]);
+        }
+
+        $statementsQuery = WorkerEarning::query()
+            ->where('worker_profile_id', $worker->id);
+        $entriesQuery = WorkerEarningEntry::query()
+            ->where('worker_profile_id', $worker->id);
+
+        if (isset($validated['from'])) {
+            $statementsQuery->whereDate('earning_date', '>=', $validated['from']);
+            $entriesQuery->whereDate('earned_at', '>=', $validated['from']);
+        }
+        if (isset($validated['to'])) {
+            $statementsQuery->whereDate('earning_date', '<=', $validated['to']);
+            $entriesQuery->whereDate('earned_at', '<=', $validated['to']);
+        }
+
+        $statements = $statementsQuery
             ->latest('earning_date')
             ->limit(30)
             ->get()
@@ -37,8 +65,7 @@ class WorkerEarningController extends ApiController
                 'entries_count' => $statement->entries_count,
             ]);
 
-        $entries = WorkerEarningEntry::query()
-            ->where('worker_profile_id', $worker->id)
+        $entries = $entriesQuery
             ->latest('earned_at')
             ->limit(50)
             ->get()
@@ -54,9 +81,30 @@ class WorkerEarningController extends ApiController
                 'earned_at' => $entry->earned_at->toIso8601String(),
             ]);
 
+        $summaryStatements = $statementsQuery
+            ->clone()
+            ->reorder()
+            ->limit(PHP_INT_MAX)
+            ->get();
+        $jobsCount = $entriesQuery->clone()
+            ->where('source_type', WorkerEarningSourceType::Booking->value)
+            ->distinct()
+            ->count('source_id');
+
+        $summary = [
+            'gross_minor' => (int) $summaryStatements->sum('gross_minor'),
+            'net_minor' => (int) $summaryStatements->sum('net_minor'),
+            'available_minor' => (int) $summaryStatements->sum('available_minor'),
+            'reserved_minor' => (int) $summaryStatements->sum('reserved_minor'),
+            'paid_minor' => (int) $summaryStatements->sum('paid_minor'),
+            'jobs_count' => $jobsCount,
+            'currency' => $summaryStatements->first()?->currency ?? 'INR',
+        ];
+
         return $this->success([
             'daily_statements' => $statements,
             'entries' => $entries,
+            'summary' => $summary,
         ]);
     }
 

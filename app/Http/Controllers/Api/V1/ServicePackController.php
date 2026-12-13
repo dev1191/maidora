@@ -67,15 +67,7 @@ class ServicePackController extends ApiController
 
         $method = PaymentMethod::from((string) $validated['payment_method']);
 
-        if ($method === PaymentMethod::Wallet && (int) $servicePack->price > 0) {
-            $debitWallet->execute(
-                customer: $user,
-                amount: (float) $servicePack->price,
-                description: "Purchased service pack: {$servicePack->name}",
-            );
-        }
-
-        $status = $method === PaymentMethod::Wallet ? 'active' : 'pending_payment';
+        $status = $method === PaymentMethod::Cash ? 'active' : 'pending_payment';
 
         $customerPackId = DB::table('customer_packs')->insertGetId([
             'customer_id' => $user->id,

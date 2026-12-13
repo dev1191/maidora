@@ -113,7 +113,9 @@ it('allows customers to list and purchase service packs', function () {
         ->assertOk()
         ->assertJsonCount(1, 'data');
 
-    $this->postJson("/api/v1/packs/{$packId}/purchase")
+    $this->postJson("/api/v1/packs/{$packId}/purchase", [
+        'payment_method' => 'cash',
+    ])
         ->assertCreated()
         ->assertJsonPath('data.remaining_visits', 3);
 

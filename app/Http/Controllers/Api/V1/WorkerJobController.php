@@ -11,6 +11,7 @@ use App\Domain\ServiceExecution\Services\ExecutionGuard;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingAssignmentStatus;
 use App\Http\Requests\Api\V1\CompleteServiceRequest;
+use App\Http\Requests\Api\V1\StartServiceRequest;
 use App\Models\User;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +26,7 @@ class WorkerJobController extends ApiController
         $worker = $this->requireWorkerProfile($request);
 
         $bookings = Booking::query()
-            ->with(['items.service', 'address', 'zone', 'execution'])
+            ->with(['items.service', 'address', 'zone', 'execution', 'customer', 'activeAssignment.worker.user'])
             ->whereHas('assignments', function ($query) use ($worker): void {
                 $query
                     ->where('worker_id', $worker->id)
@@ -37,7 +38,7 @@ class WorkerJobController extends ApiController
             })
             ->latest('scheduled_start_at')
             ->get()
-            ->map(fn (Booking $booking): array => $this->formatBooking($booking));
+            ->map(fn (Booking $booking): array => $this->formatBooking($booking, false));
 
         return $this->success($bookings);
     }
@@ -47,9 +48,9 @@ class WorkerJobController extends ApiController
         $worker = $this->requireWorkerProfile($request);
         $guard->requireActiveAssignment($booking, $worker);
 
-        $booking->load(['items.service', 'address', 'zone', 'execution', 'customer:id,name,phone']);
+        $booking->load(['items.service', 'address', 'zone', 'execution', 'customer:id,name,phone', 'activeAssignment.worker.user']);
 
-        return $this->success($this->formatBooking($booking));
+        return $this->success($this->formatBooking($booking, true));
     }
 
     public function arriving(Request $request, Booking $booking, MarkWorkerArrivingAction $action): JsonResponse
@@ -69,11 +70,11 @@ class WorkerJobController extends ApiController
         return $this->success($this->formatBooking($updated));
     }
 
-    public function start(Request $request, Booking $booking, StartServiceAction $action): JsonResponse
+    public function start(StartServiceRequest $request, Booking $booking, StartServiceAction $action): JsonResponse
     {
         $worker = $this->requireWorkerProfile($request);
-        $pinVerified = (bool) $request->boolean('pin_verified', false);
-        $updated = $action->execute($booking, $worker, $pinVerified);
+        $validated = $request->validated();
+        $updated = $action->execute($booking, $worker, (string) $validated['code']);
 
         return $this->success($this->formatBooking($updated));
     }
@@ -86,16 +87,18 @@ class WorkerJobController extends ApiController
         $worker = $this->requireWorkerProfile($request);
         $validated = $request->validated();
 
-        if ($booking->checkout_otp !== null && (string) $request->input('checkout_otp', '') !== $booking->checkout_otp) {
-            return $this->error('Invalid check-out OTP.', status: 422);
-        }
-
         /** @var array<int, mixed>|null $checklist */
         $checklist = $validated['checklist_snapshot'] ?? null;
         /** @var array<int, string>|null $proofPaths */
         $proofPaths = $validated['proof_paths'] ?? null;
 
-        $updated = $action->execute($booking, $worker, $checklist, $proofPaths);
+        $updated = $action->execute(
+            booking: $booking,
+            worker: $worker,
+            checklistSnapshot: $checklist,
+            proofPaths: $proofPaths,
+            completionCode: (string) $validated['completion_code'],
+        );
 
         return $this->success($this->formatBooking($updated));
     }
@@ -103,9 +106,14 @@ class WorkerJobController extends ApiController
     /**
      * @return array<string, mixed>
      */
-    private function formatBooking(Booking $booking): array
+    private function formatBooking(Booking $booking, bool $includeSensitiveAddress = false): array
     {
         $execution = $booking->execution;
+        $address = $booking->address;
+        $snapshot = $booking->address_snapshot ?? [];
+        $customer = $booking->customer;
+        $activeAssignment = $booking->activeAssignment;
+        $workerProfile = $activeAssignment?->worker;
 
         return [
             'id' => $booking->id,
@@ -122,7 +130,49 @@ class WorkerJobController extends ApiController
                 'start_at' => $execution->start_at?->toIso8601String(),
                 'finish_at' => $execution->finish_at?->toIso8601String(),
             ] : null,
+            'customer' => $customer !== null ? [
+                'id' => $customer->id,
+                'display_name' => $customer->name,
+                'phone_masked' => $this->maskPhone($customer->phone),
+            ] : null,
+            'address' => $address !== null || $snapshot !== [] ? [
+                'line1' => $address?->address_text ?? $snapshot['address_text'] ?? $snapshot['line1'] ?? null,
+                'line2' => $address?->label ?? $snapshot['line2'] ?? null,
+                'landmark' => $snapshot['landmark'] ?? null,
+                'city' => $address?->zone?->name ?? $snapshot['city'] ?? null,
+                'pincode' => $snapshot['pincode'] ?? null,
+                'lat' => $address !== null ? (float) $address->latitude : ($snapshot['latitude'] ?? null),
+                'lng' => $address !== null ? (float) $address->longitude : ($snapshot['longitude'] ?? null),
+                'access_notes' => $includeSensitiveAddress
+                    ? ($address?->instructions ?? $snapshot['access_notes'] ?? null)
+                    : null,
+            ] : null,
+            'items' => $booking->items->map(fn ($item): array => [
+                'name' => $item->name_snapshot,
+                'duration_minutes' => $item->duration_minutes,
+            ])->values()->all(),
+            'instructions' => $address?->instructions ?? $snapshot['instructions'] ?? null,
+            'contact_policy' => [
+                'call_allowed' => false,
+                'chat_only' => true,
+            ],
         ];
+    }
+
+    private function maskPhone(?string $phone): ?string
+    {
+        if ($phone === null || $phone === '') {
+            return null;
+        }
+
+        $digits = preg_replace('/\D/', '', $phone) ?: '';
+        if (strlen($digits) < 4) {
+            return str_repeat('•', strlen($digits));
+        }
+
+        $prefix = str_starts_with($phone, '+') ? substr($phone, 0, 3) : substr($phone, 0, 2);
+
+        return $prefix.' '.str_repeat('•', max(4, strlen($digits) - 6)).' '.substr($digits, -4);
     }
 
     private function requireWorkerProfile(Request $request): WorkerProfile

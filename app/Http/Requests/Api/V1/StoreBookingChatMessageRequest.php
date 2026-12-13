@@ -26,9 +26,12 @@ class StoreBookingChatMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => ['required_without:images', 'nullable', 'string', 'max:3000'],
-            'images' => ['required_without:body', 'nullable', 'array', 'max:5'],
+            'type' => ['sometimes', 'in:text,image,file'],
+            'body' => ['required_without_all:images,attachments', 'nullable', 'string', 'max:3000'],
+            'images' => ['required_without_all:body,attachments', 'nullable', 'array', 'max:5'],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'attachments' => ['required_without_all:body,images', 'nullable', 'array', 'max:5'],
+            'attachments.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:10240'],
         ];
     }
 

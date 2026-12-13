@@ -69,6 +69,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
 
+    Route::get('workers/{worker}/profile', [WorkerVerificationController::class, 'profile'])
+        ->name('workers.profile');
+    Route::get('workers/{worker}/reviews', [WorkerVerificationController::class, 'reviews'])
+        ->name('workers.reviews');
+
     Route::post('payments/webhooks/{provider}', [PaymentWebhookController::class, 'handle'])
         ->middleware('throttle:webhooks')
         ->name('payments.webhooks.handle');
@@ -160,6 +165,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('bookings/{booking}/arrived', [WorkerJobController::class, 'arrived'])->name('bookings.arrived');
             Route::post('bookings/{booking}/start', [WorkerJobController::class, 'start'])->name('bookings.start');
             Route::post('bookings/{booking}/complete', [WorkerJobController::class, 'complete'])->name('bookings.complete');
+            Route::post('bookings/{booking}/rating', [BookingReviewController::class, 'storeByWorker'])->name('bookings.rating');
 
             Route::get('shifts', [WorkerShiftController::class, 'index'])->name('shifts.index');
             Route::post('shifts/{shift}/check-in', [WorkerShiftController::class, 'checkIn'])->name('shifts.check-in');

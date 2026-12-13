@@ -43,6 +43,10 @@ class MeController extends ApiController
                 }
             }
 
+            if (array_key_exists('locale', $validated)) {
+                $userAttributes['locale'] = $validated['locale'];
+            }
+
             if ($userAttributes !== []) {
                 $user->update($userAttributes);
             }

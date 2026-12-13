@@ -19,10 +19,16 @@ test('authenticated api user can read and update profile', function () {
         'name' => 'Sita Rai',
         'display_name' => 'Sita',
         'preferences' => ['language' => 'en'],
+        'locale' => 'hi',
     ])
         ->assertOk()
         ->assertJsonPath('data.name', 'Sita Rai')
-        ->assertJsonPath('data.customer_profile.display_name', 'Sita');
+        ->assertJsonPath('data.customer_profile.display_name', 'Sita')
+        ->assertJsonPath('data.locale', 'hi');
+
+    $this->patchJson('/api/v1/me', ['locale' => 'fr'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['locale']);
 });
 
 test('customer can manage addresses and cannot mutate another customers address', function () {

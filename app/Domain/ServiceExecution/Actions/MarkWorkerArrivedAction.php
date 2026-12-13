@@ -4,6 +4,7 @@ namespace App\Domain\ServiceExecution\Actions;
 
 use App\Domain\Booking\Actions\TransitionBookingStatusAction;
 use App\Domain\Booking\Models\Booking;
+use App\Domain\ServiceExecution\Services\BookingVerificationService;
 use App\Domain\ServiceExecution\Services\ExecutionGuard;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingStatus;
@@ -14,6 +15,7 @@ class MarkWorkerArrivedAction
     public function __construct(
         private readonly ExecutionGuard $guard,
         private readonly TransitionBookingStatusAction $transitionBookingStatus,
+        private readonly BookingVerificationService $verification,
     ) {}
 
     public function execute(
@@ -37,6 +39,8 @@ class MarkWorkerArrivedAction
                 'arrival_at' => now(),
                 'arrival_verification_method' => $verificationMethod,
             ]);
+
+            $this->verification->issueStartCode($updated);
 
             return $updated->fresh(['activeAssignment.worker', 'execution']);
         });

@@ -392,11 +392,26 @@ it('completes full service execution lifecycle and enforces customer tracking vi
         ->assertOk()
         ->assertJsonPath('data.status', 'arrived');
 
-    $this->postJson("/api/v1/worker/bookings/{$booking->id}/start", ['pin_verified' => true])
+    Sanctum::actingAs($ctx['customer']);
+    $bookingDetail = $this->getJson("/api/v1/bookings/{$booking->id}")
+        ->assertOk()
+        ->assertJsonStructure(['data' => ['verification' => ['start_code']]]);
+    $startCode = $bookingDetail->json('data.verification.start_code');
+
+    Sanctum::actingAs($worker->user);
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/start", ['code' => $startCode])
         ->assertOk()
         ->assertJsonPath('data.status', 'in_progress');
 
+    Sanctum::actingAs($ctx['customer']);
+    $bookingDetail = $this->getJson("/api/v1/bookings/{$booking->id}")
+        ->assertOk()
+        ->assertJsonStructure(['data' => ['verification' => ['completion_code']]]);
+    $completionCode = $bookingDetail->json('data.verification.completion_code');
+
+    Sanctum::actingAs($worker->user);
     $this->postJson("/api/v1/worker/bookings/{$booking->id}/complete", [
+        'completion_code' => $completionCode,
         'checklist_snapshot' => [['item' => 'Kitchen', 'done' => true]],
     ])
         ->assertOk()
@@ -411,4 +426,155 @@ it('completes full service execution lifecycle and enforces customer tracking vi
         ->assertOk()
         ->assertJsonPath('data.status', 'completed')
         ->assertJsonPath('data.worker.current_latitude', null);
+});
+
+it('requires a valid start code and locks after five wrong attempts', function () {
+    Queue::fake();
+
+    $ctx = seedDispatchContext();
+    $worker = createWorkerWithService($ctx['zone'], $ctx['service']);
+    $booking = createInstantBooking($ctx, BookingStatus::Searching);
+
+    $offer = app(CreateWorkerOfferAction::class)->execute($booking, $worker, 1, 120, 0.92);
+    Sanctum::actingAs($worker->user);
+    $this->postJson("/api/v1/worker/offers/{$offer->id}/accept")->assertOk();
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/arriving")->assertOk();
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/arrived")->assertOk();
+
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/start")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['code']);
+
+    for ($attempt = 1; $attempt <= 5; $attempt++) {
+        $response = $this->postJson("/api/v1/worker/bookings/{$booking->id}/start", [
+            'code' => '0001',
+        ]);
+
+        if ($attempt < 5) {
+            $response->assertUnprocessable();
+        } else {
+            $response->assertStatus(429);
+        }
+    }
+});
+
+it('rejects an expired start code and never exposes verification codes to workers', function () {
+    Queue::fake();
+
+    $ctx = seedDispatchContext();
+    $worker = createWorkerWithService($ctx['zone'], $ctx['service']);
+    $booking = createInstantBooking($ctx, BookingStatus::Searching);
+    $offer = app(CreateWorkerOfferAction::class)->execute($booking, $worker, 1, 120, 0.92);
+
+    Sanctum::actingAs($worker->user);
+    $this->postJson("/api/v1/worker/offers/{$offer->id}/accept")->assertOk();
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/arriving")->assertOk();
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/arrived")->assertOk();
+
+    $booking->update(['start_code_expires_at' => now()->subMinute()]);
+    Sanctum::actingAs($worker->user);
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/start", ['code' => '4821'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['start_code_expired']);
+
+    $this->getJson("/api/v1/worker/bookings/{$booking->id}")
+        ->assertOk()
+        ->assertJsonMissingPath('data.verification');
+
+    Sanctum::actingAs($ctx['customer']);
+    $this->getJson('/api/v1/bookings')
+        ->assertOk()
+        ->assertJsonPath('data.0.verification', null);
+});
+
+it('returns customer and address details to assigned workers and assigned worker details to customers', function () {
+    Queue::fake();
+
+    $ctx = seedDispatchContext();
+    $ctx['address']->update([
+        'address_text' => '12, 4th Cross',
+        'instructions' => 'Gate code 4412',
+    ]);
+    $ctx['customer']->update(['name' => 'Asha R.']);
+    $worker = createWorkerWithService($ctx['zone'], $ctx['service']);
+    $booking = createInstantBooking($ctx, BookingStatus::Searching);
+    $offer = app(CreateWorkerOfferAction::class)->execute($booking, $worker, 1, 120, 0.92);
+
+    Sanctum::actingAs($worker->user);
+    $this->postJson("/api/v1/worker/offers/{$offer->id}/accept")->assertOk();
+
+    $this->getJson('/api/v1/worker/bookings')
+        ->assertOk()
+        ->assertJsonPath('data.0.customer.display_name', 'Asha R.')
+        ->assertJsonPath('data.0.address.line1', '12, 4th Cross')
+        ->assertJsonPath('data.0.address.access_notes', null);
+
+    $this->getJson("/api/v1/worker/bookings/{$booking->id}")
+        ->assertOk()
+        ->assertJsonPath('data.address.access_notes', 'Gate code 4412')
+        ->assertJsonPath('data.contact_policy.chat_only', true);
+
+    Sanctum::actingAs($ctx['customer']);
+    $this->getJson("/api/v1/bookings/{$booking->id}")
+        ->assertOk()
+        ->assertJsonPath('data.worker.id', $worker->id)
+        ->assertJsonPath('data.worker.name', $worker->display_name);
+});
+
+it('exposes public approved worker profile and paginated reviews', function () {
+    $ctx = seedDispatchContext();
+    $worker = createWorkerWithService($ctx['zone'], $ctx['service']);
+
+    $this->getJson("/api/v1/workers/{$worker->id}/profile")
+        ->assertOk()
+        ->assertJsonPath('data.id', $worker->id)
+        ->assertJsonPath('data.rating', 4.8);
+
+    $this->getJson("/api/v1/workers/{$worker->id}/reviews?per_page=20")
+        ->assertOk()
+        ->assertJsonPath('meta.per_page', 20);
+});
+
+it('requires the completion code before completing a job', function () {
+    Queue::fake();
+
+    $ctx = seedDispatchContext();
+    $worker = createWorkerWithService($ctx['zone'], $ctx['service']);
+    $booking = createInstantBooking($ctx, BookingStatus::Searching);
+    $offer = app(CreateWorkerOfferAction::class)->execute($booking, $worker, 1, 120, 0.92);
+
+    Sanctum::actingAs($worker->user);
+    $this->postJson("/api/v1/worker/offers/{$offer->id}/accept")->assertOk();
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/arriving")->assertOk();
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/arrived")->assertOk();
+
+    Sanctum::actingAs($ctx['customer']);
+    $startDetail = $this->getJson("/api/v1/bookings/{$booking->id}")
+        ->assertOk();
+    $startCode = $startDetail->json('data.verification.start_code');
+
+    Sanctum::actingAs($worker->user);
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/start", ['code' => $startCode])
+        ->assertOk();
+
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/complete", [
+        'completion_code' => '0001',
+    ])->assertUnprocessable();
+
+    expect($booking->fresh()->status)->toBe(BookingStatus::InProgress);
+
+    Sanctum::actingAs($ctx['customer']);
+    $completionDetail = $this->getJson("/api/v1/bookings/{$booking->id}")
+        ->assertOk();
+    $completionCode = $completionDetail->json('data.verification.completion_code');
+
+    Sanctum::actingAs($worker->user);
+    $this->postJson("/api/v1/worker/bookings/{$booking->id}/complete", [
+        'completion_code' => $completionCode,
+        'checklist_snapshot' => [['item' => 'Kitchen', 'done' => true]],
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.status', 'completed');
+
+    expect($booking->fresh()->status)->toBe(BookingStatus::Completed);
 });

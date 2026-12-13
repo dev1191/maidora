@@ -304,7 +304,11 @@ it('serves worker shift/earning/payout APIs and admin compensation/payout pages'
     $this->getJson('/api/v1/worker/shifts')->assertOk()->assertJsonPath('data.0.id', $shift->id);
     $this->postJson("/api/v1/worker/shifts/{$shift->id}/check-in")->assertOk()->assertJsonPath('data.status', 'checked_in');
     $this->postJson("/api/v1/worker/shifts/{$shift->id}/check-out")->assertOk()->assertJsonPath('data.status', 'checked_out');
-    $this->getJson('/api/v1/worker/earnings')->assertOk();
+    $this->getJson('/api/v1/worker/earnings?from=2026-12-01&to=2026-12-31&group_by=day')
+        ->assertOk()
+        ->assertJsonStructure(['data' => ['daily_statements', 'entries', 'summary']]);
+    $this->getJson('/api/v1/worker/earnings?from=2026-12-31&to=2026-12-01')
+        ->assertUnprocessable();
     $this->getJson('/api/v1/worker/payouts')->assertOk();
 
     $admin = User::factory()->create(['email_verified_at' => now()]);

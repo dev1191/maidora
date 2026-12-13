@@ -7,6 +7,7 @@ use App\Domain\Dispatch\Models\BookingAssignment;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
+use App\Enums\WorkerOnboardingStage;
 use App\Models\User;
 use Database\Factories\WorkerProfileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,6 +24,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string $worker_code
  * @property string $display_name
  * @property WorkerApprovalStatus $approval_status
+ * @property WorkerOnboardingStage|null $onboarding_stage
  * @property WorkerAvailabilityStatus $availability_status
  * @property string $rating_average
  * @property int $rating_count
@@ -47,6 +49,7 @@ class WorkerProfile extends Model
         'display_name',
         'approval_status',
         'availability_status',
+        'onboarding_stage',
         'rating_average',
         'rating_count',
         'home_zone_id',
@@ -65,6 +68,7 @@ class WorkerProfile extends Model
     {
         return [
             'approval_status' => WorkerApprovalStatus::class,
+            'onboarding_stage' => WorkerOnboardingStage::class,
             'availability_status' => WorkerAvailabilityStatus::class,
             'rating_average' => 'decimal:2',
             'rating_count' => 'integer',

@@ -22,6 +22,8 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'phone_verified_at' => $this->phone_verified_at?->toIso8601String(),
             'email' => $this->email,
+            'locale' => $this->locale
+                ?? ($request->getPreferredLanguage(['en', 'hi']) ?: 'en'),
             'status' => $this->status->value,
             'customer_profile' => $this->whenLoaded('customerProfile', fn (): ?array => $this->customerProfile ? [
                 'id' => $this->customerProfile->id,

@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int $sender_id
  * @property string $sender_role
  * @property string|null $body
+ * @property string $type
  * @property array<int, array{path: string, mime_type: string}>|null $attachments
  * @property Carbon|null $created_at
  */
@@ -28,6 +29,7 @@ class BookingChatMessage extends Model
         'sender_id',
         'sender_role',
         'body',
+        'type',
         'attachments',
     ];
 

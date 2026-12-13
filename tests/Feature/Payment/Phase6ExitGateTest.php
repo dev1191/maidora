@@ -82,7 +82,9 @@ it('deduplicates webhooks and never double-captures or double-credits ledger', f
         'booking_id' => $ctx['booking']->id,
         'payment_method' => PaymentMethod::Razorpay->value,
         'idempotency_key' => 'checkout-key-1',
-    ])->assertCreated();
+    ])
+        ->assertCreated()
+        ->assertJsonStructure(['data' => ['checkout_payload' => ['expires_at']]]);
 
     $paymentRef = $checkoutResponse->json('data.payment.payment_reference');
     $paymentId = $checkoutResponse->json('data.payment.id');

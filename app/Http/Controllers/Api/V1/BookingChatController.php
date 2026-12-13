@@ -66,11 +66,16 @@ class BookingChatController extends ApiController
         /** @var User $user */
         $user = $request->user();
         $validated = $request->validated();
+        $type = $validated['type'] ?? (
+            isset($validated['attachments']) || isset($validated['images']) ? 'image' : 'text'
+        );
         $message = $action->execute(
             conversation: $conversation,
             sender: $user,
             body: $validated['body'] ?? null,
             images: $validated['images'] ?? [],
+            attachments: $validated['attachments'] ?? [],
+            type: (string) $type,
         );
 
         return $this->success(

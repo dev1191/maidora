@@ -45,6 +45,15 @@ test('customer can register via api with optional referral code and receives bea
         ->and($referral->status)->toBe(ReferralStatus::Pending);
 });
 
+test('customer registration requires email', function () {
+    $this->postJson(route('api.v1.auth.register.customer'), [
+        'name' => 'Emailless Customer',
+        'phone' => '+9779800000123',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['email']);
+});
+
 test('worker can register via api and receives worker profile and bearer token', function () {
     $zone = ServiceZone::factory()->create(['active' => true]);
 
@@ -75,6 +84,7 @@ test('duplicate normalized phone cannot register twice', function () {
     $this->postJson(route('api.v1.auth.register.customer'), [
         'name' => 'Duplicate User',
         'phone' => '+977 9833334444',
+        'email' => 'duplicate@example.com',
     ])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['phone']);
