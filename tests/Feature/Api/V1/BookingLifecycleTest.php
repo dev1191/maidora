@@ -126,6 +126,33 @@ test('customer can create instant booking from quote idempotently with immutable
     expect($booking->statusHistory()->count())->toBe(1);
 });
 
+test('customer booking list supports status date and pagination filters', function () {
+    $customer = User::factory()->phoneOnly()->create();
+    $active = Booking::factory()->create([
+        'customer_id' => $customer->id,
+        'status' => BookingStatus::InProgress,
+        'scheduled_start_at' => now()->startOfDay()->addHours(10),
+    ]);
+    Booking::factory()->create([
+        'customer_id' => $customer->id,
+        'status' => BookingStatus::Completed,
+        'scheduled_start_at' => now()->subDays(10),
+    ]);
+
+    Sanctum::actingAs($customer);
+
+    $this->getJson('/api/v1/bookings?status=active&per_page=1')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $active->id)
+        ->assertJsonPath('meta.per_page', 1);
+
+    $this->getJson('/api/v1/bookings?status=past')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.status', BookingStatus::Completed->value);
+});
+
 test('expired quote is rejected on booking creation', function () {
     [$zone, $service, $package] = seedBookingCatalogFixture();
     $customer = User::factory()->phoneOnly()->create();

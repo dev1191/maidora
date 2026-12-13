@@ -33,6 +33,30 @@ test('catalog endpoints return active categories, services, packages, and hide i
         ->assertNotFound();
 });
 
+test('catalog services support search sorting and pagination', function () {
+    $category = ServiceCategory::factory()->create([
+        'name' => 'Home Services',
+        'active' => true,
+    ]);
+    $matching = Service::factory()->create([
+        'category_id' => $category->id,
+        'name' => '2BHK Deep Clean',
+        'active' => true,
+    ]);
+    Service::factory()->create([
+        'category_id' => $category->id,
+        'name' => 'Garden Care',
+        'active' => true,
+    ]);
+
+    $this->getJson('/api/v1/catalog/services?q=deep&sort=name&per_page=1')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $matching->id)
+        ->assertJsonPath('meta.per_page', 1)
+        ->assertJsonPath('meta.total', 1);
+});
+
 test('quote endpoint calculates package, addons, duration deltas, effective pricing rule, and idempotency', function () {
     $zone = ServiceZone::factory()->create([
         'center_latitude' => 27.7172000,

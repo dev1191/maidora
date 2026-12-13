@@ -56,19 +56,31 @@ class BookingResource extends JsonResource
             && ! $isListEndpoint
         ) {
             if ($this->status === BookingStatus::Arrived) {
-                $verification = $this->formatVerificationCode(
+                $start = $this->formatVerificationCode(
                     'start_code_encrypted',
                     'start_code_expires_at',
                     'start_code',
                     'start_expires_at',
                 );
+                $verification = [
+                    'start_code' => $start['start_code'] ?? null,
+                    'start_expires_at' => $start['start_expires_at'] ?? null,
+                    'completion_code' => null,
+                    'completion_expires_at' => null,
+                ];
             } elseif ($this->status === BookingStatus::InProgress) {
-                $verification = $this->formatVerificationCode(
+                $completion = $this->formatVerificationCode(
                     'completion_code_encrypted',
                     'completion_code_expires_at',
                     'completion_code',
                     'completion_expires_at',
                 );
+                $verification = [
+                    'start_code' => null,
+                    'start_expires_at' => null,
+                    'completion_code' => $completion['completion_code'] ?? null,
+                    'completion_expires_at' => $completion['completion_expires_at'] ?? null,
+                ];
             }
         }
 

@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Worker\Actions\UpsertWorkerOnboardingProfileAction;
 use App\Domain\Worker\Models\WorkerDocumentType;
+use App\Enums\WorkerDocumentStatus;
+use App\Enums\WorkerDocumentSubmissionStatus;
+use App\Enums\WorkerOnboardingStage;
 use App\Http\Requests\Api\V1\UpsertWorkerProfileRequest;
 use App\Models\User;
 use Dedoc\Scramble\Attributes\Group;
@@ -37,7 +40,9 @@ class WorkerOnboardingController extends ApiController
             'worker_code' => $profile->worker_code,
             'display_name' => $profile->display_name,
             'approval_status' => $profile->approval_status->value,
-            'onboarding_stage' => $profile->onboarding_stage ?? 'applied',
+            'onboarding_stage' => $profile->onboarding_stage !== null
+                ? $profile->onboarding_stage->value
+                : WorkerOnboardingStage::Applied->value,
             'availability_status' => $profile->availability_status->value,
             'home_zone_id' => $profile->home_zone_id,
             'approved_at' => $profile->approved_at?->toIso8601String(),
@@ -64,6 +69,13 @@ class WorkerOnboardingController extends ApiController
 
         $checklist = $documentTypes->map(function (WorkerDocumentType $type) use ($latestByType): array {
             $doc = $latestByType?->get($type->id);
+            $submissionStatus = match ($doc?->status) {
+                WorkerDocumentStatus::Pending => WorkerDocumentSubmissionStatus::Pending,
+                WorkerDocumentStatus::Approved => WorkerDocumentSubmissionStatus::Approved,
+                WorkerDocumentStatus::Rejected => WorkerDocumentSubmissionStatus::Rejected,
+                WorkerDocumentStatus::Expired => WorkerDocumentSubmissionStatus::Expired,
+                default => WorkerDocumentSubmissionStatus::Missing,
+            };
 
             return [
                 'document_type_id' => $type->id,
@@ -71,7 +83,7 @@ class WorkerOnboardingController extends ApiController
                 'slug' => $type->slug,
                 'is_required' => $type->is_required,
                 'requires_expiry' => $type->requires_expiry,
-                'submission_status' => $doc?->status->value ?? 'missing',
+                'submission_status' => $submissionStatus,
                 'rejection_reason' => $doc?->rejection_reason,
                 'expires_at' => $doc?->expires_at?->toDateString(),
             ];
@@ -81,7 +93,9 @@ class WorkerOnboardingController extends ApiController
             'onboarded' => $profile !== null,
             'worker_code' => $profile?->worker_code,
             'approval_status' => $profile?->approval_status->value,
-            'onboarding_stage' => $profile->onboarding_stage ?? 'applied',
+            'onboarding_stage' => $profile?->onboarding_stage !== null
+                ? $profile->onboarding_stage->value
+                : WorkerOnboardingStage::Applied->value,
             'availability_status' => $profile?->availability_status->value,
             'approved_at' => $profile?->approved_at?->toIso8601String(),
             'documents_checklist' => $checklist,

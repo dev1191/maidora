@@ -13,6 +13,18 @@
 | 6 P2 earnings/payment | Complete | Earnings range/summary, wallet removed, checkout expiry and retry contract |
 | 7 P3 hardening/calls | Complete via chat fallback | Email required, enums frozen, raw-call access excluded; chat-only contact policy is used without a call provider |
 
+## Latest Remaining-Gap Closure
+
+The follow-up audit is complete:
+
+- Catalogue search supports `q`, `sort`, category/zone filtering, and pagination.
+- Customer and worker booking lists support status/date filters and pagination metadata.
+- Worker onboarding and document submission values are enum-typed.
+- Tracking, booking, and public profile worker identity use aligned `name` and `rating` fields.
+- Chat sends return one message object.
+- Start and completion verification payload fields are explicit and nullable.
+- Calls remain chat-only until a real call bridge provider is configured.
+
 **Source audit:** [api-gaps.md](./api-gaps.md)
 **Audit date:** 13 December 2026
 **Baseline:** the live API currently has 82 paths and the Laravel implementation already contains parts of the booking, chat, earnings, payment, dispatch, and worker domains.

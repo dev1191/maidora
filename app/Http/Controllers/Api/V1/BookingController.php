@@ -32,12 +32,30 @@ class BookingController extends ApiController
     {
         /** @var User $customer */
         $customer = $request->user();
+        $validated = $request->validate([
+            'status' => ['sometimes', 'in:upcoming,past,active,pending,searching,assigned,accepted,arriving,arrived,in_progress,completed,cancelled,failed,disputed'],
+            'from' => ['sometimes', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'date_format:Y-m-d'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
 
         $bookings = Booking::query()
             ->where('customer_id', $customer->id)
+            ->when(isset($validated['status']), function ($query) use ($validated): void {
+                $status = $validated['status'];
+                match ($status) {
+                    'upcoming' => $query->whereIn('status', ['pending', 'searching', 'assigned', 'accepted', 'arriving', 'arrived', 'in_progress']),
+                    'active' => $query->whereIn('status', ['assigned', 'accepted', 'arriving', 'arrived', 'in_progress']),
+                    'past' => $query->whereIn('status', ['completed', 'cancelled', 'failed', 'disputed']),
+                    default => $query->where('status', $status),
+                };
+            })
+            ->when(isset($validated['from']), fn ($query) => $query->whereDate('scheduled_start_at', '>=', $validated['from']))
+            ->when(isset($validated['to']), fn ($query) => $query->whereDate('scheduled_start_at', '<=', $validated['to']))
             ->with(['items', 'activeAssignment.worker.user'])
             ->latest('id')
-            ->paginate(15);
+            ->paginate((int) ($validated['per_page'] ?? 15));
 
         /** @var Collection<int, Booking> $items */
         $items = $bookings->getCollection();
@@ -47,6 +65,7 @@ class BookingController extends ApiController
             [
                 'current_page' => $bookings->currentPage(),
                 'last_page' => $bookings->lastPage(),
+                'per_page' => $bookings->perPage(),
                 'total' => $bookings->total(),
             ],
         );

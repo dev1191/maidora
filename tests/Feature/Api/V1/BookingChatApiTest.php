@@ -121,6 +121,7 @@ it('creates and broadcasts a customer message while the booking is active', func
         'body' => 'I am on my way home.',
     ])
         ->assertCreated()
+        ->assertJsonStructure(['data' => ['id', 'conversation_id', 'sender_id', 'sender_role', 'type', 'body', 'attachments', 'created_at']])
         ->assertJsonPath('data.sender_role', 'customer')
         ->assertJsonPath('data.body', 'I am on my way home.');
 

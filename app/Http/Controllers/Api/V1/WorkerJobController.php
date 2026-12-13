@@ -24,6 +24,13 @@ class WorkerJobController extends ApiController
     public function index(Request $request): JsonResponse
     {
         $worker = $this->requireWorkerProfile($request);
+        $validated = $request->validate([
+            'status' => ['sometimes', 'in:upcoming,past,active,today,pending,searching,assigned,accepted,arriving,arrived,in_progress,completed,cancelled,failed,disputed'],
+            'from' => ['sometimes', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'date_format:Y-m-d'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
 
         $bookings = Booking::query()
             ->with(['items.service', 'address', 'zone', 'execution', 'customer', 'activeAssignment.worker.user'])
@@ -36,11 +43,32 @@ class WorkerJobController extends ApiController
                         BookingAssignmentStatus::Completed->value,
                     ]);
             })
+            ->when(isset($validated['status']), function ($query) use ($validated): void {
+                $status = $validated['status'];
+                match ($status) {
+                    'upcoming' => $query->whereIn('status', ['pending', 'searching', 'assigned', 'accepted', 'arriving', 'arrived', 'in_progress']),
+                    'active' => $query->whereIn('status', ['assigned', 'accepted', 'arriving', 'arrived', 'in_progress']),
+                    'past', 'completed' => $query->whereIn('status', ['completed', 'cancelled', 'failed', 'disputed']),
+                    'today' => $query->whereDate('scheduled_start_at', today()),
+                    default => $query->where('status', $status),
+                };
+            })
+            ->when(isset($validated['from']), fn ($query) => $query->whereDate('scheduled_start_at', '>=', $validated['from']))
+            ->when(isset($validated['to']), fn ($query) => $query->whereDate('scheduled_start_at', '<=', $validated['to']))
             ->latest('scheduled_start_at')
-            ->get()
-            ->map(fn (Booking $booking): array => $this->formatBooking($booking, false));
+            ->paginate((int) ($validated['per_page'] ?? 20));
 
-        return $this->success($bookings);
+        $items = collect($bookings->items())
+            ->map(fn (Booking $booking): array => $this->formatBooking($booking, false))
+            ->values()
+            ->all();
+
+        return $this->success($items, [
+            'current_page' => $bookings->currentPage(),
+            'last_page' => $bookings->lastPage(),
+            'per_page' => $bookings->perPage(),
+            'total' => $bookings->total(),
+        ]);
     }
 
     public function show(Request $request, Booking $booking, ExecutionGuard $guard): JsonResponse

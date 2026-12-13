@@ -14,7 +14,7 @@ class BookingTrackingController extends ApiController
     {
         Gate::authorize('view', $booking);
 
-        $booking->load(['activeAssignment.worker', 'execution']);
+        $booking->load(['activeAssignment.worker.user', 'execution']);
 
         $assignment = $booking->activeAssignment;
         $worker = $assignment?->worker;
@@ -35,8 +35,14 @@ class BookingTrackingController extends ApiController
             'scheduled_end_at' => $booking->scheduled_end_at->toIso8601String(),
             'worker' => $worker !== null ? [
                 'id' => $worker->id,
+                'name' => $worker->display_name,
                 'display_name' => $worker->display_name,
+                'photo_url' => $worker->user->avatar ?? null,
+                'rating' => (float) $worker->rating_average,
                 'rating_average' => (float) $worker->rating_average,
+                'jobs_completed' => $worker->rating_count,
+                'languages' => [],
+                'verified' => $worker->approval_status->value === 'approved',
                 'current_latitude' => $canExposeLiveLocation && $worker->current_latitude !== null
                     ? (float) $worker->current_latitude
                     : null,

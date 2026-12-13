@@ -79,7 +79,27 @@ class BookingChatController extends ApiController
         );
 
         return $this->success(
-            (new BookingChatMessageResource($message))->resolve($request),
+            [
+                'id' => $message->id,
+                'conversation_id' => $message->booking_conversation_id,
+                'sender_id' => $message->sender_id,
+                'sender_role' => $message->sender_role,
+                'type' => $message->type,
+                'body' => $message->body,
+                'attachments' => collect($message->attachments ?? [])
+                    ->values()
+                    ->map(fn (array $attachment, int $index): array => [
+                        'url' => route('api.v1.chat.messages.attachments.show', [
+                            'message' => $message->id,
+                            'attachment' => $index,
+                        ]),
+                        'mime_type' => $attachment['mime_type'],
+                        'size' => $attachment['size'] ?? null,
+                        'name' => $attachment['name'] ?? null,
+                    ])
+                    ->all(),
+                'created_at' => $message->created_at?->toIso8601String(),
+            ],
             status: 201,
             message: 'Message sent.',
         );
