@@ -2,12 +2,16 @@
 
 namespace App\Domain\Worker\Actions;
 
+use App\Domain\Identity\Support\PermissionCatalog;
 use App\Domain\Worker\Models\WorkerDocument;
 use App\Domain\Worker\Models\WorkerDocumentType;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\WorkerDocumentStatus;
+use App\Models\User;
+use App\Notifications\WorkerDocumentSubmittedNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 class UploadWorkerDocumentAction
@@ -40,7 +44,7 @@ class UploadWorkerDocumentAction
             ]);
         }
 
-        return DB::transaction(function () use (
+        $document = DB::transaction(function () use (
             $worker,
             $documentType,
             $file,
@@ -67,5 +71,23 @@ class UploadWorkerDocumentAction
                 'status' => WorkerDocumentStatus::Pending,
             ]);
         });
+
+        // Notify eligible admins (all roles except Dispatcher and Finance)
+        $admins = User::query()
+            ->whereHas('roles', function ($query): void {
+                $query->whereNotIn('name', [
+                    PermissionCatalog::ROLE_DISPATCHER,
+                    PermissionCatalog::ROLE_FINANCE,
+                ]);
+            })
+            ->distinct()
+            ->get();
+
+        Notification::send(
+            $admins,
+            new WorkerDocumentSubmittedNotification($document),
+        );
+
+        return $document;
     }
 }
