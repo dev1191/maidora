@@ -138,3 +138,71 @@ test('create admin console command creates active super admin safely', function 
     expect($admin->status)->toBe(UserStatus::Active);
     expect($admin->canAccessAdmin())->toBeTrue();
 });
+
+test('customer registration via OTP requires email', function () {
+    $spy = bindFakeOtpProvider();
+
+    $this->postJson('/api/v1/auth/otp/request', [
+        'phone' => '+9779800000100',
+        'purpose' => 'registration',
+    ])->assertStatus(202);
+
+    // Registration without email is rejected
+    $this->postJson('/api/v1/auth/otp/verify', [
+        'phone' => '+9779800000100',
+        'code' => $spy->lastCode,
+        'purpose' => 'registration',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['email']);
+
+    // Invalid email is rejected
+    $this->postJson('/api/v1/auth/otp/request', [
+        'phone' => '+9779800000101',
+        'purpose' => 'registration',
+    ])->assertStatus(202);
+
+    $this->postJson('/api/v1/auth/otp/verify', [
+        'phone' => '+9779800000101',
+        'code' => $spy->lastCode,
+        'purpose' => 'registration',
+        'email' => 'not-an-email',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['email']);
+
+    // Valid email succeeds
+    $this->postJson('/api/v1/auth/otp/request', [
+        'phone' => '+9779800000102',
+        'purpose' => 'registration',
+    ])->assertStatus(202);
+
+    $this->postJson('/api/v1/auth/otp/verify', [
+        'phone' => '+9779800000102',
+        'code' => $spy->lastCode,
+        'purpose' => 'registration',
+        'email' => 'customer@example.com',
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.user.email', 'customer@example.com');
+
+    $user = User::query()->where('phone', '+9779800000102')->first();
+    expect($user->email)->toBe('customer@example.com');
+});
+
+test('login via OTP does not require email', function () {
+    $spy = bindFakeOtpProvider();
+
+    $this->postJson('/api/v1/auth/otp/request', [
+        'phone' => '+9779800000103',
+        'purpose' => 'login',
+    ])->assertStatus(202);
+
+    // Login without email should still work
+    $this->postJson('/api/v1/auth/otp/verify', [
+        'phone' => '+9779800000103',
+        'code' => $spy->lastCode,
+        'purpose' => 'login',
+    ])
+        ->assertOk();
+});

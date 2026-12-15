@@ -26,11 +26,12 @@ class VerifyOtpAction
         string $code,
         OtpPurpose $purpose,
         string $deviceName = 'mobile-app',
+        string $email = '',
     ): array {
         $phone = $this->normalizePhone->execute($rawPhone);
 
         /** @var array{ok: true, user: User, token: string, is_new_user: bool}|array{ok: false, field: string, message: string} $outcome */
-        $outcome = DB::transaction(function () use ($phone, $code, $purpose, $deviceName): array {
+        $outcome = DB::transaction(function () use ($phone, $code, $purpose, $deviceName, $email): array {
             /** @var OtpChallenge|null $challenge */
             $challenge = OtpChallenge::query()
                 ->where('phone', $phone)
@@ -91,8 +92,10 @@ class VerifyOtpAction
 
             if ($user === null) {
                 $isNewUser = true;
+                $userEmail = $purpose === OtpPurpose::Registration ? $email : null;
                 $user = User::query()->create([
                     'phone' => $phone,
+                    'email' => $userEmail,
                     'phone_verified_at' => now(),
                     'status' => UserStatus::Active,
                 ]);

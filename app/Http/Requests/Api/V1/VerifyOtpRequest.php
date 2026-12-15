@@ -20,6 +20,7 @@ class VerifyOtpRequest extends FormRequest
     {
         return [
             'phone' => ['required', 'string', 'max:32'],
+            'email' => ['required_if:purpose,registration', 'email', 'max:255'],
             'code' => ['required', 'string', 'digits:6'],
             'purpose' => ['nullable', Rule::enum(OtpPurpose::class)],
             'device_name' => ['nullable', 'string', 'max:100'],

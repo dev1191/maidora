@@ -35,6 +35,7 @@ class AuthOtpController extends ApiController
             code: (string) $request->validated('code'),
             purpose: $request->purpose(),
             deviceName: (string) ($request->validated('device_name') ?? 'mobile-app'),
+            email: (string) ($request->validated('email') ?? ''),
         );
 
         return $this->success([
