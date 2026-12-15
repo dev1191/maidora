@@ -8,9 +8,11 @@ use App\Domain\Compensation\Models\WorkerEarningEntry;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\WorkerEarningSourceType;
 use App\Models\User;
+use App\Settings\GeneralSettings;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 #[Group('Worker - Earnings')]
@@ -19,10 +21,12 @@ class WorkerEarningController extends ApiController
     public function earnings(Request $request): JsonResponse
     {
         $worker = $this->requireWorkerProfile($request);
+        $settings = app(GeneralSettings::class);
         $validated = $request->validate([
             'from' => ['sometimes', 'date_format:Y-m-d'],
             'to' => ['sometimes', 'date_format:Y-m-d'],
             'group_by' => ['sometimes', 'in:day,week,month'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
         if (
@@ -32,6 +36,17 @@ class WorkerEarningController extends ApiController
             throw ValidationException::withMessages([
                 'to' => ['The to date must be on or after the from date.'],
             ]);
+        }
+
+        if (isset($validated['from'], $validated['to'])) {
+            $maxDays = (int) $settings->max_earnings_date_range_days;
+            $from = Carbon::parse($validated['from'])->startOfDay();
+            $to = Carbon::parse($validated['to'])->endOfDay();
+            if ($from->diffInDays($to) > $maxDays) {
+                throw ValidationException::withMessages([
+                    'to' => ['Date range cannot exceed '.$maxDays.' days.'],
+                ]);
+            }
         }
 
         $statementsQuery = WorkerEarning::query()
@@ -47,6 +62,8 @@ class WorkerEarningController extends ApiController
             $statementsQuery->whereDate('earning_date', '<=', $validated['to']);
             $entriesQuery->whereDate('earned_at', '<=', $validated['to']);
         }
+
+        $groupBy = $validated['group_by'] ?? 'day';
 
         $statements = $statementsQuery
             ->latest('earning_date')
@@ -65,11 +82,16 @@ class WorkerEarningController extends ApiController
                 'entries_count' => $statement->entries_count,
             ]);
 
+        // Apply group_by grouping to daily statements
+        if ($groupBy !== 'day') {
+            $statements = collect($this->groupStatements($statements->all(), $groupBy));
+        }
+
+        $perPage = (int) ($validated['per_page'] ?? 50);
         $entries = $entriesQuery
             ->latest('earned_at')
-            ->limit(50)
-            ->get()
-            ->map(fn (WorkerEarningEntry $entry): array => [
+            ->paginate($perPage)
+            ->through(fn (WorkerEarningEntry $entry): array => [
                 'id' => $entry->id,
                 'source_type' => $entry->source_type->value,
                 'source_id' => $entry->source_id,
@@ -98,7 +120,7 @@ class WorkerEarningController extends ApiController
             'reserved_minor' => (int) $summaryStatements->sum('reserved_minor'),
             'paid_minor' => (int) $summaryStatements->sum('paid_minor'),
             'jobs_count' => $jobsCount,
-            'currency' => $summaryStatements->first()?->currency ?? 'INR',
+            'currency' => $summaryStatements->first()->currency ?? 'INR',
         ];
 
         return $this->success([
@@ -181,5 +203,49 @@ class WorkerEarningController extends ApiController
             'failure_reason' => $payout->failure_reason,
             'paid_at' => $payout->paid_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * Group daily earning statements by week or month.
+     *
+     * @param  array<int, array<string, mixed>>  $statements
+     * @param  string  $groupBy  'day', 'week', or 'month'
+     * @return array<int, array<string, mixed>>
+     */
+    private function groupStatements(array $statements, string $groupBy): array
+    {
+        $grouped = [];
+
+        foreach ($statements as $statement) {
+            $date = Carbon::parse($statement['earning_date']);
+
+            $key = match ($groupBy) {
+                'week' => $date->startOfWeek()->toDateString(),
+                'month' => $date->startOfMonth()->toDateString(),
+                default => $date->toDateString(),
+            };
+
+            $grouped[$key][] = $statement;
+        }
+
+        $result = [];
+
+        foreach ($grouped as $key => $group) {
+            $first = $group[0];
+            $result[] = [
+                'id' => null,
+                'earning_date' => $key,
+                'currency' => $first['currency'],
+                'gross_minor' => (int) array_sum(array_column($group, 'gross_minor')),
+                'reversal_minor' => (int) array_sum(array_column($group, 'reversal_minor')),
+                'net_minor' => (int) array_sum(array_column($group, 'net_minor')),
+                'available_minor' => (int) array_sum(array_column($group, 'available_minor')),
+                'reserved_minor' => (int) array_sum(array_column($group, 'reserved_minor')),
+                'paid_minor' => (int) array_sum(array_column($group, 'paid_minor')),
+                'entries_count' => (int) array_sum(array_column($group, 'entries_count')),
+            ];
+        }
+
+        return $result;
     }
 }

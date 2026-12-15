@@ -26,6 +26,11 @@ class GeneralSettings extends Settings
 
     public bool $maintenance_mode;
 
+    /**
+     * Maximum inclusive date range (in days) for earnings queries.
+     */
+    public int $max_earnings_date_range_days = 90;
+
     public ?string $android_app_url = null;
 
     public ?string $ios_app_url = null;
