@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AddressController;
 use App\Http\Controllers\Api\V1\AuthOtpController;
 use App\Http\Controllers\Api\V1\AuthRegistrationController;
+use App\Http\Controllers\Api\V1\BookingCallController;
 use App\Http\Controllers\Api\V1\BookingChatController;
 use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\BookingExtendController;
@@ -166,6 +167,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('bookings/{booking}/start', [WorkerJobController::class, 'start'])->name('bookings.start');
             Route::post('bookings/{booking}/complete', [WorkerJobController::class, 'complete'])->name('bookings.complete');
             Route::post('bookings/{booking}/rating', [BookingReviewController::class, 'storeByWorker'])->name('bookings.rating');
+            Route::post('bookings/{booking}/call', [BookingCallController::class, 'call'])->name('bookings.call');
 
             Route::get('shifts', [WorkerShiftController::class, 'index'])->name('shifts.index');
             Route::post('shifts/{shift}/check-in', [WorkerShiftController::class, 'checkIn'])->name('shifts.check-in');
