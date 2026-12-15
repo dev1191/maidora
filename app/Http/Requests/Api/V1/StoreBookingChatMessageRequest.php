@@ -29,7 +29,7 @@ class StoreBookingChatMessageRequest extends FormRequest
             'type' => ['sometimes', 'in:text,image,file'],
             'body' => ['required_without_all:images,attachments', 'nullable', 'string', 'max:3000'],
             'images' => ['required_without_all:body,attachments', 'nullable', 'array', 'max:5'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'attachments' => ['required_without_all:body,images', 'nullable', 'array', 'max:5'],
             'attachments.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:10240'],
         ];

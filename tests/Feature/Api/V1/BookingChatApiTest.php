@@ -209,7 +209,7 @@ it('rejects invalid and oversized chat images', function (string $uploadType) {
     $conversation = createBookingChatConversation($fixture);
     $image = $uploadType === 'non-image'
         ? UploadedFile::fake()->create('document.pdf', 100, 'application/pdf')
-        : UploadedFile::fake()->image('large.png')->size(5121);
+        : UploadedFile::fake()->image('large.png')->size(10241);
 
     Sanctum::actingAs($fixture['customer']);
 
@@ -225,6 +225,103 @@ it('rejects invalid and oversized chat images', function (string $uploadType) {
     'non-image' => 'non-image',
     'oversized' => 'oversized',
 ]);
+
+it('rejects images larger than 10MB', function () {
+    Storage::fake('local');
+    $fixture = createBookingChatFixture();
+    $conversation = createBookingChatConversation($fixture);
+
+    Sanctum::actingAs($fixture['customer']);
+
+    $this->postJson(route('api.v1.conversations.messages.store', $conversation), [
+        'images' => [UploadedFile::fake()->image('huge.png')->size(10241)],
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['images.0']);
+
+    $this->assertDatabaseCount('booking_chat_messages', 0);
+    expect(Storage::disk('local')->allFiles())->toBe([]);
+});
+
+it('stores PDF file attachments and serves them to participants', function () {
+    Storage::fake('local');
+    $fixture = createBookingChatFixture();
+    $conversation = createBookingChatConversation($fixture);
+
+    Sanctum::actingAs($fixture['customer']);
+
+    $response = $this->postJson(route('api.v1.conversations.messages.store', $conversation), [
+        'type' => 'file',
+        'body' => 'Please see the attached invoice.',
+        'attachments' => [UploadedFile::fake()->create('invoice.pdf', 100, 'application/pdf')],
+    ])
+        ->assertCreated()
+        ->assertJsonPath('data.type', 'file')
+        ->assertJsonPath('data.attachments.0.mime_type', 'application/pdf')
+        ->assertJsonPath('data.attachments.0.name', 'invoice.pdf');
+
+    $message = BookingChatMessage::query()->findOrFail($response->json('data.id'));
+    $this->getJson(route('api.v1.chat.messages.attachments.show', [
+        'message' => $message,
+        'attachment' => 0,
+    ]))->assertOk();
+});
+
+it('rejects invalid attachment MIME types', function () {
+    Storage::fake('local');
+    $fixture = createBookingChatFixture();
+    $conversation = createBookingChatConversation($fixture);
+
+    Sanctum::actingAs($fixture['customer']);
+
+    $this->postJson(route('api.v1.conversations.messages.store', $conversation), [
+        'type' => 'file',
+        'body' => 'Not a valid file.',
+        'attachments' => [UploadedFile::fake()->create('script.exe', 100, 'application/x-msdownload')],
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['attachments.0']);
+
+    $this->assertDatabaseCount('booking_chat_messages', 0);
+});
+
+it('rejects invalid type values', function () {
+    Storage::fake('local');
+    $fixture = createBookingChatFixture();
+    $conversation = createBookingChatConversation($fixture);
+
+    Sanctum::actingAs($fixture['customer']);
+
+    $this->postJson(route('api.v1.conversations.messages.store', $conversation), [
+        'type' => 'audio',
+        'body' => 'Invalid type.',
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['type']);
+
+    $this->assertDatabaseCount('booking_chat_messages', 0);
+});
+
+it('rejects more than 5 attachments in one message', function () {
+    Storage::fake('local');
+    $fixture = createBookingChatFixture();
+    $conversation = createBookingChatConversation($fixture);
+
+    Sanctum::actingAs($fixture['customer']);
+
+    $files = [];
+    for ($i = 0; $i < 6; $i++) {
+        $files[] = UploadedFile::fake()->image("file{$i}.jpg");
+    }
+
+    $this->postJson(route('api.v1.conversations.messages.store', $conversation), [
+        'images' => $files,
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['images']);
+
+    $this->assertDatabaseCount('booking_chat_messages', 0);
+});
 
 it('rejects messages without text or images', function () {
     $fixture = createBookingChatFixture();
