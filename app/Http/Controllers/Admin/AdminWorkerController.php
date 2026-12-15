@@ -138,8 +138,8 @@ class AdminWorkerController extends Controller
             'worker' => [
                 'id' => $worker->id,
                 'display_name' => $worker->display_name,
-                'phone' => $worker->user->phone ?? '',
-                'email' => $worker->user->email ?? '',
+                'phone' => $worker->user?->phone ?? '',
+                'email' => $worker->user?->email ?? '',
                 'home_zone_id' => $worker->home_zone_id ? (string) $worker->home_zone_id : '',
                 'approval_status' => $worker->approval_status->value,
                 'onboarding_stage' => $worker->onboarding_stage ?? WorkerOnboardingStage::Applied->value,
@@ -210,7 +210,7 @@ class AdminWorkerController extends Controller
         $earningsMinor = (int) DB::table('worker_earnings')
             ->where('worker_profile_id', $worker->id)
             ->where('created_at', '>=', $startDate)
-            ->sum('net_amount_minor');
+            ->sum('net_minor');
 
         $worker->load([
             'user:id,name,phone,email,status',
@@ -248,12 +248,12 @@ class AdminWorkerController extends Controller
                     'id' => $worker->user?->id,
                     'phone' => demo_mask_phone($worker->user?->phone),
                     'email' => demo_mask_email($worker->user?->email),
-                    'status' => $worker->user?->status->value,
+                    'status' => $worker->user?->status?->value,
                 ],
                 'documents' => $worker->documents->map(fn (WorkerDocument $doc): array => [
                     'id' => $doc->id,
                     'type_name' => $doc->documentType?->name,
-                    'is_required' => $doc->documentType->is_required ?? false,
+                    'is_required' => $doc->documentType?->is_required ?? false,
                     'original_filename' => $doc->original_filename,
                     'document_number' => $doc->document_number,
                     'issued_at' => $doc->issued_at?->toDateString(),
