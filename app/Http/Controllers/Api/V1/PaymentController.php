@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 #[Group('Customer - Payments')]
 class PaymentController extends ApiController
@@ -51,6 +52,8 @@ class PaymentController extends ApiController
             'booking_id' => ['required', 'integer', 'exists:bookings,id'],
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
         ]);
+
+        $this->rejectWalletPaymentMethod($validated['payment_method']);
 
         /** @var User $customer */
         $customer = $request->user();
@@ -109,6 +112,8 @@ class PaymentController extends ApiController
             ? PaymentMethod::from((string) $validated['payment_method'])
             : $payment->payment_method;
 
+        $this->rejectWalletPaymentMethod($method->value);
+
         $result = $action->execute(
             booking: $payment->booking,
             customer: $customer,
@@ -160,5 +165,18 @@ class PaymentController extends ApiController
             'checkout_expires_at' => $expiresAt,
             'retry_allowed' => $retryAllowed,
         ];
+    }
+
+    /**
+     * Reject wallet as a customer-facing checkout payment method.
+     * Wallet is reserved for internal admin credit/debit operations only.
+     */
+    private function rejectWalletPaymentMethod(string $method): void
+    {
+        if ($method === 'wallet') {
+            throw ValidationException::withMessages([
+                'payment_method' => ['Wallet is not a valid checkout payment method.'],
+            ]);
+        }
     }
 }
