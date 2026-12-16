@@ -37,7 +37,7 @@ class PaymentGateway extends Model
 {
     public function credential(string $key, mixed $default = null): mixed
     {
-        return $this->credentials[$key] ?? $default;
+        return ($this->credentials ?? [])[$key] ?? $default;
     }
 
     /**

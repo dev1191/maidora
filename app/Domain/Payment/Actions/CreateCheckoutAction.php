@@ -113,7 +113,18 @@ class CreateCheckoutAction
             $nextAttemptNumber = (int) $payment->attempts()->max('attempt_number') + 1;
 
             $adapter = $this->adapterResolver->resolve($provider);
-            $checkout = $adapter->createCheckout($payment);
+            try {
+                $checkout = $adapter->createCheckout($payment);
+            } catch (\Throwable $e) {
+                $payment->update([
+                    'status' => PaymentStatus::Failed,
+                    'failed_at' => now(),
+                ]);
+
+                throw ValidationException::withMessages([
+                    'payment_method' => ['Payment provider error: '.$e->getMessage()],
+                ]);
+            }
             $checkoutPayload = $checkout['checkout_payload'];
             $checkoutPayload['expires_at'] = now()->addMinutes(30)->toIso8601String();
 
