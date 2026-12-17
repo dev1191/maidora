@@ -184,6 +184,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/staff', [AdminStaffController::class, 'index'])->name('staff.index');
     Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');
     Route::patch('/staff/{staff}', [AdminStaffController::class, 'update'])->name('staff.update');
+    Route::delete('/staff/{staff}', [AdminStaffController::class, 'destroy'])->name('staff.destroy');
 
     Route::get('/roles', [AdminRoleController::class, 'index'])->name('roles.index');
     Route::put('/roles/{role}', [AdminRoleController::class, 'update'])->name('roles.update');

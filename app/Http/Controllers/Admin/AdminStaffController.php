@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Booking\Models\Booking;
 use App\Domain\Identity\Actions\CreateStaffUserAction;
 use App\Domain\Identity\Actions\UpdateStaffUserAction;
 use App\Domain\Identity\Support\PermissionCatalog;
@@ -113,5 +114,31 @@ class AdminStaffController extends Controller
         ], $actor);
 
         return back()->with('success', 'Staff member updated.');
+    }
+
+    public function destroy(User $staff): RedirectResponse
+    {
+        Gate::authorize('staff.manage');
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        // Prevent self-deletion
+        if ($staff->id === $actor->id) {
+            return back()->with('error', 'You cannot delete your own account.');
+        }
+
+        // Prevent deletion if staff has associated bookings
+        $bookingCount = Booking::query()
+            ->where('customer_id', $staff->id)
+            ->count();
+
+        if ($bookingCount > 0) {
+            return back()->with('error', "Cannot delete staff [{$staff->name}] - they have {$bookingCount} associated bookings.");
+        }
+
+        $staff->delete();
+
+        return back()->with('success', "Deleted staff [{$staff->name}].");
     }
 }
