@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\Activitylog\Models\Activity;
 
 class AdminDashboardController extends Controller
 {
@@ -96,6 +97,36 @@ class AdminDashboardController extends Controller
                     ->count();
             }
 
+            $workerAvailabilityTrend = collect(range(6, 0))
+                ->map(function (int $daysAgo): array {
+                    $day = now()->subDays($daysAgo)->startOfDay();
+                    $nextDay = $day->copy()->addDay();
+
+                    $onlineCount = Activity::query()
+                        ->where('subject_type', WorkerProfile::class)
+                        ->where('event', 'updated')
+                        ->whereBetween('created_at', [$day, $nextDay])
+                        ->whereJsonContains('attribute_changes->availability_status', WorkerAvailabilityStatus::Online->value)
+                        ->distinct('subject_id')
+                        ->count('subject_id');
+
+                    $busyCount = Activity::query()
+                        ->where('subject_type', WorkerProfile::class)
+                        ->where('event', 'updated')
+                        ->whereBetween('created_at', [$day, $nextDay])
+                        ->whereJsonContains('attribute_changes->availability_status', WorkerAvailabilityStatus::Busy->value)
+                        ->distinct('subject_id')
+                        ->count('subject_id');
+
+                    return [
+                        'date' => $day->format('M d'),
+                        'online' => $onlineCount,
+                        'busy' => $busyCount,
+                    ];
+                })
+                ->values()
+                ->all();
+
             $bookingsTrend = collect(range(6, 0))
                 ->map(function (int $daysAgo): array {
                     $day = now()->subDays($daysAgo);
@@ -137,6 +168,7 @@ class AdminDashboardController extends Controller
                     ->values()
                     ->all(),
                 'bookingsTrend' => $bookingsTrend,
+                'workerAvailabilityTrend' => $workerAvailabilityTrend,
             ];
         });
 

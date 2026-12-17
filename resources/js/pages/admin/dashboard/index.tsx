@@ -30,6 +30,7 @@ import {
     BookingsTrendChart,
 } from './partials/bookings-trend-chart';
 import { WorkerAvailabilityChart } from './partials/worker-availability-chart';
+import { WorkerAvailabilityTrendChart } from './partials/worker-availability-trend-chart';
 
 type Props = {
     metrics: {
@@ -57,6 +58,11 @@ type Props = {
         created_at: string;
     }>;
     bookingsTrend?: BookingTrendPoint[];
+    workerAvailabilityTrend?: Array<{
+        date: string;
+        online: number;
+        busy: number;
+    }>;
 };
 
 export default function AdminDashboard({
@@ -228,12 +234,15 @@ export default function AdminDashboard({
                     )}
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="grid gap-6 lg:grid-cols-3">
                     <BookingsTrendChart data={bookingsTrend} />
                     <WorkerAvailabilityChart
                         online={metrics.workersOnlineCount}
                         idle={metrics.workersIdleCount}
                         busy={metrics.workersBusyCount}
+                    />
+                    <WorkerAvailabilityTrendChart
+                        data={workerAvailabilityTrend}
                     />
                 </div>
 

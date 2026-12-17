@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Enums\UserStatus;
 use App\Enums\WorkerAvailabilityStatus;
 use App\Models\User;
+use Spatie\Activitylog\Models\Activity;
 
 test('guests are redirected to the admin login page', function () {
     $response = $this->get(route('admin.dashboard'));
@@ -116,5 +117,33 @@ test('dashboard includes booking status distribution', function () {
         ->where('metrics.bookingStatusDistribution.searching', 2)
         ->where('metrics.bookingStatusDistribution.completed', 1)
         ->where('metrics.bookingStatusDistribution.cancelled', 1)
+    );
+});
+
+test('dashboard includes worker availability trend', function () {
+    $staff = createStaffUser();
+    $this->actingAs($staff);
+
+    $worker = WorkerProfile::factory()->create();
+    $today = now()->startOfDay();
+
+    Activity::create([
+        'log_name' => 'default',
+        'description' => 'Updated availability status',
+        'subject_type' => WorkerProfile::class,
+        'subject_id' => $worker->id,
+        'event' => 'updated',
+        'attribute_changes' => [
+            'availability_status' => ['offline', 'online'],
+        ],
+        'created_at' => $today,
+        'updated_at' => $today,
+    ]);
+
+    $response = $this->get(route('admin.dashboard'));
+    $response->assertOk();
+
+    $response->assertInertia(fn ($page) => $page
+        ->has('workerAvailabilityTrend')
     );
 });
