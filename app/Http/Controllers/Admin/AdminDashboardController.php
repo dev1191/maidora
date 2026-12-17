@@ -3,16 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Compensation\Models\Payout;
 use App\Domain\Content\Models\ContactSubmission;
 use App\Domain\Content\Models\Faq;
 use App\Domain\Customer\Models\CustomerProfile;
 use App\Domain\Dispatch\Models\BookingAssignment;
+use App\Domain\Payment\Models\CustomerWallet;
 use App\Domain\Support\Models\BookingIssue;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingIssueStatus;
 use App\Enums\BookingStatus;
 use App\Enums\ContactSubmissionStatus;
+use App\Enums\PayoutStatus;
 use App\Enums\WorkerAvailabilityStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -141,6 +144,20 @@ class AdminDashboardController extends Controller
                 ->values()
                 ->all();
 
+            $revenueToday = (float) Booking::query()
+                ->whereBetween('created_at', [$todayStart, $todayEnd])
+                ->sum('total_amount');
+
+            $payoutsPaidToday = (int) Payout::query()
+                ->whereBetween('paid_at', [$todayStart, $todayEnd])
+                ->sum('net_minor');
+
+            $pendingPayouts = (int) Payout::query()
+                ->where('status', PayoutStatus::Pending)
+                ->sum('net_minor');
+
+            $totalWalletBalance = (float) CustomerWallet::query()->sum('balance');
+
             return [
                 'metrics' => [
                     'staffCount' => User::query()->whereHas('roles')->count(),
@@ -160,6 +177,10 @@ class AdminDashboardController extends Controller
                     'workersBusyCount' => $busyWorkersCount,
                     'openComplaintsCount' => $openComplaintsCount,
                     'bookingStatusDistribution' => $bookingStatusDistribution,
+                    'revenueToday' => $revenueToday,
+                    'payoutsPaidToday' => $payoutsPaidToday,
+                    'pendingPayouts' => $pendingPayouts,
+                    'totalWalletBalance' => $totalWalletBalance,
                 ],
                 'recentContacts' => ContactSubmission::query()
                     ->latest('id')

@@ -1,11 +1,16 @@
 <?php
 
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Compensation\Models\Payout;
+use App\Domain\Compensation\Models\PayoutPeriod;
+use App\Domain\Payment\Models\CustomerWallet;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingStatus;
+use App\Enums\PayoutStatus;
 use App\Enums\UserStatus;
 use App\Enums\WorkerAvailabilityStatus;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Spatie\Activitylog\Models\Activity;
 
 test('guests are redirected to the admin login page', function () {
@@ -145,5 +150,68 @@ test('dashboard includes worker availability trend', function () {
 
     $response->assertInertia(fn ($page) => $page
         ->has('workerAvailabilityTrend')
+    );
+});
+
+test('dashboard includes financial summary', function () {
+    $staff = createStaffUser();
+    $this->actingAs($staff);
+
+    Cache::forget('admin:dashboard:metrics');
+
+    // Create bookings today for revenue
+    Booking::factory()->create([
+        'status' => BookingStatus::Completed,
+        'total_amount' => 500.00,
+        'currency' => 'NPR',
+    ]);
+
+    // Create payouts
+    $period = PayoutPeriod::create([
+        'code' => 'TEST-PERIOD-'.uniqid(),
+        'name' => 'Test Period',
+        'period_start_date' => now()->startOfMonth(),
+        'period_end_date' => now()->endOfMonth(),
+        'currency' => 'NPR',
+        'status' => 'open',
+    ]);
+
+    Payout::create([
+        'payout_number' => 'PO-TEST-'.uniqid(),
+        'payout_period_id' => $period->id,
+        'worker_profile_id' => WorkerProfile::factory()->create()->id,
+        'currency' => 'NPR',
+        'gross_minor' => 30000,
+        'deduction_minor' => 0,
+        'net_minor' => 30000,
+        'status' => PayoutStatus::Paid,
+        'paid_at' => now(),
+    ]);
+    Payout::create([
+        'payout_number' => 'PO-TEST-'.uniqid(),
+        'payout_period_id' => $period->id,
+        'worker_profile_id' => WorkerProfile::factory()->create()->id,
+        'currency' => 'NPR',
+        'gross_minor' => 15000,
+        'deduction_minor' => 0,
+        'net_minor' => 15000,
+        'status' => PayoutStatus::Pending,
+    ]);
+
+    // Create customer wallet
+    CustomerWallet::create([
+        'customer_id' => User::factory()->create()->id,
+        'currency' => 'NPR',
+        'balance' => 250.50,
+    ]);
+
+    $response = $this->get(route('admin.dashboard'));
+    $response->assertOk();
+
+    $response->assertInertia(fn ($page) => $page
+        ->where('metrics.revenueToday', 500)
+        ->where('metrics.payoutsPaidToday', 30000)
+        ->where('metrics.pendingPayouts', 15000)
+        ->where('metrics.totalWalletBalance', 250.50)
     );
 });

@@ -3,14 +3,17 @@ import { useEcho } from '@laravel/echo-react';
 import {
     Activity,
     AlertTriangle,
+    Banknote,
     CalendarCheck,
     ChevronRight,
     CheckCircle2,
+    CreditCard,
     FileText,
     Mail,
     RefreshCw,
     Settings,
     UserCheck,
+    Wallet,
 } from 'lucide-react';
 import { AppButton } from '@/components/app-button';
 import { Badge } from '@/components/ui/badge';
@@ -49,6 +52,10 @@ type Props = {
         workersBusyCount: number;
         openComplaintsCount: number;
         bookingStatusDistribution: Record<string, number>;
+        revenueToday: number;
+        payoutsPaidToday: number;
+        pendingPayouts: number;
+        totalWalletBalance: number;
     };
     recentContacts: Array<{
         id: number;
@@ -232,6 +239,76 @@ export default function AdminDashboard({
                             </Card>
                         ),
                     )}
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Revenue Today
+                            </CardTitle>
+                            <CreditCard className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {metrics.revenueToday.toLocaleString()}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                Gross booking revenue
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Payouts Paid Today
+                            </CardTitle>
+                            <Banknote className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {(metrics.payoutsPaidToday / 100).toLocaleString()}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                Paid to workers
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Pending Payouts
+                            </CardTitle>
+                            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {(metrics.pendingPayouts / 100).toLocaleString()}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                Awaiting processing
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Customer Wallet Balance
+                            </CardTitle>
+                            <Wallet className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {metrics.totalWalletBalance.toLocaleString()}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                Total customer credits
+                            </p>
+                        </CardContent>
+                    </Card>
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-3">
