@@ -2,6 +2,7 @@ import {
     AlertTriangle,
     BadgeDollarSign,
     Banknote,
+    Bell,
     CalendarCheck,
     CalendarClock,
     CreditCard,
@@ -34,6 +35,7 @@ import { index as customersIndex } from '@/routes/admin/customers';
 import { index as dispatchIndex } from '@/routes/admin/dispatch';
 import { index as messageTemplatesIndex } from '@/routes/admin/message-templates';
 import { index as earningsIndex } from '@/routes/admin/earnings';
+import { index as notificationsIndex } from '@/routes/admin/notifications';
 import { index as issuesIndex } from '@/routes/admin/issues';
 import { index as paymentsIndex } from '@/routes/admin/payments';
 import { index as payoutPeriodsIndex } from '@/routes/admin/payout-periods';
@@ -245,6 +247,13 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         href: issuesIndex(),
         icon: AlertTriangle,
         permission: 'issues.manage',
+    },
+    {
+        title: 'Notifications',
+        group: 'Support & Operations',
+        href: notificationsIndex(),
+        icon: Bell,
+        permission: 'dashboard.view',
     },
     {
         title: 'Team & Roles',

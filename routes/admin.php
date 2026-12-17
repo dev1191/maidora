@@ -203,6 +203,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::delete('/settings/api-credentials/{provider}', [AdminApiCredentialController::class, 'destroy'])
         ->name('settings.api-credentials.destroy');
 
+    Route::get('/notifications', [AdminNotificationController::class, 'index'])
+        ->name('notifications.index');
     Route::patch('/notifications/{id}/read', [AdminNotificationController::class, 'markRead'])
         ->name('notifications.read');
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])
