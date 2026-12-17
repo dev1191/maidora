@@ -179,6 +179,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/zones', [AdminZoneController::class, 'index'])->name('zones.index');
     Route::post('/zones', [AdminZoneController::class, 'store'])->name('zones.store');
     Route::put('/zones/{zone}', [AdminZoneController::class, 'update'])->name('zones.update');
+    Route::delete('/zones/{zone}', [AdminZoneController::class, 'destroy'])->name('zones.destroy');
 
     Route::get('/staff', [AdminStaffController::class, 'index'])->name('staff.index');
     Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');

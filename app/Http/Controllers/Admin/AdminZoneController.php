@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Booking\Models\Booking;
 use App\Domain\Zone\Actions\CreateServiceZoneAction;
 use App\Domain\Zone\Actions\UpdateServiceZoneAction;
 use App\Domain\Zone\Models\ServiceZone;
@@ -80,5 +81,23 @@ class AdminZoneController extends Controller
         $updated = $updateServiceZone->execute($zone, $request->validated());
 
         return back()->with('success', "Updated zone [{$updated->name}].");
+    }
+
+    public function destroy(ServiceZone $zone): RedirectResponse
+    {
+        Gate::authorize('zones.manage');
+
+        // Prevent deletion if bookings exist for this zone
+        $bookingCount = Booking::query()
+            ->where('zone_id', $zone->id)
+            ->count();
+
+        if ($bookingCount > 0) {
+            return back()->with('error', "Cannot delete zone [{$zone->name}] - it has {$bookingCount} associated bookings.");
+        }
+
+        $zone->delete();
+
+        return back()->with('success', "Deleted zone [{$zone->name}].");
     }
 }
