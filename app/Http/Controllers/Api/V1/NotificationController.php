@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Notification\Actions\SendUserPushAction;
+use App\Domain\Notification\Actions\UpdateNotificationPreferencesAction;
 use App\Domain\Notification\Models\NotificationDelivery;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class NotificationController extends ApiController
 {
@@ -114,5 +116,45 @@ class NotificationController extends ApiController
         return $this->success([
             'sent_count' => $sentCount,
         ]);
+    }
+
+    /**
+     * Get notification preferences for the authenticated user.
+     */
+    public function preferences(Request $request, UpdateNotificationPreferencesAction $action): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $preferences = $action->getPreferences($user);
+
+        return $this->success($preferences);
+    }
+
+    /**
+     * Update notification preferences for the authenticated user.
+     *
+     * Body params:
+     *   preferences - array of { type: 'topic'|'channel', category: string, enabled: boolean }
+     */
+    public function updatePreferences(
+        Request $request,
+        UpdateNotificationPreferencesAction $action,
+    ): JsonResponse {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'preferences' => ['required', 'array', 'min:1'],
+            'preferences.*.type' => ['required', Rule::in(['topic', 'channel'])],
+            'preferences.*.category' => ['required', 'string', 'max:50'],
+            'preferences.*.enabled' => ['sometimes', 'boolean'],
+        ]);
+
+        $action->execute($user, $validated['preferences']);
+
+        $preferences = $action->getPreferences($user);
+
+        return $this->success($preferences);
     }
 }

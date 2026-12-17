@@ -100,6 +100,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
         Route::post('notifications/test-push', [NotificationController::class, 'sendTest'])->name('notifications.test-push');
         Route::post('notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+        Route::get('notifications/preferences', [NotificationController::class, 'preferences'])->name('notifications.preferences');
+        Route::patch('notifications/preferences', [NotificationController::class, 'updatePreferences'])->name('notifications.preferences.update');
 
         Route::get('bookings/slots', [BookingSlotController::class, 'index'])->name('bookings.slots');
         Route::post('bookings/quote', [QuoteController::class, 'store'])->name('bookings.quote');
