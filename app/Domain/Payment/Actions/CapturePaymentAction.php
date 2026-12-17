@@ -2,6 +2,7 @@
 
 namespace App\Domain\Payment\Actions;
 
+use App\Domain\Booking\Models\Booking;
 use App\Domain\Payment\Models\Payment;
 use App\Enums\LedgerDirection;
 use App\Enums\PaymentStatus;
@@ -43,6 +44,12 @@ class CapturePaymentAction
                     ? array_merge($locked->metadata ?? [], $metadata)
                     : $locked->metadata,
             ]);
+
+            Booking::query()
+                ->whereKey($locked->booking_id)
+                ->update([
+                    'payment_status' => PaymentStatus::Paid,
+                ]);
 
             $locked->attempts()
                 ->latest('attempt_number')

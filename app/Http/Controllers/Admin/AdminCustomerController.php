@@ -25,6 +25,7 @@ class AdminCustomerController extends Controller
         $status = trim((string) $request->string('status'));
 
         $customers = CustomerProfile::query()
+            ->whereDoesntHave('user.workerProfile')
             ->with(['user' => fn ($query) => $query->withCount('addresses')])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($sub) use ($search): void {

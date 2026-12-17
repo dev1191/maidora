@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Payment\Actions\CapturePaymentAction;
 use App\Domain\Payment\Actions\CreateCheckoutAction;
 use App\Domain\Payment\Models\CustomerWalletTransaction;
 use App\Domain\Payment\Models\Payment;
@@ -16,10 +17,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Srmklive\PayPal\Services\PayPal as PayPalClient;
+use Stripe\StripeClient;
 
 #[Group('Customer - Payments')]
 class PaymentController extends ApiController
 {
+    public function __construct(
+        private readonly CapturePaymentAction $capturePayment,
+    ) {}
+
     /**
      * List active payment gateways available for checkout.
      */
@@ -188,15 +195,161 @@ class PaymentController extends ApiController
 
     public function show(Request $request, Payment $payment): JsonResponse
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = $request->user();
-        if ($payment->customer_id !== $user->id && ! $user->can('payments.view')) {
+
+        // Gateway redirect callbacks (Razorpay, Stripe, PayPal) reach this URL
+        // from the customer's browser after payment completes. These redirects
+        // carry no Sanctum session, so this endpoint stays outside auth:sanctum.
+        // It is read-only by default, but acts as a safety net: if the webhook
+        // job failed and the payment is still pending, we verify the callback
+        // against the provider and capture directly so the payment is never
+        // stuck at Pending.
+        if ($user === null && $request->query('status') === 'success') {
+            $this->reconcileCallbackSafetyNet($request, $payment);
+        }
+
+        if ($user !== null && $payment->customer_id !== $user->id && ! $user->can('payments.view')) {
             abort(403, 'Unauthorized to view this payment.');
         }
 
         $payment->load(['attempts', 'refunds']);
 
         return $this->success($this->formatPayment($payment));
+    }
+
+    /**
+     * Verify the provider redirect callback and capture the payment if the
+     * webhook was missed. Each provider signs/verifies differently:
+     *   - Razorpay: HMAC_SHA256 of "order_id|payment_id" on the callback itself
+     *   - Stripe:   Retrieve checkout session via Stripe API, check payment_status
+     *   - PayPal:   Retrieve order via PayPal API, check status === COMPLETED
+     */
+    private function reconcileCallbackSafetyNet(Request $request, Payment $payment): void
+    {
+        if ($payment->status === PaymentStatus::Paid) {
+            return;
+        }
+
+        match ($payment->provider) {
+            'razorpay' => $this->reconcileRazorpayCallback($request, $payment),
+            'stripe' => $this->reconcileStripeCallback($request, $payment),
+            'paypal' => $this->reconcilePayPalCallback($request, $payment),
+            default => null,
+        };
+    }
+
+    /**
+     * Verify the Razorpay redirect callback signature and capture the payment
+     * if the webhook was missed. Razorpay signs the callback with HMAC_SHA256
+     * of "order_id|payment_id" using the key secret.
+     */
+    private function reconcileRazorpayCallback(Request $request, Payment $payment): void
+    {
+        $gateway = PaymentGateway::query()->where('code', 'razorpay')->first();
+        $secret = (string) ($gateway?->credential('key_secret') ?? config('services.razorpay.secret', ''));
+
+        $orderId = $request->query('razorpay_order_id');
+        $paymentId = $request->query('razorpay_payment_id');
+        $signature = $request->query('razorpay_signature');
+
+        if (! filled($secret) || ! filled($orderId) || ! filled($paymentId) || ! filled($signature)) {
+            return;
+        }
+
+        $expected = hash_hmac('sha256', "{$orderId}|{$paymentId}", $secret);
+        if (! hash_equals($expected, $signature)) {
+            return;
+        }
+
+        $this->capturePayment->execute(
+            $payment,
+            providerPaymentId: $paymentId,
+            metadata: ['source' => 'razorpay_callback_safety_net'],
+        );
+    }
+
+    /**
+     * Verify the Stripe checkout session via the Stripe API and capture the
+     * payment if the session is paid. Stripe's redirect callback includes
+     * `session_id` (replaces {CHECKOUT_SESSION_ID} in the success_url).
+     */
+    private function reconcileStripeCallback(Request $request, Payment $payment): void
+    {
+        $sessionId = $request->query('session_id');
+        if (! filled($sessionId)) {
+            return;
+        }
+
+        $gateway = PaymentGateway::query()->where('code', 'stripe')->first();
+        $secretKey = (string) ($gateway?->credential('secret_key') ?? config('services.stripe.secret', ''));
+        if (! filled($secretKey)) {
+            return;
+        }
+
+        try {
+            $client = new StripeClient($secretKey);
+            $session = $client->checkout->sessions->retrieve($sessionId);
+
+            if ((string) $session->payment_status !== 'paid') {
+                return;
+            }
+
+            $this->capturePayment->execute(
+                $payment,
+                providerPaymentId: (string) ($session->payment_intent ?? $sessionId),
+                metadata: ['source' => 'stripe_callback_safety_net'],
+            );
+        } catch (\Throwable) {
+            // Swallow errors - the webhook remains the source of truth.
+        }
+    }
+
+    /**
+     * Verify the PayPal order via the PayPal API and capture the payment if
+     * the order is completed. PayPal appends `token` (order ID) to the
+     * return_url redirect.
+     */
+    private function reconcilePayPalCallback(Request $request, Payment $payment): void
+    {
+        $token = $request->query('token');
+        if (! filled($token)) {
+            return;
+        }
+
+        $gateway = PaymentGateway::query()->where('code', 'paypal')->first();
+        $mode = ($gateway === null || $gateway->is_test_mode) ? 'sandbox' : 'live';
+        $clientId = (string) ($gateway?->credential('client_id') ?? config("paypal.{$mode}.client_id", ''));
+        $clientSecret = (string) ($gateway?->credential('client_secret') ?? config("paypal.{$mode}.client_secret", ''));
+        if (! filled($clientId) || ! filled($clientSecret)) {
+            return;
+        }
+
+        try {
+            $provider = new PayPalClient;
+            $provider->setApiCredentials([
+                'mode' => $mode,
+                $mode => ['client_id' => $clientId, 'client_secret' => $clientSecret],
+                'payment_action' => 'Sale',
+                'currency' => 'USD',
+                'notify_url' => url('/api/v1/webhooks/payments/paypal'),
+                'validate_ssl' => true,
+            ]);
+
+            $order = $provider->showOrderDetails($token);
+            if (! is_array($order) || (string) ($order['status'] ?? '') !== 'COMPLETED') {
+                return;
+            }
+
+            $captureId = $order['purchase_units'][0]['payments']['captures'][0]['id'] ?? null;
+            $this->capturePayment->execute(
+                $payment,
+                providerPaymentId: $captureId ?? $token,
+                metadata: ['source' => 'paypal_callback_safety_net'],
+            );
+        } catch (\Throwable) {
+            // Swallow errors - the webhook remains the source of truth.
+        }
     }
 
     public function retry(
