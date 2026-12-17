@@ -52,6 +52,31 @@ class AdminContentController extends Controller
         return back()->with('success', 'FAQ added.');
     }
 
+    public function storePage(Request $request): RedirectResponse
+    {
+        Gate::authorize('content.manage');
+
+        $validated = $request->validate([
+            'slug' => ['required', 'string', 'max:255', 'unique:cms_pages,slug'],
+            'title' => ['required', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:500'],
+            'content' => ['required', 'string'],
+            'is_published' => ['sometimes', 'boolean'],
+        ]);
+
+        $page = CmsPage::query()->create([
+            'slug' => $validated['slug'],
+            'title' => $validated['title'],
+            'meta_description' => $validated['meta_description'] ?? null,
+            'content' => $validated['content'],
+            'is_published' => (bool) ($validated['is_published'] ?? true),
+            'published_at' => (bool) ($validated['is_published'] ?? true) ? now() : null,
+            'updated_by' => $request->user()?->id,
+        ]);
+
+        return back()->with('success', "Page [{$page->title}] created.");
+    }
+
     public function updateFaq(Request $request, Faq $faq): RedirectResponse
     {
         Gate::authorize('content.manage');

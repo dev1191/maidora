@@ -147,10 +147,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
 
     Route::get('/compensation-plans', [AdminCompensationPlanController::class, 'index'])->name('compensation-plans.index');
     Route::post('/compensation-plans', [AdminCompensationPlanController::class, 'store'])->name('compensation-plans.store');
+    Route::put('/compensation-plans/{plan}', [AdminCompensationPlanController::class, 'update'])->name('compensation-plans.update');
     Route::post('/compensation-plans/assign', [AdminCompensationPlanController::class, 'assign'])->name('compensation-plans.assign');
 
     Route::get('/shifts', [AdminShiftController::class, 'index'])->name('shifts.index');
     Route::post('/shifts', [AdminShiftController::class, 'store'])->name('shifts.store');
+    Route::put('/shifts/{shift}', [AdminShiftController::class, 'update'])->name('shifts.update');
     Route::post('/shifts/{shift}/approve', [AdminShiftController::class, 'approve'])->name('shifts.approve');
     Route::post('/shifts/{shift}/reject', [AdminShiftController::class, 'reject'])->name('shifts.reject');
 
@@ -230,6 +232,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
         ->name('message-templates.destroy');
 
     Route::get('/content', [AdminContentController::class, 'index'])->name('content.index');
+    Route::post('/content/pages', [AdminContentController::class, 'storePage'])->name('content.pages.store');
     Route::post('/content/faqs', [AdminContentController::class, 'storeFaq'])->name('content.faqs.store');
     Route::put('/content/faqs/{faq}', [AdminContentController::class, 'updateFaq'])->name('content.faqs.update');
     Route::delete('/content/faqs/{faq}', [AdminContentController::class, 'destroyFaq'])->name('content.faqs.destroy');

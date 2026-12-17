@@ -122,4 +122,29 @@ class AdminCompensationPlanController extends Controller
 
         return back()->with('success', 'Compensation plan assigned to worker.');
     }
+
+    public function update(Request $request, WorkerCompensationPlan $plan): RedirectResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:60', 'unique:worker_compensation_plans,code,'.$plan->id],
+            'name' => ['required', 'string', 'max:120'],
+            'pay_model' => ['required', Rule::enum(CompensationModel::class)],
+            'currency' => ['required', 'string', 'size:3'],
+            'hourly_rate_minor' => ['required', 'integer', 'min:0'],
+            'per_booking_flat_minor' => ['required', 'integer', 'min:0'],
+            'per_booking_percent_bps' => ['required', 'integer', 'min:0', 'max:10000'],
+            'per_shift_flat_minor' => ['required', 'integer', 'min:0'],
+            'active' => ['sometimes', 'boolean'],
+        ]);
+
+        $plan->update([
+            ...$validated,
+            'currency' => strtoupper($validated['currency']),
+            'active' => (bool) ($validated['active'] ?? true),
+        ]);
+
+        return back()->with('success', "Compensation plan [{$plan->name}] updated.");
+    }
 }

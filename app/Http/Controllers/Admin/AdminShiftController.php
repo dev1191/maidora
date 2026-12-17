@@ -124,4 +124,29 @@ class AdminShiftController extends Controller
 
         return back()->with('success', 'Shift attendance rejected.');
     }
+
+    public function update(Request $request, WorkerShift $shift): RedirectResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        $validated = $request->validate([
+            'worker_profile_id' => ['sometimes', 'required', 'integer', 'exists:worker_profiles,id'],
+            'zone_id' => ['nullable', 'integer', 'exists:service_zones,id'],
+            'shift_date' => ['sometimes', 'required', 'date'],
+            'scheduled_start_at' => ['sometimes', 'required', 'date'],
+            'scheduled_end_at' => ['sometimes', 'required', 'date', 'after:scheduled_start_at'],
+            'status' => ['sometimes', Rule::enum(ShiftStatus::class)],
+        ]);
+
+        $shift->update([
+            'worker_profile_id' => $validated['worker_profile_id'] ?? $shift->worker_profile_id,
+            'zone_id' => $validated['zone_id'] ?? $shift->zone_id,
+            'shift_date' => $validated['shift_date'] ? Carbon::parse($validated['shift_date'])->toDateString() : $shift->shift_date,
+            'scheduled_start_at' => $validated['scheduled_start_at'] ? Carbon::parse($validated['scheduled_start_at'])->utc() : $shift->scheduled_start_at,
+            'scheduled_end_at' => $validated['scheduled_end_at'] ? Carbon::parse($validated['scheduled_end_at'])->utc() : $shift->scheduled_end_at,
+            'status' => $validated['status'] ?? $shift->status,
+        ]);
+
+        return back()->with('success', 'Shift updated.');
+    }
 }
