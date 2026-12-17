@@ -27,6 +27,7 @@ class StoreAddressRequest extends FormRequest
             'home_preferences.allow_charging' => ['sometimes', 'boolean'],
             'home_preferences.allow_water' => ['sometimes', 'boolean'],
             'home_preferences.allow_washroom' => ['sometimes', 'boolean'],
+            'home_preferences.max_travel_distance_km' => ['sometimes', 'numeric', 'min:0', 'max:500'],
             'is_default' => ['sometimes', 'boolean'],
         ];
     }

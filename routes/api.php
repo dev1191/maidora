@@ -62,6 +62,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->name('auth.register.worker');
 
     Route::get('zones/check', [ZoneController::class, 'check'])->name('zones.check');
+    Route::get('zones', [ZoneController::class, 'index'])->name('zones.index');
 
     Route::get('catalog/categories', [CatalogController::class, 'categories'])->name('catalog.categories');
     Route::get('catalog/services', [CatalogController::class, 'services'])->name('catalog.services');
