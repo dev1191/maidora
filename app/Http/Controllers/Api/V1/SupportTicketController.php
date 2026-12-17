@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Support\Actions\CreateSupportTicketAction;
 use App\Domain\Support\Actions\ReplySupportTicketAction;
 use App\Domain\Support\Models\SupportTicket;
 use App\Domain\Support\Models\SupportTicketMessage;
+use App\Enums\SupportTicketPriority;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SupportTicketController extends ApiController
 {
@@ -33,6 +36,52 @@ class SupportTicketController extends ApiController
             ]);
 
         return $this->success($tickets);
+    }
+
+    /**
+     * Create a standalone support ticket (not tied to a booking).
+     *
+     * Body params:
+     *   subject       - required, string, max:255
+     *   category      - required, string, max:120
+     *   description   - required, string, max:3000
+     *   priority      - optional: low, normal, high, urgent (default: normal)
+     *   attachments   - optional, array of strings (max:5)
+     */
+    public function store(
+        Request $request,
+        CreateSupportTicketAction $action,
+    ): JsonResponse {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'subject' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'string', 'max:120'],
+            'description' => ['required', 'string', 'max:3000'],
+            'priority' => ['sometimes', Rule::enum(SupportTicketPriority::class)],
+            'attachments' => ['nullable', 'array', 'max:5'],
+            'attachments.*' => ['string', 'max:255'],
+        ]);
+
+        $ticket = $action->execute(
+            user: $user,
+            subject: $validated['subject'],
+            category: $validated['category'],
+            description: $validated['description'],
+            priority: $validated['priority'] ?? SupportTicketPriority::Normal,
+            attachments: $validated['attachments'] ?? null,
+        );
+
+        return $this->success([
+            'id' => $ticket->id,
+            'ticket_number' => $ticket->ticket_number,
+            'subject' => $ticket->subject,
+            'category' => $ticket->category,
+            'priority' => $ticket->priority->value,
+            'status' => $ticket->status->value,
+            'created_at' => $ticket->created_at->toIso8601String(),
+        ], status: 201);
     }
 
     public function show(Request $request, SupportTicket $ticket): JsonResponse

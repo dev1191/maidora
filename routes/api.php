@@ -121,6 +121,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('bookings/{booking}/issues', [BookingIssueController::class, 'store'])->name('bookings.issues');
 
         Route::get('support/tickets', [SupportTicketController::class, 'index'])->name('support.tickets.index');
+        Route::post('support/tickets', [SupportTicketController::class, 'store'])->name('support.tickets.store');
         Route::get('support/tickets/{ticket}', [SupportTicketController::class, 'show'])->name('support.tickets.show');
         Route::post('support/tickets/{ticket}/messages', [SupportTicketController::class, 'storeMessage'])->name('support.tickets.messages.store');
 
