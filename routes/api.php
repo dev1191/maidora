@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\BookingTipController;
 use App\Http\Controllers\Api\V1\BookingTrackingController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CatalogController;
+use App\Http\Controllers\Api\V1\ContentController;
 use App\Http\Controllers\Api\V1\CouponController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\EmergencyContactController;
@@ -81,6 +82,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->middleware('throttle:webhooks')
         ->name('payments.webhooks.handle');
 
+    // Razorpay redirect callback after customer completes payment.
+    // This must stay outside auth:sanctum because Razorpay's browser redirect
+    // carries no Sanctum session; it would otherwise hit a 401 Unauthorized.
+    Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::post('auth/logout', [AuthOtpController::class, 'logout'])->name('auth.logout');
 
@@ -106,6 +112,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
         Route::get('notifications/preferences', [NotificationController::class, 'preferences'])->name('notifications.preferences');
         Route::patch('notifications/preferences', [NotificationController::class, 'updatePreferences'])->name('notifications.preferences.update');
+
+        Route::get('content/faqs', [ContentController::class, 'faqs'])->name('content.faqs');
+        Route::get('content/pages', [ContentController::class, 'pages'])->name('content.pages');
+        Route::get('content/pages/{slug}', [ContentController::class, 'page'])->name('content.pages.show');
 
         Route::get('bookings/slots', [BookingSlotController::class, 'index'])->name('bookings.slots');
         Route::post('bookings/quote', [QuoteController::class, 'store'])->name('bookings.quote');
@@ -145,7 +155,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('coupons/validate', [CouponController::class, 'validateCode'])->name('coupons.validate');
         Route::post('payments/checkout', [PaymentController::class, 'checkout'])->name('payments.checkout');
         Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
-        Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
         Route::get('customer/credits', [PaymentController::class, 'credits'])->name('payments.credits');
         Route::post('payments/{payment}/retry', [PaymentController::class, 'retry'])->name('payments.retry');
 
