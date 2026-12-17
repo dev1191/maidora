@@ -4,6 +4,7 @@ use App\Domain\Booking\Models\Booking;
 use App\Domain\Compensation\Models\Payout;
 use App\Domain\Compensation\Models\PayoutPeriod;
 use App\Domain\Payment\Models\CustomerWallet;
+use App\Domain\Support\Models\BookingWorkerReview;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingStatus;
 use App\Enums\PayoutStatus;
@@ -213,5 +214,55 @@ test('dashboard includes financial summary', function () {
         ->where('metrics.payoutsPaidToday', 30000)
         ->where('metrics.pendingPayouts', 15000)
         ->where('metrics.totalWalletBalance', 250.50)
+    );
+});
+
+test('dashboard includes customer satisfaction metrics', function () {
+    $staff = createStaffUser();
+    $this->actingAs($staff);
+    Cache::forget('admin:dashboard:metrics');
+
+    $worker = WorkerProfile::factory()->create();
+    $customer = User::factory()->create();
+    $booking = Booking::factory()->create([
+        'customer_id' => $customer->id,
+        'status' => BookingStatus::Completed,
+    ]);
+
+    // Create reviews with different ratings
+    BookingWorkerReview::create([
+        'booking_id' => $booking->id,
+        'worker_profile_id' => $worker->id,
+        'customer_id' => $customer->id,
+        'rating' => 5,
+    ]);
+    BookingWorkerReview::create([
+        'booking_id' => Booking::factory()->create([
+            'customer_id' => $customer->id,
+            'status' => BookingStatus::Completed,
+        ])->id,
+        'worker_profile_id' => $worker->id,
+        'customer_id' => $customer->id,
+        'rating' => 4,
+    ]);
+    BookingWorkerReview::create([
+        'booking_id' => Booking::factory()->create([
+            'customer_id' => $customer->id,
+            'status' => BookingStatus::Completed,
+        ])->id,
+        'worker_profile_id' => $worker->id,
+        'customer_id' => $customer->id,
+        'rating' => 2,
+    ]);
+
+    $response = $this->get(route('admin.dashboard'));
+    $response->assertOk();
+
+    $response->assertInertia(fn ($page) => $page
+        ->where('metrics.avgWorkerRating', 3.7)
+        ->where('metrics.totalReviewsCount', 3)
+        ->where('metrics.ratingDistribution.5', 1)
+        ->where('metrics.ratingDistribution.4', 1)
+        ->where('metrics.ratingDistribution.2', 1)
     );
 });

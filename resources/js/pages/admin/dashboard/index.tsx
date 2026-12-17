@@ -12,6 +12,7 @@ import {
     Mail,
     RefreshCw,
     Settings,
+    Star,
     UserCheck,
     Wallet,
 } from 'lucide-react';
@@ -56,6 +57,9 @@ type Props = {
         payoutsPaidToday: number;
         pendingPayouts: number;
         totalWalletBalance: number;
+        avgWorkerRating: number;
+        totalReviewsCount: number;
+        ratingDistribution: Record<string, number>;
     };
     recentContacts: Array<{
         id: number;
@@ -306,6 +310,76 @@ export default function AdminDashboard({
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 Total customer credits
+                            </p>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Avg. Worker Rating
+                            </CardTitle>
+                            <Star className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {metrics.avgWorkerRating.toFixed(1)} / 5
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                {metrics.totalReviewsCount} reviews
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Total Reviews
+                            </CardTitle>
+                            <FileText className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {metrics.totalReviewsCount}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                Customer reviews submitted
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                5-Star Reviews
+                            </CardTitle>
+                            <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {metrics.ratingDistribution['5'] ?? 0}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                Top-rated feedback
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                1-2 Star Reviews
+                            </CardTitle>
+                            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-semibold text-foreground tabular-nums">
+                                {(metrics.ratingDistribution['1'] ?? 0) + (metrics.ratingDistribution['2'] ?? 0)}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                Needs attention
                             </p>
                         </CardContent>
                     </Card>

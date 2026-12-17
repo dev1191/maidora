@@ -10,6 +10,7 @@ use App\Domain\Customer\Models\CustomerProfile;
 use App\Domain\Dispatch\Models\BookingAssignment;
 use App\Domain\Payment\Models\CustomerWallet;
 use App\Domain\Support\Models\BookingIssue;
+use App\Domain\Support\Models\BookingWorkerReview;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingIssueStatus;
@@ -158,6 +159,16 @@ class AdminDashboardController extends Controller
 
             $totalWalletBalance = (float) CustomerWallet::query()->sum('balance');
 
+            $avgWorkerRating = BookingWorkerReview::query()->avg('rating');
+            $totalReviewsCount = BookingWorkerReview::query()->count();
+
+            $ratingDistribution = [];
+            for ($rating = 1; $rating <= 5; $rating++) {
+                $ratingDistribution[(string) $rating] = BookingWorkerReview::query()
+                    ->where('rating', $rating)
+                    ->count();
+            }
+
             return [
                 'metrics' => [
                     'staffCount' => User::query()->whereHas('roles')->count(),
@@ -181,6 +192,9 @@ class AdminDashboardController extends Controller
                     'payoutsPaidToday' => $payoutsPaidToday,
                     'pendingPayouts' => $pendingPayouts,
                     'totalWalletBalance' => $totalWalletBalance,
+                    'avgWorkerRating' => $avgWorkerRating ? round((float) $avgWorkerRating, 1) : 0.0,
+                    'totalReviewsCount' => $totalReviewsCount,
+                    'ratingDistribution' => $ratingDistribution,
                 ],
                 'recentContacts' => ContactSubmission::query()
                     ->latest('id')
