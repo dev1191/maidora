@@ -16,6 +16,7 @@ use App\Enums\ContactSubmissionStatus;
 use App\Enums\WorkerAvailabilityStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
@@ -132,6 +133,13 @@ class AdminDashboardController extends Controller
         });
 
         return Inertia::render('admin/dashboard/index', $payload);
+    }
+
+    public function refreshCache(): RedirectResponse
+    {
+        Cache::forget('admin:dashboard:metrics');
+
+        return redirect()->route('admin.dashboard')->with('success', 'Dashboard metrics refreshed.');
     }
 
     /**

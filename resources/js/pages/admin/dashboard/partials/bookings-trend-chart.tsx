@@ -24,10 +24,15 @@ const chartConfig = {
         label: 'Bookings',
         color: 'var(--primary)',
     },
+    revenue: {
+        label: 'Revenue',
+        color: 'var(--secondary)',
+    },
 } satisfies ChartConfig;
 
 export function BookingsTrendChart({ data }: { data: BookingTrendPoint[] }) {
     const totalBookings = data.reduce((sum, item) => sum + item.bookings, 0);
+    const totalRevenue = data.reduce((sum, item) => sum + item.revenue, 0);
 
     return (
         <Card>
@@ -37,14 +42,22 @@ export function BookingsTrendChart({ data }: { data: BookingTrendPoint[] }) {
                         7-Day Bookings Trend
                     </CardTitle>
                     <CardDescription>
-                        Daily booking volume over the past week.
+                        Daily booking volume and revenue over the past week.
                     </CardDescription>
                 </div>
-                <div className="text-right">
-                    <p className="text-xs text-muted-foreground">7d total</p>
-                    <p className="text-lg font-semibold text-foreground tabular-nums">
-                        {totalBookings}
-                    </p>
+                <div className="text-right space-y-1">
+                    <div>
+                        <p className="text-xs text-muted-foreground">7d total</p>
+                        <p className="text-lg font-semibold text-foreground tabular-nums">
+                            {totalBookings}
+                        </p>
+                    </div>
+                    <div>
+                        <p className="text-xs text-muted-foreground">7d revenue</p>
+                        <p className="text-lg font-semibold text-foreground tabular-nums">
+                            {totalRevenue.toLocaleString()}
+                        </p>
+                    </div>
                 </div>
             </CardHeader>
             <CardContent>
@@ -72,6 +85,24 @@ export function BookingsTrendChart({ data }: { data: BookingTrendPoint[] }) {
                                     stopOpacity={0.02}
                                 />
                             </linearGradient>
+                            <linearGradient
+                                id="fillRevenue"
+                                x1="0"
+                                y1="0"
+                                x2="0"
+                                y2="1"
+                            >
+                                <stop
+                                    offset="5%"
+                                    stopColor="var(--color-revenue)"
+                                    stopOpacity={0.35}
+                                />
+                                <stop
+                                    offset="95%"
+                                    stopColor="var(--color-revenue)"
+                                    stopOpacity={0.02}
+                                />
+                            </linearGradient>
                         </defs>
                         <CartesianGrid vertical={false} />
                         <XAxis
@@ -91,11 +122,19 @@ export function BookingsTrendChart({ data }: { data: BookingTrendPoint[] }) {
                             content={<ChartTooltipContent />}
                         />
                         <Area
-                            dataKey="bookings"
                             type="monotone"
+                            dataKey="bookings"
                             fill="url(#fillBookings)"
                             stroke="var(--color-bookings)"
                             strokeWidth={2}
+                        />
+                        <Area
+                            type="monotone"
+                            dataKey="revenue"
+                            fill="url(#fillRevenue)"
+                            stroke="var(--color-revenue)"
+                            strokeWidth={2}
+                            dot={{ fill: 'var(--color-revenue)' }}
                         />
                     </AreaChart>
                 </ChartContainer>

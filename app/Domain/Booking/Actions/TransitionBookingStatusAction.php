@@ -7,6 +7,7 @@ use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Booking\States\BookingStateMachine;
 use App\Domain\Customer\Actions\RewardReferralOnBookingCompletedAction;
 use App\Enums\BookingStatus;
+use App\Events\DashboardMetricsUpdated;
 use App\Jobs\SendTemplatedNotificationJob;
 use Illuminate\Support\Facades\DB;
 
@@ -62,6 +63,8 @@ class TransitionBookingStatusAction
         if ($toStatus === BookingStatus::Completed) {
             app(RewardReferralOnBookingCompletedAction::class)->execute($updated);
         }
+
+        event(new DashboardMetricsUpdated);
 
         return $updated;
     }

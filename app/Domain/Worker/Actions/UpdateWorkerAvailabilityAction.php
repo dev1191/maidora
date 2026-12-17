@@ -6,6 +6,7 @@ use App\Domain\Dispatch\Services\WorkerLocationStore;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
+use App\Events\DashboardMetricsUpdated;
 use Illuminate\Validation\ValidationException;
 
 class UpdateWorkerAvailabilityAction
@@ -38,6 +39,8 @@ class UpdateWorkerAvailabilityAction
         }
 
         $worker->update($attributes);
+
+        event(new DashboardMetricsUpdated);
 
         return $worker->fresh();
     }

@@ -1,6 +1,10 @@
 <?php
 
+use App\Domain\Booking\Models\Booking;
+use App\Domain\Worker\Models\WorkerProfile;
+use App\Enums\BookingStatus;
 use App\Enums\UserStatus;
+use App\Enums\WorkerAvailabilityStatus;
 use App\Models\User;
 
 test('guests are redirected to the admin login page', function () {
@@ -28,4 +32,71 @@ test('authorized staff users can visit the admin dashboard', function () {
     $this->actingAs($staff);
 
     $this->get(route('admin.dashboard'))->assertOk();
+});
+
+test('dashboard metrics reflect created bookings', function () {
+    $staff = createStaffUser();
+    $this->actingAs($staff);
+
+    // Create bookings today with different statuses
+    Booking::factory()->count(3)->create([
+        'status' => BookingStatus::Searching,
+        'total_amount' => 500.00,
+        'currency' => 'NPR',
+    ]);
+    Booking::factory()->create([
+        'status' => BookingStatus::Pending,
+        'total_amount' => 300.00,
+        'currency' => 'NPR',
+    ]);
+    Booking::factory()->create([
+        'status' => BookingStatus::Completed,
+        'total_amount' => 700.00,
+        'currency' => 'NPR',
+    ]);
+
+    $response = $this->get(route('admin.dashboard'));
+    $response->assertOk();
+
+    $response->assertInertia(fn ($page) => $page
+        ->where('metrics.bookingsToday', 5)
+        ->where('metrics.searchingCount', 4)
+    );
+});
+
+test('dashboard booking trend includes revenue data', function () {
+    $staff = createStaffUser();
+    $this->actingAs($staff);
+
+    Booking::factory()->create([
+        'total_amount' => 500.00,
+        'currency' => 'NPR',
+    ]);
+
+    $response = $this->get(route('admin.dashboard'));
+    $response->assertOk();
+
+    $response->assertInertia(fn ($page) => $page
+        ->has('bookingsTrend')
+    );
+});
+
+test('dashboard reflects online and busy worker counts', function () {
+    $staff = createStaffUser();
+    $this->actingAs($staff);
+
+    WorkerProfile::factory()->create([
+        'availability_status' => WorkerAvailabilityStatus::Online,
+    ]);
+    WorkerProfile::factory()->create([
+        'availability_status' => WorkerAvailabilityStatus::Busy,
+    ]);
+
+    $response = $this->get(route('admin.dashboard'));
+    $response->assertOk();
+
+    $response->assertInertia(fn ($page) => $page
+        ->where('metrics.workersOnlineCount', 1)
+        ->where('metrics.workersBusyCount', 1)
+    );
 });

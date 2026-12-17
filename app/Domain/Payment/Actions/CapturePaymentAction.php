@@ -6,6 +6,7 @@ use App\Domain\Booking\Models\Booking;
 use App\Domain\Payment\Models\Payment;
 use App\Enums\LedgerDirection;
 use App\Enums\PaymentStatus;
+use App\Events\DashboardMetricsUpdated;
 use Illuminate\Support\Facades\DB;
 
 class CapturePaymentAction
@@ -50,6 +51,8 @@ class CapturePaymentAction
                 ->update([
                     'payment_status' => PaymentStatus::Paid,
                 ]);
+
+            event(new DashboardMetricsUpdated);
 
             $locked->attempts()
                 ->latest('attempt_number')

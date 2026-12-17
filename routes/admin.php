@@ -39,12 +39,14 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'verified', 'demo.readonly'])->group(function () {
     Route::redirect('/', '/admin/dashboard')->name('index');
     Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+    Route::post('/dashboard/refresh', [AdminDashboardController::class, 'refreshCache'])->name('dashboard.refresh');
     Route::get('/operations/queues', [AdminOperationsController::class, 'queues'])->name('operations.queues');
     Route::post('/operations/sos/{alert}/acknowledge', [AdminOperationsController::class, 'acknowledgeSos'])->name('operations.sos.acknowledge');
     Route::post('/tickets/{ticket}/claim', [AdminOperationsController::class, 'claimTicket'])->name('tickets.claim');
     Route::post('/tickets/{ticket}/transfer', [AdminOperationsController::class, 'transferTicket'])->name('tickets.transfer');
 
     Route::get('/workers', [AdminWorkerController::class, 'index'])->name('workers.index');
+    Route::get('/workers/export', [AdminExportController::class, 'workers'])->name('workers.export');
     Route::get('/workers/create', [AdminWorkerController::class, 'create'])->name('workers.create');
     Route::post('/workers', [AdminWorkerController::class, 'store'])->name('workers.store');
     Route::get('/workers/{worker}/edit', [AdminWorkerController::class, 'edit'])->name('workers.edit');
@@ -74,6 +76,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
         ->name('worker-document-types.destroy');
 
     Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+    Route::get('/customers/export', [AdminExportController::class, 'customers'])->name('customers.export');
     Route::get('/customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
     Route::put('/customers/{customer}', [AdminCustomerController::class, 'update'])->name('customers.update');
     Route::delete('/customers/{customer}', [AdminCustomerController::class, 'destroy'])->name('customers.destroy');
@@ -157,8 +160,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/payments/export', [AdminExportController::class, 'payments'])->name('payments.export');
     Route::get('/refunds/export', [AdminExportController::class, 'refunds'])->name('refunds.export');
     Route::get('/payouts/export', [AdminExportController::class, 'payouts'])->name('payouts.export');
-    Route::get('/workers/export', [AdminExportController::class, 'workers'])->name('workers.export');
-    Route::get('/customers/export', [AdminExportController::class, 'customers'])->name('customers.export');
     Route::post('/earnings/entries/{entry}/reverse', [AdminEarningController::class, 'reverse'])->name('earnings.entries.reverse');
 
     Route::get('/payout-periods', [AdminPayoutPeriodController::class, 'index'])->name('payout-periods.index');
@@ -206,6 +207,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
         ->name('notifications.read');
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])
         ->name('notifications.read-all');
+    Route::delete('/notifications', [AdminNotificationController::class, 'clearAll'])
+        ->name('notifications.clear-all');
 
     Route::get('/message-templates', [AdminNotificationTemplateController::class, 'index'])
         ->name('message-templates.index');

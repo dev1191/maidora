@@ -16,6 +16,7 @@ use App\Enums\BookingQuoteStatus;
 use App\Enums\BookingStatus;
 use App\Enums\BookingType;
 use App\Enums\PaymentStatus;
+use App\Events\DashboardMetricsUpdated;
 use App\Events\DispatchUpdated;
 use App\Models\User;
 use App\Notifications\NewBookingAdminNotification;
@@ -223,6 +224,8 @@ class CreateBookingAction
 
             return ['ok' => true, 'booking' => $booking->load(['items', 'statusHistory'])];
         });
+
+        event(new DashboardMetricsUpdated);
 
         if (! $outcome['ok']) {
             throw ValidationException::withMessages([
