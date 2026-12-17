@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Payment\Actions\CreateCheckoutAction;
+use App\Domain\Payment\Models\CustomerWalletTransaction;
 use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentGateway;
 use App\Enums\PaymentMethod;
@@ -39,6 +40,111 @@ class PaymentController extends ApiController
             ->values();
 
         return $this->success($gateways);
+    }
+
+    /**
+     * List customer's payments with status, amount, date, and booking reference.
+     *
+     * Query params:
+     *   status   - optional: paid, refunded, partially_refunded, pending, failed
+     *   from     - optional: date (Y-m-d)
+     *   to       - optional: date (Y-m-d)
+     *   per_page - optional: 1-50 (default 15)
+     */
+    public function index(Request $request): JsonResponse
+    {
+        /** @var User $customer */
+        $customer = $request->user();
+
+        $validated = $request->validate([
+            'status' => ['sometimes', Rule::enum(PaymentStatus::class)],
+            'from' => ['sometimes', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'date_format:Y-m-d'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        $query = Payment::query()
+            ->where('customer_id', $customer->id)
+            ->with(['booking:id,booking_number,scheduled_start_at'])
+            ->latest('created_at');
+
+        if (isset($validated['status'])) {
+            $query->where('status', $validated['status']);
+        }
+
+        if (isset($validated['from'])) {
+            $query->where('created_at', '>=', $validated['from']);
+        }
+
+        if (isset($validated['to'])) {
+            $query->where('created_at', '<=', $validated['to']);
+        }
+
+        $payments = $query->paginate((int) ($validated['per_page'] ?? 15))
+            ->through(fn (Payment $payment): array => [
+                'id' => $payment->id,
+                'payment_reference' => $payment->payment_reference,
+                'payment_method' => $payment->payment_method->value,
+                'amount' => (float) $payment->amount,
+                'refunded_amount' => (float) $payment->refunded_amount,
+                'currency' => $payment->currency,
+                'status' => $payment->status->value,
+                'booking_id' => $payment->booking_id,
+                'booking_number' => $payment->booking?->booking_number,
+                'scheduled_start_at' => $payment->booking?->scheduled_start_at?->toIso8601String(),
+                'paid_at' => $payment->paid_at?->toIso8601String(),
+                'failed_at' => $payment->failed_at?->toIso8601String(),
+                'created_at' => $payment->created_at->toIso8601String(),
+            ]);
+
+        return $this->success($payments);
+    }
+
+    /**
+     * Get customer credit balance and transaction history.
+     *
+     * Query params:
+     *   per_page - optional: 1-50 (default 15)
+     */
+    public function credits(Request $request): JsonResponse
+    {
+        /** @var User $customer */
+        $customer = $request->user();
+
+        $wallet = $customer->wallet;
+
+        if ($wallet === null) {
+            return $this->success([
+                'balance' => 0.0,
+                'currency' => 'NPR',
+                'is_frozen' => false,
+                'transactions' => [],
+            ]);
+        }
+
+        $wallet->load(['transactions' => function ($query) {
+            $query->latest('created_at');
+        }]);
+
+        $transactions = $wallet->transactions->take(50)->map(fn (CustomerWalletTransaction $tx): array => [
+            'id' => $tx->id,
+            'direction' => $tx->direction->value,
+            'amount' => (float) $tx->amount,
+            'balance_before' => (float) $tx->balance_before,
+            'balance_after' => (float) $tx->balance_after,
+            'source_type' => $tx->source_type,
+            'source_id' => $tx->source_id,
+            'description' => $tx->description,
+            'created_at' => $tx->created_at->toIso8601String(),
+        ]);
+
+        return $this->success([
+            'balance' => (float) $wallet->balance,
+            'currency' => $wallet->currency,
+            'is_frozen' => (bool) $wallet->is_frozen,
+            'frozen_reason' => $wallet->frozen_reason,
+            'transactions' => $transactions,
+        ]);
     }
 
     /**

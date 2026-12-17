@@ -6,6 +6,7 @@ use App\Domain\Customer\Models\CustomerProfile;
 use App\Domain\Customer\Models\UserAddress;
 use App\Domain\Identity\Models\OtpChallenge;
 use App\Domain\Identity\Models\UserDevice;
+use App\Domain\Payment\Models\CustomerWallet;
 use App\Domain\Support\Models\SupportTicket;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\UserStatus;
@@ -87,6 +88,14 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail, Passkey
     public function customerProfile(): HasOne
     {
         return $this->hasOne(CustomerProfile::class);
+    }
+
+    /**
+     * @return HasOne<CustomerWallet, $this>
+     */
+    public function wallet(): HasOne
+    {
+        return $this->hasOne(CustomerWallet::class, 'customer_id');
     }
 
     /**

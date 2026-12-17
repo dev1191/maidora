@@ -136,7 +136,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('packs/{pack}/purchase', [ServicePackController::class, 'purchase'])->name('packs.purchase');
         Route::post('coupons/validate', [CouponController::class, 'validateCode'])->name('coupons.validate');
         Route::post('payments/checkout', [PaymentController::class, 'checkout'])->name('payments.checkout');
+        Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
         Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+        Route::get('customer/credits', [PaymentController::class, 'credits'])->name('payments.credits');
         Route::post('payments/{payment}/retry', [PaymentController::class, 'retry'])->name('payments.retry');
 
         Route::prefix('worker')->name('worker.')->group(function () {
