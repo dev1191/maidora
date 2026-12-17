@@ -170,6 +170,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('bookings/{booking}/arrived', [WorkerJobController::class, 'arrived'])->name('bookings.arrived');
             Route::post('bookings/{booking}/start', [WorkerJobController::class, 'start'])->name('bookings.start');
             Route::post('bookings/{booking}/complete', [WorkerJobController::class, 'complete'])->name('bookings.complete');
+            Route::post('bookings/{booking}/release', [WorkerJobController::class, 'release'])->name('bookings.release');
             Route::post('bookings/{booking}/rating', [BookingReviewController::class, 'storeByWorker'])->name('bookings.rating');
             Route::post('bookings/{booking}/call', [BookingCallController::class, 'call'])->name('bookings.call');
 

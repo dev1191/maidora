@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Booking\Actions\ReleaseWorkerJobAction;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\ServiceExecution\Actions\CompleteServiceAction;
 use App\Domain\ServiceExecution\Actions\MarkWorkerArrivedAction;
@@ -126,6 +127,32 @@ class WorkerJobController extends ApiController
             checklistSnapshot: $checklist,
             proofPaths: $proofPaths,
             completionCode: (string) $validated['completion_code'],
+        );
+
+        return $this->success($this->formatBooking($updated));
+    }
+
+    /**
+     * Release (cancel) an accepted job before arrival.
+     *
+     * Body params:
+     *   reason - required, string, max:500
+     */
+    public function release(
+        Request $request,
+        Booking $booking,
+        ReleaseWorkerJobAction $action,
+    ): JsonResponse {
+        $worker = $this->requireWorkerProfile($request);
+
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        $updated = $action->execute(
+            booking: $booking,
+            worker: $worker,
+            reason: $validated['reason'],
         );
 
         return $this->success($this->formatBooking($updated));
