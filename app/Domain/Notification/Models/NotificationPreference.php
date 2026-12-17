@@ -47,10 +47,14 @@ class NotificationPreference extends Model
             ['type' => 'topic', 'category' => 'offers', 'enabled' => true],
             ['type' => 'topic', 'category' => 'promotions', 'enabled' => true],
             ['type' => 'topic', 'category' => 'support', 'enabled' => true],
+            ['type' => 'topic', 'category' => 'payout_alerts', 'enabled' => true],
             ['type' => 'channel', 'category' => 'push', 'enabled' => true],
             ['type' => 'channel', 'category' => 'sms', 'enabled' => false],
             ['type' => 'channel', 'category' => 'whatsapp', 'enabled' => false],
             ['type' => 'channel', 'category' => 'email', 'enabled' => true],
+            ['type' => 'setting', 'category' => 'ringtone', 'enabled' => true],
+            ['type' => 'setting', 'category' => 'vibration', 'enabled' => true],
+            ['type' => 'setting', 'category' => 'quiet_hours', 'enabled' => false],
         ];
     }
 }

@@ -46,7 +46,7 @@ class UpdateNotificationPreferencesAction
         $result = [];
 
         // Topics
-        foreach (['reminders', 'offers', 'promotions', 'support'] as $category) {
+        foreach (['reminders', 'offers', 'promotions', 'support', 'payout_alerts'] as $category) {
             $pref = $preferences['topic.'.$category] ?? null;
             $result['topics'][$category] = $pref ? (bool) $pref->enabled : true;
         }
@@ -55,6 +55,12 @@ class UpdateNotificationPreferencesAction
         foreach (['push', 'sms', 'whatsapp', 'email'] as $category) {
             $pref = $preferences['channel.'.$category] ?? null;
             $result['channels'][$category] = $pref ? (bool) $pref->enabled : true;
+        }
+
+        // Settings
+        foreach (['ringtone', 'vibration', 'quiet_hours'] as $category) {
+            $pref = $preferences['setting.'.$category] ?? null;
+            $result['settings'][$category] = $pref ? (bool) $pref->enabled : true;
         }
 
         return $result;
