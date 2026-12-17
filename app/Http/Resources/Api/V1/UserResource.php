@@ -24,6 +24,8 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'locale' => $this->locale
                 ?? ($request->getPreferredLanguage(['en', 'hi']) ?: 'en'),
+            'marketing_consent' => (bool) $this->marketing_consent,
+            'marketing_consent_at' => $this->marketing_consent_at?->toIso8601String(),
             'status' => $this->status->value,
             'customer_profile' => $this->whenLoaded('customerProfile', fn (): ?array => $this->customerProfile ? [
                 'id' => $this->customerProfile->id,

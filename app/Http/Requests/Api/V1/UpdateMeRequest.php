@@ -31,6 +31,7 @@ class UpdateMeRequest extends FormRequest
             ],
             'preferences' => ['sometimes', 'array'],
             'locale' => ['sometimes', 'in:en,hi'],
+            'marketing_consent' => ['sometimes', 'boolean'],
         ];
     }
 }

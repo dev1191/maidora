@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Domain\Booking\Models\Booking;
 use App\Domain\Customer\Models\CustomerProfile;
 use App\Domain\Customer\Models\UserAddress;
 use App\Domain\Identity\Models\OtpChallenge;
 use App\Domain\Identity\Models\UserDevice;
 use App\Domain\Payment\Models\CustomerWallet;
+use App\Domain\Payment\Models\Payment;
 use App\Domain\Support\Models\SupportTicket;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\UserStatus;
@@ -42,6 +44,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $locale
  * @property Carbon|null $email_verified_at
  * @property string|null $password
+ * @property bool|null $marketing_consent
+ * @property Carbon|null $marketing_consent_at
  * @property UserStatus $status
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -51,7 +55,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $updated_at
  */
 #[Appends(['avatar'])]
-#[Fillable(['name', 'phone', 'phone_verified_at', 'email', 'locale', 'email_verified_at', 'password', 'status'])]
+#[Fillable(['name', 'phone', 'phone_verified_at', 'email', 'locale', 'email_verified_at', 'password', 'status', 'marketing_consent', 'marketing_consent_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements HasMedia, MustVerifyEmail, PasskeyUser
 {
@@ -136,6 +140,22 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail, Passkey
     public function assignedTickets(): HasMany
     {
         return $this->hasMany(SupportTicket::class, 'assigned_to');
+    }
+
+    /**
+     * @return HasMany<Booking, $this>
+     */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'customer_id');
+    }
+
+    /**
+     * @return HasMany<Payment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class, 'customer_id');
     }
 
     public function isActive(): bool

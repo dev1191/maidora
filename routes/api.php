@@ -86,6 +86,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('me', [MeController::class, 'show'])->name('me.show');
         Route::patch('me', [MeController::class, 'update'])->name('me.update');
         Route::delete('me', [MeController::class, 'destroy'])->name('me.destroy');
+        Route::get('me/privacy', [MeController::class, 'privacy'])->name('me.privacy');
+        Route::post('me/data-export', [MeController::class, 'requestDataExport'])->name('me.data-export');
+        Route::get('me/data-export/download', [MeController::class, 'downloadDataExport'])->name('me.data-export.download');
 
         Route::get('addresses', [AddressController::class, 'index'])->name('addresses.index');
         Route::post('addresses', [AddressController::class, 'store'])->name('addresses.store');
