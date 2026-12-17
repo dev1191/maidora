@@ -179,6 +179,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('earnings', [WorkerEarningController::class, 'earnings'])->name('earnings.index');
             Route::get('payouts', [WorkerEarningController::class, 'payouts'])->name('payouts.index');
             Route::get('payouts/{payout}', [WorkerEarningController::class, 'showPayout'])->name('payouts.show');
+            Route::get('payout-accounts', [WorkerEarningController::class, 'payoutAccounts'])->name('payout-accounts.index');
+            Route::post('payout-accounts', [WorkerEarningController::class, 'storePayoutAccount'])->name('payout-accounts.store');
+            Route::patch('payout-accounts/{account}', [WorkerEarningController::class, 'updatePayoutAccount'])->name('payout-accounts.update');
+            Route::delete('payout-accounts/{account}', [WorkerEarningController::class, 'destroyPayoutAccount'])->name('payout-accounts.destroy');
         });
     });
 });

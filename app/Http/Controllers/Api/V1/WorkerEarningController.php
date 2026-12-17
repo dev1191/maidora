@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Compensation\Actions\UpdateWorkerPayoutAccountAction;
 use App\Domain\Compensation\Models\Payout;
 use App\Domain\Compensation\Models\WorkerEarning;
 use App\Domain\Compensation\Models\WorkerEarningEntry;
+use App\Domain\Compensation\Models\WorkerPayoutAccount;
 use App\Domain\Worker\Models\WorkerProfile;
+use App\Enums\PayoutMethod;
 use App\Enums\WorkerEarningSourceType;
 use App\Models\User;
 use App\Settings\GeneralSettings;
@@ -13,6 +16,7 @@ use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 #[Group('Worker - Earnings')]
@@ -164,6 +168,106 @@ class WorkerEarningController extends ApiController
                 'description' => $item->description,
                 'source_type' => $item->earningEntry?->source_type->value,
             ]),
+        ]);
+    }
+
+    public function payoutAccounts(Request $request): JsonResponse
+    {
+        $worker = $this->requireWorkerProfile($request);
+
+        $accounts = WorkerPayoutAccount::query()
+            ->where('worker_profile_id', $worker->id)
+            ->orderBy('is_default', 'desc')
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(fn (WorkerPayoutAccount $account): array => [
+                'id' => $account->id,
+                'method' => $account->method->value,
+                'account_label' => $account->account_label,
+                'masked_number' => $account->maskedIdentifier(),
+                'verification_status' => $account->verification_status->value,
+                'is_default' => (bool) $account->is_default,
+                'active' => (bool) $account->active,
+                'created_at' => $account->created_at->toIso8601String(),
+            ]);
+
+        return $this->success($accounts);
+    }
+
+    public function storePayoutAccount(
+        Request $request,
+        UpdateWorkerPayoutAccountAction $action,
+    ): JsonResponse {
+        $worker = $this->requireWorkerProfile($request);
+
+        $validated = $request->validate([
+            'method' => ['required', Rule::enum(PayoutMethod::class)],
+            'account_label' => ['required', 'string', 'max:120'],
+            'holder_name' => ['required', 'string', 'max:120'],
+            'account_identifier_encrypted' => ['required', 'string'],
+            'account_last4' => ['required', 'string', 'max:4'],
+            'is_default' => ['sometimes', 'boolean'],
+        ]);
+
+        $account = $action->execute($worker, $validated);
+
+        return $this->success([
+            'id' => $account->id,
+            'method' => $account->method->value,
+            'account_label' => $account->account_label,
+            'masked_number' => $account->maskedIdentifier(),
+            'verification_status' => $account->verification_status->value,
+            'is_default' => (bool) $account->is_default,
+            'active' => (bool) $account->active,
+            'created_at' => $account->created_at->toIso8601String(),
+        ], status: 201);
+    }
+
+    public function updatePayoutAccount(
+        Request $request,
+        WorkerPayoutAccount $account,
+        UpdateWorkerPayoutAccountAction $action,
+    ): JsonResponse {
+        $worker = $this->requireWorkerProfile($request);
+
+        if ($account->worker_profile_id !== $worker->id) {
+            abort(403, 'This payout account does not belong to you.');
+        }
+
+        $validated = $request->validate([
+            'account_label' => ['sometimes', 'string', 'max:120'],
+            'holder_name' => ['sometimes', 'string', 'max:120'],
+            'account_identifier_encrypted' => ['sometimes', 'string'],
+            'account_last4' => ['sometimes', 'string', 'max:4'],
+            'is_default' => ['sometimes', 'boolean'],
+            'active' => ['sometimes', 'boolean'],
+        ]);
+
+        $account = $action->execute($worker, $validated, $account);
+
+        return $this->success([
+            'id' => $account->id,
+            'method' => $account->method->value,
+            'account_label' => $account->account_label,
+            'masked_number' => $account->maskedIdentifier(),
+            'verification_status' => $account->verification_status->value,
+            'is_default' => (bool) $account->is_default,
+            'active' => (bool) $account->active,
+            'created_at' => $account->created_at->toIso8601String(),
+        ]);
+    }
+
+    public function destroyPayoutAccount(
+        Request $request,
+        WorkerPayoutAccount $account,
+        UpdateWorkerPayoutAccountAction $action,
+    ): JsonResponse {
+        $worker = $this->requireWorkerProfile($request);
+
+        $action->delete($worker, $account);
+
+        return $this->success([
+            'message' => 'Payout account deleted successfully.',
         ]);
     }
 
