@@ -183,6 +183,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('payout-accounts', [WorkerEarningController::class, 'storePayoutAccount'])->name('payout-accounts.store');
             Route::patch('payout-accounts/{account}', [WorkerEarningController::class, 'updatePayoutAccount'])->name('payout-accounts.update');
             Route::delete('payout-accounts/{account}', [WorkerEarningController::class, 'destroyPayoutAccount'])->name('payout-accounts.destroy');
+            Route::get('statements/monthly', [WorkerEarningController::class, 'monthlyStatement'])->name('statements.monthly');
+            Route::get('statements/tax-certificate', [WorkerEarningController::class, 'taxCertificate'])->name('statements.tax-certificate');
         });
     });
 });

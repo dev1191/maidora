@@ -12,9 +12,11 @@ use App\Enums\PayoutMethod;
 use App\Enums\WorkerEarningSourceType;
 use App\Models\User;
 use App\Settings\GeneralSettings;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -307,6 +309,95 @@ class WorkerEarningController extends ApiController
             'failure_reason' => $payout->failure_reason,
             'paid_at' => $payout->paid_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * Generate monthly earnings statement PDF.
+     *
+     * Query params:
+     *   month - YYYY-MM (default: current month)
+     */
+    public function monthlyStatement(Request $request): Response
+    {
+        $worker = $this->requireWorkerProfile($request);
+
+        $validated = $request->validate([
+            'month' => ['sometimes', 'date_format:Y-m'],
+        ]);
+
+        $month = $validated['month'] ?? now()->format('Y-m');
+        $startDate = Carbon::parse($month.'-01')->startOfMonth();
+        $endDate = Carbon::parse($month.'-01')->endOfMonth();
+
+        $statements = WorkerEarning::query()
+            ->where('worker_profile_id', $worker->id)
+            ->whereBetween('earning_date', [$startDate, $endDate])
+            ->orderBy('earning_date')
+            ->get();
+
+        $summary = [
+            'gross_minor' => (int) $statements->sum('gross_minor'),
+            'net_minor' => (int) $statements->sum('net_minor'),
+            'available_minor' => (int) $statements->sum('available_minor'),
+            'paid_minor' => (int) $statements->sum('paid_minor'),
+        ];
+
+        $pdf = Pdf::loadView('statements.monthly', [
+            'worker' => $worker->user,
+            'workerProfile' => $worker,
+            'month' => $startDate->format('F Y'),
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'statements' => $statements,
+            'summary' => $summary,
+            'currency' => $statements->first()->currency ?? 'NPR',
+        ]);
+
+        return $pdf->download("statement-{$month}.pdf");
+    }
+
+    /**
+     * Generate annual tax certificate PDF.
+     *
+     * Query params:
+     *   year - YYYY (default: current year)
+     */
+    public function taxCertificate(Request $request): Response
+    {
+        $worker = $this->requireWorkerProfile($request);
+
+        $validated = $request->validate([
+            'year' => ['sometimes', 'date_format:Y'],
+        ]);
+
+        $year = $validated['year'] ?? now()->format('Y');
+        $startDate = Carbon::parse($year.'-01-01')->startOfYear();
+        $endDate = Carbon::parse($year.'-12-31')->endOfYear();
+
+        $statements = WorkerEarning::query()
+            ->where('worker_profile_id', $worker->id)
+            ->whereBetween('earning_date', [$startDate, $endDate])
+            ->orderBy('earning_date')
+            ->get();
+
+        $summary = [
+            'gross_minor' => (int) $statements->sum('gross_minor'),
+            'net_minor' => (int) $statements->sum('net_minor'),
+            'paid_minor' => (int) $statements->sum('paid_minor'),
+        ];
+
+        $pdf = Pdf::loadView('statements.tax-certificate', [
+            'worker' => $worker->user,
+            'workerProfile' => $worker,
+            'year' => $year,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'statements' => $statements,
+            'summary' => $summary,
+            'currency' => $statements->first()->currency ?? 'NPR',
+        ]);
+
+        return $pdf->download("tax-certificate-{$year}.pdf");
     }
 
     /**
