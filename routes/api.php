@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CouponController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\EmergencyContactController;
 use App\Http\Controllers\Api\V1\FavoriteWorkerController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -194,6 +195,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::delete('payout-accounts/{account}', [WorkerEarningController::class, 'destroyPayoutAccount'])->name('payout-accounts.destroy');
             Route::get('statements/monthly', [WorkerEarningController::class, 'monthlyStatement'])->name('statements.monthly');
             Route::get('statements/tax-certificate', [WorkerEarningController::class, 'taxCertificate'])->name('statements.tax-certificate');
+            Route::get('emergency-contacts', [EmergencyContactController::class, 'index'])->name('emergency-contacts.index');
+            Route::post('emergency-contacts', [EmergencyContactController::class, 'store'])->name('emergency-contacts.store');
+            Route::patch('emergency-contacts/{contact}', [EmergencyContactController::class, 'update'])->name('emergency-contacts.update');
+            Route::delete('emergency-contacts/{contact}', [EmergencyContactController::class, 'destroy'])->name('emergency-contacts.destroy');
         });
     });
 });

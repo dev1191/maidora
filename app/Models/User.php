@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Customer\Models\CustomerProfile;
+use App\Domain\Customer\Models\EmergencyContact;
 use App\Domain\Customer\Models\UserAddress;
 use App\Domain\Identity\Models\OtpChallenge;
 use App\Domain\Identity\Models\UserDevice;
@@ -108,6 +109,14 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail, Passkey
     public function workerProfile(): HasOne
     {
         return $this->hasOne(WorkerProfile::class);
+    }
+
+    /**
+     * @return HasMany<EmergencyContact, $this>
+     */
+    public function emergencyContacts(): HasMany
+    {
+        return $this->hasMany(EmergencyContact::class, 'user_id');
     }
 
     /**
