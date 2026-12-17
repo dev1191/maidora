@@ -89,6 +89,13 @@ class AdminDashboardController extends Controller
                 ->whereIn('status', [BookingIssueStatus::Open, BookingIssueStatus::Investigating])
                 ->count();
 
+            $bookingStatusDistribution = [];
+            foreach (BookingStatus::cases() as $status) {
+                $bookingStatusDistribution[$status->value] = Booking::query()
+                    ->where('status', $status)
+                    ->count();
+            }
+
             $bookingsTrend = collect(range(6, 0))
                 ->map(function (int $daysAgo): array {
                     $day = now()->subDays($daysAgo);
@@ -121,6 +128,7 @@ class AdminDashboardController extends Controller
                     'workersIdleCount' => $idleWorkersCount,
                     'workersBusyCount' => $busyWorkersCount,
                     'openComplaintsCount' => $openComplaintsCount,
+                    'bookingStatusDistribution' => $bookingStatusDistribution,
                 ],
                 'recentContacts' => ContactSubmission::query()
                     ->latest('id')

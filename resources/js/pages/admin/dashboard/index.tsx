@@ -4,6 +4,7 @@ import {
     Activity,
     AlertTriangle,
     CalendarCheck,
+    ChevronRight,
     CheckCircle2,
     FileText,
     Mail,
@@ -22,6 +23,7 @@ import {
 } from '@/components/ui/card';
 import { dashboard } from '@/routes/admin';
 import { index as contentIndex } from '@/routes/admin/content';
+import { index as issuesIndex } from '@/routes/admin/issues';
 import { edit as settingsEdit } from '@/routes/admin/settings';
 import {
     type BookingTrendPoint,
@@ -45,6 +47,7 @@ type Props = {
         workersIdleCount: number;
         workersBusyCount: number;
         openComplaintsCount: number;
+        bookingStatusDistribution: Record<string, number>;
     };
     recentContacts: Array<{
         id: number;
@@ -193,6 +196,38 @@ export default function AdminDashboard({
                     </Card>
                 </div>
 
+                <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                    {Object.entries(metrics.bookingStatusDistribution).map(
+                        ([status, count]) => (
+                            <Card key={status}>
+                                <CardContent className="p-3">
+                                    <div className="flex items-center justify-between">
+                                        <span
+                                            className="text-xs font-medium text-muted-foreground capitalize"
+                                        >
+                                            {status.replaceAll('_', ' ')}
+                                        </span>
+                                        <Badge
+                                            variant={
+                                                status === 'completed'
+                                                    ? 'success'
+                                                    : status === 'cancelled'
+                                                    ? 'destructive'
+                                                    : status === 'searching' ||
+                                                      status === 'pending'
+                                                    ? 'warning'
+                                                    : 'secondary'
+                                            }
+                                        >
+                                            {count}
+                                        </Badge>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ),
+                    )}
+                </div>
+
                 <div className="grid gap-6 lg:grid-cols-2">
                     <BookingsTrendChart data={bookingsTrend} />
                     <WorkerAvailabilityChart
@@ -204,15 +239,23 @@ export default function AdminDashboard({
 
                 <div className="grid gap-6 lg:grid-cols-12">
                     <Card className="lg:col-span-7">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-base">
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <div className="flex items-center gap-2">
                                 <Mail className="h-4 w-4 text-muted-foreground" />
-                                Recent Contact Submissions
-                            </CardTitle>
-                            <CardDescription>
-                                Latest customer and partner inquiries.
-                            </CardDescription>
+                                <CardTitle className="text-base">
+                                    Recent Contact Submissions
+                                </CardTitle>
+                            </div>
+                            <AppButton asChild size="sm" variant="outline">
+                                <Link href={issuesIndex()}>
+                                    View all
+                                    <ChevronRight className="ml-1 h-3 w-3" />
+                                </Link>
+                            </AppButton>
                         </CardHeader>
+                        <CardDescription>
+                            Latest customer and partner inquiries.
+                        </CardDescription>
                         <CardContent className="divide-y divide-border">
                             {recentContacts.length === 0 ? (
                                 <p className="py-4 text-sm text-muted-foreground">

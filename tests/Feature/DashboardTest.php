@@ -100,3 +100,21 @@ test('dashboard reflects online and busy worker counts', function () {
         ->where('metrics.workersBusyCount', 1)
     );
 });
+
+test('dashboard includes booking status distribution', function () {
+    $staff = createStaffUser();
+    $this->actingAs($staff);
+
+    Booking::factory()->count(2)->create(['status' => BookingStatus::Searching]);
+    Booking::factory()->create(['status' => BookingStatus::Completed]);
+    Booking::factory()->create(['status' => BookingStatus::Cancelled]);
+
+    $response = $this->get(route('admin.dashboard'));
+    $response->assertOk();
+
+    $response->assertInertia(fn ($page) => $page
+        ->where('metrics.bookingStatusDistribution.searching', 2)
+        ->where('metrics.bookingStatusDistribution.completed', 1)
+        ->where('metrics.bookingStatusDistribution.cancelled', 1)
+    );
+});
