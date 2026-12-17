@@ -134,6 +134,16 @@ class AdminWorkerController extends Controller
             ->values()
             ->all();
 
+        $workerServices = WorkerService::query()
+            ->where('worker_id', $worker->id)
+            ->with('service:id,name')
+            ->get()
+            ->map(fn (WorkerService $ws): array => [
+                'id' => $ws->service_id,
+                'name' => $ws->service->name,
+                'eligibility_status' => $ws->eligibility_status->value,
+            ]);
+
         return Inertia::render('admin/workers/edit', [
             'worker' => [
                 'id' => $worker->id,
@@ -146,8 +156,8 @@ class AdminWorkerController extends Controller
                 'availability_status' => $worker->availability_status->value,
                 'service_ids' => $serviceIds,
             ],
+            'services' => $workerServices,
             'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
-            'services' => Service::query()->orderBy('name')->get(['id', 'name']),
             'compensationPlans' => WorkerCompensationPlan::query()->orderBy('id')->get(['id', 'name']),
             'documentTypes' => WorkerDocumentType::query()->orderBy('name')->get(['id', 'name']),
         ]);

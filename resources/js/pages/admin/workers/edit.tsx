@@ -1,6 +1,7 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { Head, Link, usePage, useForm } from '@inertiajs/react';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { index } from '@/routes/admin/workers';
+import { review as reviewService } from '@/routes/admin/workers/services';
 import {
     WorkerDocumentsSection,
     type WorkerDocumentRow,
@@ -22,7 +23,11 @@ type Props = {
         service_ids: number[];
     };
     zones: Array<{ id: number; name: string }>;
-    services: Array<{ id: number; name: string }>;
+    services: Array<{
+        id: number;
+        name: string;
+        eligibility_status: string;
+    }>;
     compensationPlans: Array<{ id: number; name: string }>;
     documentTypes: Array<{ id: number; name: string }>;
 };
@@ -58,6 +63,20 @@ export default function WorkersEdit({
             current.includes(serviceId)
                 ? current.filter((id) => id !== serviceId)
                 : [...current, serviceId],
+        );
+    }
+
+    async function reviewServiceEligibility(
+        serviceId: number,
+        status: string,
+    ) {
+        await router.patch(
+            reviewService.url({
+                worker: worker.id,
+                workerService: serviceId,
+            }),
+            { eligibility_status: status },
+            { preserveScroll: true },
         );
     }
 
@@ -154,6 +173,7 @@ export default function WorkersEdit({
                             services={services}
                             selectedIds={form.data.service_ids}
                             onToggle={toggleService}
+                            onReview={reviewServiceEligibility}
                         />
                         <WorkerDocumentsSection
                             documents={form.data.documents}
