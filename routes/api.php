@@ -175,6 +175,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('shifts', [WorkerShiftController::class, 'index'])->name('shifts.index');
             Route::post('shifts/{shift}/check-in', [WorkerShiftController::class, 'checkIn'])->name('shifts.check-in');
             Route::post('shifts/{shift}/check-out', [WorkerShiftController::class, 'checkOut'])->name('shifts.check-out');
+            Route::get('time-off', [WorkerShiftController::class, 'timeOffRequests'])->name('shifts.time-off.index');
+            Route::post('time-off', [WorkerShiftController::class, 'requestTimeOff'])->name('shifts.time-off.store');
 
             Route::get('earnings', [WorkerEarningController::class, 'earnings'])->name('earnings.index');
             Route::get('payouts', [WorkerEarningController::class, 'payouts'])->name('payouts.index');
