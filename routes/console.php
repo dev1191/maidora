@@ -13,7 +13,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Artisan::command(BackfillBookingEarningsCommand::class);
+Artisan::command('compensation:backfill-earnings', BackfillBookingEarningsCommand::class);
 
 Schedule::job(new BackfillMissingBookingEarningsJob)
     ->daily()
