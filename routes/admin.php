@@ -152,6 +152,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/compensation-plans/assignments', [AdminCompensationPlanController::class, 'assignments'])->name('compensation-plans.assignments');
     Route::post('/compensation-plans/assign', [AdminCompensationPlanController::class, 'assign'])->name('compensation-plans.assign');
     Route::get('/compensation-plans/assignments', [AdminCompensationPlanController::class, 'assignments'])->name('compensation-plans.assignments.index');
+    Route::get('/compensation-plans/workers', [AdminCompensationPlanController::class, 'searchWorkers'])->name('compensation-plans.workers');
     Route::put('/compensation-plans/assignments/{assignment}', [AdminCompensationPlanController::class, 'updateAssignment'])->name('compensation-plans.assignments.update');
 
     Route::get('/shifts', [AdminShiftController::class, 'index'])->name('shifts.index');

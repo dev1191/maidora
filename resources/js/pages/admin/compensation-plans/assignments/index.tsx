@@ -1,16 +1,12 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { useForm } from '@inertiajs/react';
-import { useState } from 'react';
-import {
-    AlertTriangle,
-    Calendar,
-    Edit,
-    Plus,
-    Trash2,
-} from 'lucide-react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { type ColumnDef } from '@tanstack/react-table';
+import { Edit } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { AppButton } from '@/components/app-button';
+import { AppDataTable } from '@/components/app-datatable';
 import { AppDatePicker } from '@/components/app-date-picker';
 import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -19,10 +15,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select } from '@/components/ui/select';
-import { assignments } from '@/routes/admin/compensation-plans/assignments';
+import { assign } from '@/routes/admin/compensation-plans';
 
 type AssignmentRow = {
     id: number;
@@ -51,27 +44,91 @@ type PlanOption = {
     pay_model: string;
 };
 
+type PaginatedAssignments = {
+    data: AssignmentRow[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+    links: { url: string | null; label: string; active: boolean }[];
+};
+
 export default function AdminCompensationPlanAssignments({
     assignments,
-    workers,
+    workers: initialWorkers,
     plans,
+    filters,
 }: {
-    assignments: AssignmentRow[];
+    assignments: PaginatedAssignments;
     workers: WorkerOption[];
     plans: PlanOption[];
+    filters?: { search?: string };
 }) {
-    const [editingId, setEditingId] = useState<number | null>(null);
+    const [editingAssignmentId, setEditingAssignmentId] = useState<
+        number | null
+    >(null);
+    const [workerOptions, setWorkerOptions] =
+        useState<WorkerOption[]>(initialWorkers);
+    const [workerSearch, setWorkerSearch] = useState('');
+
+    useEffect(() => {
+        const trimmed = workerSearch.trim();
+        if (trimmed === '') {
+            setWorkerOptions(initialWorkers);
+            return;
+        }
+
+        const controller = new AbortController();
+        const timer = setTimeout(async () => {
+            try {
+                const res = await fetch(
+                    `/admin/compensation-plans/workers?search=${encodeURIComponent(trimmed)}`,
+                    { signal: controller.signal },
+                );
+                if (res.ok) {
+                    const data = (await res.json()) as {
+                        workers: WorkerOption[];
+                    };
+                    setWorkerOptions(data.workers);
+                }
+            } catch {
+                // Ignore aborted requests
+            }
+        }, 250);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [workerSearch, initialWorkers]);
 
     const assignForm = useForm({
-        worker_profile_id: workers[0]?.id ? String(workers[0].id) : '',
+        worker_profile_id: initialWorkers[0]?.id
+            ? String(initialWorkers[0].id)
+            : '',
         compensation_plan_id: plans[0]?.id ? String(plans[0].id) : '',
         effective_from: new Date().toISOString().slice(0, 10),
         effective_to: '',
         notes: '',
     });
 
-    const startEditing = (row: AssignmentRow) => {
-        setEditingId(row.id);
+    const startEditingAssignment = (row: AssignmentRow) => {
+        setEditingAssignmentId(row.id);
+        setWorkerOptions((prev) => {
+            if (prev.some((w) => w.id === row.worker_profile_id)) {
+                return prev;
+            }
+            return [
+                {
+                    id: row.worker_profile_id,
+                    display_name: row.worker_name,
+                    worker_code: row.worker_code ?? '',
+                },
+                ...prev,
+            ];
+        });
         assignForm.setData({
             worker_profile_id: String(row.worker_profile_id),
             compensation_plan_id: String(row.compensation_plan_id),
@@ -81,14 +138,79 @@ export default function AdminCompensationPlanAssignments({
         });
     };
 
-    const cancelEditing = () => {
-        setEditingId(null);
+    const cancelEditingAssignment = () => {
+        setEditingAssignmentId(null);
         assignForm.reset();
     };
 
+    const columns: ColumnDef<AssignmentRow>[] = [
+        {
+            accessorKey: 'worker_name',
+            header: 'Worker',
+            cell: ({ row }) => (
+                <span className="font-medium">
+                    {row.original.worker_name} ({row.original.worker_code ?? '—'}
+                    )
+                </span>
+            ),
+        },
+        {
+            accessorKey: 'plan_name',
+            header: 'Plan',
+            cell: ({ row }) => (
+                <span>
+                    {row.original.plan_name} ({row.original.plan_code ?? '—'})
+                </span>
+            ),
+        },
+        {
+            accessorKey: 'pay_model',
+            header: 'Model',
+            cell: ({ row }) => (
+                <Badge variant="outline">{row.original.pay_model}</Badge>
+            ),
+        },
+        {
+            id: 'effective_window',
+            header: 'Effective Window',
+            cell: ({ row }) => (
+                <span className="tabular-nums">
+                    {row.original.effective_from} →{' '}
+                    {row.original.effective_to ?? 'Ongoing'}
+                </span>
+            ),
+        },
+        {
+            accessorKey: 'notes',
+            header: 'Notes',
+            cell: ({ row }) => (
+                <span className="text-muted-foreground">
+                    {row.original.notes ?? '—'}
+                </span>
+            ),
+        },
+        {
+            id: 'actions',
+            header: () => <div className="text-right">Actions</div>,
+            cell: ({ row }) => (
+                <div className="text-right">
+                    <AppButton
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => startEditingAssignment(row.original)}
+                    >
+                        <Edit className="mr-1.5 size-3.5" />
+                        Edit
+                    </AppButton>
+                </div>
+            ),
+        },
+    ];
+
     return (
         <>
-            <Head title="Compensation Plan Assignments" />
+            <Head title="Worker Assignments" />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
@@ -97,256 +219,172 @@ export default function AdminCompensationPlanAssignments({
                             Worker Compensation Assignments
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Assign workers to compensation plans with effective date
-                            ranges.
+                            Assign compensation plans to workers with
+                            non-overlapping effective dates.
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Link
-                            href={`/admin/compensation-plans`}
-                            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-                        >
-                            <Calendar className="size-4" />
-                            <span>Back to Plans</span>
-                        </Link>
-                    </div>
+                    <Badge variant="secondary">
+                        {assignments.total} assignments
+                    </Badge>
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                {editingId !== null
-                                    ? 'Edit Assignment'
-                                    : 'Assign Plan to Worker'}
-                            </CardTitle>
-                            <CardDescription>
-                                Assign a compensation plan to a worker for a
-                                specific date range.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    if (editingId !== null) {
-                                        assignForm.put(
-                                            assignments.update.url(
-                                                editingId,
-                                            ),
-                                            {
-                                                preserveScroll: true,
-                                                onSuccess: () =>
-                                                    cancelEditing(),
-                                            },
-                                        );
-                                        return;
-                                    }
-                                    assignForm.post(
-                                        assignments.url(),
+                <Card>
+                    <CardHeader>
+                        <CardTitle>
+                            {editingAssignmentId !== null
+                                ? 'Edit Worker Assignment'
+                                : 'Assign Plan to Worker'}
+                        </CardTitle>
+                        <CardDescription>
+                            Overlapping effective dates for the same worker are
+                            rejected automatically.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                if (editingAssignmentId !== null) {
+                                    assignForm.put(
+                                        `/admin/compensation-plans/assignments/${editingAssignmentId}`,
                                         {
                                             preserveScroll: true,
+                                            onSuccess: () =>
+                                                cancelEditingAssignment(),
                                         },
                                     );
-                                }}
-                                className="grid gap-4 sm:grid-cols-2"
-                            >
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="worker_profile_id">
-                                        Worker
-                                    </Label>
-                                    <select
-                                        id="worker_profile_id"
-                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
-                                        value={
-                                            assignForm.data.worker_profile_id
-                                        }
-                                        onChange={(e) =>
-                                            assignForm.setData(
-                                                'worker_profile_id',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                    >
-                                        <option value="">Select worker</option>
-                                        {workers.map((worker) => (
-                                            <option
-                                                key={worker.id}
-                                                value={worker.id}
-                                            >
-                                                {worker.display_name} (
-                                                {worker.worker_code})
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="compensation_plan_id">
-                                        Plan
-                                    </Label>
-                                    <select
-                                        id="compensation_plan_id"
-                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
-                                        value={
-                                            assignForm.data.compensation_plan_id
-                                        }
-                                        onChange={(e) =>
-                                            assignForm.setData(
-                                                'compensation_plan_id',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                    >
-                                        <option value="">Select plan</option>
-                                        {plans.map((plan) => (
-                                            <option
-                                                key={plan.id}
-                                                value={plan.id}
-                                            >
-                                                {plan.name} ({plan.pay_model})
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <AppDatePicker
-                                    id="effective_from"
-                                    label="Effective From"
-                                    value={
-                                        assignForm.data.effective_from
-                                    }
-                                    onChange={(val) =>
-                                        assignForm.setData(
-                                            'effective_from',
-                                            val,
-                                        )
-                                    }
-                                    error={
-                                        assignForm.errors.effective_from
-                                    }
-                                    required
-                                />
-                                <AppDatePicker
-                                    id="effective_to"
-                                    label="Effective To (Optional)"
-                                    value={
-                                        assignForm.data.effective_to
-                                    }
-                                    onChange={(val) =>
-                                        assignForm.setData('effective_to', val)
-                                    }
-                                    error={
-                                        assignForm.errors.effective_to
-                                    }
-                                    clearable
-                                />
-                                <div className="space-y-1.5 sm:col-span-2">
-                                    <Label htmlFor="notes">Notes</Label>
-                                    <Input
-                                        id="notes"
-                                        value={assignForm.data.notes}
-                                        onChange={(e) =>
-                                            assignForm.setData(
-                                                'notes',
-                                                e.target.value,
-                                            )
-                                        }
-                                        placeholder="Optional assignment note"
-                                    />
-                                </div>
-                                <div className="flex items-center gap-2 sm:col-span-2">
+                                    return;
+                                }
+                                assignForm.post(assign.url(), {
+                                    preserveScroll: true,
+                                });
+                            }}
+                            className="grid gap-4 sm:grid-cols-2"
+                        >
+                            <AppInput
+                                id="worker_search"
+                                label="Find Worker"
+                                placeholder="Search by name or code..."
+                                value={workerSearch}
+                                onChange={(e) =>
+                                    setWorkerSearch(e.target.value)
+                                }
+                            />
+                            <AppSelect
+                                id="worker_profile_id"
+                                label="Worker"
+                                placeholder="Select worker"
+                                value={assignForm.data.worker_profile_id}
+                                onValueChange={(value) =>
+                                    assignForm.setData(
+                                        'worker_profile_id',
+                                        value,
+                                    )
+                                }
+                                options={workerOptions.map((worker) => ({
+                                    value: String(worker.id),
+                                    label: `${worker.display_name} (${worker.worker_code})`,
+                                }))}
+                                error={assignForm.errors.worker_profile_id}
+                            />
+                            <AppSelect
+                                id="compensation_plan_id"
+                                label="Compensation Plan"
+                                placeholder="Select plan"
+                                value={assignForm.data.compensation_plan_id}
+                                onValueChange={(value) =>
+                                    assignForm.setData(
+                                        'compensation_plan_id',
+                                        value,
+                                    )
+                                }
+                                options={plans.map((plan) => ({
+                                    value: String(plan.id),
+                                    label: `${plan.name} (${plan.code})`,
+                                }))}
+                                error={assignForm.errors.compensation_plan_id}
+                            />
+                            <AppInput
+                                id="notes"
+                                label="Notes"
+                                value={assignForm.data.notes}
+                                onChange={(e) =>
+                                    assignForm.setData('notes', e.target.value)
+                                }
+                                placeholder="Optional assignment note"
+                                error={assignForm.errors.notes}
+                            />
+                            <AppDatePicker
+                                label="Effective From"
+                                value={assignForm.data.effective_from}
+                                onChange={(value) =>
+                                    assignForm.setData('effective_from', value)
+                                }
+                                error={assignForm.errors.effective_from}
+                            />
+                            <AppDatePicker
+                                label="Effective To (Optional)"
+                                value={assignForm.data.effective_to}
+                                onChange={(value) =>
+                                    assignForm.setData('effective_to', value)
+                                }
+                                error={assignForm.errors.effective_to}
+                                clearable
+                            />
+                            <div className="flex items-center gap-2 sm:col-span-2">
+                                <AppButton
+                                    type="submit"
+                                    disabled={assignForm.processing}
+                                >
+                                    {editingAssignmentId !== null
+                                        ? 'Save Changes'
+                                        : 'Assign Plan'}
+                                </AppButton>
+                                {editingAssignmentId !== null && (
                                     <AppButton
-                                        type="submit"
-                                        disabled={
-                                            assignForm.processing
-                                        }
+                                        type="button"
+                                        variant="outline"
+                                        onClick={cancelEditingAssignment}
                                     >
-                                        {editingId !== null
-                                            ? 'Save Changes'
-                                            : 'Assign Plan'}
+                                        Cancel
                                     </AppButton>
-                                    {editingId !== null && (
-                                        <AppButton
-                                            type="button"
-                                            variant="outline"
-                                            onClick={cancelEditing}
-                                        >
-                                            Cancel
-                                        </AppButton>
-                                    )}
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
+                                )}
+                            </div>
+                        </form>
+                    </CardContent>
+                </Card>
 
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Active Assignments</CardTitle>
-                            <CardDescription>
-                                Active worker compensation plan assignments.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="overflow-x-auto">
-                            <table className="w-full text-left text-sm">
-                                <thead className="border-b border-border text-xs text-muted-foreground uppercase">
-                                    <tr>
-                                        <th className="py-2 pr-4">Worker</th>
-                                        <th className="py-2 pr-4">Plan</th>
-                                        <th className="py-2 pr-4">Effective From</th>
-                                        <th className="py-2 pr-4">Effective To</th>
-                                        <th className="py-2 pr-4">Notes</th>
-                                        <th className="py-2 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border">
-                                    {assignments.length === 0 ? (
-                                        <tr>
-                                            <td colSpan="6" className="py-8 text-center text-sm text-muted-foreground">
-                                                No assignments yet. Create one on
-                                                the left.
-                                            </td>
-                                        </tr>
-                                    ) : (
-                                        assignments.map((row) => (
-                                            <tr key={row.id}>
-                                                <td className="py-2.5 pr-4 font-medium">
-                                                    {row.worker_name} (
-                                                    {row.worker_code ?? '—'})
-                                                </td>
-                                                <td className="py-2.5 pr-4">
-                                                    {row.plan_name} (
-                                                    {row.plan_code})
-                                                </td>
-                                                <td className="py-2.5 pr-4 tabular-nums">
-                                                    {row.effective_from}
-                                                </td>
-                                                <td className="py-2.5 pr-4 tabular-nums">
-                                                    {row.effective_to ?? 'Ongoing'}
-                                                </td>
-                                                <td className="py-2.5 pr-4 text-muted-foreground">
-                                                    {row.notes ?? '—'}
-                                                </td>
-                                                <td className="py-2.5 text-right">
-                                                    <AppButton
-                                                        type="button"
-                                                        size="sm"
-                                                        variant="outline"
-                                                        onClick={() =>
-                                                            startEditing(row)
-                                                        }
-                                                    >
-                                                        Edit
-                                                    </AppButton>
-                                                </td>
-                                            </tr>
-                                        ))
-                                    )}
-                                </tbody>
-                            </table>
-                        </CardContent>
-                    </Card>
-                </div>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Worker Assignments</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <AppDataTable
+                            columns={columns}
+                            data={assignments.data}
+                            pagination={assignments}
+                            searchValue={filters?.search ?? ''}
+                            searchPlaceholder="Search worker or plan..."
+                            onSearchChange={(value) =>
+                                router.get(
+                                    '/admin/compensation-plans/assignments',
+                                    value ? { search: value } : {},
+                                    {
+                                        preserveState: true,
+                                        preserveScroll: true,
+                                        replace: true,
+                                    },
+                                )
+                            }
+                            onPageChange={(url) =>
+                                router.visit(url, {
+                                    preserveState: true,
+                                    preserveScroll: true,
+                                })
+                            }
+                        />
+                    </CardContent>
+                </Card>
             </div>
         </>
     );

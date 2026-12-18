@@ -9,6 +9,7 @@ use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\CompensationModel;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -72,16 +73,29 @@ class AdminCompensationPlanController extends Controller
         ]);
     }
 
-    public function assignments(): Response
+    public function assignments(Request $request): Response
     {
         Gate::authorize('compensation.manage');
 
+        $search = trim((string) $request->query('search', ''));
+
         $assignments = WorkerCompensationPlanAssignment::query()
             ->with(['worker:id,display_name,worker_code', 'plan:id,code,name,pay_model'])
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($sub) use ($search): void {
+                    $sub->whereHas('worker', function ($w) use ($search): void {
+                        $w->where('display_name', 'like', "%{$search}%")
+                            ->orWhere('worker_code', 'like', "%{$search}%");
+                    })->orWhereHas('plan', function ($p) use ($search): void {
+                        $p->where('name', 'like', "%{$search}%")
+                            ->orWhere('code', 'like', "%{$search}%");
+                    });
+                });
+            })
             ->latest('effective_from')
             ->paginate(20)
             ->withQueryString()
-            ->map(fn (WorkerCompensationPlanAssignment $assignment): array => [
+            ->through(fn (WorkerCompensationPlanAssignment $assignment): array => [
                 'id' => $assignment->id,
                 'worker_profile_id' => $assignment->worker_profile_id,
                 'compensation_plan_id' => $assignment->compensation_plan_id,
@@ -97,6 +111,7 @@ class AdminCompensationPlanController extends Controller
 
         $workers = WorkerProfile::query()
             ->orderBy('display_name')
+            ->limit(20)
             ->get(['id', 'display_name', 'worker_code']);
 
         $plans = WorkerCompensationPlan::query()
@@ -108,7 +123,30 @@ class AdminCompensationPlanController extends Controller
             'assignments' => $assignments,
             'workers' => $workers,
             'plans' => $plans,
+            'filters' => [
+                'search' => $search,
+            ],
         ]);
+    }
+
+    public function searchWorkers(Request $request): JsonResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        $search = trim((string) $request->query('search', ''));
+
+        $workers = WorkerProfile::query()
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($sub) use ($search): void {
+                    $sub->where('display_name', 'like', "%{$search}%")
+                        ->orWhere('worker_code', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('display_name')
+            ->limit(20)
+            ->get(['id', 'display_name', 'worker_code']);
+
+        return response()->json(['workers' => $workers]);
     }
 
     public function store(Request $request): RedirectResponse
