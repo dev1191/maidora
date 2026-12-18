@@ -27,6 +27,7 @@ import {
 import { dashboard } from '@/routes/admin';
 import { index as auditLogsIndex } from '@/routes/admin/audit-logs';
 import { index as bookingsIndex } from '@/routes/admin/bookings';
+import { index as compensationPlansAssignmentsIndex } from '@/routes/admin/compensation-plans/assignments';
 import { index as campaignsIndex } from '@/routes/admin/campaigns';
 import { index as catalogIndex } from '@/routes/admin/catalog';
 import { index as compensationPlansIndex } from '@/routes/admin/compensation-plans';
@@ -211,7 +212,7 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
     {
         title: 'Worker Assignments',
         group: 'Finance',
-        href: '/admin/compensation-plans/assignments',
+        href: compensationPlansAssignmentsIndex(),
         icon: Edit,
         permission: 'compensation.manage',
     },

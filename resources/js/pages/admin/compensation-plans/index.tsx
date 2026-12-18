@@ -1,7 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { AppButton } from '@/components/app-button';
-import { AppDatePicker } from '@/components/app-date-picker';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -12,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { assign, store, update } from '@/routes/admin/compensation-plans';
+import { store, update } from '@/routes/admin/compensation-plans';
 
 type PlanRow = {
     id: number;
@@ -91,34 +90,6 @@ export default function AdminCompensationPlansIndex({
         planForm.reset();
     };
 
-    const [editingAssignmentId, setEditingAssignmentId] = useState<
-        number | null
-    >(null);
-
-    const assignForm = useForm({
-        worker_profile_id: workers[0]?.id ? String(workers[0].id) : '',
-        compensation_plan_id: plans[0]?.id ? String(plans[0].id) : '',
-        effective_from: new Date().toISOString().slice(0, 10),
-        effective_to: '',
-        notes: '',
-    });
-
-    const startEditingAssignment = (row: AssignmentRow) => {
-        setEditingAssignmentId(row.id);
-        assignForm.setData({
-            worker_profile_id: String(row.worker_profile_id),
-            compensation_plan_id: String(row.compensation_plan_id),
-            effective_from: row.effective_from,
-            effective_to: row.effective_to ?? '',
-            notes: row.notes ?? '',
-        });
-    };
-
-    const cancelEditingAssignment = () => {
-        setEditingAssignmentId(null);
-        assignForm.reset();
-    };
-
     const formatMinor = (minor: number, currency: string) =>
         `${currency} ${(minor / 100).toFixed(2)}`;
 
@@ -141,7 +112,7 @@ export default function AdminCompensationPlansIndex({
                     <Badge variant="secondary">{plans.length} plans</Badge>
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="grid gap-6">
                     <Card>
                         <CardHeader>
                             <CardTitle>
@@ -335,158 +306,6 @@ export default function AdminCompensationPlansIndex({
                             </form>
                         </CardContent>
                     </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>
-                                {editingAssignmentId !== null
-                                    ? 'Edit Worker Assignment'
-                                    : 'Assign Plan to Worker'}
-                            </CardTitle>
-                            <CardDescription>
-                                Overlapping effective dates for the same worker
-                                are rejected automatically.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    if (editingAssignmentId !== null) {
-                                        assignForm.put(
-                                            `/admin/compensation-plans/assignments/${editingAssignmentId}`,
-                                            {
-                                                preserveScroll: true,
-                                                onSuccess: () =>
-                                                    cancelEditingAssignment(),
-                                            },
-                                        );
-                                        return;
-                                    }
-                                    assignForm.post(assign.url(), {
-                                        preserveScroll: true,
-                                    });
-                                }}
-                                className="grid gap-4 sm:grid-cols-2"
-                            >
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="worker_profile_id">
-                                        Worker
-                                    </Label>
-                                    <select
-                                        id="worker_profile_id"
-                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
-                                        value={
-                                            assignForm.data.worker_profile_id
-                                        }
-                                        onChange={(e) =>
-                                            assignForm.setData(
-                                                'worker_profile_id',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                    >
-                                        <option value="">Select worker</option>
-                                        {workers.map((worker) => (
-                                            <option
-                                                key={worker.id}
-                                                value={worker.id}
-                                            >
-                                                {worker.display_name} (
-                                                {worker.worker_code})
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="compensation_plan_id">
-                                        Plan
-                                    </Label>
-                                    <select
-                                        id="compensation_plan_id"
-                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
-                                        value={
-                                            assignForm.data.compensation_plan_id
-                                        }
-                                        onChange={(e) =>
-                                            assignForm.setData(
-                                                'compensation_plan_id',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                    >
-                                        <option value="">Select plan</option>
-                                        {plans.map((plan) => (
-                                            <option
-                                                key={plan.id}
-                                                value={plan.id}
-                                            >
-                                                {plan.name} ({plan.pay_model})
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <AppDatePicker
-                                    id="effective_from"
-                                    label="Effective From"
-                                    value={assignForm.data.effective_from}
-                                    onChange={(val) =>
-                                        assignForm.setData(
-                                            'effective_from',
-                                            val,
-                                        )
-                                    }
-                                    error={assignForm.errors.effective_from}
-                                    required
-                                />
-                                <AppDatePicker
-                                    id="effective_to"
-                                    label="Effective To (Optional)"
-                                    value={assignForm.data.effective_to}
-                                    onChange={(val) =>
-                                        assignForm.setData('effective_to', val)
-                                    }
-                                    error={assignForm.errors.effective_to}
-                                    clearable
-                                />
-                                <div className="space-y-1.5 sm:col-span-2">
-                                    <Label htmlFor="notes">Notes</Label>
-                                    <Input
-                                        id="notes"
-                                        value={assignForm.data.notes}
-                                        onChange={(e) =>
-                                            assignForm.setData(
-                                                'notes',
-                                                e.target.value,
-                                            )
-                                        }
-                                        placeholder="Optional assignment note"
-                                    />
-                                </div>
-                                <div className="flex items-center gap-2 sm:col-span-2">
-                                    <AppButton
-                                        type="submit"
-                                        disabled={assignForm.processing}
-                                    >
-                                        {editingAssignmentId !== null
-                                            ? 'Save Changes'
-                                            : 'Assign Plan'}
-                                    </AppButton>
-                                    {editingAssignmentId !== null && (
-                                        <AppButton
-                                            type="button"
-                                            variant="outline"
-                                            onClick={cancelEditingAssignment}
-                                        >
-                                            Cancel
-                                        </AppButton>
-                                    )}
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
                 </div>
 
                 <Card>
@@ -567,64 +386,6 @@ export default function AdminCompensationPlansIndex({
                     </CardContent>
                 </Card>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Recent Plan Assignments</CardTitle>
-                    </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-b border-border text-xs text-muted-foreground uppercase">
-                                <tr>
-                                    <th className="py-2 pr-4">Worker</th>
-                                    <th className="py-2 pr-4">Plan</th>
-                                    <th className="py-2 pr-4">Model</th>
-                                    <th className="py-2 pr-4">
-                                        Effective Window
-                                    </th>
-                                    <th className="py-2 pr-4">Notes</th>
-                                    <th className="py-2 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {assignments.map((row) => (
-                                    <tr key={row.id}>
-                                        <td className="py-2.5 pr-4 font-medium">
-                                            {row.worker_name} (
-                                            {row.worker_code ?? '—'})
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            {row.plan_name} ({row.plan_code})
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            <Badge variant="outline">
-                                                {row.pay_model}
-                                            </Badge>
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {row.effective_from} →{' '}
-                                            {row.effective_to ?? 'Ongoing'}
-                                        </td>
-                                        <td className="py-2.5 pr-4 text-muted-foreground">
-                                            {row.notes ?? '—'}
-                                        </td>
-                                        <td className="py-2.5 text-right">
-                                            <AppButton
-                                                type="button"
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={() =>
-                                                    startEditingAssignment(row)
-                                                }
-                                            >
-                                                Edit
-                                            </AppButton>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </CardContent>
-                </Card>
             </div>
         </>
     );
