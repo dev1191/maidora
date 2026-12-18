@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { AppButton } from '@/components/app-button';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
