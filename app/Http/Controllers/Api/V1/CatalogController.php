@@ -43,6 +43,7 @@ class CatalogController extends ApiController
             })
             ->with([
                 'category:id,name,slug',
+                'media',
                 'packages' => fn ($q) => $q->where('active', true)->orderBy('sort_order'),
                 'packages.addons' => fn ($q) => $q->where('active', true),
             ])
@@ -78,6 +79,7 @@ class CatalogController extends ApiController
 
         $service->load([
             'category:id,name,slug',
+            'media',
             'packages' => fn ($q) => $q->where('active', true)->orderBy('sort_order'),
             'packages.addons' => fn ($q) => $q->where('active', true),
         ]);
@@ -94,6 +96,7 @@ class CatalogController extends ApiController
             'id' => $service->id,
             'name' => $service->name,
             'slug' => $service->slug,
+            'image_url' => $service->getFirstMediaUrl('image') ?: null,
             'description' => $service->description,
             'included_items' => $service->included_items ?? [],
             'excluded_items' => $service->excluded_items ?? [],
