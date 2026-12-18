@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Domain\Identity\Support\PermissionCatalog;
+use App\Http\Controllers\Controller;
+use App\Jobs\RunBackupJob;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class AdminBackupController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $this->authorizeSuperAdmin($request);
+
+        $diskName = config('backup.backup.destination.disks')[0] ?? 'local';
+        $backupName = config('backup.backup.name', config('app.name', 'laravel-backup'));
+        $disk = Storage::disk($diskName);
+
+        $files = $disk->exists($backupName)
+            ? collect($disk->files($backupName))
+                ->filter(fn (string $path): bool => str_ends_with($path, '.zip'))
+                ->map(fn (string $path): array => [
+                    'path' => $path,
+                    'name' => basename($path),
+                    'size_bytes' => $disk->size($path),
+                    'created_at' => format_datetime(Carbon::createFromTimestamp($disk->lastModified($path))),
+                    'timestamp' => $disk->lastModified($path),
+                ])
+                ->sortByDesc('timestamp')
+                ->values()
+                ->all()
+            : [];
+
+        return Inertia::render('admin/backups/index', [
+            'backups' => $files,
+            'disk' => $diskName,
+            'backupName' => $backupName,
+        ]);
+    }
+
+    public function run(Request $request): RedirectResponse
+    {
+        $this->authorizeSuperAdmin($request);
+
+        RunBackupJob::dispatch();
+
+        return back()->with('success', 'Backup job queued. Refresh in a moment to see the new archive.');
+    }
+
+    public function download(Request $request): StreamedResponse
+    {
+        $this->authorizeSuperAdmin($request);
+
+        $path = (string) $request->query('path', '');
+        $diskName = config('backup.backup.destination.disks')[0] ?? 'local';
+        $backupName = config('backup.backup.name', config('app.name', 'laravel-backup'));
+
+        abort_unless(
+            $path !== '' && str_starts_with($path, $backupName.'/') && str_ends_with($path, '.zip'),
+            404
+        );
+
+        $disk = Storage::disk($diskName);
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->download($path, basename($path));
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $this->authorizeSuperAdmin($request);
+
+        $path = (string) $request->input('path', '');
+        $diskName = config('backup.backup.destination.disks')[0] ?? 'local';
+        $backupName = config('backup.backup.name', config('app.name', 'laravel-backup'));
+
+        abort_unless(
+            $path !== '' && str_starts_with($path, $backupName.'/') && str_ends_with($path, '.zip'),
+            404
+        );
+
+        $disk = Storage::disk($diskName);
+        if ($disk->exists($path)) {
+            $disk->delete($path);
+        }
+
+        return back()->with('success', 'Backup deleted.');
+    }
+
+    private function authorizeSuperAdmin(Request $request): void
+    {
+        abort_unless(
+            $request->user()?->hasRole(PermissionCatalog::ROLE_SUPER_ADMIN) ?? false,
+            403
+        );
+    }
+}

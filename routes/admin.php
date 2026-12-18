@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminApiCredentialController;
 use App\Http\Controllers\Admin\AdminAuditLogController;
+use App\Http\Controllers\Admin\AdminBackupController;
 use App\Http\Controllers\Admin\AdminBookingController;
 use App\Http\Controllers\Admin\AdminCampaignController;
 use App\Http\Controllers\Admin\AdminCatalogController;
@@ -148,6 +149,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/compensation-plans', [AdminCompensationPlanController::class, 'index'])->name('compensation-plans.index');
     Route::post('/compensation-plans', [AdminCompensationPlanController::class, 'store'])->name('compensation-plans.store');
     Route::put('/compensation-plans/{plan}', [AdminCompensationPlanController::class, 'update'])->name('compensation-plans.update');
+    Route::get('/compensation-plans/assignments', [AdminCompensationPlanController::class, 'assignments'])->name('compensation-plans.assignments');
     Route::post('/compensation-plans/assign', [AdminCompensationPlanController::class, 'assign'])->name('compensation-plans.assign');
     Route::put('/compensation-plans/assignments/{assignment}', [AdminCompensationPlanController::class, 'updateAssignment'])->name('compensation-plans.assignments.update');
 
@@ -203,6 +205,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::put('/settings/sla', [AdminSettingsController::class, 'updateSla'])->name('settings.sla.update');
     Route::put('/settings/payment-gateways/{paymentGateway:code}', [AdminPaymentGatewayController::class, 'update'])
         ->name('settings.payment-gateways.update');
+
+    Route::get('/backups', [AdminBackupController::class, 'index'])->name('backups.index');
+    Route::post('/backups/run', [AdminBackupController::class, 'run'])->name('backups.run');
+    Route::get('/backups/download', [AdminBackupController::class, 'download'])->name('backups.download');
+    Route::delete('/backups', [AdminBackupController::class, 'destroy'])->name('backups.destroy');
     Route::put('/settings/api-credentials/{provider}', [AdminApiCredentialController::class, 'upsert'])
         ->name('settings.api-credentials.upsert');
     Route::delete('/settings/api-credentials/{provider}', [AdminApiCredentialController::class, 'destroy'])

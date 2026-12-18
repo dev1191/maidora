@@ -69,6 +69,7 @@ final class PermissionCatalog
             'roles.manage',
             'content.manage',
             'settings.manage',
+            'backups.manage',
             'audit_logs.view',
         ];
     }
@@ -138,6 +139,7 @@ final class PermissionCatalog
                 'compensation.manage',
                 'payouts.manage',
                 'settings.manage',
+            'backups.manage',
                 'audit_logs.view',
             ],
             StaffRole::CatalogManager->value => [

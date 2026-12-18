@@ -1,5 +1,7 @@
 FROM dunglas/frankenphp:1-php8.4-alpine
 
+RUN apk add --no-cache mariadb-client
+
 RUN install-php-extensions \
     bcmath \
     exif \

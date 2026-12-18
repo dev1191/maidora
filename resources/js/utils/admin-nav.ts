@@ -6,6 +6,7 @@ import {
     CalendarCheck,
     CalendarClock,
     CreditCard,
+    Edit,
     FileCheck2,
     Gift,
     Layers,
@@ -208,6 +209,13 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         permission: 'compensation.manage',
     },
     {
+        title: 'Worker Assignments',
+        group: 'Finance',
+        href: compensationPlansAssignmentsIndex(),
+        icon: Edit,
+        permission: 'compensation.manage',
+    },
+    {
         title: 'Worker Earnings',
         group: 'Finance',
         href: earningsIndex(),
@@ -295,6 +303,11 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
                 title: 'Platform Settings',
                 href: settingsEdit(),
                 permission: 'settings.manage',
+            },
+            {
+                title: 'Backups',
+                href: '/admin/backups',
+                permission: 'backups.manage',
             },
         ],
     },

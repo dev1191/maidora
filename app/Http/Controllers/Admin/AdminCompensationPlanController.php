@@ -72,6 +72,45 @@ class AdminCompensationPlanController extends Controller
         ]);
     }
 
+    public function assignments(): Response
+    {
+        Gate::authorize('compensation.manage');
+
+        $assignments = WorkerCompensationPlanAssignment::query()
+            ->with(['worker:id,display_name,worker_code', 'plan:id,code,name,pay_model'])
+            ->latest('effective_from')
+            ->paginate(20)
+            ->withQueryString()
+            ->map(fn (WorkerCompensationPlanAssignment $assignment): array => [
+                'id' => $assignment->id,
+                'worker_profile_id' => $assignment->worker_profile_id,
+                'compensation_plan_id' => $assignment->compensation_plan_id,
+                'worker_name' => $assignment->worker->display_name ?? 'Worker',
+                'worker_code' => $assignment->worker?->worker_code,
+                'plan_name' => $assignment->plan?->name,
+                'plan_code' => $assignment->plan?->code,
+                'pay_model' => $assignment->plan?->pay_model->value,
+                'effective_from' => $assignment->effective_from->toDateString(),
+                'effective_to' => $assignment->effective_to?->toDateString(),
+                'notes' => $assignment->notes,
+            ]);
+
+        $workers = WorkerProfile::query()
+            ->orderBy('display_name')
+            ->get(['id', 'display_name', 'worker_code']);
+
+        $plans = WorkerCompensationPlan::query()
+            ->where('active', true)
+            ->orderBy('name')
+            ->get(['id', 'code', 'name', 'pay_model']);
+
+        return Inertia::render('admin/compensation-plans/assignments', [
+            'assignments' => $assignments,
+            'workers' => $workers,
+            'plans' => $plans,
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         Gate::authorize('compensation.manage');
