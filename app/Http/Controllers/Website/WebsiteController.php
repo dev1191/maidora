@@ -14,6 +14,7 @@ use App\Domain\Content\Models\CmsPage;
 use App\Domain\Content\Models\Faq;
 use App\Http\Controllers\Controller;
 use App\Settings\GeneralSettings;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
