@@ -1,6 +1,6 @@
 FROM dunglas/frankenphp:1-php8.4-alpine
 
-RUN apk add --no-cache mariadb-client
+RUN apk add --no-cache mariadb-client mariadb-connector-c
 
 RUN install-php-extensions \
     bcmath \
