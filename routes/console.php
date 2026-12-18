@@ -5,6 +5,7 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Storage;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -19,4 +20,11 @@ Schedule::call(function (): void {
         ->whereNotNull('read_at')
         ->where('read_at', '<', now()->subDays(90))
         ->delete();
+
+    $disk = Storage::disk('public');
+    foreach ($disk->files('exports') as $file) {
+        if ($disk->lastModified($file) < now()->subHours(24)->getTimestamp()) {
+            $disk->delete($file);
+        }
+    }
 })->daily()->name('prune-expired-records');

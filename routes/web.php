@@ -5,6 +5,8 @@ use App\Http\Controllers\Website\WebsiteController;
 use Illuminate\Support\Facades\Route;
 
 // Public informational website (no customer/worker web login or registration).
+Route::get('/sitemap.xml', [WebsiteController::class, 'sitemap'])->name('website.sitemap');
+Route::get('/robots.txt', [WebsiteController::class, 'robots'])->name('website.robots');
 Route::get('/', [WebsiteController::class, 'home'])->name('home');
 Route::get('/about', [WebsiteController::class, 'about'])->name('website.about');
 Route::get('/services', [WebsiteController::class, 'services'])->name('website.services');

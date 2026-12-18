@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Catalog\Models\Service;
+use App\Domain\Catalog\Models\ServiceCategory;
 use App\Domain\Content\Models\CmsPage;
 use App\Domain\Content\Models\ContactSubmission;
 use App\Domain\Content\Models\Faq;
@@ -33,6 +35,59 @@ test('unpublished legal pages return 404', function () {
     CmsPage::factory()->create(['slug' => 'privacy-policy', 'is_published' => false]);
 
     $this->get(route('website.privacy'))->assertNotFound();
+});
+
+test('sitemap lists public pages and only published legal pages and active services', function () {
+    $activeCategory = ServiceCategory::factory()->create();
+    $inactiveCategory = ServiceCategory::factory()->create(['active' => false]);
+
+    Service::factory()->for($activeCategory, 'category')->create([
+        'slug' => 'active-service',
+        'updated_at' => '2026-06-03 12:00:00',
+    ]);
+    Service::factory()->for($activeCategory, 'category')->create([
+        'slug' => 'inactive-service',
+        'active' => false,
+    ]);
+    Service::factory()->for($inactiveCategory, 'category')->create([
+        'slug' => 'inactive-category-service',
+    ]);
+    CmsPage::factory()->create([
+        'slug' => 'privacy-policy',
+        'is_published' => true,
+        'updated_at' => '2026-05-02 12:00:00',
+    ]);
+    CmsPage::factory()->create([
+        'slug' => 'terms',
+        'is_published' => false,
+    ]);
+
+    $response = $this->get(route('website.sitemap'));
+    $baseUrl = rtrim((string) config('app.url'), '/');
+    $xml = simplexml_load_string($response->getContent());
+
+    $response->assertOk()
+        ->assertHeader('content-type', 'application/xml; charset=UTF-8')
+        ->assertSee($baseUrl.route('home', [], false), false)
+        ->assertSee($baseUrl.route('website.services', [], false), false)
+        ->assertSee($baseUrl.route('website.privacy', [], false), false)
+        ->assertSee($baseUrl.route('website.services.show', ['slug' => 'active-service'], false), false)
+        ->assertSee('<lastmod>2026-06-03</lastmod>', false)
+        ->assertSee('<lastmod>2026-05-02</lastmod>', false)
+        ->assertDontSee('inactive-service', false)
+        ->assertDontSee('inactive-category-service', false)
+        ->assertDontSee($baseUrl.route('website.terms', [], false), false);
+
+    expect($xml)->toBeInstanceOf(SimpleXMLElement::class);
+});
+
+test('robots text points crawlers to the configured sitemap URL', function () {
+    config(['app.url' => 'https://maidora.example']);
+
+    $this->get('/robots.txt')
+        ->assertOk()
+        ->assertHeader('content-type', 'text/plain; charset=UTF-8')
+        ->assertSee('Sitemap: https://maidora.example/sitemap.xml');
 });
 
 test('contact form stores submission and rejects honeypot spam', function () {

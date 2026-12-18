@@ -9,53 +9,73 @@ use App\Exports\PayoutsExport;
 use App\Exports\RefundsExport;
 use App\Exports\WorkersExport;
 use App\Http\Controllers\Controller;
+use App\Notifications\ExportReadyNotification;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminExportController extends Controller
 {
-    public function bookings(Request $request): BinaryFileResponse
+    public function bookings(Request $request): RedirectResponse
     {
         Gate::authorize('bookings.view');
         $type = $request->string('booking_type')->toString() ?: null;
 
-        return Excel::download(new BookingsExport($type), 'bookings.xlsx');
+        return $this->queueExport($request, new BookingsExport($type), 'bookings');
     }
 
-    public function payments(): BinaryFileResponse
+    public function payments(Request $request): RedirectResponse
     {
         Gate::authorize('payments.view');
 
-        return Excel::download(new PaymentsExport, 'payments.xlsx');
+        return $this->queueExport($request, new PaymentsExport, 'payments');
     }
 
-    public function refunds(): BinaryFileResponse
+    public function refunds(Request $request): RedirectResponse
     {
         Gate::authorize('refunds.manage');
 
-        return Excel::download(new RefundsExport, 'refunds.xlsx');
+        return $this->queueExport($request, new RefundsExport, 'refunds');
     }
 
-    public function payouts(): BinaryFileResponse
+    public function payouts(Request $request): RedirectResponse
     {
         Gate::authorize('payouts.manage');
 
-        return Excel::download(new PayoutsExport, 'payouts.xlsx');
+        return $this->queueExport($request, new PayoutsExport, 'payouts');
     }
 
-    public function workers(): BinaryFileResponse
+    public function workers(Request $request): RedirectResponse
     {
         Gate::authorize('workers.view');
 
-        return Excel::download(new WorkersExport, 'workers.xlsx');
+        return $this->queueExport($request, new WorkersExport, 'workers');
     }
 
-    public function customers(): BinaryFileResponse
+    public function customers(Request $request): RedirectResponse
     {
         Gate::authorize('customers.view');
 
-        return Excel::download(new CustomersExport, 'customers.xlsx');
+        return $this->queueExport($request, new CustomersExport, 'customers');
+    }
+
+    private function queueExport(Request $request, object $export, string $prefix): RedirectResponse
+    {
+        $filename = "{$prefix}-".now()->format('Ymd-His').'.xlsx';
+        $path = "exports/{$filename}";
+        $user = $request->user();
+
+        Excel::queue($export, $path, 'public')->chain([
+            function () use ($user, $filename, $path): void {
+                $user?->notify(new ExportReadyNotification(
+                    filename: $filename,
+                    downloadUrl: Storage::disk('public')->url($path),
+                ));
+            },
+        ]);
+
+        return back()->with('success', 'Export queued. You will be notified when it is ready.');
     }
 }

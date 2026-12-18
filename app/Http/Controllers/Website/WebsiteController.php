@@ -10,11 +10,70 @@ use App\Domain\Content\Models\Faq;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Http\Controllers\Controller;
 use App\Settings\GeneralSettings;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class WebsiteController extends Controller
 {
+    public function sitemap(): HttpResponse
+    {
+        $baseUrl = rtrim((string) config('app.url'), '/');
+        $staticRoutes = [
+            'home',
+            'website.about',
+            'website.services',
+            'website.pricing',
+            'website.areas',
+            'website.how-it-works',
+            'website.faq',
+            'website.contact',
+        ];
+        $legalRoutes = [
+            'cancellation-policy' => 'website.cancellation',
+            'privacy-policy' => 'website.privacy',
+            'terms' => 'website.terms',
+        ];
+
+        $staticUrls = collect($staticRoutes)->map(fn (string $routeName): array => [
+            'loc' => $baseUrl.route($routeName, [], false),
+            'lastmod' => null,
+        ]);
+        $legalUrls = CmsPage::query()
+            ->where('is_published', true)
+            ->whereIn('slug', array_keys($legalRoutes))
+            ->orderBy('slug')
+            ->get(['slug', 'updated_at'])
+            ->map(fn (CmsPage $page): array => [
+                'loc' => $baseUrl.route($legalRoutes[$page->slug], [], false),
+                'lastmod' => $page->updated_at?->toDateString(),
+            ]);
+        $serviceUrls = Service::query()
+            ->where('active', true)
+            ->whereHas('category', fn ($query) => $query->where('active', true))
+            ->orderBy('slug')
+            ->get(['slug', 'updated_at'])
+            ->map(fn (Service $service): array => [
+                'loc' => $baseUrl.route('website.services.show', ['slug' => $service->slug], false),
+                'lastmod' => $service->updated_at?->toDateString(),
+            ]);
+
+        return response()->view('sitemap', [
+            'urls' => $staticUrls->concat($legalUrls)->concat($serviceUrls),
+        ], 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    public function robots(): HttpResponse
+    {
+        $sitemapUrl = rtrim((string) config('app.url'), '/').route('website.sitemap', [], false);
+
+        return response(
+            "User-agent: *\nDisallow:\n\nSitemap: {$sitemapUrl}\n",
+            200,
+            ['Content-Type' => 'text/plain; charset=UTF-8'],
+        );
+    }
+
     public function home(): Response
     {
         $faqs = Faq::query()

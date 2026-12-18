@@ -5,6 +5,7 @@ use App\Domain\Identity\Support\PermissionCatalog;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\UserStatus;
 use App\Models\User;
+use Maatwebsite\Excel\Facades\Excel;
 use Spatie\Permission\Models\Role;
 
 test('super admin can create and update staff accounts while last super admin is protected', function () {
@@ -98,4 +99,18 @@ test('operations manager can manage customers and zones while unauthorized roles
         ->assertSessionHasNoErrors();
 
     expect(ServiceZone::query()->where('code', 'LAL-CORE')->exists())->toBeTrue();
+});
+
+test('authorized admins can queue customer exports', function () {
+    $superAdmin = createStaffUser(PermissionCatalog::ROLE_SUPER_ADMIN);
+    $exportTime = now();
+    $this->travelTo($exportTime);
+    Excel::fake();
+
+    $this->actingAs($superAdmin)
+        ->from(route('admin.customers.index'))
+        ->get(route('admin.customers.export'))
+        ->assertRedirect(route('admin.customers.index'));
+
+    Excel::assertQueued('exports/customers-'.$exportTime->format('Ymd-His').'.xlsx', 'public');
 });

@@ -1,0 +1,276 @@
+Maidora Reverb WebSocket Integration - Technical Documentation
+==============================================================
+
+Document Version: 1.0
+Target: Flutter client developers
+Backend: Laravel 13 + Laravel Reverb
+Last Updated: December 17, 2026
+
+==============================================================
+1. CONNECTION OVERVIEW
+==============================================================
+
+Property           Value                  Notes
+--------           -----                  -----
+Protocol           WebSocket (WS / WSS)   Use ws for localhost dev, wss for production HTTPS
+Host               localhost (dev)        Development host
+                   maidora.sourcemonster.in   Production host
+Port               8080                 Reverb server port (dev)
+                   443                  Reverb server port (production WSS)
+Application Key    REVERB_APP_KEY       euh1tzoaj896yo2z87n4
+Application ID     REVERB_APP_ID        518671
+Auth Endpoint      POST /api/broadcasting/auth   Laravel broadcasting authentication
+Auth Header        Authorization: Bearer <sanctum_token> Required for private/presence channels
+
+==============================================================
+2. AUTHENTICATION FLOW
+==============================================================
+
+All private and presence channels require authentication via
+Laravel's broadcasting auth endpoint.
+
+REQUEST:
+------
+POST /api/broadcasting/auth
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {sanctum_token}
+
+{
+  "socket_id": "<pusher_socket_id>",
+  "channel_name": "private-customer.1"
+}
+
+RESPONSE:
+-------
+{
+  "auth": "signature:key"
+}
+
+Socket ID: Provided by the WebSocket client library upon connection.
+Channel Name: The full channel name including prefix
+(e.g., private-customer.1, presence-booking.42).
+
+==============================================================
+3. CHANNEL REFERENCE
+==============================================================
+
+PUBLIC CHANNELS
+---------------
+No authentication required.
+
+Channel        Description
+-------        -----------
+None currently defined   All channels require authentication
+
+PRIVATE CHANNELS
+----------------
+Authentication required via /api/broadcasting/auth.
+
+Channel                   Access Rule                   Purpose
+-------                   ---------                     -------
+private-customer.{userId} Authenticated user ID matches   Customer-specific notifications
+                          {userId}
+private-worker.{workerId} Authenticated worker profile ID  Worker-specific notifications
+                          matches {workerId}
+private-conversation.{    User is a participant in the   Chat message updates
+ conversationId}          conversation
+
+PRESENCE CHANNELS
+-----------------
+None currently defined.
+
+==============================================================
+4. EVENT REFERENCE
+==============================================================
+
+BOOKING CHANNEL EVENTS
+----------------------
+Channel: private-booking.{bookingId}
+
+Event Name             Description                    Payload Fields
+----------             -----------                    --------------
+booking.status_changed Booking status transitioned    booking_id, old_status,
+                                                    new_status, changed_at,
+                                                    actor_type
+booking.assigned       Worker assigned to booking     booking_id, worker_id,
+                                                    worker_name, assigned_at
+booking.arrived        Worker arrived at location     booking_id, worker_id,
+                                                    arrival_at, location
+booking.started        Service started                booking_id, worker_id,
+                                                    start_at
+booking.completed      Service completed              booking_id, worker_id,
+                                                    finish_at, rating_required
+
+CUSTOMER CHANNEL EVENTS
+-----------------------
+Channel: private-customer.{userId}
+
+Event Name       Description                    Payload Fields
+----------       -----------                    --------------
+notification.sent New notification for customer notification_id, title, body,
+                                              type, data, created_at
+payment.captured Payment successfully captured payment_id, booking_id,
+                                              amount, currency, status
+payment.failed   Payment failed                 payment_id, booking_id,
+                                              amount, failure_reason
+
+WORKER CHANNEL EVENTS
+---------------------
+Channel: private-worker.{workerId}
+
+Event Name        Description              Payload Fields
+----------        -----------              --------------
+offer.received    New dispatch offer       offer_id, booking_id, amount,
+                                             distance_meters, expires_at
+offer.expired     Offer expired without    offer_id, booking_id
+                 acceptance
+booking.assigned Worker assigned to       booking_id, customer_name,
+_to_me           booking                  scheduled_start_at
+
+==============================================================
+5. CHANNEL ACCESS RULES
+==============================================================
+
+PRIVATE CHANNEL AUTHORIZATION
+
+Channel                   Authorized When
+-------                   -------------
+private-customer.{userId} auth()->id() == {userId}
+private-worker.{workerId} auth()->user()->workerProfile->id
+                          == {workerId}
+private-conversation.{    User is a participant
+conversationId}           (customer_id or worker_id)
+
+PUBLIC CHANNEL ACCESS
+---------------------
+No public WebSocket channels are currently defined. All real-time
+communication requires authentication.
+
+==============================================================
+6. CONNECTION LIFECYCLE
+==============================================================
+
+CONNECT
+-------
+1. Establish WebSocket connection to ws://localhost:8080/app/{APP_KEY}
+   (dev) or wss://maidora.sourcemonster.in/app/{APP_KEY} (prod).
+2. Receive socket_id from connection handshake.
+3. Authenticate to private channels via POST /api/broadcasting/auth
+   with socket_id and channel_name.
+
+SUBSCRIBE
+---------
+1. Subscribe to channel: booking.123, customer.42, etc.
+2. Bind to specific event names: booking.status_changed,
+   notification.sent, etc.
+
+DISCONNECT
+----------
+1. Close WebSocket connection cleanly.
+2. Server-side presence/channel cleanup is automatic on disconnect.
+
+==============================================================
+7. EVENT PAYLOAD EXAMPLES
+==============================================================
+
+BOOKING STATUS CHANGED
+----------------------
+{
+  "booking_id": 123,
+  "old_status": "searching",
+  "new_status": "assigned",
+  "changed_at": "2026-12-17T10:30:00+00:00",
+  "actor_type": "system"
+}
+
+NOTIFICATION SENT
+-----------------
+{
+  "notification_id": 456,
+  "title": "Worker Assigned",
+  "body": "A cleaner has been assigned to your booking.",
+  "type": "booking_assignment",
+  "data": {
+    "booking_id": 123,
+    "worker_name": "Maria Garcia"
+  },
+  "created_at": "2026-12-17T10:30:00+00:00"
+}
+
+OFFER RECEIVED
+--------------
+{
+  "offer_id": 789,
+  "booking_id": 123,
+  "amount": 1500.00,
+  "currency": "NPR",
+  "distance_meters": 450,
+  "expires_at": "2026-12-17T10:45:00+00:00"
+}
+
+==============================================================
+8. ERROR HANDLING
+==============================================================
+
+Scenario                      Behavior
+--------                      --------
+Invalid socket_id             401 Unauthorized from auth endpoint
+Unauthorized channel access   403 Forbidden from auth endpoint
+Connection dropped            Automatic reconnect with new socket_id;
+                              re-authenticate to private channels
+Invalid event payload         Event ignored client-side; server logs
+                              warning
+
+==============================================================
+9. ENVIRONMENT CONFIGURATION
+==============================================================
+
+Environment Variable       Description             Example (Dev)           Example (Prod)
+--------------------       -----------             -----------             -----------
+REVERB_APP_KEY            Public app key           euh1tzoaj896yo2z87n4  euh1tzoaj896yo2z87n4
+REVERB_APP_ID             Application ID           518671                518671
+REVERB_APP_SECRET         Secret key (server       mea59fu3agos1czphpvc  mea59fu3agos1czphpvc
+                          only)
+REVERB_HOST               WebSocket host           maidora.sourcemonster.in maidora.sourcemonster.in
+REVERB_PORT               WebSocket port           443                   443
+REVERB_SCHEME             Connection scheme        https                 https
+REVERB_USE_TLS            TLS flag                 true                  true
+
+==============================================================
+10. RATE LIMITS & THROTTLING
+==============================================================
+
+Limit                                Value
+----                               -----
+Concurrent connections per user    Not explicitly limited
+Channel subscriptions per conn     Not explicitly limited
+Auth endpoint requests             Subject to standard API rate limits
+
+==============================================================
+11. TESTING CHECKLIST
+==============================================================
+
+[ ] WebSocket connection establishes to correct host/port
+[ ] Private channel auth returns valid signature
+[ ] Subscription to booking.{id} receives status events
+[ ] Subscription to customer.{id} receives notification events
+[ ] Subscription to worker.{id} receives offer events
+[ ] Reconnection after network interruption works
+[ ] Invalid channel access returns 403
+[ ] TLS/WSS used in production
+
+==============================================================
+12. SUPPORT
+==============================================================
+
+For WebSocket integration issues, contact the backend team with:
+- Socket ID
+- Channel name
+- Event name
+- Timestamp of occurrence
+- Error message (if any)
+
+==============================================================
+END OF DOCUMENT
+==============================================================
