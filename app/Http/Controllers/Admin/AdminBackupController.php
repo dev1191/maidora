@@ -51,7 +51,15 @@ class AdminBackupController extends Controller
     {
         $this->authorizeSuperAdmin($request);
 
-        RunBackupJob::dispatch();
+        $validated = $request->validate([
+            'only_db' => ['sometimes', 'boolean'],
+            'only_files' => ['sometimes', 'boolean'],
+        ]);
+
+        RunBackupJob::dispatch(
+            onlyDb: (bool) ($validated['only_db'] ?? false),
+            onlyFiles: (bool) ($validated['only_files'] ?? false),
+        );
 
         return back()->with('success', 'Backup job queued. Refresh in a moment to see the new archive.');
     }

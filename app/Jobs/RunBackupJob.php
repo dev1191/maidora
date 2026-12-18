@@ -14,8 +14,21 @@ class RunBackupJob implements ShouldQueue
 
     public int $timeout = 600;
 
+    public function __construct(
+        public readonly bool $onlyDb = false,
+        public readonly bool $onlyFiles = false,
+    ) {}
+
     public function handle(): void
     {
-        Artisan::call('backup:run');
+        $options = [];
+
+        if ($this->onlyDb && ! $this->onlyFiles) {
+            $options['--only-db'] = true;
+        } elseif ($this->onlyFiles && ! $this->onlyDb) {
+            $options['--only-files'] = true;
+        }
+
+        Artisan::call('backup:run', $options);
     }
 }

@@ -1,7 +1,12 @@
 import { Head, router } from '@inertiajs/react';
 import { Download, HardDriveDownload, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
+import {
+    AppDataTable,
+    type AppDataTableColumnDef,
+} from '@/components/app-datatable';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -10,6 +15,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { RunBackupDialog } from './partials/run-backup-dialog';
 
 type BackupRow = {
     path: string;
@@ -35,30 +41,73 @@ export default function AdminBackupsIndex({
     disk: string;
     backupName: string;
 }) {
-    const [running, setRunning] = useState(false);
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState<BackupRow | null>(null);
+    const [deleting, setDeleting] = useState(false);
 
-    const handleRunBackup = () => {
-        setRunning(true);
-        router.post(
-            '/admin/backups/run',
-            {},
-            {
-                preserveScroll: true,
-                onFinish: () => setRunning(false),
-            },
-        );
-    };
-
-    const handleDelete = (path: string, name: string) => {
-        if (!confirm(`Delete backup "${name}"?`)) {
+    const handleConfirmDelete = () => {
+        if (!deleteTarget) {
             return;
         }
 
+        setDeleting(true);
         router.delete('/admin/backups', {
-            data: { path },
+            data: { path: deleteTarget.path },
             preserveScroll: true,
+            onSuccess: () => setDeleteTarget(null),
+            onFinish: () => setDeleting(false),
         });
     };
+
+    const columns: AppDataTableColumnDef<BackupRow>[] = [
+        {
+            accessorKey: 'name',
+            header: 'Filename',
+            cell: ({ row }) => (
+                <span className="font-mono text-xs">{row.original.name}</span>
+            ),
+        },
+        {
+            accessorKey: 'size_bytes',
+            header: 'Size',
+            cell: ({ row }) => (
+                <span className="tabular-nums">
+                    {formatBytes(row.original.size_bytes)}
+                </span>
+            ),
+        },
+        {
+            accessorKey: 'created_at',
+            header: 'Created At',
+            cell: ({ row }) => (
+                <span className="tabular-nums">{row.original.created_at}</span>
+            ),
+        },
+        {
+            id: 'actions',
+            header: () => <div className="text-right">Actions</div>,
+            cell: ({ row }) => (
+                <div className="flex items-center justify-end gap-2">
+                    <a
+                        href={`/admin/backups/download?path=${encodeURIComponent(row.original.path)}`}
+                        className="inline-flex h-8 items-center rounded-md border border-input bg-background px-3 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
+                    >
+                        <Download className="mr-1.5 size-3.5" />
+                        Download
+                    </a>
+                    <AppButton
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => setDeleteTarget(row.original)}
+                    >
+                        <Trash2 className="mr-1.5 size-3.5" />
+                        Delete
+                    </AppButton>
+                </div>
+            ),
+        },
+    ];
 
     return (
         <>
@@ -84,11 +133,10 @@ export default function AdminBackupsIndex({
                         </Badge>
                         <AppButton
                             type="button"
-                            onClick={handleRunBackup}
-                            disabled={running}
+                            onClick={() => setDialogOpen(true)}
                         >
                             <HardDriveDownload className="mr-2 size-4" />
-                            {running ? 'Queueing...' : 'Run Backup Now'}
+                            Run Backup Now
                         </AppButton>
                     </div>
                 </div>
@@ -100,71 +148,39 @@ export default function AdminBackupsIndex({
                             Download or remove stored zip archives.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        {backups.length === 0 ? (
-                            <p className="py-6 text-center text-sm text-muted-foreground">
-                                No backups found yet. Click &ldquo;Run Backup
-                                Now&rdquo; to create one.
-                            </p>
-                        ) : (
-                            <table className="w-full text-left text-sm">
-                                <thead className="border-b border-border text-xs text-muted-foreground uppercase">
-                                    <tr>
-                                        <th className="py-2 pr-4">Filename</th>
-                                        <th className="py-2 pr-4">Size</th>
-                                        <th className="py-2 pr-4">
-                                            Created At
-                                        </th>
-                                        <th className="py-2 text-right">
-                                            Actions
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border">
-                                    {backups.map((backup) => (
-                                        <tr key={backup.path}>
-                                            <td className="py-2.5 pr-4 font-mono text-xs">
-                                                {backup.name}
-                                            </td>
-                                            <td className="py-2.5 pr-4 tabular-nums">
-                                                {formatBytes(backup.size_bytes)}
-                                            </td>
-                                            <td className="py-2.5 pr-4 tabular-nums">
-                                                {backup.created_at}
-                                            </td>
-                                            <td className="py-2.5 text-right">
-                                                <div className="inline-flex items-center gap-2">
-                                                    <a
-                                                        href={`/admin/backups/download?path=${encodeURIComponent(backup.path)}`}
-                                                        className="inline-flex h-8 items-center rounded-md border border-input bg-background px-3 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
-                                                    >
-                                                        <Download className="mr-1.5 size-3.5" />
-                                                        Download
-                                                    </a>
-                                                    <AppButton
-                                                        type="button"
-                                                        size="sm"
-                                                        variant="destructive"
-                                                        onClick={() =>
-                                                            handleDelete(
-                                                                backup.path,
-                                                                backup.name,
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2 className="mr-1.5 size-3.5" />
-                                                        Delete
-                                                    </AppButton>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        )}
+                    <CardContent>
+                        <AppDataTable
+                            columns={columns}
+                            data={backups}
+                            searchKey="name"
+                            searchPlaceholder="Search archives..."
+                            emptyMessage="No backups found yet. Click &ldquo;Run Backup Now&rdquo; to create one."
+                        />
                     </CardContent>
                 </Card>
             </div>
+
+            <RunBackupDialog
+                open={dialogOpen}
+                onOpenChange={setDialogOpen}
+            />
+
+            <AppAlertDialog
+                open={deleteTarget !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeleteTarget(null);
+                    }
+                }}
+                title="Delete Backup"
+                description={
+                    deleteTarget
+                        ? `Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.`
+                        : undefined
+                }
+                loading={deleting}
+                onConfirm={handleConfirmDelete}
+            />
         </>
     );
 }
