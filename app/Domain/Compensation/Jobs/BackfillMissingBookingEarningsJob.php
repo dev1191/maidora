@@ -34,7 +34,7 @@ class BackfillMissingBookingEarningsJob implements ShouldQueue
             });
 
         if ($this->workerProfileId !== null) {
-            $query->whereHas('execution', function ($q) use ($this->workerProfileId): void {
+            $query->whereHas('execution', function ($q): void {
                 $q->where('worker_id', $this->workerProfileId);
             });
         }
