@@ -4,6 +4,7 @@ namespace App\Domain\Compensation\Jobs;
 
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Compensation\Actions\CalculateBookingEarningAction;
+use App\Domain\Compensation\Models\WorkerEarningEntry;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingStatus;
 use App\Enums\WorkerEarningSourceType;
@@ -33,17 +34,16 @@ class BackfillMissingBookingEarningsJob implements ShouldQueue
             });
 
         if ($this->workerProfileId !== null) {
-            $workerProfileId = $this->workerProfileId;
-            $query->whereHas('execution', function ($q) use ($workerProfileId) {
-                $q->where('worker_id', $workerProfileId);
+            $query->whereHas('execution', function ($q) use ($this->workerProfileId): void {
+                $q->where('worker_id', $this->workerProfileId);
             });
         }
 
         if ($this->fromDate !== null) {
-            $query->whereDate('completed_at', '>=', $this->fromDate);
+            $query->whereDate('created_at', '>=', $this->fromDate);
         }
 
-        $query->orderBy('completed_at', 'asc');
+        $query->orderBy('id', 'asc');
 
         $query->chunk($this->chunkSize, function ($bookings): void {
             foreach ($bookings as $booking) {
