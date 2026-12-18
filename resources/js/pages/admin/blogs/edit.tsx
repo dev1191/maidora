@@ -1,9 +1,11 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Save } from 'lucide-react';
 import { AppButton } from '@/components/app-button';
+import { AppDatePicker } from '@/components/app-date-picker';
 import { AppEditor } from '@/components/app-editor';
 import { AppInput } from '@/components/app-input';
-import { Label } from '@/components/ui/label';
+import { AppSelect } from '@/components/app-select';
+import { AppUploader } from '@/components/app-uploader';
 import {
     Card,
     CardContent,
@@ -11,7 +13,10 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { index as blogsIndex, update as updateBlog } from '@/routes/admin/blogs';
+import {
+    index as blogsIndex,
+    update as updateBlog,
+} from '@/routes/admin/blogs';
 
 type BlogPost = {
     id: number;
@@ -31,207 +36,203 @@ type Props = {
 
 export default function AdminBlogsEdit({ blog }: Props) {
     const form = useForm({
+        _method: 'put' as const,
         title: blog.title,
         slug: blog.slug,
         excerpt: blog.excerpt ?? '',
         content: blog.content,
-        featured_image: blog.featured_image ?? '',
+        featured_image: (blog.featured_image ?? null) as File | string | null,
         category: blog.category ?? '',
         status: blog.status,
         published_at: blog.published_at ?? '',
     });
 
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        form.post(updateBlog(blog.id).url, {
+            preserveScroll: true,
+            onSuccess: () => {
+                router.visit(blogsIndex.url());
+            },
+        });
+    };
+
     return (
         <>
             <Head title={`Edit: ${blog.title}`} />
 
-            <div className="max-w-4xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
+            <form
+                onSubmit={handleSubmit}
+                className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-6"
+            >
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                         <Link
                             href={blogsIndex()}
-                            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+                            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                         >
-                            <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+                            <ArrowLeft className="size-3.5" />
                             <span>Blog Posts</span>
                         </Link>
                         <h1 className="text-2xl font-semibold tracking-tight">
                             Edit Blog Post
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Update the details for this blog post.
+                            Update article content, publishing status, or cover
+                            image.
                         </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <AppButton asChild variant="outline" size="sm">
+                            <Link href={blogsIndex()}>Cancel</Link>
+                        </AppButton>
+                        <AppButton
+                            type="submit"
+                            size="sm"
+                            disabled={form.processing}
+                        >
+                            <Save className="mr-1.5 size-3.5" />
+                            {form.processing ? 'Saving...' : 'Save Changes'}
+                        </AppButton>
                     </div>
                 </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Post Details</CardTitle>
-                        <CardDescription>
-                            Make changes and save the blog post.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                form.put(updateBlog.url(blog.id), {
-                                    preserveScroll: true,
-                                    onSuccess: () => {
-                                        router.visit(blogsIndex.url());
-                                    },
-                                });
-                            }}
-                            className="space-y-6"
-                        >
+                <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+                    <Card className="lg:col-span-8">
+                        <CardHeader>
+                            <CardTitle>Article Content</CardTitle>
+                            <CardDescription>
+                                Headline, URL slug, summary, and body copy.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-5">
                             <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="title">Title</Label>
-                                    <AppInput
-                                        id="title"
-                                        value={form.data.title}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'title',
-                                                e.target.value,
-                                            )
-                                        }
-                                        error={form.errors.title}
-                                        required
-                                    />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="slug">Slug</Label>
-                                    <AppInput
-                                        id="slug"
-                                        value={form.data.slug}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'slug',
-                                                e.target.value,
-                                            )
-                                        }
-                                        error={form.errors.slug}
-                                        required
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <Label htmlFor="excerpt">Excerpt</Label>
                                 <AppInput
-                                    id="excerpt"
-                                    value={form.data.excerpt}
+                                    id="title"
+                                    label="Title"
+                                    value={form.data.title}
                                     onChange={(e) =>
-                                        form.setData('excerpt', e.target.value)
+                                        form.setData('title', e.target.value)
                                     }
-                                    error={form.errors.excerpt}
-                                    placeholder="Short summary of the blog post"
+                                    error={form.errors.title}
+                                    required
+                                />
+                                <AppInput
+                                    id="slug"
+                                    label="Slug"
+                                    value={form.data.slug}
+                                    onChange={(e) =>
+                                        form.setData('slug', e.target.value)
+                                    }
+                                    error={form.errors.slug}
+                                    required
                                 />
                             </div>
 
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="category">Category</Label>
-                                    <AppInput
-                                        id="category"
-                                        value={form.data.category}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'category',
-                                                e.target.value,
-                                            )
-                                        }
-                                        error={form.errors.category}
-                                        placeholder="e.g. Home Care Tips"
-                                    />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="status">Status</Label>
-                                    <select
-                                        id="status"
-                                        value={form.data.status}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'status',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
-                                    >
-                                        <option value="published">
-                                            Published
-                                        </option>
-                                        <option value="draft">Draft</option>
-                                    </select>
-                                </div>
-                            </div>
+                            <AppInput
+                                id="excerpt"
+                                label="Excerpt"
+                                placeholder="Short summary shown in blog cards and search previews"
+                                value={form.data.excerpt}
+                                onChange={(e) =>
+                                    form.setData('excerpt', e.target.value)
+                                }
+                                error={form.errors.excerpt}
+                            />
 
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="featured_image">
-                                        Featured Image URL
-                                    </Label>
-                                    <AppInput
-                                        id="featured_image"
-                                        value={form.data.featured_image}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'featured_image',
-                                                e.target.value,
-                                            )
-                                        }
-                                        error={form.errors.featured_image}
-                                        placeholder="https://example.com/image.jpg"
-                                    />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="published_at">
-                                        Published At
-                                    </Label>
-                                    <AppInput
-                                        id="published_at"
-                                        type="datetime-local"
-                                        value={form.data.published_at}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'published_at',
-                                                e.target.value,
-                                            )
-                                        }
-                                        error={form.errors.published_at}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="space-y-1.5">
+                            <div className="space-y-2">
+                                <span className="text-sm font-medium">
+                                    Content
+                                </span>
                                 <AppEditor
-                                    label="Content"
                                     value={form.data.content}
                                     onChange={(value) =>
                                         form.setData('content', value)
                                     }
-                                    error={form.errors.content}
                                 />
+                                {form.errors.content && (
+                                    <p className="text-sm text-destructive">
+                                        {form.errors.content}
+                                    </p>
+                                )}
                             </div>
+                        </CardContent>
+                    </Card>
 
-                            <div className="flex items-center gap-2">
-                                <AppButton
-                                    type="submit"
-                                    disabled={form.processing}
-                                >
-                                    {form.processing
-                                        ? 'Saving...'
-                                        : 'Save Changes'}
-                                </AppButton>
-                                <AppButton asChild variant="outline">
-                                    <Link href={blogsIndex()}>Cancel</Link>
-                                </AppButton>
-                            </div>
-                        </form>
-                    </CardContent>
-                </Card>
-            </div>
+                    <div className="flex flex-col gap-6 lg:col-span-4">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Publishing</CardTitle>
+                                <CardDescription>
+                                    Visibility, category, and schedule.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <AppSelect
+                                    id="status"
+                                    label="Status"
+                                    value={form.data.status}
+                                    onValueChange={(value) =>
+                                        form.setData('status', value)
+                                    }
+                                    options={[
+                                        {
+                                            value: 'published',
+                                            label: 'Published',
+                                        },
+                                        { value: 'draft', label: 'Draft' },
+                                    ]}
+                                    error={form.errors.status}
+                                />
+
+                                <AppInput
+                                    id="category"
+                                    label="Category"
+                                    placeholder="e.g. Cleaning Tips"
+                                    value={form.data.category}
+                                    onChange={(e) =>
+                                        form.setData('category', e.target.value)
+                                    }
+                                    error={form.errors.category}
+                                />
+
+                                <AppDatePicker
+                                    label="Publish Date (Optional)"
+                                    value={form.data.published_at}
+                                    onChange={(value) =>
+                                        form.setData('published_at', value)
+                                    }
+                                    error={form.errors.published_at}
+                                    clearable
+                                />
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Featured Image</CardTitle>
+                                <CardDescription>
+                                    Cover image for cards and article header.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <AppUploader
+                                    id="featured_image"
+                                    variant="image"
+                                    value={form.data.featured_image}
+                                    onChange={(file) =>
+                                        form.setData('featured_image', file)
+                                    }
+                                    onRemove={() =>
+                                        form.setData('featured_image', null)
+                                    }
+                                    error={form.errors.featured_image}
+                                />
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+            </form>
         </>
     );
 }
