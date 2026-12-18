@@ -150,4 +150,13 @@ class AdminShiftController extends Controller
 
         return back()->with('success', 'Shift updated.');
     }
+
+    public function destroy(WorkerShift $shift): RedirectResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        $shift->delete();
+
+        return back()->with('success', 'Shift deleted.');
+    }
 }

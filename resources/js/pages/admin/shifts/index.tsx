@@ -297,6 +297,26 @@ export default function AdminShiftsIndex({
                                                         </AppButton>
                                                     </>
                                                 )}
+                                                <AppButton
+                                                    size="sm"
+                                                    variant="destructive"
+                                                    onClick={() => {
+                                                        if (
+                                                            confirm(
+                                                                'Delete this shift?',
+                                                            )
+                                                        ) {
+                                                            router.delete(
+                                                                `/admin/shifts/${shift.id}`,
+                                                                {
+                                                                    preserveScroll: true,
+                                                                },
+                                                            );
+                                                        }
+                                                    }}
+                                                >
+                                                    Delete
+                                                </AppButton>
                                             </div>
                                         </td>
                                     </tr>

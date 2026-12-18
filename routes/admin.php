@@ -162,6 +162,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/shifts', [AdminShiftController::class, 'index'])->name('shifts.index');
     Route::post('/shifts', [AdminShiftController::class, 'store'])->name('shifts.store');
     Route::put('/shifts/{shift}', [AdminShiftController::class, 'update'])->name('shifts.update');
+    Route::delete('/shifts/{shift}', [AdminShiftController::class, 'destroy'])->name('shifts.destroy');
     Route::post('/shifts/{shift}/approve', [AdminShiftController::class, 'approve'])->name('shifts.approve');
     Route::post('/shifts/{shift}/reject', [AdminShiftController::class, 'reject'])->name('shifts.reject');
 
