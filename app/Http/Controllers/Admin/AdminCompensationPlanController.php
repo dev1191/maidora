@@ -104,7 +104,7 @@ class AdminCompensationPlanController extends Controller
             ->orderBy('name')
             ->get(['id', 'code', 'name', 'pay_model']);
 
-        return Inertia::render('admin/compensation-plans/assignments', [
+        return Inertia::render('admin/compensation-plans/assignments/index', [
             'assignments' => $assignments,
             'workers' => $workers,
             'plans' => $plans,
