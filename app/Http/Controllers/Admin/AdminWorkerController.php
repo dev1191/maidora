@@ -338,4 +338,47 @@ class AdminWorkerController extends Controller
 
         return back()->with('success', "Worker status updated to [{$targetStatus->value}].");
     }
+
+    public function approveAllDocuments(Request $request, WorkerProfile $worker): RedirectResponse
+    {
+        Gate::authorize('workers.verify');
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $updated = $worker->documents()
+            ->where('status', '!=', 'approved')
+            ->update([
+                'status' => 'approved',
+                'reviewed_by' => $actor->id,
+                'reviewed_at' => now(),
+            ]);
+
+        return back()->with('success', "{$updated} KYC document(s) approved.");
+    }
+
+    public function approveAllServices(
+        Request $request,
+        WorkerProfile $worker,
+        ReviewWorkerServiceAction $action,
+    ): RedirectResponse {
+        Gate::authorize('workers.verify');
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $services = $worker->services()
+            ->where('eligibility_status', '!=', WorkerServiceEligibilityStatus::Approved)
+            ->get();
+
+        foreach ($services as $workerService) {
+            $action->execute(
+                $workerService,
+                $actor,
+                WorkerServiceEligibilityStatus::Approved,
+            );
+        }
+
+        return back()->with('success', "{$services->count()} service(s) approved.");
+    }
 }

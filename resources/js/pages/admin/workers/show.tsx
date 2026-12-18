@@ -250,8 +250,26 @@ export default function WorkerShow({
                 </Card>
 
                 <Card>
-                    <CardHeader>
+                    <CardHeader className="flex flex-row items-center justify-between gap-4">
                         <CardTitle>Submitted KYC Documents</CardTitle>
+                        {canVerify &&
+                            worker.documents.some(
+                                (d) => d.status !== 'approved',
+                            ) && (
+                                <AppButton
+                                    type="button"
+                                    size="sm"
+                                    onClick={() =>
+                                        router.post(
+                                            `/admin/workers/${worker.id}/documents/approve-all`,
+                                            {},
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    Approve All
+                                </AppButton>
+                            )}
                     </CardHeader>
                     <CardContent className="divide-y">
                         {worker.documents.length === 0 ? (
@@ -320,8 +338,26 @@ export default function WorkerShow({
                 </Card>
 
                 <Card>
-                    <CardHeader>
+                    <CardHeader className="flex flex-row items-center justify-between gap-4">
                         <CardTitle>Service Eligibility</CardTitle>
+                        {canVerify &&
+                            (worker.services ?? []).some(
+                                (s) => s.eligibility_status !== 'approved',
+                            ) && (
+                                <AppButton
+                                    type="button"
+                                    size="sm"
+                                    onClick={() =>
+                                        router.post(
+                                            `/admin/workers/${worker.id}/services/approve-all`,
+                                            {},
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    Approve All
+                                </AppButton>
+                            )}
                     </CardHeader>
                     <CardContent className="divide-y">
                         {(worker.services ?? []).length === 0 ? (

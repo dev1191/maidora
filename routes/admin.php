@@ -59,6 +59,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
         ->name('workers.onboarding-stage');
     Route::patch('/workers/{worker}/services/{workerService}', [AdminWorkerController::class, 'reviewService'])
         ->name('workers.services.review');
+    Route::post('/workers/{worker}/documents/approve-all', [AdminWorkerController::class, 'approveAllDocuments'])
+        ->name('workers.documents.approve-all');
+    Route::post('/workers/{worker}/services/approve-all', [AdminWorkerController::class, 'approveAllServices'])
+        ->name('workers.services.approve-all');
 
     Route::get('/worker-documents', [AdminWorkerDocumentController::class, 'index'])->name('worker-documents.index');
     Route::patch('/worker-documents/{document}/review', [AdminWorkerDocumentController::class, 'review'])
