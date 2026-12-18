@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import type { CSSProperties } from 'react';
+import { DataTablePagination } from '@/components/tables/data-table-pagination';
 import { show as blogShow } from '@/routes/website/blog';
 
 type BlogRow = {
@@ -16,9 +17,13 @@ type BlogRow = {
 type Props = {
     blogs: {
         data: BlogRow[];
+        links: { url: string | null; label: string; active: boolean }[];
         current_page: number;
         last_page: number;
+        per_page: number;
         total: number;
+        from: number | null;
+        to: number | null;
     };
 };
 
@@ -45,48 +50,56 @@ export default function BlogIndex({ blogs }: Props) {
                         No blog posts yet.
                     </div>
                 ) : (
-                    <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                        {blogs.data.map((blog) => (
-                            <div key={blog.id}>
-                                <div className="aspect-[16/9] w-full overflow-hidden rounded-[12px] border border-border bg-secondary/40">
-                                    {blog.featured_image ? (
-                                        <img
-                                            src={blog.featured_image}
-                                            alt={blog.title}
-                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        />
-                                    ) : (
-                                        <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                                            No Image
+                    <div className="space-y-8">
+                        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                            {blogs.data.map((blog) => (
+                                <div key={blog.id}>
+                                    <div className="aspect-[16/9] w-full overflow-hidden rounded-[12px] border border-border bg-secondary/40">
+                                        {blog.featured_image ? (
+                                            <img
+                                                src={blog.featured_image}
+                                                alt={blog.title}
+                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                            />
+                                        ) : (
+                                            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                                                No Image
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="mt-4 space-y-2">
+                                        {blog.category && (
+                                            <span className="inline-flex rounded-full bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary">
+                                                {blog.category}
+                                            </span>
+                                        )}
+                                        <Link
+                                            href={blogShow(blog.slug)}
+                                            className="mt-2 block text-xl font-bold text-foreground hover:text-primary"
+                                        >
+                                            {blog.title}
+                                        </Link>
+                                        <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                                            {blog.excerpt ??
+                                                'Read more about this topic.'}
+                                        </p>
+                                        <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+                                            <span>
+                                                {blog.author_name ??
+                                                    'Maidora Team'}
+                                            </span>
+                                            <span>•</span>
+                                            <span>
+                                                {blog.published_at ?? ''}
+                                            </span>
                                         </div>
-                                    )}
-                                </div>
-                                <div className="mt-4 space-y-2">
-                                    {blog.category && (
-                                        <span className="inline-flex rounded-full bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary">
-                                            {blog.category}
-                                        </span>
-                                    )}
-                                    <Link
-                                        href={blogShow(blog.slug)}
-                                        className="mt-2 block text-xl font-bold text-foreground hover:text-primary"
-                                    >
-                                        {blog.title}
-                                    </Link>
-                                    <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                                        {blog.excerpt ??
-                                            'Read more about this topic.'}
-                                    </p>
-                                    <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
-                                        <span>
-                                            {blog.author_name ?? 'Maidora Team'}
-                                        </span>
-                                        <span>•</span>
-                                        <span>{blog.published_at ?? ''}</span>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
+                        {blogs.last_page > 1 && (
+                            <DataTablePagination paginated={blogs} />
+                        )}
                     </div>
                 )}
             </div>

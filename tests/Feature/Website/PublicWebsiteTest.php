@@ -54,6 +54,33 @@ test('blog index returns published posts as a paginator payload', function () {
         );
 });
 
+test('blog index paginates published posts', function () {
+    Blog::factory()->count(16)->create([
+        'status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    $this->get(route('website.blog.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('website/blog/index')
+            ->has('blogs.data', 15)
+            ->where('blogs.current_page', 1)
+            ->where('blogs.last_page', 2)
+            ->where('blogs.total', 16)
+            ->has('blogs.links', 4),
+        );
+
+    $this->get(route('website.blog.index', ['page' => 2]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('website/blog/index')
+            ->has('blogs.data', 1)
+            ->where('blogs.current_page', 2)
+            ->where('blogs.last_page', 2),
+        );
+});
+
 test('unpublished legal pages return 404', function () {
     CmsPage::factory()->create(['slug' => 'privacy-policy', 'is_published' => false]);
 
