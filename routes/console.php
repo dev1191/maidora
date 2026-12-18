@@ -1,6 +1,5 @@
 <?php
 
-use App\Console\Commands\BackfillBookingEarningsCommand;
 use App\Domain\Compensation\Jobs\BackfillMissingBookingEarningsJob;
 use App\Domain\Identity\Models\OtpChallenge;
 use Illuminate\Foundation\Inspiring;
@@ -12,8 +11,6 @@ use Illuminate\Support\Facades\Storage;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
-
-Artisan::command('compensation:backfill-earnings', BackfillBookingEarningsCommand::class);
 
 Schedule::job(new BackfillMissingBookingEarningsJob)
     ->daily()
