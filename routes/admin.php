@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminApiCredentialController;
 use App\Http\Controllers\Admin\AdminAuditLogController;
 use App\Http\Controllers\Admin\AdminBackupController;
+use App\Http\Controllers\Admin\AdminBlogController;
 use App\Http\Controllers\Admin\AdminBookingController;
 use App\Http\Controllers\Admin\AdminCampaignController;
 use App\Http\Controllers\Admin\AdminCatalogController;
@@ -245,6 +246,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
         ->name('message-templates.broadcast');
     Route::delete('/message-templates/{notificationTemplate}', [AdminNotificationTemplateController::class, 'destroy'])
         ->name('message-templates.destroy');
+
+    Route::get('/blogs', [AdminBlogController::class, 'index'])->name('blogs.index');
+    Route::get('/blogs/create', [AdminBlogController::class, 'create'])->name('blogs.create');
+    Route::post('/blogs', [AdminBlogController::class, 'store'])->name('blogs.store');
+    Route::get('/blogs/{blog}', [AdminBlogController::class, 'show'])->name('blogs.show');
+    Route::get('/blogs/{blog}/edit', [AdminBlogController::class, 'edit'])->name('blogs.edit');
+    Route::put('/blogs/{blog}', [AdminBlogController::class, 'update'])->name('blogs.update');
+    Route::delete('/blogs/{blog}', [AdminBlogController::class, 'destroy'])->name('blogs.destroy');
 
     Route::get('/content', [AdminContentController::class, 'index'])->name('content.index');
     Route::post('/content/pages', [AdminContentController::class, 'storePage'])->name('content.pages.store');

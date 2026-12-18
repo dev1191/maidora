@@ -20,6 +20,9 @@ Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact-submit')
     ->name('website.contact.store');
 
+Route::get('/blog', [WebsiteController::class, 'blogIndex'])->name('website.blog.index');
+Route::get('/blog/{slug}', [WebsiteController::class, 'blogShow'])->name('website.blog.show');
+
 Route::get('/privacy-policy', fn (WebsiteController $controller) => $controller->legal('privacy-policy'))
     ->name('website.privacy');
 Route::get('/terms', fn (WebsiteController $controller) => $controller->legal('terms'))

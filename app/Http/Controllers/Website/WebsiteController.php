@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Website;
 use App\Domain\Catalog\Models\Addon;
 use App\Domain\Catalog\Models\Service;
 use App\Domain\Catalog\Models\ServicePackage;
+use App\Domain\Content\Models\Blog;
 use App\Domain\Content\Models\CmsPage;
 use App\Domain\Content\Models\Faq;
 use App\Domain\Zone\Models\ServiceZone;
@@ -260,6 +261,52 @@ class WebsiteController extends Controller
         return Inertia::render('website/contact', [
             'supportEmail' => $settings->support_email,
             'supportPhone' => $settings->support_phone,
+        ]);
+    }
+
+    public function blogIndex(): Response
+    {
+        $blogs = Blog::query()
+            ->where('status', 'published')
+            ->orderByDesc('published_at')
+            ->paginate(15)
+            ->withQueryString()
+            ->map(fn (Blog $blog): array => [
+                'id' => $blog->id,
+                'title' => $blog->title,
+                'slug' => $blog->slug,
+                'excerpt' => $blog->excerpt,
+                'category' => $blog->category,
+                'featured_image' => $blog->featured_image,
+                'author_name' => $blog->author?->name ?? 'Maidora Team',
+                'published_at' => $blog->published_at?->toDateString(),
+            ]);
+
+        return Inertia::render('website/blog/index', [
+            'blogs' => $blogs,
+        ]);
+    }
+
+    public function blogShow(string $slug): Response
+    {
+        $blog = Blog::query()
+            ->where('status', 'published')
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        return Inertia::render('website/blog/show', [
+            'blog' => [
+                'id' => $blog->id,
+                'title' => $blog->title,
+                'slug' => $blog->slug,
+                'excerpt' => $blog->excerpt,
+                'content' => $blog->content,
+                'featured_image' => $blog->featured_image,
+                'category' => $blog->category,
+                'author_name' => $blog->author?->name ?? 'Maidora Team',
+                'published_at' => $blog->published_at?->toDateString(),
+                'created_at' => $blog->created_at?->toDateString(),
+            ],
         ]);
     }
 

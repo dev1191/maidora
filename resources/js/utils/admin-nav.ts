@@ -32,6 +32,7 @@ import { index as campaignsIndex } from '@/routes/admin/campaigns';
 import { index as catalogIndex } from '@/routes/admin/catalog';
 import { index as compensationPlansIndex } from '@/routes/admin/compensation-plans';
 import { index as contentIndex } from '@/routes/admin/content';
+import { index as blogsIndex } from '@/routes/admin/blogs';
 import { index as couponsIndex } from '@/routes/admin/coupons';
 import { index as customersIndex } from '@/routes/admin/customers';
 import { index as dispatchIndex } from '@/routes/admin/dispatch';
@@ -288,6 +289,11 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
             {
                 title: 'Content & FAQs',
                 href: contentIndex(),
+                permission: 'content.manage',
+            },
+            {
+                title: 'Blog Posts',
+                href: blogsIndex(),
                 permission: 'content.manage',
             },
             {
