@@ -1,4 +1,4 @@
-import { Head, Link, usePage, useNavigate } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
 import {
     Activity,
@@ -82,17 +82,17 @@ export default function AdminDashboard({
     bookingsTrend = [],
 }: Props) {
     const { name, auth } = usePage().props;
-    const navigate = useNavigate();
+
     const permissions = new Set(auth.permissions ?? []);
     const isSuperAdmin = (auth.roles ?? []).includes('super_admin');
     const can = (perm: string): boolean =>
         isSuperAdmin || permissions.has(perm);
 
     const handleRefresh = () => {
-        navigate(route('admin.dashboard.refresh'), {
+        router.visit(route('admin.dashboard.refresh'), {
             method: 'post',
             onSuccess: () => {
-                navigate(route('admin.dashboard'));
+                router.visit(route('admin.dashboard'));
             },
         });
     };

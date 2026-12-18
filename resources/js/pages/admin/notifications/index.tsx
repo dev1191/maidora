@@ -15,7 +15,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { notifications } from '@/routes/admin';
+
 
 export default function AdminNotifications({
     notifications: notificationList,
@@ -159,7 +159,7 @@ export default function AdminNotifications({
                                                     variant="ghost"
                                                 >
                                                     <Link
-                                                        href={`${notifications(notification.id)}`}
+                                                        href={`/admin/notifications/${notification.id}`}
                                                     >
                                                         Mark Read
                                                         <ChevronRight
