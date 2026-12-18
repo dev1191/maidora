@@ -49,7 +49,8 @@ class DatabaseSeeder extends Seeder
             $this->call(WorkerSeeder::class);
             $this->call(WorkerCompensationPlanSeeder::class);
             $this->call(WorkerShiftSeeder::class);
-
         }
+
+        $this->call(BlogSeeder::class);
     }
 }
