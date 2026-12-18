@@ -1,4 +1,5 @@
 import { Head, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import { AppButton } from '@/components/app-button';
 import { AppDatePicker } from '@/components/app-date-picker';
 import { Badge } from '@/components/ui/badge';
@@ -11,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { assign, store } from '@/routes/admin/compensation-plans';
+import { assign, store, update } from '@/routes/admin/compensation-plans';
 
 type PlanRow = {
     id: number;
@@ -29,6 +30,8 @@ type PlanRow = {
 
 type AssignmentRow = {
     id: number;
+    worker_profile_id: number;
+    compensation_plan_id: number;
     worker_name: string;
     worker_code: string | null;
     plan_name: string | null;
@@ -56,6 +59,8 @@ export default function AdminCompensationPlansIndex({
     workers: WorkerOption[];
     payModels: string[];
 }) {
+    const [editingPlanId, setEditingPlanId] = useState<number | null>(null);
+
     const planForm = useForm({
         code: '',
         name: '',
@@ -67,6 +72,29 @@ export default function AdminCompensationPlansIndex({
         per_shift_flat_minor: 0,
     });
 
+    const startEditing = (plan: PlanRow) => {
+        setEditingPlanId(plan.id);
+        planForm.setData({
+            code: plan.code,
+            name: plan.name,
+            pay_model: plan.pay_model,
+            currency: plan.currency,
+            hourly_rate_minor: plan.hourly_rate_minor,
+            per_booking_flat_minor: plan.per_booking_flat_minor,
+            per_booking_percent_bps: plan.per_booking_percent_bps,
+            per_shift_flat_minor: plan.per_shift_flat_minor,
+        });
+    };
+
+    const cancelEditing = () => {
+        setEditingPlanId(null);
+        planForm.reset();
+    };
+
+    const [editingAssignmentId, setEditingAssignmentId] = useState<
+        number | null
+    >(null);
+
     const assignForm = useForm({
         worker_profile_id: workers[0]?.id ? String(workers[0].id) : '',
         compensation_plan_id: plans[0]?.id ? String(plans[0].id) : '',
@@ -74,6 +102,22 @@ export default function AdminCompensationPlansIndex({
         effective_to: '',
         notes: '',
     });
+
+    const startEditingAssignment = (row: AssignmentRow) => {
+        setEditingAssignmentId(row.id);
+        assignForm.setData({
+            worker_profile_id: String(row.worker_profile_id),
+            compensation_plan_id: String(row.compensation_plan_id),
+            effective_from: row.effective_from,
+            effective_to: row.effective_to ?? '',
+            notes: row.notes ?? '',
+        });
+    };
+
+    const cancelEditingAssignment = () => {
+        setEditingAssignmentId(null);
+        assignForm.reset();
+    };
 
     const formatMinor = (minor: number, currency: string) =>
         `${currency} ${(minor / 100).toFixed(2)}`;
@@ -100,7 +144,11 @@ export default function AdminCompensationPlansIndex({
                 <div className="grid gap-6 lg:grid-cols-2">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Create Compensation Plan</CardTitle>
+                            <CardTitle>
+                                {editingPlanId !== null
+                                    ? 'Edit Compensation Plan'
+                                    : 'Create Compensation Plan'}
+                            </CardTitle>
                             <CardDescription>
                                 Amounts are stored in minor units (e.g. 50000 =
                                 500.00).
@@ -110,6 +158,13 @@ export default function AdminCompensationPlansIndex({
                             <form
                                 onSubmit={(e) => {
                                     e.preventDefault();
+                                    if (editingPlanId !== null) {
+                                        planForm.put(update.url(editingPlanId), {
+                                            preserveScroll: true,
+                                            onSuccess: () => cancelEditing(),
+                                        });
+                                        return;
+                                    }
                                     planForm.post(store.url(), {
                                         preserveScroll: true,
                                         onSuccess: () => planForm.reset(),
@@ -258,13 +313,24 @@ export default function AdminCompensationPlansIndex({
                                         }
                                     />
                                 </div>
-                                <div className="sm:col-span-2">
+                                <div className="flex items-center gap-2 sm:col-span-2">
                                     <AppButton
                                         type="submit"
                                         disabled={planForm.processing}
                                     >
-                                        Create Plan
+                                        {editingPlanId !== null
+                                            ? 'Save Changes'
+                                            : 'Create Plan'}
                                     </AppButton>
+                                    {editingPlanId !== null && (
+                                        <AppButton
+                                            type="button"
+                                            variant="outline"
+                                            onClick={cancelEditing}
+                                        >
+                                            Cancel
+                                        </AppButton>
+                                    )}
                                 </div>
                             </form>
                         </CardContent>
@@ -272,7 +338,11 @@ export default function AdminCompensationPlansIndex({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Assign Plan to Worker</CardTitle>
+                            <CardTitle>
+                                {editingAssignmentId !== null
+                                    ? 'Edit Worker Assignment'
+                                    : 'Assign Plan to Worker'}
+                            </CardTitle>
                             <CardDescription>
                                 Overlapping effective dates for the same worker
                                 are rejected automatically.
@@ -282,6 +352,17 @@ export default function AdminCompensationPlansIndex({
                             <form
                                 onSubmit={(e) => {
                                     e.preventDefault();
+                                    if (editingAssignmentId !== null) {
+                                        assignForm.put(
+                                            `/admin/compensation-plans/assignments/${editingAssignmentId}`,
+                                            {
+                                                preserveScroll: true,
+                                                onSuccess: () =>
+                                                    cancelEditingAssignment(),
+                                            },
+                                        );
+                                        return;
+                                    }
                                     assignForm.post(assign.url(), {
                                         preserveScroll: true,
                                     });
@@ -384,13 +465,24 @@ export default function AdminCompensationPlansIndex({
                                         placeholder="Optional assignment note"
                                     />
                                 </div>
-                                <div className="sm:col-span-2">
+                                <div className="flex items-center gap-2 sm:col-span-2">
                                     <AppButton
                                         type="submit"
                                         disabled={assignForm.processing}
                                     >
-                                        Assign Plan
+                                        {editingAssignmentId !== null
+                                            ? 'Save Changes'
+                                            : 'Assign Plan'}
                                     </AppButton>
+                                    {editingAssignmentId !== null && (
+                                        <AppButton
+                                            type="button"
+                                            variant="outline"
+                                            onClick={cancelEditingAssignment}
+                                        >
+                                            Cancel
+                                        </AppButton>
+                                    )}
                                 </div>
                             </form>
                         </CardContent>
@@ -412,6 +504,7 @@ export default function AdminCompensationPlansIndex({
                                     <th className="py-2 pr-4">Per Shift</th>
                                     <th className="py-2 pr-4">Per Booking</th>
                                     <th className="py-2 pr-4">Assignments</th>
+                                    <th className="py-2 text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
@@ -455,6 +548,18 @@ export default function AdminCompensationPlansIndex({
                                         <td className="py-2.5 pr-4 tabular-nums">
                                             {plan.assignments_count}
                                         </td>
+                                        <td className="py-2.5 text-right">
+                                            <AppButton
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() =>
+                                                    startEditing(plan)
+                                                }
+                                            >
+                                                Edit
+                                            </AppButton>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -477,6 +582,7 @@ export default function AdminCompensationPlansIndex({
                                         Effective Window
                                     </th>
                                     <th className="py-2 pr-4">Notes</th>
+                                    <th className="py-2 text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
@@ -500,6 +606,18 @@ export default function AdminCompensationPlansIndex({
                                         </td>
                                         <td className="py-2.5 pr-4 text-muted-foreground">
                                             {row.notes ?? '—'}
+                                        </td>
+                                        <td className="py-2.5 text-right">
+                                            <AppButton
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() =>
+                                                    startEditingAssignment(row)
+                                                }
+                                            >
+                                                Edit
+                                            </AppButton>
                                         </td>
                                     </tr>
                                 ))}

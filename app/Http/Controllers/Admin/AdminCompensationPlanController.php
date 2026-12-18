@@ -48,6 +48,8 @@ class AdminCompensationPlanController extends Controller
             ->get()
             ->map(fn (WorkerCompensationPlanAssignment $assignment): array => [
                 'id' => $assignment->id,
+                'worker_profile_id' => $assignment->worker_profile_id,
+                'compensation_plan_id' => $assignment->compensation_plan_id,
                 'worker_name' => $assignment->worker->display_name ?? 'Worker',
                 'worker_code' => $assignment->worker?->worker_code,
                 'plan_name' => $assignment->plan?->name,
@@ -146,5 +148,28 @@ class AdminCompensationPlanController extends Controller
         ]);
 
         return back()->with('success', "Compensation plan [{$plan->name}] updated.");
+    }
+
+    public function updateAssignment(Request $request, WorkerCompensationPlanAssignment $assignment): RedirectResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        $validated = $request->validate([
+            'worker_profile_id' => ['required', 'exists:worker_profiles,id'],
+            'compensation_plan_id' => ['required', 'exists:worker_compensation_plans,id'],
+            'effective_from' => ['required', 'date'],
+            'effective_to' => ['nullable', 'date', 'after_or_equal:effective_from'],
+            'notes' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $assignment->update([
+            'worker_profile_id' => (int) $validated['worker_profile_id'],
+            'compensation_plan_id' => (int) $validated['compensation_plan_id'],
+            'effective_from' => Carbon::parse($validated['effective_from'])->toDateString(),
+            'effective_to' => isset($validated['effective_to']) ? Carbon::parse($validated['effective_to'])->toDateString() : null,
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        return back()->with('success', 'Worker compensation assignment updated.');
     }
 }
