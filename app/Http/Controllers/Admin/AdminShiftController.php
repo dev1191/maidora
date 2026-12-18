@@ -142,9 +142,9 @@ class AdminShiftController extends Controller
         $shift->update([
             'worker_profile_id' => $validated['worker_profile_id'] ?? $shift->worker_profile_id,
             'zone_id' => $validated['zone_id'] ?? $shift->zone_id,
-            'shift_date' => $validated['shift_date'] ? Carbon::parse($validated['shift_date'])->toDateString() : $shift->shift_date,
-            'scheduled_start_at' => $validated['scheduled_start_at'] ? Carbon::parse($validated['scheduled_start_at'])->utc() : $shift->scheduled_start_at,
-            'scheduled_end_at' => $validated['scheduled_end_at'] ? Carbon::parse($validated['scheduled_end_at'])->utc() : $shift->scheduled_end_at,
+            'shift_date' => isset($validated['shift_date']) ? Carbon::parse($validated['shift_date'])->toDateString() : $shift->shift_date,
+            'scheduled_start_at' => isset($validated['scheduled_start_at']) ? Carbon::parse($validated['scheduled_start_at'])->utc() : $shift->scheduled_start_at,
+            'scheduled_end_at' => isset($validated['scheduled_end_at']) ? Carbon::parse($validated['scheduled_end_at'])->utc() : $shift->scheduled_end_at,
             'status' => $validated['status'] ?? $shift->status,
         ]);
 
