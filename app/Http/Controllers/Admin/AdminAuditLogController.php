@@ -41,7 +41,7 @@ class AdminAuditLogController extends Controller
                     'subject_id' => $activity->subject_id,
                     'properties' => $activity->properties->toArray(),
                     'attribute_changes' => $activity->attribute_changes->toArray(),
-                    'created_at' => $activity->created_at?->toIso8601String(),
+                    'created_at' => format_datetime($activity->created_at),
                 ];
             });
 

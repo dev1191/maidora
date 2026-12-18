@@ -51,7 +51,7 @@ class AdminCustomerController extends Controller
                 'email' => demo_mask_email($profile->user?->email),
                 'status' => $profile->user?->status->value ?? UserStatus::Active->value,
                 'addresses_count' => $profile->user->addresses_count ?? 0,
-                'created_at' => $profile->created_at?->toIso8601String(),
+                'created_at' => format_date($profile->created_at),
                 'created_at_formatted' => format_date($profile->created_at),
             ]);
 
@@ -82,7 +82,7 @@ class AdminCustomerController extends Controller
                 'phone' => demo_mask_phone($user?->phone),
                 'email' => demo_mask_email($user?->email),
                 'status' => $user?->status->value ?? UserStatus::Active->value,
-                'created_at' => $customer->created_at?->toDateString(),
+                'created_at' => format_date($customer->created_at),
                 'addresses' => $user?->addresses->map(fn (UserAddress $addr): array => [
                     'id' => $addr->id,
                     'label' => $addr->label,

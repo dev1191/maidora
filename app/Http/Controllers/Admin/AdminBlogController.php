@@ -30,8 +30,8 @@ class AdminBlogController extends Controller
                 'status' => $blog->status,
                 'featured_image' => $blog->featured_image,
                 'author_name' => $blog->author?->name ?? 'Unknown',
-                'published_at' => $blog->published_at?->toDateTimeString(),
-                'created_at' => $blog->created_at?->toDateTimeString(),
+                'published_at' => format_date($blog->published_at),
+                'created_at' => format_date($blog->created_at),
             ]);
 
         return Inertia::render('admin/blogs/index', [
@@ -90,7 +90,7 @@ class AdminBlogController extends Controller
                 'featured_image' => $blog->featured_image,
                 'category' => $blog->category,
                 'status' => $blog->status,
-                'published_at' => $blog->published_at?->format('Y-m-d\TH:i'),
+                'published_at' => format_date($blog->published_at),
             ],
         ]);
     }
