@@ -109,7 +109,7 @@ class AdminBookingController extends Controller
                 'customer_phone' => demo_mask_phone($booking->customer?->phone),
                 'zone' => $booking->zone?->name,
                 'status' => $booking->status->value,
-                'scheduled_for' => $booking->scheduled_start_at?->toDateTimeString(),
+                'scheduled_for' => format_datetime($booking->scheduled_start_at),
                 'duration_minutes' => (int) $booking->duration_minutes,
                 'total_amount' => (float) $booking->total_amount,
             ]);

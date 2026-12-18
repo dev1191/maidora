@@ -39,8 +39,8 @@ class AdminPaymentController extends Controller
                 'refunded_amount' => (float) $payment->refunded_amount,
                 'currency' => $payment->currency,
                 'status' => $payment->status->value,
-                'paid_at' => $payment->paid_at?->toIso8601String(),
-                'created_at' => $payment->created_at?->toDateTimeString(),
+                'paid_at' => format_datetime($payment->paid_at),
+                'created_at' => format_datetime($payment->created_at),
             ]);
 
         return Inertia::render('admin/payments/index', [
