@@ -16,8 +16,9 @@ type BlogRow = {
 type Props = {
     blogs: {
         data: BlogRow[];
-        links: Record<string, unknown>;
-        meta: Record<string, unknown>;
+        current_page: number;
+        last_page: number;
+        total: number;
     };
 };
 
@@ -88,7 +89,6 @@ export default function BlogIndex({ blogs }: Props) {
                         ))}
                     </div>
                 )}
-                {blogs.data.length === 0 ? null : null}
             </div>
         </>
     );

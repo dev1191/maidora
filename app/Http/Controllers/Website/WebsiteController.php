@@ -271,7 +271,7 @@ class WebsiteController extends Controller
             ->orderByDesc('published_at')
             ->paginate(15)
             ->withQueryString()
-            ->map(fn (Blog $blog): array => [
+            ->through(fn (Blog $blog): array => [
                 'id' => $blog->id,
                 'title' => $blog->title,
                 'slug' => $blog->slug,

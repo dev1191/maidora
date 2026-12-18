@@ -2,6 +2,7 @@
 
 use App\Domain\Catalog\Models\Service;
 use App\Domain\Catalog\Models\ServiceCategory;
+use App\Domain\Content\Models\Blog;
 use App\Domain\Content\Models\CmsPage;
 use App\Domain\Content\Models\ContactSubmission;
 use App\Domain\Content\Models\Faq;
@@ -29,6 +30,28 @@ test('public website informational pages render cleanly without authentication',
     $this->get(route('website.privacy'))->assertOk();
     $this->get(route('website.terms'))->assertOk();
     $this->get(route('website.cancellation'))->assertOk();
+});
+
+test('blog index returns published posts as a paginator payload', function () {
+    Blog::factory()->create([
+        'title' => 'Cleaning tips',
+        'status' => 'published',
+        'published_at' => now(),
+    ]);
+    Blog::factory()->create([
+        'title' => 'Draft post',
+        'status' => 'draft',
+    ]);
+
+    $this->get(route('website.blog.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('website/blog/index')
+            ->has('blogs.data', 1)
+            ->where('blogs.data.0.title', 'Cleaning tips')
+            ->where('blogs.current_page', 1)
+            ->where('blogs.total', 1),
+        );
 });
 
 test('unpublished legal pages return 404', function () {
