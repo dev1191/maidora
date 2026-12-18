@@ -1,4 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
+import type { CSSProperties } from 'react';
+import { getBlogImage } from '@/lib/blog-image';
 
 type BlogPost = {
     id: number;
@@ -18,87 +20,100 @@ type Props = {
 };
 
 export default function BlogShow({ blog }: Props) {
+    const image = getBlogImage(blog);
+
     return (
-        <>
+        <div className="blog-page">
             <Head title={blog.title} />
 
-            <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 p-4 md:p-6">
-                <nav className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                    <Link
-                        href="/blog"
-                        className="text-sm text-muted-foreground hover:text-primary"
-                    >
-                        Back to Blog
-                    </Link>
-                </nav>
-                <div className="grid gap-8 lg:grid-cols-12">
-                    <article className="lg:col-span-8">
-                        <div className="flex items-start gap-4">
-                            {blog.featured_image ? (
-                                <div className="h-32 w-48 flex-shrink-0 overflow-hidden rounded-lg border border-border">
-                                    <img
-                                        src={blog.featured_image}
-                                        alt={blog.title}
-                                        className="h-full w-full object-cover"
-                                    />
-                                </div>
-                            ) : (
-                                <div className="flex h-32 w-48 items-center justify-center rounded-lg border border-border bg-secondary/40">
-                                    <span className="text-sm text-muted-foreground">
-                                        No Image
-                                    </span>
-                                </div>
-                            )}
-                            <div className="min-w-0 flex-1">
-                                {blog.category && (
-                                    <span className="inline-flex rounded-full bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary">
-                                        {blog.category}
-                                    </span>
-                                )}
-                                <h1 className="text-[clamp(2rem,3vw,3rem)] font-bold text-foreground">
+            <article>
+                <header className="border-b border-border bg-background">
+                    <div className="mx-auto max-w-[1440px] px-4 pt-6 pb-10 sm:px-6 lg:px-12 lg:pt-8 lg:pb-12">
+                        <Link
+                            href="/blog"
+                            className="blog-back-link hm-enter"
+                            style={{ '--i': 0 } as CSSProperties}
+                        >
+                            Back to Blog
+                        </Link>
+
+                        <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+                            <div className="space-y-5 lg:col-span-5">
+                                <h1
+                                    className="hm-enter text-[clamp(2.25rem,3.2vw,3.5rem)] leading-[1.02] font-bold text-foreground"
+                                    style={{ '--i': 1 } as CSSProperties}
+                                >
                                     {blog.title}
                                 </h1>
-                                <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+
+                                <div
+                                    className="hm-enter blog-meta"
+                                    style={{ '--i': 2 } as CSSProperties}
+                                >
+                                    {blog.category && (
+                                        <span className="blog-tag">
+                                            {blog.category}
+                                        </span>
+                                    )}
                                     <span>
                                         {blog.author_name ?? 'Maidora Team'}
                                     </span>
-                                    <span>•</span>
-                                    <span>{blog.published_at ?? ''}</span>
+                                    {blog.published_at && (
+                                        <>
+                                            <span aria-hidden="true">·</span>
+                                            <time dateTime={blog.published_at}>
+                                                {blog.published_at}
+                                            </time>
+                                        </>
+                                    )}
                                 </div>
                             </div>
-                        </div>
 
-                        <div className="prose prose-lg dark:prose-invert mt-8 max-w-none">
-                            <div
-                                dangerouslySetInnerHTML={{
-                                    __html: blog.content,
-                                }}
-                            />
-                        </div>
-                    </article>
-
-                    <aside className="hidden lg:col-span-4 lg:block">
-                        <div className="sticky top-8">
-                            <div className="rounded-lg border border-border bg-secondary/40 p-6">
-                                <h3 className="mb-4 text-sm font-semibold tracking-wider text-muted-foreground uppercase">
-                                    About this post
-                                </h3>
-                                <div className="space-y-3">
-                                    <p className="text-sm text-foreground">
-                                        {blog.excerpt ??
-                                            'No excerpt available.'}
-                                    </p>
-                                    <div className="flex flex-wrap gap-2">
-                                        <span className="inline-flex rounded-full bg-secondary/50 px-3 py-0.5 text-xs text-muted-foreground">
-                                            {blog.published_at ?? ''}
-                                        </span>
+                            {image && (
+                                <figure
+                                    className="hm-enter lg:col-span-7"
+                                    style={{ '--i': 2 } as CSSProperties}
+                                >
+                                    <div
+                                        data-photo-slot="blog-featured"
+                                        className="aspect-[4/3] w-full shadow-xs"
+                                    >
+                                        <img
+                                            src={image.src}
+                                            alt={image.alt}
+                                            fetchPriority="high"
+                                        />
                                     </div>
-                                </div>
-                            </div>
+                                </figure>
+                            )}
+                        </div>
+                    </div>
+                </header>
+
+                <div className="mx-auto max-w-[1440px] px-4 pt-16 pb-16 sm:px-6 lg:grid lg:grid-cols-12 lg:gap-12 lg:px-12 lg:pt-20 lg:pb-24">
+                    <div
+                        className="article-prose lg:col-span-8"
+                        dangerouslySetInnerHTML={{ __html: blog.content }}
+                    />
+
+                    <aside className="mt-12 lg:col-span-3 lg:col-start-10 lg:mt-0">
+                        <div className="blog-aside lg:sticky lg:top-28">
+                            <h3>About this post</h3>
+                            <p>
+                                {blog.excerpt ?? 'No excerpt available.'}
+                            </p>
+                            {blog.published_at && (
+                                <p className="blog-aside-date">
+                                    Published{' '}
+                                    <time dateTime={blog.published_at}>
+                                        {blog.published_at}
+                                    </time>
+                                </p>
+                            )}
                         </div>
                     </aside>
                 </div>
-            </div>
-        </>
+            </article>
+        </div>
     );
 }

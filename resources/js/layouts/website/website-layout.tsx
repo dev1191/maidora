@@ -113,7 +113,7 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
             <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
                 <div className="bg-foreground text-background">
                     <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-2 text-xs sm:px-6 lg:px-12">
-                        <span className="truncate font-medium text-background/85">
+                        <span className="truncate font-normal text-background/85">
                             {tagline}
                         </span>
                         <div className="hidden items-center gap-6 sm:flex">
@@ -149,7 +149,7 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                                 <Link
                                     key={item.label}
                                     href={item.href}
-                                    className={`inline-flex h-full items-center border-b-2 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
+                                    className={`inline-flex h-full items-center border-b-2 text-sm font-normal whitespace-nowrap transition-colors duration-150 ${
                                         active
                                             ? 'border-primary text-foreground'
                                             : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -174,7 +174,7 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                         </Button>
                         <Button
                             asChild
-                            className="h-10 rounded-full px-5 text-sm font-semibold"
+                            className="h-10 rounded-full bg-foreground px-5 text-sm font-semibold text-background hover:bg-foreground/90"
                         >
                             <Link href={contact()}>
                                 <MessageSquare className="size-4" />
@@ -209,7 +209,7 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                                     key={item.label}
                                     href={item.href}
                                     onClick={() => setMobileOpen(false)}
-                                    className={`rounded-[10px] px-3 py-2 text-sm font-medium ${
+                                    className={`rounded-[10px] px-3 py-2 text-sm font-normal ${
                                         isCurrentUrl(item.href)
                                             ? 'bg-secondary text-foreground'
                                             : 'text-muted-foreground hover:text-foreground'
@@ -220,7 +220,7 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                             ))}
                             <Button
                                 asChild
-                                className="mt-2 h-11 w-full rounded-full"
+                                className="mt-2 h-11 w-full rounded-full bg-foreground text-sm font-semibold text-background hover:bg-foreground/90"
                             >
                                 <Link
                                     href={contact()}
