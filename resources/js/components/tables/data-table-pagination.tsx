@@ -31,7 +31,7 @@ export function DataTablePagination<T>({
                 {paginated.total} results
             </p>
             <div className="flex flex-wrap gap-1">
-                {paginated.links.map((link, index) => {
+                {(paginated?.links ?? []).map((link, index) => {
                     const cleanLabel = link.label
                         .replace(/&laquo;/g, '«')
                         .replace(/&raquo;/g, '»');
