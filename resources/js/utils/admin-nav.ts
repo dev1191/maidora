@@ -211,7 +211,7 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
     {
         title: 'Worker Assignments',
         group: 'Finance',
-        href: '/admin/compensation-plans',
+        href: '/admin/compensation-plans/assignments',
         icon: Edit,
         permission: 'compensation.manage',
     },
