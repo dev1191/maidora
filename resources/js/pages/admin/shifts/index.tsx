@@ -227,48 +227,77 @@ export default function AdminShiftsIndex({
                                             />
                                         </td>
                                         <td className="py-2.5 text-right">
-                                            {(shift.status === 'checked_out' ||
-                                                shift.status ===
-                                                    'checked_in') && (
-                                                <div className="inline-flex gap-2">
-                                                    <AppButton
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            router.post(
-                                                                approve.url(
-                                                                    shift.id,
-                                                                ),
-                                                                {},
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Approve
-                                                    </AppButton>
-                                                    <AppButton
-                                                        size="sm"
-                                                        variant="outline"
-                                                        onClick={() =>
-                                                            router.post(
-                                                                reject.url(
-                                                                    shift.id,
-                                                                ),
-                                                                {
-                                                                    rejection_reason:
-                                                                        'Attendance exception rejected',
-                                                                },
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Reject
-                                                    </AppButton>
-                                                </div>
-                                            )}
+                                            <div className="inline-flex items-center justify-end gap-2">
+                                                <select
+                                                    aria-label="Change shift status"
+                                                    value={shift.status}
+                                                    onChange={(e) =>
+                                                        router.put(
+                                                            `/admin/shifts/${shift.id}`,
+                                                            {
+                                                                status: e.target
+                                                                    .value,
+                                                            },
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
+                                                        )
+                                                    }
+                                                    className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                                                >
+                                                    {statuses.map((status) => (
+                                                        <option
+                                                            key={status}
+                                                            value={status}
+                                                        >
+                                                            {status}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                {(shift.status ===
+                                                    'checked_out' ||
+                                                    shift.status ===
+                                                        'checked_in') && (
+                                                    <>
+                                                        <AppButton
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                router.post(
+                                                                    approve.url(
+                                                                        shift.id,
+                                                                    ),
+                                                                    {},
+                                                                    {
+                                                                        preserveScroll: true,
+                                                                    },
+                                                                )
+                                                            }
+                                                        >
+                                                            Approve
+                                                        </AppButton>
+                                                        <AppButton
+                                                            size="sm"
+                                                            variant="outline"
+                                                            onClick={() =>
+                                                                router.post(
+                                                                    reject.url(
+                                                                        shift.id,
+                                                                    ),
+                                                                    {
+                                                                        rejection_reason:
+                                                                            'Attendance exception rejected',
+                                                                    },
+                                                                    {
+                                                                        preserveScroll: true,
+                                                                    },
+                                                                )
+                                                            }
+                                                        >
+                                                            Reject
+                                                        </AppButton>
+                                                    </>
+                                                )}
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}
