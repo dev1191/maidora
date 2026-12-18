@@ -252,10 +252,9 @@ export default function WorkerShow({
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between gap-4">
                         <CardTitle>Submitted KYC Documents</CardTitle>
-                        {canVerify &&
-                            worker.documents.some(
-                                (d) => d.status !== 'approved',
-                            ) && (
+                        {worker.documents.some(
+                            (d) => d.status !== 'approved',
+                        ) && (
                                 <AppButton
                                     type="button"
                                     size="sm"
@@ -340,10 +339,9 @@ export default function WorkerShow({
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between gap-4">
                         <CardTitle>Service Eligibility</CardTitle>
-                        {canVerify &&
-                            (worker.services ?? []).some(
-                                (s) => s.eligibility_status !== 'approved',
-                            ) && (
+                        {(worker.services ?? []).some(
+                            (s) => s.eligibility_status !== 'approved',
+                        ) && (
                                 <AppButton
                                     type="button"
                                     size="sm"
