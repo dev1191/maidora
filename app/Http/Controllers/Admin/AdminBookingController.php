@@ -184,7 +184,7 @@ class AdminBookingController extends Controller
                     'actor_type' => $entry->actor_type,
                     'actor_id' => $entry->actor_id,
                     'reason_code' => $entry->reason_code,
-                    'created_at' => $entry->created_at->toDateTimeString(),
+                    'created_at' => format_datetime($entry->created_at),
                 ])->values()->all(),
                 'active_assignment' => $booking->activeAssignment !== null ? [
                     'id' => $booking->activeAssignment->id,
