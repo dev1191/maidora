@@ -80,6 +80,7 @@ export default function AdminDashboard({
     metrics,
     recentContacts,
     bookingsTrend = [],
+    workerAvailabilityTrend = [],
 }: Props) {
     const { name, auth } = usePage().props;
 
