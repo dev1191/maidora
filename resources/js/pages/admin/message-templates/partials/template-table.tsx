@@ -3,7 +3,10 @@ import { type ColumnDef } from '@tanstack/react-table';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { AppButton } from '@/components/app-button';
-import { AppDataTable, type AppDataTableFeatures } from '@/components/app-datatable';
+import {
+    AppDataTable,
+    type AppDataTableFeatures,
+} from '@/components/app-datatable';
 import { destroy, toggle } from '@/routes/admin/message-templates';
 import { CHANNEL_LABELS, type NotificationTemplateItem } from './template-form';
 
@@ -13,7 +16,9 @@ type Props = {
 };
 
 export function TemplateTable({ templates, onEdit }: Props) {
-    const columns = useMemo<ColumnDef<AppDataTableFeatures, NotificationTemplateItem>[]>(
+    const columns = useMemo<
+        ColumnDef<AppDataTableFeatures, NotificationTemplateItem>[]
+    >(
         () => [
             {
                 accessorKey: 'name',
@@ -21,14 +26,18 @@ export function TemplateTable({ templates, onEdit }: Props) {
                 cell: ({ row }) => (
                     <div>
                         <p className="font-medium">{row.original.name}</p>
-                        <p className="font-mono text-xs text-muted-foreground">{row.original.key}</p>
+                        <p className="font-mono text-xs text-muted-foreground">
+                            {row.original.key}
+                        </p>
                     </div>
                 ),
             },
             {
                 accessorKey: 'channel',
                 header: 'Channel',
-                cell: ({ row }) => CHANNEL_LABELS[row.original.channel] ?? row.original.channel,
+                cell: ({ row }) =>
+                    CHANNEL_LABELS[row.original.channel] ??
+                    row.original.channel,
             },
             {
                 accessorKey: 'subject',
@@ -42,7 +51,11 @@ export function TemplateTable({ templates, onEdit }: Props) {
                     <button
                         type="button"
                         onClick={() =>
-                            router.patch(toggle.url(row.original.id), {}, { preserveScroll: true })
+                            router.patch(
+                                toggle.url(row.original.id),
+                                {},
+                                { preserveScroll: true },
+                            )
                         }
                     >
                         <span
@@ -101,7 +114,9 @@ export function TemplateTable({ templates, onEdit }: Props) {
                             variant="ghost"
                             aria-label="Delete template"
                             onClick={() =>
-                                router.delete(destroy.url(row.original.id), { preserveScroll: true })
+                                router.delete(destroy.url(row.original.id), {
+                                    preserveScroll: true,
+                                })
                             }
                         >
                             <Trash2 className="size-4 text-destructive" />

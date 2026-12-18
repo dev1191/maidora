@@ -1,15 +1,10 @@
 import { Head, router } from '@inertiajs/react';
-import { Mail, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Mail, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AppSelect } from '@/components/app-select';
-import {
-    destroy,
-    index as templatesIndex,
-    toggle,
-} from '@/routes/admin/message-templates';
+import { index as templatesIndex } from '@/routes/admin/message-templates';
 import { TemplateTable } from './partials/template-table';
 import {
     CHANNEL_LABELS,

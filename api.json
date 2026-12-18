@@ -54,9 +54,7 @@
         "/v1/bookings": {
             "post": {
                 "operationId": "v1.bookings.store",
-                "tags": [
-                    "Customer - Bookings"
-                ],
+                "tags": ["Customer - Bookings"],
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -128,9 +126,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -148,9 +144,7 @@
             },
             "get": {
                 "operationId": "v1.bookings.index",
-                "tags": [
-                    "Customer - Bookings"
-                ],
+                "tags": ["Customer - Bookings"],
                 "parameters": [
                     {
                         "name": "status",
@@ -230,9 +224,7 @@
                                                     },
                                                     {
                                                         "type": "object",
-                                                        "required": [
-                                                            "items"
-                                                        ]
+                                                        "required": ["items"]
                                                     }
                                                 ]
                                             }
@@ -271,9 +263,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -290,9 +280,7 @@
         "/v1/bookings/{booking}": {
             "get": {
                 "operationId": "v1.bookings.show",
-                "tags": [
-                    "Customer - Bookings"
-                ],
+                "tags": ["Customer - Bookings"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -364,9 +352,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -387,9 +373,7 @@
             "get": {
                 "operationId": "v1.bookings.invoice",
                 "summary": "Download the PDF invoice for a customer's booking",
-                "tags": [
-                    "Customer - Bookings"
-                ],
+                "tags": ["Customer - Bookings"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -424,9 +408,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -446,9 +428,7 @@
         "/v1/bookings/{booking}/cancel": {
             "post": {
                 "operationId": "v1.bookings.cancel",
-                "tags": [
-                    "Customer - Bookings"
-                ],
+                "tags": ["Customer - Bookings"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -530,9 +510,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -556,9 +534,7 @@
             "post": {
                 "operationId": "v1.bookings.reschedule",
                 "summary": "Reschedule a customer's booking to a new start time",
-                "tags": [
-                    "Customer - Bookings"
-                ],
+                "tags": ["Customer - Bookings"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -582,9 +558,7 @@
                                         "format": "date-time"
                                     }
                                 },
-                                "required": [
-                                    "scheduled_start_at"
-                                ]
+                                "required": ["scheduled_start_at"]
                             }
                         }
                     }
@@ -608,9 +582,7 @@
                                                 },
                                                 {
                                                     "type": "object",
-                                                    "required": [
-                                                        "items"
-                                                    ]
+                                                    "required": ["items"]
                                                 }
                                             ]
                                         },
@@ -651,9 +623,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -674,9 +644,7 @@
             "post": {
                 "operationId": "v1.coupons.validate",
                 "summary": "Validate a coupon code against an order subtotal before creating a quote",
-                "tags": [
-                    "Customer - Coupons"
-                ],
+                "tags": ["Customer - Coupons"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -693,10 +661,7 @@
                                         "minimum": 0
                                     }
                                 },
-                                "required": [
-                                    "coupon_code",
-                                    "order_subtotal"
-                                ]
+                                "required": ["coupon_code", "order_subtotal"]
                             }
                         }
                     }
@@ -774,9 +739,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -794,9 +757,7 @@
             "get": {
                 "operationId": "v1.payment-gateways.index",
                 "summary": "List active payment gateways available for checkout",
-                "tags": [
-                    "Customer - Payments"
-                ],
+                "tags": ["Customer - Payments"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -876,9 +837,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -894,9 +853,7 @@
                 "operationId": "v1.payments.checkout",
                 "description": "Returns `checkout_payload.checkout_url` for hosted WebView checkout (Stripe / Razorpay).",
                 "summary": "Initiate a payment checkout session for a booking",
-                "tags": [
-                    "Customer - Payments"
-                ],
+                "tags": ["Customer - Payments"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -911,10 +868,7 @@
                                         "$ref": "#/components/schemas/PaymentMethod"
                                     }
                                 },
-                                "required": [
-                                    "booking_id",
-                                    "payment_method"
-                                ]
+                                "required": ["booking_id", "payment_method"]
                             }
                         }
                     }
@@ -1095,9 +1049,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -1117,9 +1069,7 @@
         "/v1/payments/{payment}": {
             "get": {
                 "operationId": "v1.payments.show",
-                "tags": [
-                    "Customer - Payments"
-                ],
+                "tags": ["Customer - Payments"],
                 "parameters": [
                     {
                         "name": "payment",
@@ -1167,10 +1117,7 @@
                                                     "type": "string"
                                                 },
                                                 "provider_payment_id": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "amount": {
                                                     "type": "number"
@@ -1193,16 +1140,10 @@
                                                     ]
                                                 },
                                                 "paid_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "failed_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "checkout_expires_at": {},
                                                 "retry_allowed": {
@@ -1263,9 +1204,7 @@
                                             ]
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -1282,9 +1221,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -1301,9 +1238,7 @@
         "/v1/payments/{payment}/retry": {
             "post": {
                 "operationId": "v1.payments.retry",
-                "tags": [
-                    "Customer - Payments"
-                ],
+                "tags": ["Customer - Payments"],
                 "parameters": [
                     {
                         "name": "payment",
@@ -1515,9 +1450,7 @@
                                             ]
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -1534,9 +1467,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -1557,9 +1488,7 @@
             "get": {
                 "operationId": "v1.referrals.index",
                 "summary": "Get the authenticated user's referral code, stats, and referral history",
-                "tags": [
-                    "Customer - Referrals"
-                ],
+                "tags": ["Customer - Referrals"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -1700,9 +1629,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -1716,9 +1643,7 @@
         "/v1/bookings/{booking}/rating": {
             "post": {
                 "operationId": "v1.bookings.rating",
-                "tags": [
-                    "Customer - Reviews"
-                ],
+                "tags": ["Customer - Reviews"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -1743,26 +1668,18 @@
                                         "maximum": 5
                                     },
                                     "comment": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": ["string", "null"],
                                         "maxLength": 2000
                                     },
                                     "tags": {
-                                        "type": [
-                                            "array",
-                                            "null"
-                                        ],
+                                        "type": ["array", "null"],
                                         "items": {
                                             "$ref": "#/components/schemas/RatingTag"
                                         },
                                         "maxItems": 10
                                     }
                                 },
-                                "required": [
-                                    "rating"
-                                ]
+                                "required": ["rating"]
                             }
                         }
                     }
@@ -1795,10 +1712,7 @@
                                                     "type": "integer"
                                                 },
                                                 "comment": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "tags": {
                                                     "type": "array",
@@ -1807,10 +1721,7 @@
                                                     }
                                                 },
                                                 "created_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -1857,9 +1768,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -1880,9 +1789,7 @@
             "get": {
                 "operationId": "v1.rating-tags.index",
                 "summary": "List available rating tags for worker or customer reviews",
-                "tags": [
-                    "Customer - Reviews"
-                ],
+                "tags": ["Customer - Reviews"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -1933,9 +1840,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -1949,9 +1854,7 @@
         "/v1/worker/bookings/{booking}/rating": {
             "post": {
                 "operationId": "v1.worker.bookings.rating",
-                "tags": [
-                    "Customer - Reviews"
-                ],
+                "tags": ["Customer - Reviews"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -1976,26 +1879,18 @@
                                         "maximum": 5
                                     },
                                     "comment": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": ["string", "null"],
                                         "maxLength": 2000
                                     },
                                     "tags": {
-                                        "type": [
-                                            "array",
-                                            "null"
-                                        ],
+                                        "type": ["array", "null"],
                                         "items": {
                                             "$ref": "#/components/schemas/RatingTag"
                                         },
                                         "maxItems": 10
                                     }
                                 },
-                                "required": [
-                                    "rating"
-                                ]
+                                "required": ["rating"]
                             }
                         }
                     }
@@ -2028,10 +1923,7 @@
                                                     "type": "integer"
                                                 },
                                                 "comment": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "tags": {
                                                     "type": "array",
@@ -2040,10 +1932,7 @@
                                                     }
                                                 },
                                                 "created_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -2090,9 +1979,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -2112,9 +1999,7 @@
         "/v1/worker/availability/online": {
             "post": {
                 "operationId": "v1.worker.availability.online",
-                "tags": [
-                    "Worker - Availability"
-                ],
+                "tags": ["Worker - Availability"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -2140,10 +2025,7 @@
                                                     ]
                                                 },
                                                 "last_online_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -2185,9 +2067,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -2201,9 +2081,7 @@
         "/v1/worker/availability/offline": {
             "post": {
                 "operationId": "v1.worker.availability.offline",
-                "tags": [
-                    "Worker - Availability"
-                ],
+                "tags": ["Worker - Availability"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -2229,9 +2107,7 @@
                                                     ]
                                                 }
                                             },
-                                            "required": [
-                                                "availability_status"
-                                            ]
+                                            "required": ["availability_status"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -2267,9 +2143,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -2283,9 +2157,7 @@
         "/v1/worker/availability/pause": {
             "post": {
                 "operationId": "v1.worker.availability.pause",
-                "tags": [
-                    "Worker - Availability"
-                ],
+                "tags": ["Worker - Availability"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -2311,9 +2183,7 @@
                                                     ]
                                                 }
                                             },
-                                            "required": [
-                                                "availability_status"
-                                            ]
+                                            "required": ["availability_status"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -2349,9 +2219,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -2365,9 +2233,7 @@
         "/v1/worker/location": {
             "post": {
                 "operationId": "v1.worker.location.update",
-                "tags": [
-                    "Worker - Availability"
-                ],
+                "tags": ["Worker - Availability"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2394,28 +2260,16 @@
                                             "type": "object",
                                             "properties": {
                                                 "current_latitude": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
+                                                    "type": ["number", "null"]
                                                 },
                                                 "current_longitude": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
+                                                    "type": ["number", "null"]
                                                 },
                                                 "location_accuracy_m": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
+                                                    "type": ["integer", "null"]
                                                 },
                                                 "location_updated_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -2459,9 +2313,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -2478,9 +2330,7 @@
         "/v1/worker/earnings": {
             "get": {
                 "operationId": "v1.worker.earnings.index",
-                "tags": [
-                    "Worker - Earnings"
-                ],
+                "tags": ["Worker - Earnings"],
                 "parameters": [
                     {
                         "name": "from",
@@ -2503,11 +2353,7 @@
                         "in": "query",
                         "schema": {
                             "type": "string",
-                            "enum": [
-                                "day",
-                                "week",
-                                "month"
-                            ]
+                            "enum": ["day", "week", "month"]
                         }
                     }
                 ],
@@ -2719,9 +2565,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -2738,9 +2582,7 @@
         "/v1/worker/payouts": {
             "get": {
                 "operationId": "v1.worker.payouts.index",
-                "tags": [
-                    "Worker - Earnings"
-                ],
+                "tags": ["Worker - Earnings"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -2883,9 +2725,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -2899,9 +2739,7 @@
         "/v1/worker/payouts/{payout}": {
             "get": {
                 "operationId": "v1.worker.payouts.show",
-                "tags": [
-                    "Worker - Earnings"
-                ],
+                "tags": ["Worker - Earnings"],
                 "parameters": [
                     {
                         "name": "payout",
@@ -2941,10 +2779,7 @@
                                                     "type": "string"
                                                 },
                                                 "method": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ],
+                                                    "type": ["string", "null"],
                                                     "enum": [
                                                         "bank_transfer",
                                                         "mobile_wallet",
@@ -2977,28 +2812,16 @@
                                                     ]
                                                 },
                                                 "masked_account": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "external_reference": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "failure_reason": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "paid_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "items": {
                                                     "type": "array",
@@ -3095,9 +2918,7 @@
                                             ]
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -3114,9 +2935,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -3133,9 +2952,7 @@
         "/v1/worker/bookings": {
             "get": {
                 "operationId": "v1.worker.bookings.index",
-                "tags": [
-                    "Worker - Jobs"
-                ],
+                "tags": ["Worker - Jobs"],
                 "parameters": [
                     {
                         "name": "status",
@@ -3435,9 +3252,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -3454,9 +3269,7 @@
         "/v1/worker/bookings/{booking}": {
             "get": {
                 "operationId": "v1.worker.bookings.show",
-                "tags": [
-                    "Worker - Jobs"
-                ],
+                "tags": ["Worker - Jobs"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -3528,10 +3341,7 @@
                                                     "type": "string"
                                                 },
                                                 "execution": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "arrival_at": {
                                                             "type": [
@@ -3559,10 +3369,7 @@
                                                     ]
                                                 },
                                                 "customer": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "integer"
@@ -3587,10 +3394,7 @@
                                                     ]
                                                 },
                                                 "address": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "line1": {
                                                             "type": "string"
@@ -3703,9 +3507,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -3722,9 +3524,7 @@
         "/v1/worker/bookings/{booking}/arriving": {
             "post": {
                 "operationId": "v1.worker.bookings.arriving",
-                "tags": [
-                    "Worker - Jobs"
-                ],
+                "tags": ["Worker - Jobs"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -3796,10 +3596,7 @@
                                                     "type": "string"
                                                 },
                                                 "execution": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "arrival_at": {
                                                             "type": [
@@ -3827,10 +3624,7 @@
                                                     ]
                                                 },
                                                 "customer": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "integer"
@@ -3855,10 +3649,7 @@
                                                     ]
                                                 },
                                                 "address": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "line1": {
                                                             "type": "string"
@@ -3973,9 +3764,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -3992,9 +3781,7 @@
         "/v1/worker/bookings/{booking}/arrived": {
             "post": {
                 "operationId": "v1.worker.bookings.arrived",
-                "tags": [
-                    "Worker - Jobs"
-                ],
+                "tags": ["Worker - Jobs"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -4081,10 +3868,7 @@
                                                     "type": "string"
                                                 },
                                                 "execution": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "arrival_at": {
                                                             "type": [
@@ -4112,10 +3896,7 @@
                                                     ]
                                                 },
                                                 "customer": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "integer"
@@ -4140,10 +3921,7 @@
                                                     ]
                                                 },
                                                 "address": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "line1": {
                                                             "type": "string"
@@ -4258,9 +4036,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -4277,9 +4053,7 @@
         "/v1/worker/bookings/{booking}/start": {
             "post": {
                 "operationId": "v1.worker.bookings.start",
-                "tags": [
-                    "Worker - Jobs"
-                ],
+                "tags": ["Worker - Jobs"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -4361,10 +4135,7 @@
                                                     "type": "string"
                                                 },
                                                 "execution": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "arrival_at": {
                                                             "type": [
@@ -4392,10 +4163,7 @@
                                                     ]
                                                 },
                                                 "customer": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "integer"
@@ -4420,10 +4188,7 @@
                                                     ]
                                                 },
                                                 "address": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "line1": {
                                                             "type": "string"
@@ -4538,9 +4303,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -4563,9 +4326,7 @@
         "/v1/worker/bookings/{booking}/complete": {
             "post": {
                 "operationId": "v1.worker.bookings.complete",
-                "tags": [
-                    "Worker - Jobs"
-                ],
+                "tags": ["Worker - Jobs"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -4647,10 +4408,7 @@
                                                     "type": "string"
                                                 },
                                                 "execution": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "arrival_at": {
                                                             "type": [
@@ -4678,10 +4436,7 @@
                                                     ]
                                                 },
                                                 "customer": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "integer"
@@ -4706,10 +4461,7 @@
                                                     ]
                                                 },
                                                 "address": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "line1": {
                                                             "type": "string"
@@ -4824,9 +4576,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -4846,9 +4596,7 @@
         "/v1/worker/offers": {
             "get": {
                 "operationId": "v1.worker.offers.index",
-                "tags": [
-                    "Worker - Offers"
-                ],
+                "tags": ["Worker - Offers"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -4970,9 +4718,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -4986,9 +4732,7 @@
         "/v1/worker/offers/{offer}/accept": {
             "post": {
                 "operationId": "v1.worker.offers.accept",
-                "tags": [
-                    "Worker - Offers"
-                ],
+                "tags": ["Worker - Offers"],
                 "parameters": [
                     {
                         "name": "offer",
@@ -5078,9 +4822,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -5097,9 +4839,7 @@
         "/v1/worker/offers/{offer}/decline": {
             "post": {
                 "operationId": "v1.worker.offers.decline",
-                "tags": [
-                    "Worker - Offers"
-                ],
+                "tags": ["Worker - Offers"],
                 "parameters": [
                     {
                         "name": "offer",
@@ -5151,10 +4891,7 @@
                                                     ]
                                                 }
                                             },
-                                            "required": [
-                                                "offer_id",
-                                                "status"
-                                            ]
+                                            "required": ["offer_id", "status"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -5190,9 +4927,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -5214,9 +4949,7 @@
                 "operationId": "v1.worker.profile.store",
                 "description": "Call after registering/logging in via `/api/v1/auth/register/worker` or OTP.",
                 "summary": "Create or update the authenticated worker's onboarding profile",
-                "tags": [
-                    "Worker - Onboarding"
-                ],
+                "tags": ["Worker - Onboarding"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -5286,16 +5019,10 @@
                                                     ]
                                                 },
                                                 "home_zone_id": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
+                                                    "type": ["integer", "null"]
                                                 },
                                                 "approved_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -5343,9 +5070,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -5366,9 +5091,7 @@
             "get": {
                 "operationId": "v1.worker.profile.status",
                 "summary": "Get the worker's current onboarding stage, approval status, and KYC document checklist",
-                "tags": [
-                    "Worker - Onboarding"
-                ],
+                "tags": ["Worker - Onboarding"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -5388,16 +5111,10 @@
                                                     "type": "boolean"
                                                 },
                                                 "worker_code": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "approval_status": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ],
+                                                    "type": ["string", "null"],
                                                     "enum": [
                                                         "pending",
                                                         "approved",
@@ -5423,10 +5140,7 @@
                                                     ]
                                                 },
                                                 "availability_status": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ],
+                                                    "type": ["string", "null"],
                                                     "enum": [
                                                         "offline",
                                                         "online",
@@ -5436,10 +5150,7 @@
                                                     ]
                                                 },
                                                 "approved_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "documents_checklist": {
                                                     "type": "array",
@@ -5534,9 +5245,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -5550,9 +5259,7 @@
         "/v1/worker/sos": {
             "post": {
                 "operationId": "v1.worker.sos",
-                "tags": [
-                    "Worker - SOS, Performance & Bonuses"
-                ],
+                "tags": ["Worker - SOS, Performance & Bonuses"],
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -5560,32 +5267,20 @@
                                 "type": "object",
                                 "properties": {
                                     "booking_id": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ]
+                                        "type": ["integer", "null"]
                                     },
                                     "latitude": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
+                                        "type": ["number", "null"],
                                         "minimum": -90,
                                         "maximum": 90
                                     },
                                     "longitude": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
+                                        "type": ["number", "null"],
                                         "minimum": -180,
                                         "maximum": 180
                                     },
                                     "notes": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": ["string", "null"],
                                         "maxLength": 500
                                     }
                                 }
@@ -5691,9 +5386,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -5710,9 +5403,7 @@
         "/v1/worker/performance": {
             "get": {
                 "operationId": "v1.worker.performance",
-                "tags": [
-                    "Worker - SOS, Performance & Bonuses"
-                ],
+                "tags": ["Worker - SOS, Performance & Bonuses"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -5810,9 +5501,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -5826,9 +5515,7 @@
         "/v1/worker/bonus-progress": {
             "get": {
                 "operationId": "v1.worker.bonus-progress",
-                "tags": [
-                    "Worker - SOS, Performance & Bonuses"
-                ],
+                "tags": ["Worker - SOS, Performance & Bonuses"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -5939,9 +5626,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -5955,9 +5640,7 @@
         "/v1/worker/red-cards": {
             "get": {
                 "operationId": "v1.worker.red-cards",
-                "tags": [
-                    "Worker - SOS, Performance & Bonuses"
-                ],
+                "tags": ["Worker - SOS, Performance & Bonuses"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -6063,9 +5746,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6079,9 +5760,7 @@
         "/v1/addresses": {
             "get": {
                 "operationId": "v1.addresses.index",
-                "tags": [
-                    "Address"
-                ],
+                "tags": ["Address"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -6134,9 +5813,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6148,9 +5825,7 @@
             },
             "post": {
                 "operationId": "v1.addresses.store",
-                "tags": [
-                    "Address"
-                ],
+                "tags": ["Address"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -6210,9 +5885,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6232,9 +5905,7 @@
         "/v1/addresses/{address}": {
             "patch": {
                 "operationId": "v1.addresses.update",
-                "tags": [
-                    "Address"
-                ],
+                "tags": ["Address"],
                 "parameters": [
                     {
                         "name": "address",
@@ -6304,9 +5975,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6327,9 +5996,7 @@
             },
             "delete": {
                 "operationId": "v1.addresses.destroy",
-                "tags": [
-                    "Address"
-                ],
+                "tags": ["Address"],
                 "parameters": [
                     {
                         "name": "address",
@@ -6360,9 +6027,7 @@
                                                     "type": "boolean"
                                                 }
                                             },
-                                            "required": [
-                                                "deleted"
-                                            ]
+                                            "required": ["deleted"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -6398,9 +6063,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6420,9 +6083,7 @@
         "/v1/auth/otp/request": {
             "post": {
                 "operationId": "v1.auth.otp.request",
-                "tags": [
-                    "AuthOtp"
-                ],
+                "tags": ["AuthOtp"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -6459,10 +6120,7 @@
                                                     "const": 60
                                                 },
                                                 "demo_otp": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -6506,9 +6164,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6522,9 +6178,7 @@
         "/v1/auth/otp/verify": {
             "post": {
                 "operationId": "v1.auth.otp.verify",
-                "tags": [
-                    "AuthOtp"
-                ],
+                "tags": ["AuthOtp"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -6608,9 +6262,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6624,9 +6276,7 @@
         "/v1/auth/logout": {
             "post": {
                 "operationId": "v1.auth.logout",
-                "tags": [
-                    "AuthOtp"
-                ],
+                "tags": ["AuthOtp"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -6646,9 +6296,7 @@
                                                     "type": "boolean"
                                                 }
                                             },
-                                            "required": [
-                                                "logged_out"
-                                            ]
+                                            "required": ["logged_out"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -6684,9 +6332,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6700,9 +6346,7 @@
         "/v1/auth/register/customer": {
             "post": {
                 "operationId": "v1.auth.register.customer",
-                "tags": [
-                    "AuthRegistration"
-                ],
+                "tags": ["AuthRegistration"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -6779,9 +6423,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6795,9 +6437,7 @@
         "/v1/auth/register/worker": {
             "post": {
                 "operationId": "v1.auth.register.worker",
-                "tags": [
-                    "AuthRegistration"
-                ],
+                "tags": ["AuthRegistration"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -6874,9 +6514,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6890,9 +6528,7 @@
         "/v1/bookings/{booking}/chat": {
             "get": {
                 "operationId": "v1.bookings.chat.show",
-                "tags": [
-                    "BookingChat"
-                ],
+                "tags": ["BookingChat"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -6973,9 +6609,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -6992,9 +6626,7 @@
         "/v1/conversations/{conversation}/messages": {
             "get": {
                 "operationId": "v1.conversations.messages.index",
-                "tags": [
-                    "BookingChat"
-                ],
+                "tags": ["BookingChat"],
                 "parameters": [
                     {
                         "name": "conversation",
@@ -7068,9 +6700,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -7088,9 +6718,7 @@
             },
             "post": {
                 "operationId": "v1.conversations.messages.store",
-                "tags": [
-                    "BookingChat"
-                ],
+                "tags": ["BookingChat"],
                 "parameters": [
                     {
                         "name": "conversation",
@@ -7142,10 +6770,7 @@
                                                     "type": "string"
                                                 },
                                                 "body": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "attachments": {
                                                     "type": "array",
@@ -7180,10 +6805,7 @@
                                                     }
                                                 },
                                                 "created_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -7231,9 +6853,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -7256,9 +6876,7 @@
         "/v1/chat/messages/{message}/attachments/{attachment}": {
             "get": {
                 "operationId": "v1.chat.messages.attachments.show",
-                "tags": [
-                    "BookingChat"
-                ],
+                "tags": ["BookingChat"],
                 "parameters": [
                     {
                         "name": "message",
@@ -7294,9 +6912,7 @@
                                 "required": true,
                                 "schema": {
                                     "type": "string",
-                                    "enum": [
-                                        "chunked"
-                                    ]
+                                    "enum": ["chunked"]
                                 }
                             }
                         }
@@ -7313,9 +6929,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -7332,9 +6946,7 @@
         "/v1/bookings/{booking}/extend": {
             "post": {
                 "operationId": "v1.bookings.extend",
-                "tags": [
-                    "BookingExtend"
-                ],
+                "tags": ["BookingExtend"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -7365,9 +6977,7 @@
                                         ]
                                     }
                                 },
-                                "required": [
-                                    "minutes"
-                                ]
+                                "required": ["minutes"]
                             }
                         }
                     }
@@ -7473,9 +7083,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -7495,9 +7103,7 @@
         "/v1/bookings/{booking}/issues": {
             "post": {
                 "operationId": "v1.bookings.issues",
-                "tags": [
-                    "BookingIssue"
-                ],
+                "tags": ["BookingIssue"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -7539,10 +7145,7 @@
                                         "maxLength": 3000
                                     },
                                     "attachments": {
-                                        "type": [
-                                            "array",
-                                            "null"
-                                        ],
+                                        "type": ["array", "null"],
                                         "items": {
                                             "type": "string",
                                             "maxLength": 255
@@ -7550,11 +7153,7 @@
                                         "maxItems": 5
                                     }
                                 },
-                                "required": [
-                                    "category",
-                                    "title",
-                                    "description"
-                                ]
+                                "required": ["category", "title", "description"]
                             }
                         }
                     }
@@ -7608,22 +7207,13 @@
                                                     "type": "string"
                                                 },
                                                 "ticket_id": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
+                                                    "type": ["integer", "null"]
                                                 },
                                                 "ticket_number": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "created_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -7673,9 +7263,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -7695,9 +7283,7 @@
         "/v1/bookings/slots": {
             "get": {
                 "operationId": "v1.bookings.slots",
-                "tags": [
-                    "BookingSlot"
-                ],
+                "tags": ["BookingSlot"],
                 "parameters": [
                     {
                         "name": "zone_id",
@@ -7813,9 +7399,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -7835,9 +7419,7 @@
         "/v1/bookings/{booking}/tip": {
             "post": {
                 "operationId": "v1.bookings.tip",
-                "tags": [
-                    "BookingTip"
-                ],
+                "tags": ["BookingTip"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -7865,10 +7447,7 @@
                                         "$ref": "#/components/schemas/PaymentMethod"
                                     }
                                 },
-                                "required": [
-                                    "amount",
-                                    "payment_method"
-                                ]
+                                "required": ["amount", "payment_method"]
                             }
                         }
                     }
@@ -7998,9 +7577,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -8020,9 +7597,7 @@
         "/v1/bookings/{booking}/tracking": {
             "get": {
                 "operationId": "v1.bookings.tracking",
-                "tags": [
-                    "BookingTracking"
-                ],
+                "tags": ["BookingTracking"],
                 "parameters": [
                     {
                         "name": "booking",
@@ -8078,10 +7653,7 @@
                                                     "type": "string"
                                                 },
                                                 "worker": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": [
@@ -8165,10 +7737,7 @@
                                                     ]
                                                 },
                                                 "execution": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "arrival_at": {
                                                             "type": [
@@ -8240,9 +7809,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -8263,9 +7830,7 @@
             "get": {
                 "operationId": "broadcast.authenticate",
                 "summary": "Authenticate the request for channel access",
-                "tags": [
-                    "Broadcast"
-                ],
+                "tags": ["Broadcast"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -8289,9 +7854,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -8305,9 +7868,7 @@
         "/v1/campaigns": {
             "get": {
                 "operationId": "v1.campaigns.index",
-                "tags": [
-                    "Campaign"
-                ],
+                "tags": ["Campaign"],
                 "parameters": [
                     {
                         "name": "zone_id",
@@ -8329,10 +7890,7 @@
                         "in": "query",
                         "schema": {
                             "type": "string",
-                            "enum": [
-                                "customer",
-                                "worker"
-                            ]
+                            "enum": ["customer", "worker"]
                         }
                     }
                 ],
@@ -8385,9 +7943,7 @@
         "/v1/campaigns/{campaign}": {
             "get": {
                 "operationId": "v1.campaigns.show",
-                "tags": [
-                    "Campaign"
-                ],
+                "tags": ["Campaign"],
                 "parameters": [
                     {
                         "name": "campaign",
@@ -8445,9 +8001,7 @@
         "/v1/catalog/categories": {
             "get": {
                 "operationId": "v1.catalog.categories",
-                "tags": [
-                    "Catalog"
-                ],
+                "tags": ["Catalog"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -8494,9 +8048,7 @@
         "/v1/catalog/services": {
             "get": {
                 "operationId": "v1.catalog.services",
-                "tags": [
-                    "Catalog"
-                ],
+                "tags": ["Catalog"],
                 "parameters": [
                     {
                         "name": "category_id",
@@ -8722,9 +8274,7 @@
         "/v1/catalog/services/{service}": {
             "get": {
                 "operationId": "v1.catalog.services.show",
-                "tags": [
-                    "Catalog"
-                ],
+                "tags": ["Catalog"],
                 "parameters": [
                     {
                         "name": "service",
@@ -8761,10 +8311,7 @@
                                                     "type": "string"
                                                 },
                                                 "description": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "included_items": {
                                                     "type": "array",
@@ -8789,10 +8336,7 @@
                                                     ]
                                                 },
                                                 "category": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "integer"
@@ -8935,9 +8479,7 @@
         "/v1/devices": {
             "get": {
                 "operationId": "v1.devices.index",
-                "tags": [
-                    "Device"
-                ],
+                "tags": ["Device"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -9028,9 +8570,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9042,9 +8582,7 @@
             },
             "post": {
                 "operationId": "v1.devices.store",
-                "tags": [
-                    "Device"
-                ],
+                "tags": ["Device"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -9082,10 +8620,7 @@
                                                     ]
                                                 },
                                                 "last_seen_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -9128,9 +8663,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9150,9 +8683,7 @@
         "/v1/devices/{device}": {
             "delete": {
                 "operationId": "v1.devices.destroy",
-                "tags": [
-                    "Device"
-                ],
+                "tags": ["Device"],
                 "parameters": [
                     {
                         "name": "device",
@@ -9183,16 +8714,10 @@
                                                     "type": "integer"
                                                 },
                                                 "revoked_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
-                                            "required": [
-                                                "id",
-                                                "revoked_at"
-                                            ]
+                                            "required": ["id", "revoked_at"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -9226,14 +8751,10 @@
                                         "message": {
                                             "type": "string",
                                             "description": "Error overview.",
-                                            "examples": [
-                                                ""
-                                            ]
+                                            "examples": [""]
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9250,9 +8771,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9269,9 +8788,7 @@
         "/v1/favorites/workers": {
             "get": {
                 "operationId": "v1.favorites.workers.index",
-                "tags": [
-                    "FavoriteWorker"
-                ],
+                "tags": ["FavoriteWorker"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -9324,9 +8841,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9340,9 +8855,7 @@
         "/v1/workers/{worker}/favorite": {
             "post": {
                 "operationId": "v1.workers.favorite.store",
-                "tags": [
-                    "FavoriteWorker"
-                ],
+                "tags": ["FavoriteWorker"],
                 "parameters": [
                     {
                         "name": "worker",
@@ -9415,9 +8928,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9432,9 +8943,7 @@
             },
             "delete": {
                 "operationId": "v1.workers.favorite.destroy",
-                "tags": [
-                    "FavoriteWorker"
-                ],
+                "tags": ["FavoriteWorker"],
                 "parameters": [
                     {
                         "name": "worker",
@@ -9507,9 +9016,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9526,9 +9033,7 @@
         "/v1/health": {
             "get": {
                 "operationId": "v1.health",
-                "tags": [
-                    "Health"
-                ],
+                "tags": ["Health"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -9546,9 +9051,7 @@
         "/v1/me": {
             "get": {
                 "operationId": "v1.me.show",
-                "tags": [
-                    "Me"
-                ],
+                "tags": ["Me"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -9609,9 +9112,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9623,9 +9124,7 @@
             },
             "patch": {
                 "operationId": "v1.me.update",
-                "tags": [
-                    "Me"
-                ],
+                "tags": ["Me"],
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -9684,9 +9183,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9704,9 +9201,7 @@
             },
             "delete": {
                 "operationId": "v1.me.destroy",
-                "tags": [
-                    "Me"
-                ],
+                "tags": ["Me"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -9730,10 +9225,7 @@
                                                     "const": "deleted"
                                                 }
                                             },
-                                            "required": [
-                                                "deleted",
-                                                "status"
-                                            ]
+                                            "required": ["deleted", "status"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -9769,9 +9261,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9785,9 +9275,7 @@
         "/v1/worker/account": {
             "delete": {
                 "operationId": "v1.worker.account.destroy",
-                "tags": [
-                    "Me"
-                ],
+                "tags": ["Me"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -9811,10 +9299,7 @@
                                                     "const": "deleted"
                                                 }
                                             },
-                                            "required": [
-                                                "deleted",
-                                                "status"
-                                            ]
+                                            "required": ["deleted", "status"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -9850,9 +9335,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -9866,9 +9349,7 @@
         "/v1/notifications": {
             "get": {
                 "operationId": "v1.notifications.index",
-                "tags": [
-                    "Notification"
-                ],
+                "tags": ["Notification"],
                 "parameters": [
                     {
                         "name": "per_page",
@@ -9996,9 +9477,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10015,9 +9494,7 @@
         "/v1/notifications/read-all": {
             "post": {
                 "operationId": "v1.notifications.read-all",
-                "tags": [
-                    "Notification"
-                ],
+                "tags": ["Notification"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -10037,9 +9514,7 @@
                                                     "type": "integer"
                                                 }
                                             },
-                                            "required": [
-                                                "marked_read_count"
-                                            ]
+                                            "required": ["marked_read_count"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -10075,9 +9550,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10091,9 +9564,7 @@
         "/v1/notifications/test-push": {
             "post": {
                 "operationId": "v1.notifications.test-push",
-                "tags": [
-                    "Notification"
-                ],
+                "tags": ["Notification"],
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -10101,17 +9572,11 @@
                                 "type": "object",
                                 "properties": {
                                     "title": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": ["string", "null"],
                                         "maxLength": 120
                                     },
                                     "body": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": ["string", "null"],
                                         "maxLength": 500
                                     }
                                 }
@@ -10138,9 +9603,7 @@
                                                     "type": "integer"
                                                 }
                                             },
-                                            "required": [
-                                                "sent_count"
-                                            ]
+                                            "required": ["sent_count"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -10176,9 +9639,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10195,9 +9656,7 @@
         "/v1/notifications/{notification}/read": {
             "post": {
                 "operationId": "v1.notifications.read",
-                "tags": [
-                    "Notification"
-                ],
+                "tags": ["Notification"],
                 "parameters": [
                     {
                         "name": "notification",
@@ -10228,16 +9687,10 @@
                                                     "type": "integer"
                                                 },
                                                 "read_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
-                                            "required": [
-                                                "id",
-                                                "read_at"
-                                            ]
+                                            "required": ["id", "read_at"]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -10271,14 +9724,10 @@
                                         "message": {
                                             "type": "string",
                                             "description": "Error overview.",
-                                            "examples": [
-                                                ""
-                                            ]
+                                            "examples": [""]
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10295,9 +9744,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10314,9 +9761,7 @@
         "/v1/payments/webhooks/{provider}": {
             "post": {
                 "operationId": "v1.payments.webhooks.handle",
-                "tags": [
-                    "PaymentWebhook"
-                ],
+                "tags": ["PaymentWebhook"],
                 "parameters": [
                     {
                         "name": "provider",
@@ -10456,9 +9901,7 @@
                                             "const": "Invalid webhook signature."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10475,9 +9918,7 @@
                                             "const": "Missing provider event identifier."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10494,9 +9935,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10507,9 +9946,7 @@
         "/v1/bookings/quote": {
             "post": {
                 "operationId": "v1.bookings.quote",
-                "tags": [
-                    "Quote"
-                ],
+                "tags": ["Quote"],
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -10649,9 +10086,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10671,9 +10106,7 @@
         "/v1/packs": {
             "get": {
                 "operationId": "v1.packs.index",
-                "tags": [
-                    "ServicePack"
-                ],
+                "tags": ["ServicePack"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -10726,9 +10159,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10742,9 +10173,7 @@
         "/v1/me/packs": {
             "get": {
                 "operationId": "v1.me.packs",
-                "tags": [
-                    "ServicePack"
-                ],
+                "tags": ["ServicePack"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -10797,9 +10226,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10813,9 +10240,7 @@
         "/v1/packs/{pack}/purchase": {
             "post": {
                 "operationId": "v1.packs.purchase",
-                "tags": [
-                    "ServicePack"
-                ],
+                "tags": ["ServicePack"],
                 "parameters": [
                     {
                         "name": "pack",
@@ -10837,9 +10262,7 @@
                                         "$ref": "#/components/schemas/PaymentMethod"
                                     }
                                 },
-                                "required": [
-                                    "payment_method"
-                                ]
+                                "required": ["payment_method"]
                             }
                         }
                     }
@@ -10957,9 +10380,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -10976,9 +10397,7 @@
         "/v1/support/tickets": {
             "get": {
                 "operationId": "v1.support.tickets.index",
-                "tags": [
-                    "SupportTicket"
-                ],
+                "tags": ["SupportTicket"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -11086,9 +10505,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -11102,9 +10519,7 @@
         "/v1/support/tickets/{ticket}": {
             "get": {
                 "operationId": "v1.support.tickets.show",
-                "tags": [
-                    "SupportTicket"
-                ],
+                "tags": ["SupportTicket"],
                 "parameters": [
                     {
                         "name": "ticket",
@@ -11138,10 +10553,7 @@
                                                     "type": "string"
                                                 },
                                                 "booking_id": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
+                                                    "type": ["integer", "null"]
                                                 },
                                                 "subject": {
                                                     "type": "string"
@@ -11253,9 +10665,7 @@
                                             ]
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -11272,9 +10682,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -11291,9 +10699,7 @@
         "/v1/support/tickets/{ticket}/messages": {
             "post": {
                 "operationId": "v1.support.tickets.messages.store",
-                "tags": [
-                    "SupportTicket"
-                ],
+                "tags": ["SupportTicket"],
                 "parameters": [
                     {
                         "name": "ticket",
@@ -11317,10 +10723,7 @@
                                         "maxLength": 3000
                                     },
                                     "attachments": {
-                                        "type": [
-                                            "array",
-                                            "null"
-                                        ],
+                                        "type": ["array", "null"],
                                         "items": {
                                             "type": "string",
                                             "maxLength": 255
@@ -11328,9 +10731,7 @@
                                         "maxItems": 5
                                     }
                                 },
-                                "required": [
-                                    "body"
-                                ]
+                                "required": ["body"]
                             }
                         }
                     }
@@ -11366,10 +10767,7 @@
                                                     }
                                                 },
                                                 "created_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -11417,9 +10815,7 @@
                                             ]
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -11436,9 +10832,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -11458,9 +10852,7 @@
         "/v1/worker/documents": {
             "post": {
                 "operationId": "v1.worker.documents.store",
-                "tags": [
-                    "WorkerDocument"
-                ],
+                "tags": ["WorkerDocument"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -11530,9 +10922,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -11555,9 +10945,7 @@
         "/v1/worker/services": {
             "get": {
                 "operationId": "v1.worker.services.index",
-                "tags": [
-                    "WorkerService"
-                ],
+                "tags": ["WorkerService"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -11647,9 +11035,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -11661,9 +11047,7 @@
             },
             "patch": {
                 "operationId": "v1.worker.services.update",
-                "tags": [
-                    "WorkerService"
-                ],
+                "tags": ["WorkerService"],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -11680,9 +11064,7 @@
                                         "uniqueItems": true
                                     }
                                 },
-                                "required": [
-                                    "service_ids"
-                                ]
+                                "required": ["service_ids"]
                             }
                         }
                     }
@@ -11765,9 +11147,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -11784,9 +11164,7 @@
         "/v1/worker/shifts": {
             "get": {
                 "operationId": "v1.worker.shifts.index",
-                "tags": [
-                    "WorkerShift"
-                ],
+                "tags": ["WorkerShift"],
                 "responses": {
                     "200": {
                         "description": "",
@@ -11945,9 +11323,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -11961,9 +11337,7 @@
         "/v1/worker/shifts/{shift}/check-in": {
             "post": {
                 "operationId": "v1.worker.shifts.check-in",
-                "tags": [
-                    "WorkerShift"
-                ],
+                "tags": ["WorkerShift"],
                 "parameters": [
                     {
                         "name": "shift",
@@ -11982,18 +11356,12 @@
                                 "type": "object",
                                 "properties": {
                                     "latitude": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
+                                        "type": ["number", "null"],
                                         "minimum": -90,
                                         "maximum": 90
                                     },
                                     "longitude": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
+                                        "type": ["number", "null"],
                                         "minimum": -180,
                                         "maximum": 180
                                     }
@@ -12041,25 +11409,16 @@
                                                     "type": "string"
                                                 },
                                                 "check_in_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "check_out_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "eligible_minutes": {
                                                     "type": "integer"
                                                 },
                                                 "zone": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "integer"
@@ -12078,10 +11437,7 @@
                                                     ]
                                                 },
                                                 "compensation_plan": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "integer"
@@ -12157,9 +11513,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -12179,9 +11533,7 @@
         "/v1/worker/shifts/{shift}/check-out": {
             "post": {
                 "operationId": "v1.worker.shifts.check-out",
-                "tags": [
-                    "WorkerShift"
-                ],
+                "tags": ["WorkerShift"],
                 "parameters": [
                     {
                         "name": "shift",
@@ -12200,18 +11552,12 @@
                                 "type": "object",
                                 "properties": {
                                     "latitude": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
+                                        "type": ["number", "null"],
                                         "minimum": -90,
                                         "maximum": 90
                                     },
                                     "longitude": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
+                                        "type": ["number", "null"],
                                         "minimum": -180,
                                         "maximum": 180
                                     }
@@ -12259,25 +11605,16 @@
                                                     "type": "string"
                                                 },
                                                 "check_in_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "check_out_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "eligible_minutes": {
                                                     "type": "integer"
                                                 },
                                                 "zone": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "integer"
@@ -12296,10 +11633,7 @@
                                                     ]
                                                 },
                                                 "compensation_plan": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "integer"
@@ -12375,9 +11709,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -12397,9 +11729,7 @@
         "/v1/workers/{worker}/profile": {
             "get": {
                 "operationId": "v1.workers.profile",
-                "tags": [
-                    "WorkerVerification"
-                ],
+                "tags": ["WorkerVerification"],
                 "parameters": [
                     {
                         "name": "worker",
@@ -12433,10 +11763,7 @@
                                                     "type": "string"
                                                 },
                                                 "photo_url": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "rating": {
                                                     "type": "number"
@@ -12446,10 +11773,7 @@
                                                     "minimum": 0
                                                 },
                                                 "member_since": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 },
                                                 "repeat_customer_rate": {
                                                     "type": "number"
@@ -12549,9 +11873,7 @@
         "/v1/workers/{worker}/reviews": {
             "get": {
                 "operationId": "v1.workers.reviews",
-                "tags": [
-                    "WorkerVerification"
-                ],
+                "tags": ["WorkerVerification"],
                 "parameters": [
                     {
                         "name": "worker",
@@ -12657,9 +11979,7 @@
         "/v1/workers/{worker}/verification-certificate": {
             "get": {
                 "operationId": "v1.workers.verification-certificate",
-                "tags": [
-                    "WorkerVerification"
-                ],
+                "tags": ["WorkerVerification"],
                 "parameters": [
                     {
                         "name": "worker",
@@ -12705,10 +12025,7 @@
                                                     "type": "boolean"
                                                 },
                                                 "verified_at": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": ["string", "null"]
                                                 }
                                             },
                                             "required": [
@@ -12755,9 +12072,7 @@
                                             "description": "Error overview."
                                         }
                                     },
-                                    "required": [
-                                        "message"
-                                    ]
+                                    "required": ["message"]
                                 }
                             }
                         }
@@ -12774,9 +12089,7 @@
         "/v1/zones/check": {
             "get": {
                 "operationId": "v1.zones.check",
-                "tags": [
-                    "Zone"
-                ],
+                "tags": ["Zone"],
                 "parameters": [
                     {
                         "name": "latitude",
@@ -12821,16 +12134,10 @@
                                                     "type": "boolean"
                                                 },
                                                 "distance_km": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
+                                                    "type": ["number", "null"]
                                                 },
                                                 "zone": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
+                                                    "type": ["object", "null"],
                                                     "properties": {
                                                         "id": {
                                                             "type": "string"
@@ -12921,28 +12228,16 @@
                         "type": "number"
                     },
                     "place_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "zone_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
+                        "type": ["integer", "null"]
                     },
                     "instructions": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "home_preferences": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
+                        "type": ["object", "null"],
                         "additionalProperties": {
                             "type": "boolean"
                         }
@@ -12951,16 +12246,10 @@
                         "type": "boolean"
                     },
                     "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "updated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     }
                 },
                 "required": [
@@ -12981,12 +12270,7 @@
             },
             "BookingIssueSeverity": {
                 "type": "string",
-                "enum": [
-                    "low",
-                    "medium",
-                    "high",
-                    "critical"
-                ],
+                "enum": ["low", "medium", "high", "critical"],
                 "title": "BookingIssueSeverity"
             },
             "BookingResource": {
@@ -13003,10 +12287,7 @@
                     },
                     "booking_type": {
                         "type": "string",
-                        "enum": [
-                            "instant",
-                            "scheduled"
-                        ]
+                        "enum": ["instant", "scheduled"]
                     },
                     "status": {
                         "type": "string",
@@ -13039,28 +12320,16 @@
                         "type": "integer"
                     },
                     "scheduled_start_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "scheduled_end_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "service_start_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "service_end_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "currency": {
                         "type": "string"
@@ -13089,16 +12358,10 @@
                         "additionalProperties": {}
                     },
                     "cancellation_reason_code": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "cancelled_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "worker": {
                         "type": "object",
@@ -13107,22 +12370,13 @@
                                 "type": "integer"
                             },
                             "name": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "photo_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "rating": {
-                                "type": [
-                                    "number",
-                                    "null"
-                                ]
+                                "type": ["number", "null"]
                             },
                             "jobs_completed": {
                                 "type": "integer"
@@ -13159,16 +12413,10 @@
                                 "type": "null"
                             },
                             "completion_code": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "completion_expires_at": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             }
                         },
                         "required": [
@@ -13188,10 +12436,7 @@
                                 },
                                 "item_type": {
                                     "type": "string",
-                                    "enum": [
-                                        "package",
-                                        "addon"
-                                    ]
+                                    "enum": ["package", "addon"]
                                 },
                                 "name": {
                                     "type": "string"
@@ -13226,10 +12471,7 @@
                             "type": "object",
                             "properties": {
                                 "from_status": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ],
+                                    "type": ["string", "null"],
                                     "enum": [
                                         "pending",
                                         "searching",
@@ -13265,10 +12507,7 @@
                                     "type": "string"
                                 },
                                 "reason_code": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
+                                    "type": ["string", "null"]
                                 },
                                 "created_at": {
                                     "type": "string"
@@ -13284,10 +12523,7 @@
                         }
                     },
                     "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     }
                 },
                 "required": [
@@ -13320,20 +12556,12 @@
             },
             "BookingType": {
                 "type": "string",
-                "enum": [
-                    "instant",
-                    "scheduled"
-                ],
+                "enum": ["instant", "scheduled"],
                 "title": "BookingType"
             },
             "CampaignChannel": {
                 "type": "string",
-                "enum": [
-                    "push",
-                    "sms",
-                    "email",
-                    "in_app"
-                ],
+                "enum": ["push", "sms", "email", "in_app"],
                 "title": "CampaignChannel"
             },
             "CampaignResource": {
@@ -13349,61 +12577,35 @@
                         "type": "string"
                     },
                     "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "channel": {
                         "type": "string",
-                        "enum": [
-                            "push",
-                            "sms",
-                            "email",
-                            "in_app"
-                        ]
+                        "enum": ["push", "sms", "email", "in_app"]
                     },
                     "audience_type": {
                         "type": "string"
                     },
                     "subject": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "message": {
                         "type": "string"
                     },
                     "image_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "thumb_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "starts_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "ends_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "coupon": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
+                        "type": ["object", "null"],
                         "properties": {
                             "id": {
                                 "type": "integer"
@@ -13416,25 +12618,16 @@
                             },
                             "discount_type": {
                                 "type": "string",
-                                "enum": [
-                                    "percentage",
-                                    "fixed"
-                                ]
+                                "enum": ["percentage", "fixed"]
                             },
                             "discount_value": {
                                 "type": "number"
                             },
                             "max_discount_amount": {
-                                "type": [
-                                    "number",
-                                    "null"
-                                ]
+                                "type": ["number", "null"]
                             },
                             "min_booking_amount": {
-                                "type": [
-                                    "number",
-                                    "null"
-                                ]
+                                "type": ["number", "null"]
                             }
                         },
                         "required": [
@@ -13462,11 +12655,7 @@
                                     "type": "string"
                                 }
                             },
-                            "required": [
-                                "id",
-                                "name",
-                                "code"
-                            ]
+                            "required": ["id", "name", "code"]
                         }
                     }
                 },
@@ -13496,16 +12685,11 @@
                         "maxLength": 64
                     },
                     "note": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 500
                     }
                 },
-                "required": [
-                    "reason_code"
-                ],
+                "required": ["reason_code"],
                 "title": "CancelBookingRequest"
             },
             "CompleteServiceRequest": {
@@ -13516,28 +12700,20 @@
                         "pattern": "^\\d{4}$"
                     },
                     "checklist_snapshot": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
+                        "type": ["array", "null"],
                         "items": {
                             "type": "string"
                         }
                     },
                     "proof_paths": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
+                        "type": ["array", "null"],
                         "items": {
                             "type": "string",
                             "maxLength": 255
                         }
                     }
                 },
-                "required": [
-                    "completion_code"
-                ],
+                "required": ["completion_code"],
                 "title": "CompleteServiceRequest"
             },
             "CreateBookingRequest": {
@@ -13548,53 +12724,33 @@
                         "format": "uuid"
                     },
                     "address_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
+                        "type": ["integer", "null"]
                     },
                     "scheduled_start_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "format": "date-time"
                     },
                     "idempotency_key": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 128
                     }
                 },
-                "required": [
-                    "quote_id"
-                ],
+                "required": ["quote_id"],
                 "title": "CreateBookingRequest"
             },
             "CreateQuoteRequest": {
                 "type": "object",
                 "properties": {
                     "address_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
+                        "type": ["integer", "null"]
                     },
                     "latitude": {
-                        "type": [
-                            "number",
-                            "null"
-                        ],
+                        "type": ["number", "null"],
                         "minimum": -90,
                         "maximum": 90
                     },
                     "longitude": {
-                        "type": [
-                            "number",
-                            "null"
-                        ],
+                        "type": ["number", "null"],
                         "minimum": -180,
                         "maximum": 180
                     },
@@ -13612,34 +12768,22 @@
                         "uniqueItems": true
                     },
                     "coupon_code": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 64
                     },
                     "idempotency_key": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 128
                     }
                 },
-                "required": [
-                    "booking_type",
-                    "service_package_id"
-                ],
+                "required": ["booking_type", "service_package_id"],
                 "title": "CreateQuoteRequest"
             },
             "DeclineOfferRequest": {
                 "type": "object",
                 "properties": {
                     "reason": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 255
                     }
                 },
@@ -13647,11 +12791,7 @@
             },
             "DevicePlatform": {
                 "type": "string",
-                "enum": [
-                    "ios",
-                    "android",
-                    "web"
-                ],
+                "enum": ["ios", "android", "web"],
                 "title": "DevicePlatform"
             },
             "OtpPurpose": {
@@ -13666,11 +12806,7 @@
             },
             "PaymentMethod": {
                 "type": "string",
-                "enum": [
-                    "cash",
-                    "razorpay",
-                    "stripe"
-                ],
+                "enum": ["cash", "razorpay", "stripe"],
                 "title": "PaymentMethod"
             },
             "RatingTag": {
@@ -13703,25 +12839,15 @@
                         "maxLength": 255
                     },
                     "referral_code": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 32
                     },
                     "device_name": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 100
                     }
                 },
-                "required": [
-                    "name",
-                    "phone",
-                    "email"
-                ],
+                "required": ["name", "phone", "email"],
                 "title": "RegisterCustomerRequest"
             },
             "RegisterDeviceRequest": {
@@ -13735,24 +12861,15 @@
                         "maxLength": 512
                     },
                     "device_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 128
                     },
                     "app_version": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 32
                     }
                 },
-                "required": [
-                    "platform",
-                    "push_token"
-                ],
+                "required": ["platform", "push_token"],
                 "title": "RegisterDeviceRequest"
             },
             "RegisterWorkerRequest": {
@@ -13763,10 +12880,7 @@
                         "maxLength": 120
                     },
                     "display_name": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 120
                     },
                     "phone": {
@@ -13774,38 +12888,23 @@
                         "maxLength": 32
                     },
                     "email": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "format": "email",
                         "maxLength": 255
                     },
                     "home_zone_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
+                        "type": ["integer", "null"]
                     },
                     "referral_code": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 32
                     },
                     "device_name": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 100
                     }
                 },
-                "required": [
-                    "name",
-                    "phone"
-                ],
+                "required": ["name", "phone"],
                 "title": "RegisterWorkerRequest"
             },
             "RequestOtpRequest": {
@@ -13826,9 +12925,7 @@
                         ]
                     }
                 },
-                "required": [
-                    "phone"
-                ],
+                "required": ["phone"],
                 "title": "RequestOtpRequest"
             },
             "ServiceCategory": {
@@ -13844,10 +12941,7 @@
                         "type": "string"
                     },
                     "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "active": {
                         "type": "boolean"
@@ -13856,17 +12950,11 @@
                         "type": "integer"
                     },
                     "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "format": "date-time"
                     },
                     "updated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "format": "date-time"
                     }
                 },
@@ -13890,9 +12978,7 @@
                         "pattern": "^\\d{4}$"
                     }
                 },
-                "required": [
-                    "code"
-                ],
+                "required": ["code"],
                 "title": "StartServiceRequest"
             },
             "StoreAddressRequest": {
@@ -13917,24 +13003,15 @@
                         "maximum": 180
                     },
                     "place_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 255
                     },
                     "instructions": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 500
                     },
                     "home_preferences": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
+                        "type": ["object", "null"],
                         "properties": {
                             "allow_charging": {
                                 "type": "boolean"
@@ -13951,12 +13028,7 @@
                         "type": "boolean"
                     }
                 },
-                "required": [
-                    "label",
-                    "address_text",
-                    "latitude",
-                    "longitude"
-                ],
+                "required": ["label", "address_text", "latitude", "longitude"],
                 "title": "StoreAddressRequest"
             },
             "StoreBookingChatMessageRequest": {
@@ -13964,24 +13036,14 @@
                 "properties": {
                     "type": {
                         "type": "string",
-                        "enum": [
-                            "text",
-                            "image",
-                            "file"
-                        ]
+                        "enum": ["text", "image", "file"]
                     },
                     "body": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 3000
                     },
                     "images": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
+                        "type": ["array", "null"],
                         "items": {
                             "type": "string",
                             "format": "binary",
@@ -13991,10 +13053,7 @@
                         "maxItems": 5
                     },
                     "attachments": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
+                        "type": ["array", "null"],
                         "items": {
                             "type": "string",
                             "format": "binary",
@@ -14028,24 +13087,15 @@
                         "maximum": 180
                     },
                     "place_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 255
                     },
                     "instructions": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 500
                     },
                     "home_preferences": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
+                        "type": ["object", "null"],
                         "properties": {
                             "allow_charging": {
                                 "type": "boolean"
@@ -14076,10 +13126,7 @@
                         "maxLength": 120
                     },
                     "email": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "format": "email",
                         "maxLength": 255
                     },
@@ -14091,10 +13138,7 @@
                     },
                     "locale": {
                         "type": "string",
-                        "enum": [
-                            "en",
-                            "hi"
-                        ]
+                        "enum": ["en", "hi"]
                     }
                 },
                 "title": "UpdateMeRequest"
@@ -14113,18 +13157,12 @@
                         "maximum": 180
                     },
                     "accuracy_m": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
+                        "type": ["integer", "null"],
                         "minimum": 0,
                         "maximum": 5000
                     }
                 },
-                "required": [
-                    "latitude",
-                    "longitude"
-                ],
+                "required": ["latitude", "longitude"],
                 "title": "UpdateWorkerLocationRequest"
             },
             "UploadWorkerDocumentRequest": {
@@ -14140,31 +13178,19 @@
                         "description": "Maximum file size: 5120 kilobytes."
                     },
                     "document_number": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 120
                     },
                     "issued_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "format": "date-time"
                     },
                     "expires_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "format": "date-time"
                     }
                 },
-                "required": [
-                    "document_type_id",
-                    "file"
-                ],
+                "required": ["document_type_id", "file"],
                 "title": "UploadWorkerDocumentRequest"
             },
             "UpsertWorkerProfileRequest": {
@@ -14175,15 +13201,10 @@
                         "maxLength": 120
                     },
                     "home_zone_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
+                        "type": ["integer", "null"]
                     }
                 },
-                "required": [
-                    "display_name"
-                ],
+                "required": ["display_name"],
                 "title": "UpsertWorkerProfileRequest"
             },
             "UserResource": {
@@ -14193,74 +13214,42 @@
                         "type": "integer"
                     },
                     "name": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "phone": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "phone_verified_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "email": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "locale": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "status": {
                         "type": "string",
-                        "enum": [
-                            "active",
-                            "blocked",
-                            "deleted"
-                        ]
+                        "enum": ["active", "blocked", "deleted"]
                     },
                     "customer_profile": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
+                        "type": ["object", "null"],
                         "properties": {
                             "id": {
                                 "type": "integer"
                             },
                             "display_name": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                                "type": ["string", "null"]
                             },
                             "preferences": {
                                 "type": "object",
                                 "additionalProperties": {}
                             }
                         },
-                        "required": [
-                            "id",
-                            "display_name",
-                            "preferences"
-                        ]
+                        "required": ["id", "display_name", "preferences"]
                     },
                     "worker_profile": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
+                        "type": ["object", "null"],
                         "properties": {
                             "id": {
                                 "type": "integer"
@@ -14282,12 +13271,7 @@
                             },
                             "availability_status": {
                                 "type": "string",
-                                "enum": [
-                                    "offline",
-                                    "online",
-                                    "busy",
-                                    "paused"
-                                ]
+                                "enum": ["offline", "online", "busy", "paused"]
                             }
                         },
                         "required": [
@@ -14299,10 +13283,7 @@
                         ]
                     },
                     "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     }
                 },
                 "required": [
@@ -14338,17 +13319,11 @@
                         ]
                     },
                     "device_name": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
+                        "type": ["string", "null"],
                         "maxLength": 100
                     }
                 },
-                "required": [
-                    "phone",
-                    "code"
-                ],
+                "required": ["phone", "code"],
                 "title": "VerifyOtpRequest"
             },
             "WorkerDocumentResource": {
@@ -14361,10 +13336,7 @@
                         "type": "integer"
                     },
                     "document_type": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
+                        "type": ["object", "null"],
                         "properties": {
                             "id": {
                                 "type": "integer"
@@ -14391,49 +13363,26 @@
                         ]
                     },
                     "original_filename": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "issued_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "expires_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "status": {
                         "type": "string",
-                        "enum": [
-                            "pending",
-                            "approved",
-                            "rejected",
-                            "expired"
-                        ]
+                        "enum": ["pending", "approved", "rejected", "expired"]
                     },
                     "rejection_reason": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "reviewed_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     },
                     "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": ["string", "null"]
                     }
                 },
                 "required": [
@@ -14474,9 +13423,7 @@
                                     "description": "Error overview."
                                 }
                             },
-                            "required": [
-                                "message"
-                            ]
+                            "required": ["message"]
                         }
                     }
                 }
@@ -14503,10 +13450,7 @@
                                     }
                                 }
                             },
-                            "required": [
-                                "message",
-                                "errors"
-                            ]
+                            "required": ["message", "errors"]
                         }
                     }
                 }
@@ -14523,9 +13467,7 @@
                                     "description": "Error overview."
                                 }
                             },
-                            "required": [
-                                "message"
-                            ]
+                            "required": ["message"]
                         }
                     }
                 }
@@ -14542,9 +13484,7 @@
                                     "description": "Error overview."
                                 }
                             },
-                            "required": [
-                                "message"
-                            ]
+                            "required": ["message"]
                         }
                     }
                 }

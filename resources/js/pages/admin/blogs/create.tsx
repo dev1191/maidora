@@ -14,10 +14,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import {
-    index as blogsIndex,
-    store as storeBlog,
-} from '@/routes/admin/blogs';
+import { index as blogsIndex, store as storeBlog } from '@/routes/admin/blogs';
 
 function slugify(value: string): string {
     return value

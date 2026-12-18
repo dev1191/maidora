@@ -45,15 +45,19 @@ export function BookingsTrendChart({ data }: { data: BookingTrendPoint[] }) {
                         Daily booking volume and revenue over the past week.
                     </CardDescription>
                 </div>
-                <div className="text-right space-y-1">
+                <div className="space-y-1 text-right">
                     <div>
-                        <p className="text-xs text-muted-foreground">7d total</p>
+                        <p className="text-xs text-muted-foreground">
+                            7d total
+                        </p>
                         <p className="text-lg font-semibold text-foreground tabular-nums">
                             {totalBookings}
                         </p>
                     </div>
                     <div>
-                        <p className="text-xs text-muted-foreground">7d revenue</p>
+                        <p className="text-xs text-muted-foreground">
+                            7d revenue
+                        </p>
                         <p className="text-lg font-semibold text-foreground tabular-nums">
                             {totalRevenue.toLocaleString()}
                         </p>

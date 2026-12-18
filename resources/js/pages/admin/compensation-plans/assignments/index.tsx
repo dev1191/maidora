@@ -1,23 +1,23 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Edit } from "lucide-react";
-import { useEffect, useState } from "react";
-import { AppButton } from "@/components/app-button";
+import { Head, useForm } from '@inertiajs/react';
+import { Edit } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AppButton } from '@/components/app-button';
 import {
     AppDataTable,
     type AppDataTableColumnDef,
-} from "@/components/app-datatable";
-import { AppDatePicker } from "@/components/app-date-picker";
-import { AppInput } from "@/components/app-input";
-import { AppSelect } from "@/components/app-select";
-import { Badge } from "@/components/ui/badge";
+} from '@/components/app-datatable';
+import { AppDatePicker } from '@/components/app-date-picker';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { assign } from "@/routes/admin/compensation-plans";
+} from '@/components/ui/card';
+import { assign } from '@/routes/admin/compensation-plans';
 
 type AssignmentRow = {
     id: number;
@@ -61,7 +61,6 @@ export default function AdminCompensationPlanAssignments({
     assignments,
     workers: initialWorkers,
     plans,
-    filters,
 }: {
     assignments: PaginatedAssignments;
     workers: WorkerOption[];
@@ -73,11 +72,11 @@ export default function AdminCompensationPlanAssignments({
     >(null);
     const [workerOptions, setWorkerOptions] =
         useState<WorkerOption[]>(initialWorkers);
-    const [workerSearch, setWorkerSearch] = useState("");
+    const [workerSearch, setWorkerSearch] = useState('');
 
     useEffect(() => {
         const trimmed = workerSearch.trim();
-        if (trimmed === "") {
+        if (trimmed === '') {
             setWorkerOptions(initialWorkers);
             return;
         }
@@ -109,11 +108,11 @@ export default function AdminCompensationPlanAssignments({
     const assignForm = useForm({
         worker_profile_id: initialWorkers[0]?.id
             ? String(initialWorkers[0].id)
-            : "",
-        compensation_plan_id: plans[0]?.id ? String(plans[0].id) : "",
+            : '',
+        compensation_plan_id: plans[0]?.id ? String(plans[0].id) : '',
         effective_from: new Date().toISOString().slice(0, 10),
-        effective_to: "",
-        notes: "",
+        effective_to: '',
+        notes: '',
     });
 
     const startEditingAssignment = (row: AssignmentRow) => {
@@ -126,7 +125,7 @@ export default function AdminCompensationPlanAssignments({
                 {
                     id: row.worker_profile_id,
                     display_name: row.worker_name,
-                    worker_code: row.worker_code ?? "",
+                    worker_code: row.worker_code ?? '',
                 },
                 ...prev,
             ];
@@ -135,8 +134,8 @@ export default function AdminCompensationPlanAssignments({
             worker_profile_id: String(row.worker_profile_id),
             compensation_plan_id: String(row.compensation_plan_id),
             effective_from: row.effective_from,
-            effective_to: row.effective_to ?? "",
-            notes: row.notes ?? "",
+            effective_to: row.effective_to ?? '',
+            notes: row.notes ?? '',
         });
     };
 
@@ -147,52 +146,52 @@ export default function AdminCompensationPlanAssignments({
 
     const columns: AppDataTableColumnDef<AssignmentRow>[] = [
         {
-            accessorKey: "worker_name",
-            header: "Worker",
+            accessorKey: 'worker_name',
+            header: 'Worker',
             cell: ({ row }) => (
                 <span className="font-medium">
                     {row.original.worker_name} (
-                    {row.original.worker_code ?? "—"})
+                    {row.original.worker_code ?? '—'})
                 </span>
             ),
         },
         {
-            accessorKey: "plan_name",
-            header: "Plan",
+            accessorKey: 'plan_name',
+            header: 'Plan',
             cell: ({ row }) => (
                 <span>
-                    {row.original.plan_name} ({row.original.plan_code ?? "—"})
+                    {row.original.plan_name} ({row.original.plan_code ?? '—'})
                 </span>
             ),
         },
         {
-            accessorKey: "pay_model",
-            header: "Model",
+            accessorKey: 'pay_model',
+            header: 'Model',
             cell: ({ row }) => (
                 <Badge variant="outline">{row.original.pay_model}</Badge>
             ),
         },
         {
-            id: "effective_window",
-            header: "Effective Window",
+            id: 'effective_window',
+            header: 'Effective Window',
             cell: ({ row }) => (
                 <span className="tabular-nums">
-                    {row.original.effective_from} →{" "}
-                    {row.original.effective_to ?? "Ongoing"}
+                    {row.original.effective_from} →{' '}
+                    {row.original.effective_to ?? 'Ongoing'}
                 </span>
             ),
         },
         {
-            accessorKey: "notes",
-            header: "Notes",
+            accessorKey: 'notes',
+            header: 'Notes',
             cell: ({ row }) => (
                 <span className="text-muted-foreground">
-                    {row.original.notes ?? "—"}
+                    {row.original.notes ?? '—'}
                 </span>
             ),
         },
         {
-            id: "actions",
+            id: 'actions',
             header: () => <div className="text-right">Actions</div>,
             cell: ({ row }) => (
                 <div className="text-right">
@@ -234,8 +233,8 @@ export default function AdminCompensationPlanAssignments({
                     <CardHeader>
                         <CardTitle>
                             {editingAssignmentId !== null
-                                ? "Edit Worker Assignment"
-                                : "Assign Plan to Worker"}
+                                ? 'Edit Worker Assignment'
+                                : 'Assign Plan to Worker'}
                         </CardTitle>
                         <CardDescription>
                             Overlapping effective dates for the same worker are
@@ -279,7 +278,7 @@ export default function AdminCompensationPlanAssignments({
                                 value={assignForm.data.worker_profile_id}
                                 onValueChange={(value) =>
                                     assignForm.setData(
-                                        "worker_profile_id",
+                                        'worker_profile_id',
                                         value,
                                     )
                                 }
@@ -296,7 +295,7 @@ export default function AdminCompensationPlanAssignments({
                                 value={assignForm.data.compensation_plan_id}
                                 onValueChange={(value) =>
                                     assignForm.setData(
-                                        "compensation_plan_id",
+                                        'compensation_plan_id',
                                         value,
                                     )
                                 }
@@ -311,7 +310,7 @@ export default function AdminCompensationPlanAssignments({
                                 label="Notes"
                                 value={assignForm.data.notes}
                                 onChange={(e) =>
-                                    assignForm.setData("notes", e.target.value)
+                                    assignForm.setData('notes', e.target.value)
                                 }
                                 placeholder="Optional assignment note"
                                 error={assignForm.errors.notes}
@@ -320,7 +319,7 @@ export default function AdminCompensationPlanAssignments({
                                 label="Effective From"
                                 value={assignForm.data.effective_from}
                                 onChange={(value) =>
-                                    assignForm.setData("effective_from", value)
+                                    assignForm.setData('effective_from', value)
                                 }
                                 error={assignForm.errors.effective_from}
                             />
@@ -328,7 +327,7 @@ export default function AdminCompensationPlanAssignments({
                                 label="Effective To (Optional)"
                                 value={assignForm.data.effective_to}
                                 onChange={(value) =>
-                                    assignForm.setData("effective_to", value)
+                                    assignForm.setData('effective_to', value)
                                 }
                                 error={assignForm.errors.effective_to}
                                 clearable
@@ -339,8 +338,8 @@ export default function AdminCompensationPlanAssignments({
                                     disabled={assignForm.processing}
                                 >
                                     {editingAssignmentId !== null
-                                        ? "Save Changes"
-                                        : "Assign Plan"}
+                                        ? 'Save Changes'
+                                        : 'Assign Plan'}
                                 </AppButton>
                                 {editingAssignmentId !== null && (
                                     <AppButton

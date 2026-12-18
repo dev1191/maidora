@@ -37,10 +37,7 @@ export function WorkerServicesSection({
                 {services.map((service) => {
                     const active = selectedIds.includes(service.id);
                     return (
-                        <div
-                            key={service.id}
-                            className="flex flex-col gap-2"
-                        >
+                        <div key={service.id} className="flex flex-col gap-2">
                             <button
                                 key={`${service.id}-toggle`}
                                 type="button"
@@ -67,27 +64,25 @@ export function WorkerServicesSection({
                                     <div className="flex gap-1">
                                         <button
                                             type="button"
-                                            size="sm"
                                             onClick={() =>
                                                 onReview?.(
                                                     service.id,
                                                     'approved',
                                                 )
                                             }
-                                            className="px-2 py-1 text-xs bg-green-50 text-green-700 border border-green-100 rounded hover:bg-green-100"
+                                            className="rounded border border-green-100 bg-green-50 px-2 py-1 text-xs text-green-700 hover:bg-green-100"
                                         >
                                             Approve
                                         </button>
                                         <button
                                             type="button"
-                                            size="sm"
                                             onClick={() =>
                                                 onReview?.(
                                                     service.id,
                                                     'rejected',
                                                 )
                                             }
-                                            className="px-2 py-1 text-xs bg-red-50 text-red-700 border border-red-100 rounded hover:bg-red-100"
+                                            className="rounded border border-red-100 bg-red-50 px-2 py-1 text-xs text-red-700 hover:bg-red-100"
                                         >
                                             Reject
                                         </button>

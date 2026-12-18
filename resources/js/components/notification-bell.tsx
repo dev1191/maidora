@@ -72,7 +72,10 @@ export function NotificationBell() {
                     )}
                 </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-96 overflow-hidden rounded-xl border border-border p-0 shadow-lg">
+            <DropdownMenuContent
+                align="end"
+                className="w-96 overflow-hidden rounded-xl border border-border p-0 shadow-lg"
+            >
                 <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3">
                     <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold text-foreground">
@@ -134,8 +137,8 @@ export function NotificationBell() {
                             const isUnread = !item.read_at;
                             const isDownload = Boolean(
                                 item.url &&
-                                    (item.url.endsWith('.xlsx') ||
-                                        item.url.includes('/storage/')),
+                                (item.url.endsWith('.xlsx') ||
+                                    item.url.includes('/storage/')),
                             );
 
                             return (

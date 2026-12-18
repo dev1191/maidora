@@ -1,21 +1,7 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    Bell,
-    Clock,
-    Trash2,
-    CheckCircle2,
-    ChevronRight,
-} from 'lucide-react';
+import { Head, Link } from '@inertiajs/react';
+import { Bell, Clock, Trash2, CheckCircle2, ChevronRight } from 'lucide-react';
 import { AppButton } from '@/components/app-button';
-import { Badge } from '@/components/ui/badge';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function AdminNotifications({
     notifications: notificationList,
@@ -32,9 +18,7 @@ export default function AdminNotifications({
         meta: Record<string, unknown>;
     };
 }) {
-    const unreadCount = notificationList.data.filter(
-        (n) => !n.read_at,
-    ).length;
+    const unreadCount = notificationList.data.filter((n) => !n.read_at).length;
 
     return (
         <>
@@ -54,7 +38,9 @@ export default function AdminNotifications({
                         <AppButton
                             asChild
                             size="sm"
-                            variant={unreadCount > 0 ? 'destructive' : 'outline'}
+                            variant={
+                                unreadCount > 0 ? 'destructive' : 'outline'
+                            }
                             onClick={() => {
                                 // Mark all read handled via route
                             }}
@@ -132,7 +118,7 @@ export default function AdminNotifications({
                                         key={notification.id}
                                         className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0"
                                     >
-                                        <div className="flex items-start gap-4 min-w-0">
+                                        <div className="flex min-w-0 items-start gap-4">
                                             <div className="flex-shrink-0">
                                                 {!notification.read_at ? (
                                                     <div className="h-3 w-3 rounded-full bg-blue-500" />
@@ -143,10 +129,10 @@ export default function AdminNotifications({
                                                 )}
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="text-sm font-medium text-foreground truncate">
+                                                <p className="truncate text-sm font-medium text-foreground">
                                                     {notification.type}
                                                 </p>
-                                                <p className="text-xs text-muted-foreground truncate">
+                                                <p className="truncate text-xs text-muted-foreground">
                                                     {notification.created_at}
                                                 </p>
                                             </div>
@@ -162,9 +148,7 @@ export default function AdminNotifications({
                                                         href={`/admin/notifications/${notification.id}`}
                                                     >
                                                         Mark Read
-                                                        <ChevronRight
-                                                            className="ml-1 h-3 w-3"
-                                                        />
+                                                        <ChevronRight className="ml-1 h-3 w-3" />
                                                     </Link>
                                                 </AppButton>
                                             )}

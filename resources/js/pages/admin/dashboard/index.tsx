@@ -10,7 +10,6 @@ import {
     CreditCard,
     FileText,
     Mail,
-    RefreshCw,
     Settings,
     Star,
     UserCheck,
@@ -26,6 +25,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { dashboard } from '@/routes/admin';
+import { refresh as refreshDashboard } from '@/routes/admin/dashboard';
 import { index as contentIndex } from '@/routes/admin/content';
 import { index as issuesIndex } from '@/routes/admin/issues';
 import { edit as settingsEdit } from '@/routes/admin/settings';
@@ -90,22 +90,22 @@ export default function AdminDashboard({
         isSuperAdmin || permissions.has(perm);
 
     const handleRefresh = () => {
-        router.visit(route('admin.dashboard.refresh'), {
-            method: 'post',
+        router.visit(refreshDashboard(), {
             onSuccess: () => {
-                router.visit(route('admin.dashboard'));
+                router.visit(dashboard());
             },
         });
     };
 
     // Subscribe to Reverb private channel for real-time dashboard metric updates
-    useEcho((echo) => {
-        echo
-            .private(`admin.dashboard`)
-            .listen('dashboard.metrics.updated', () => {
-                handleRefresh();
-            });
-    }, []);
+    useEcho(
+        'admin.dashboard',
+        '.dashboard.metrics.updated',
+        () => {
+            handleRefresh();
+        },
+        [],
+    );
 
     return (
         <>
@@ -220,9 +220,7 @@ export default function AdminDashboard({
                             <Card key={status}>
                                 <CardContent className="p-3">
                                     <div className="flex items-center justify-between">
-                                        <span
-                                            className="text-xs font-medium text-muted-foreground capitalize"
-                                        >
+                                        <span className="text-xs font-medium text-muted-foreground capitalize">
                                             {status.replaceAll('_', ' ')}
                                         </span>
                                         <Badge
@@ -230,11 +228,12 @@ export default function AdminDashboard({
                                                 status === 'completed'
                                                     ? 'success'
                                                     : status === 'cancelled'
-                                                    ? 'destructive'
-                                                    : status === 'searching' ||
-                                                      status === 'pending'
-                                                    ? 'warning'
-                                                    : 'secondary'
+                                                      ? 'destructive'
+                                                      : status ===
+                                                              'searching' ||
+                                                          status === 'pending'
+                                                        ? 'warning'
+                                                        : 'secondary'
                                             }
                                         >
                                             {count}
@@ -273,7 +272,9 @@ export default function AdminDashboard({
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {(metrics.payoutsPaidToday / 100).toLocaleString()}
+                                {(
+                                    metrics.payoutsPaidToday / 100
+                                ).toLocaleString()}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 Paid to workers
@@ -290,7 +291,9 @@ export default function AdminDashboard({
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {(metrics.pendingPayouts / 100).toLocaleString()}
+                                {(
+                                    metrics.pendingPayouts / 100
+                                ).toLocaleString()}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 Awaiting processing
@@ -377,7 +380,8 @@ export default function AdminDashboard({
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {(metrics.ratingDistribution['1'] ?? 0) + (metrics.ratingDistribution['2'] ?? 0)}
+                                {(metrics.ratingDistribution['1'] ?? 0) +
+                                    (metrics.ratingDistribution['2'] ?? 0)}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 Needs attention

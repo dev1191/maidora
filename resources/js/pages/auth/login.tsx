@@ -1,18 +1,13 @@
-import {
-    DemoCredentialsBubble,
-    type DemoAccount,
-} from "@/components/demo-credentials-bubble";
-import { Form, Head } from "@inertiajs/react";
-import { useState } from "react";
-import { AppButton } from "@/components/app-button";
-import { AppInput } from "@/components/app-input";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
-import TextLink from "@/components/text-link";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { store } from "@/routes/login";
-import { request } from "@/routes/password";
+import { DemoCredentialsBubble } from '@/components/demo-credentials-bubble';
+import { Form, Head } from '@inertiajs/react';
+import { useState } from 'react';
+import { AppButton } from '@/components/app-button';
+import { AppInput } from '@/components/app-input';
+import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { store } from '@/routes/login';
 
 type Props = {
     status?: string;
@@ -25,12 +20,8 @@ type Props = {
     }[];
 };
 
-export default function Login({
-    status,
-    canResetPassword,
-    demoAccounts = [],
-}: Props) {
-    const [credentials, setCredentials] = useState({ email: "", password: "" });
+export default function Login({ status, demoAccounts = [] }: Props) {
+    const [credentials, setCredentials] = useState({ email: '', password: '' });
 
     return (
         <>
@@ -50,7 +41,7 @@ export default function Login({
             )}
             <Form
                 {...store.form()}
-                resetOnSuccess={["password"]}
+                resetOnSuccess={['password']}
                 className="space-y-4"
             >
                 {({ processing, errors }) => (
@@ -139,6 +130,6 @@ export default function Login({
 }
 
 Login.layout = {
-    title: "Admin & Team Portal",
-    description: "Sign in for super admins, managers, and authorized Team",
+    title: 'Admin & Team Portal',
+    description: 'Sign in for super admins, managers, and authorized Team',
 };

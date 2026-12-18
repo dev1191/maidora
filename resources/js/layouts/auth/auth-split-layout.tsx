@@ -1,28 +1,28 @@
-import { Link } from "@inertiajs/react";
-import { ArrowLeft, CalendarCheck, MapPin, ShieldCheck } from "lucide-react";
-import AppLogo from "@/components/app-logo";
-import { Badge } from "@/components/ui/badge";
-import { home } from "@/routes";
-import type { AuthLayoutProps } from "@/types";
+import { Link } from '@inertiajs/react';
+import { ArrowLeft, CalendarCheck, MapPin, ShieldCheck } from 'lucide-react';
+import AppLogo from '@/components/app-logo';
+import { Badge } from '@/components/ui/badge';
+import { home } from '@/routes';
+import type { AuthLayoutProps } from '@/types';
 
 const PORTAL_CAPABILITIES = [
     {
         icon: MapPin,
-        title: "Live Dispatch & Zones",
+        title: 'Live Dispatch & Zones',
         description:
-            "Assign verified workers across active coverage areas and geofences.",
+            'Assign verified workers across active coverage areas and geofences.',
     },
     {
         icon: CalendarCheck,
-        title: "Catalog & Pricing",
+        title: 'Catalog & Pricing',
         description:
-            "Configure services, packages, add-ons, and zone pricing rules.",
+            'Configure services, packages, add-ons, and zone pricing rules.',
     },
     {
         icon: ShieldCheck,
-        title: "Passkey & 2FA Security",
+        title: 'Passkey & 2FA Security',
         description:
-            "Protected by hardware passkeys and two-factor authentication.",
+            'Protected by hardware passkeys and two-factor authentication.',
     },
 ];
 

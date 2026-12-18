@@ -1,5 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import type { CSSProperties } from 'react';
+import { Head, Link } from '@inertiajs/react';
 
 type BlogPost = {
     id: number;
@@ -23,7 +22,7 @@ export default function BlogShow({ blog }: Props) {
         <>
             <Head title={blog.title} />
 
-            <div className="mx-auto max-w-[1440px] flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 p-4 md:p-6">
                 <nav className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                     <Link
                         href="/blog"
@@ -36,15 +35,15 @@ export default function BlogShow({ blog }: Props) {
                     <article className="lg:col-span-8">
                         <div className="flex items-start gap-4">
                             {blog.featured_image ? (
-                                <div className="flex-shrink-0 w-48 h-32 rounded-lg border border-border overflow-hidden">
+                                <div className="h-32 w-48 flex-shrink-0 overflow-hidden rounded-lg border border-border">
                                     <img
                                         src={blog.featured_image}
                                         alt={blog.title}
-                                        className="w-full h-full object-cover"
+                                        className="h-full w-full object-cover"
                                     />
                                 </div>
                             ) : (
-                                <div className="w-48 h-32 rounded-lg border border-border bg-secondary/40 flex items-center justify-center">
+                                <div className="flex h-32 w-48 items-center justify-center rounded-lg border border-border bg-secondary/40">
                                     <span className="text-sm text-muted-foreground">
                                         No Image
                                     </span>
@@ -59,7 +58,7 @@ export default function BlogShow({ blog }: Props) {
                                 <h1 className="text-[clamp(2rem,3vw,3rem)] font-bold text-foreground">
                                     {blog.title}
                                 </h1>
-                                <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground mt-3">
+                                <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                                     <span>
                                         {blog.author_name ?? 'Maidora Team'}
                                     </span>
@@ -69,7 +68,7 @@ export default function BlogShow({ blog }: Props) {
                             </div>
                         </div>
 
-                        <div className="prose prose-lg mt-8 max-w-none dark:prose-invert">
+                        <div className="prose prose-lg dark:prose-invert mt-8 max-w-none">
                             <div
                                 dangerouslySetInnerHTML={{
                                     __html: blog.content,
@@ -78,15 +77,16 @@ export default function BlogShow({ blog }: Props) {
                         </div>
                     </article>
 
-                    <aside className="lg:col-span-4 hidden lg:block">
+                    <aside className="hidden lg:col-span-4 lg:block">
                         <div className="sticky top-8">
                             <div className="rounded-lg border border-border bg-secondary/40 p-6">
-                                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">
+                                <h3 className="mb-4 text-sm font-semibold tracking-wider text-muted-foreground uppercase">
                                     About this post
                                 </h3>
                                 <div className="space-y-3">
                                     <p className="text-sm text-foreground">
-                                        {blog.excerpt ?? 'No excerpt available.'}
+                                        {blog.excerpt ??
+                                            'No excerpt available.'}
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         <span className="inline-flex rounded-full bg-secondary/50 px-3 py-0.5 text-xs text-muted-foreground">

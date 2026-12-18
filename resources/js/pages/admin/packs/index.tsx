@@ -42,9 +42,12 @@ export default function AdminPacksIndex({ packs }: { packs: PackRow[] }) {
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Service Packs</h1>
+                    <h1 className="text-2xl font-bold tracking-tight">
+                        Service Packs
+                    </h1>
                     <p className="text-sm text-muted-foreground">
-                        Manage multi-visit starter packs and passes for customers.
+                        Manage multi-visit starter packs and passes for
+                        customers.
                     </p>
                 </div>
 
@@ -58,7 +61,9 @@ export default function AdminPacksIndex({ packs }: { packs: PackRow[] }) {
                                 <AppInput
                                     label="Name"
                                     value={form.data.name}
-                                    onChange={(e) => form.setData('name', e.target.value)}
+                                    onChange={(e) =>
+                                        form.setData('name', e.target.value)
+                                    }
                                     error={form.errors.name}
                                     required
                                 />
@@ -68,31 +73,55 @@ export default function AdminPacksIndex({ packs }: { packs: PackRow[] }) {
                                         type="number"
                                         min={1}
                                         value={form.data.visit_count}
-                                        onChange={(e) => form.setData('visit_count', Number(e.target.value))}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'visit_count',
+                                                Number(e.target.value),
+                                            )
+                                        }
                                     />
                                     <AppInput
                                         label="Duration (min)"
                                         type="number"
                                         min={15}
                                         value={form.data.duration_minutes}
-                                        onChange={(e) => form.setData('duration_minutes', Number(e.target.value))}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'duration_minutes',
+                                                Number(e.target.value),
+                                            )
+                                        }
                                     />
                                     <AppInput
                                         label="Validity (days)"
                                         type="number"
                                         min={1}
                                         value={form.data.validity_days}
-                                        onChange={(e) => form.setData('validity_days', Number(e.target.value))}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'validity_days',
+                                                Number(e.target.value),
+                                            )
+                                        }
                                     />
                                     <AppInput
                                         label="Price (₹)"
                                         type="number"
                                         min={0}
                                         value={form.data.price}
-                                        onChange={(e) => form.setData('price', Number(e.target.value))}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'price',
+                                                Number(e.target.value),
+                                            )
+                                        }
                                     />
                                 </div>
-                                <AppButton type="submit" className="w-full" loading={form.processing}>
+                                <AppButton
+                                    type="submit"
+                                    className="w-full"
+                                    loading={form.processing}
+                                >
                                     Create Pack
                                 </AppButton>
                             </form>
@@ -105,21 +134,36 @@ export default function AdminPacksIndex({ packs }: { packs: PackRow[] }) {
                         </CardHeader>
                         <CardContent className="space-y-3">
                             {packs.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">No service packs yet.</p>
+                                <p className="text-sm text-muted-foreground">
+                                    No service packs yet.
+                                </p>
                             ) : (
                                 packs.map((pack) => (
-                                    <div key={pack.id} className="flex items-center justify-between rounded-lg border p-3 text-sm">
+                                    <div
+                                        key={pack.id}
+                                        className="flex items-center justify-between rounded-lg border p-3 text-sm"
+                                    >
                                         <div>
-                                            <p className="font-medium">{pack.name}</p>
+                                            <p className="font-medium">
+                                                {pack.name}
+                                            </p>
                                             <p className="text-xs text-muted-foreground">
-                                                {pack.visit_count} visits · {pack.duration_minutes} min · {pack.validity_days} days · ₹{pack.price}
+                                                {pack.visit_count} visits ·{' '}
+                                                {pack.duration_minutes} min ·{' '}
+                                                {pack.validity_days} days · ₹
+                                                {pack.price}
                                             </p>
                                         </div>
                                         <AppButton
                                             size="sm"
                                             variant="ghost"
                                             aria-label="Delete pack"
-                                            onClick={() => router.delete(`/admin/packs/${pack.id}`, { preserveScroll: true })}
+                                            onClick={() =>
+                                                router.delete(
+                                                    `/admin/packs/${pack.id}`,
+                                                    { preserveScroll: true },
+                                                )
+                                            }
                                         >
                                             <Trash2 className="size-4 text-destructive" />
                                         </AppButton>

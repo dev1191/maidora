@@ -1,4 +1,5 @@
 # Maidora API — remaining gaps
+
 **Audience:** backend / platform team
 **Spec:** `https://maidora.sourcemonster.in/docs/api.json`
 **Audited:** 13 Dec 2026

@@ -49,8 +49,6 @@ type WorkerOption = {
 
 export default function AdminCompensationPlansIndex({
     plans,
-    assignments,
-    workers,
     payModels,
 }: {
     plans: PlanRow[];
@@ -130,10 +128,14 @@ export default function AdminCompensationPlansIndex({
                                 onSubmit={(e) => {
                                     e.preventDefault();
                                     if (editingPlanId !== null) {
-                                        planForm.put(update.url(editingPlanId), {
-                                            preserveScroll: true,
-                                            onSuccess: () => cancelEditing(),
-                                        });
+                                        planForm.put(
+                                            update.url(editingPlanId),
+                                            {
+                                                preserveScroll: true,
+                                                onSuccess: () =>
+                                                    cancelEditing(),
+                                            },
+                                        );
                                         return;
                                     }
                                     planForm.post(store.url(), {
@@ -385,7 +387,6 @@ export default function AdminCompensationPlansIndex({
                         </table>
                     </CardContent>
                 </Card>
-
             </div>
         </>
     );

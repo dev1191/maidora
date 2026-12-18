@@ -49,9 +49,11 @@ export function WorkerAvailabilityTrendChart({
                         Workers going online or busy over the past 7 days.
                     </CardDescription>
                 </div>
-                <div className="text-right space-y-1">
+                <div className="space-y-1 text-right">
                     <div>
-                        <p className="text-xs text-muted-foreground">7d online</p>
+                        <p className="text-xs text-muted-foreground">
+                            7d online
+                        </p>
                         <p className="text-lg font-semibold text-foreground tabular-nums">
                             {totalOnline}
                         </p>

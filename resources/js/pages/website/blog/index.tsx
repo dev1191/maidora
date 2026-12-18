@@ -1,5 +1,6 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import type { CSSProperties } from 'react';
+import { show as blogShow } from '@/routes/website/blog';
 
 type BlogRow = {
     id: number;
@@ -44,17 +45,17 @@ export default function BlogIndex({ blogs }: Props) {
                     </div>
                 ) : (
                     <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                        {blogs.data.map((blog, index) => (
+                        {blogs.data.map((blog) => (
                             <div key={blog.id}>
-                                <div className="aspect-[16/9] w-full rounded-[12px] border border-border bg-secondary/40 overflow-hidden">
+                                <div className="aspect-[16/9] w-full overflow-hidden rounded-[12px] border border-border bg-secondary/40">
                                     {blog.featured_image ? (
                                         <img
                                             src={blog.featured_image}
                                             alt={blog.title}
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                                        <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                                             No Image
                                         </div>
                                     )}
@@ -66,13 +67,14 @@ export default function BlogIndex({ blogs }: Props) {
                                         </span>
                                     )}
                                     <Link
-                                        href={`/blog/${blog.slug}`}
-                                        className="block mt-2 text-xl font-bold text-foreground hover:text-primary"
+                                        href={blogShow(blog.slug)}
+                                        className="mt-2 block text-xl font-bold text-foreground hover:text-primary"
                                     >
                                         {blog.title}
                                     </Link>
-                                    <p className="text-sm leading-relaxed text-muted-foreground line-clamp-3">
-                                        {blog.excerpt ?? 'Read more about this topic.'}
+                                    <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                                        {blog.excerpt ??
+                                            'Read more about this topic.'}
                                     </p>
                                     <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
                                         <span>

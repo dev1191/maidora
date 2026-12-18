@@ -1,5 +1,5 @@
-import { Head, Link, usePage, useForm } from '@inertiajs/react';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { Head, Link, useForm, router } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
 import { index } from '@/routes/admin/workers';
 import { review as reviewService } from '@/routes/admin/workers/services';
 import {
@@ -66,11 +66,8 @@ export default function WorkersEdit({
         );
     }
 
-    async function reviewServiceEligibility(
-        serviceId: number,
-        status: string,
-    ) {
-        await router.patch(
+    function reviewServiceEligibility(serviceId: number, status: string) {
+        router.patch(
             reviewService.url({
                 worker: worker.id,
                 workerService: serviceId,

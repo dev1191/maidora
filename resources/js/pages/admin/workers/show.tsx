@@ -256,20 +256,20 @@ export default function WorkerShow({
                         {worker.documents.some(
                             (d) => d.status !== 'approved',
                         ) && (
-                                <AppButton
-                                    type="button"
-                                    size="sm"
-                                    onClick={() =>
-                                        router.post(
-                                            `/admin/workers/${worker.id}/documents/approve-all`,
-                                            {},
-                                            { preserveScroll: true },
-                                        )
-                                    }
-                                >
-                                    Approve All
-                                </AppButton>
-                            )}
+                            <AppButton
+                                type="button"
+                                size="sm"
+                                onClick={() =>
+                                    router.post(
+                                        `/admin/workers/${worker.id}/documents/approve-all`,
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                Approve All
+                            </AppButton>
+                        )}
                     </CardHeader>
                     <CardContent className="divide-y">
                         {worker.documents.length === 0 ? (
@@ -343,20 +343,20 @@ export default function WorkerShow({
                         {(worker.services ?? []).some(
                             (s) => s.eligibility_status !== 'approved',
                         ) && (
-                                <AppButton
-                                    type="button"
-                                    size="sm"
-                                    onClick={() =>
-                                        router.post(
-                                            `/admin/workers/${worker.id}/services/approve-all`,
-                                            {},
-                                            { preserveScroll: true },
-                                        )
-                                    }
-                                >
-                                    Approve All
-                                </AppButton>
-                            )}
+                            <AppButton
+                                type="button"
+                                size="sm"
+                                onClick={() =>
+                                    router.post(
+                                        `/admin/workers/${worker.id}/services/approve-all`,
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                Approve All
+                            </AppButton>
+                        )}
                     </CardHeader>
                     <CardContent className="divide-y">
                         {(worker.services ?? []).length === 0 ? (

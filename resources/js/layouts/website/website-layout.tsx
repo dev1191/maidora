@@ -18,6 +18,7 @@ import {
     services,
     terms,
 } from '@/routes/website';
+import { index as blogIndex } from '@/routes/website/blog';
 
 export default function WebsiteLayout({ children }: PropsWithChildren) {
     const { name, tagline } = usePage<{
@@ -101,6 +102,7 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
         { label: 'Areas', href: areas() },
         { label: 'How It Works', href: howItWorks() },
         { label: 'About', href: about() },
+        { label: 'Blog', href: blogIndex() },
         { label: 'FAQ', href: faq() },
     ];
 
@@ -303,6 +305,14 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                                         className="hover:text-background hover:underline"
                                     >
                                         FAQ
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        href={blogIndex()}
+                                        className="hover:text-background hover:underline"
+                                    >
+                                        Blog
                                     </Link>
                                 </li>
                                 <li>

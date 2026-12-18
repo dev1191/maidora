@@ -2,16 +2,16 @@
 
 ## Implementation Status
 
-| Phase | Status | Notes |
-|---|---|---|
-| 0 Contract freeze | Partially complete | Security/error contracts and most enums are implemented; provider call and public API documentation remain outside the current provider scope |
-| 1 P0 verification codes | Complete | Start/completion codes, expiry, attempts, lockout, customer-only payloads |
-| 2 P0 booking payloads | Complete | Worker site/customer details and customer assigned-worker details |
-| 3 P1 locale and schemas | Complete | Persisted `en/hi` locale and enum casting |
-| 4 P1 chat and attachments | Complete | Text/type contract, private images/PDF, and 10 MB limit |
-| 5 P1 profile and P3 rating | Complete | Public worker profile/reviews and bidirectional rating endpoints |
-| 6 P2 earnings/payment | Complete | Earnings range/summary, wallet removed, checkout expiry and retry contract |
-| 7 P3 hardening/calls | Complete via chat fallback | Email required, enums frozen, raw-call access excluded; chat-only contact policy is used without a call provider |
+| Phase                      | Status                     | Notes                                                                                                                                         |
+| -------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 Contract freeze          | Partially complete         | Security/error contracts and most enums are implemented; provider call and public API documentation remain outside the current provider scope |
+| 1 P0 verification codes    | Complete                   | Start/completion codes, expiry, attempts, lockout, customer-only payloads                                                                     |
+| 2 P0 booking payloads      | Complete                   | Worker site/customer details and customer assigned-worker details                                                                             |
+| 3 P1 locale and schemas    | Complete                   | Persisted `en/hi` locale and enum casting                                                                                                     |
+| 4 P1 chat and attachments  | Complete                   | Text/type contract, private images/PDF, and 10 MB limit                                                                                       |
+| 5 P1 profile and P3 rating | Complete                   | Public worker profile/reviews and bidirectional rating endpoints                                                                              |
+| 6 P2 earnings/payment      | Complete                   | Earnings range/summary, wallet removed, checkout expiry and retry contract                                                                    |
+| 7 P3 hardening/calls       | Complete via chat fallback | Email required, enums frozen, raw-call access excluded; chat-only contact policy is used without a call provider                              |
 
 ## Latest Remaining-Gap Closure
 
@@ -35,12 +35,12 @@ The follow-up audit is complete:
 
 The API audit identifies 18 grouped gaps:
 
-| Priority | Items | Outcome |
-|---|---|---|
-| P0 | P0-1 to P0-5 | Core booking start/complete verification and privacy-safe customer/worker payloads |
-| P1 | P1-1 to P1-4 | Complete public worker, chat, attachment, and locale contracts |
-| P2 | P2-1 to P2-3 | Date-ranged earnings, MVP payment method cleanup, and checkout retry/lifetime behavior |
-| P3 | P3-1 to P3-4 | Registration, enum, review-direction, and phone-contact correctness |
+| Priority | Items        | Outcome                                                                                |
+| -------- | ------------ | -------------------------------------------------------------------------------------- |
+| P0       | P0-1 to P0-5 | Core booking start/complete verification and privacy-safe customer/worker payloads     |
+| P1       | P1-1 to P1-4 | Complete public worker, chat, attachment, and locale contracts                         |
+| P2       | P2-1 to P2-3 | Date-ranged earnings, MVP payment method cleanup, and checkout retry/lifetime behavior |
+| P3       | P3-1 to P3-4 | Registration, enum, review-direction, and phone-contact correctness                    |
 
 The only true blocker cluster is P0. P1-P3 should be implemented behind a versioned `/api/v1` contract; do not return experimental fields or new response shapes through unauthenticated endpoints.
 
@@ -65,37 +65,37 @@ The only true blocker cluster is P0. P1-P3 should be implemented behind a versio
 The following decisions must be approved before implementation or included as explicit exit-gate choices.
 
 1. **Code storage**
-   - Generate four-digit start/completion codes cryptographically.
-   - Store only a non-reversible hash or encrypted value, never an ordinary plaintext database column.
-   - Keep a separate short-lived customer-visible value so the owner resource can return it. This must not be included in push payloads, logs, analytics, or worker resources.
+    - Generate four-digit start/completion codes cryptographically.
+    - Store only a non-reversible hash or encrypted value, never an ordinary plaintext database column.
+    - Keep a separate short-lived customer-visible value so the owner resource can return it. This must not be included in push payloads, logs, analytics, or worker resources.
 
 2. **Code expiry**
-   - Define `start_code_ttl` and `completion_code_ttl` in platform settings.
-   - A recommended MVP default is 30 minutes for start and 60 minutes for completion.
-   - Entering a status that should have a code generates or rotates it exactly once according to the state-transition rules.
+    - Define `start_code_ttl` and `completion_code_ttl` in platform settings.
+    - A recommended MVP default is 30 minutes for start and 60 minutes for completion.
+    - Entering a status that should have a code generates or rotates it exactly once according to the state-transition rules.
 
 3. **Failed attempts**
-   - Reuse stable keys: `invalid_start_code`, `start_code_expired`, `invalid_completion_code`, and `completion_code_expired`.
-   - Lock the code after five invalid attempts for 15 minutes.
-   - Return HTTP `429` after lockout and create a staff-visible security/operations flag.
+    - Reuse stable keys: `invalid_start_code`, `start_code_expired`, `invalid_completion_code`, and `completion_code_expired`.
+    - Lock the code after five invalid attempts for 15 minutes.
+    - Return HTTP `429` after lockout and create a staff-visible security/operations flag.
 
 4. **Email**
-   - Recommended: require a valid email for customer registration because the app promises invoices and receipts, but only make this change after testing existing OTP-only mobile accounts.
-   - If product chooses email-less accounts for MVP, add an explicit account capability/exception and require email before invoice or receipt delivery.
+    - Recommended: require a valid email for customer registration because the app promises invoices and receipts, but only make this change after testing existing OTP-only mobile accounts.
+    - If product chooses email-less accounts for MVP, add an explicit account capability/exception and require email before invoice or receipt delivery.
 
 5. **Wallet**
-   - Remove `wallet` from the customer-facing `PaymentMethod` contract for MVP.
-   - Do not remove existing database or admin-domain wallet support unless the project confirms no compatibility dependency.
+    - Remove `wallet` from the customer-facing `PaymentMethod` contract for MVP.
+    - Do not remove existing database or admin-domain wallet support unless the project confirms no compatibility dependency.
 
 6. **Rating direction**
-   - Add an explicit `ratee` contract with `worker` or `customer`.
-   - Customer API: only customer can rate a completed assigned worker.
-   - Worker API: only assigned worker can rate the completed customer.
-   - Infer direction only inside the server action; never accept arbitrary `worker_profile_id` or `customer_id` from the client.
+    - Add an explicit `ratee` contract with `worker` or `customer`.
+    - Customer API: only customer can rate a completed assigned worker.
+    - Worker API: only assigned worker can rate the completed customer.
+    - Infer direction only inside the server action; never accept arbitrary `worker_profile_id` or `customer_id` from the client.
 
 7. **Call contact**
-   - Recommended: implement a call bridge before exposing call actions.
-   - Raw customer and worker phone numbers must never be returned to mobile apps.
+    - Recommended: implement a call bridge before exposing call actions.
+    - Raw customer and worker phone numbers must never be returned to mobile apps.
 
 ---
 
@@ -110,18 +110,18 @@ The following decisions must be approved before implementation or included as ex
 
 - Update the OpenAPI/Scramble annotations and generate an updated `api.json`.
 - Inventory all responses that may expose:
-  - Booking verification codes
-  - Customer phone/address/access notes
-  - Worker identity/profile data
-  - Chat attachments
+    - Booking verification codes
+    - Customer phone/address/access notes
+    - Worker identity/profile data
+    - Chat attachments
 - Add shared stable API error helpers or exception keys where the project does not already provide them.
 - Add/confirm settings for code TTL and attempt lockout.
 - Lock enum values for:
-  - Worker onboarding stage
-  - Document submission status
-  - Locale
-  - Payment methods for MVP
-  - Rating direction
+    - Worker onboarding stage
+    - Document submission status
+    - Locale
+    - Payment methods for MVP
+    - Rating direction
 - Decide and document P3-1 email behavior.
 
 ### Files likely affected
@@ -171,16 +171,16 @@ For `arrived`, create or rotate the start code. For `in_progress`, create or rot
 - Move code validation out of `WorkerJobController` and into domain actions/services.
 - Convert `StartServiceAction` to accept a code string rather than `pin_verified`.
 - Keep repeated start idempotent:
-  - Same valid code and already `in_progress` returns success.
-  - Invalid code in an already-started booking does not reset timers.
+    - Same valid code and already `in_progress` returns success.
+    - Invalid code in an already-started booking does not reset timers.
 - Complete service atomically:
-  - Lock the booking and verification row.
-  - Validate code and expiry.
-  - Transition to `completed`.
-  - Update execution/checklist/proofs.
-  - Update assignment and worker availability.
-  - Create or reconcile the earning entry.
-  - Commit once.
+    - Lock the booking and verification row.
+    - Validate code and expiry.
+    - Transition to `completed`.
+    - Update execution/checklist/proofs.
+    - Update assignment and worker availability.
+    - Create or reconcile the earning entry.
+    - Commit once.
 - Make earning creation idempotent with a unique source key.
 
 ### Customer verification resource
@@ -339,9 +339,9 @@ Keep the existing `booking`/`conversation` route structure. Standardize message 
 
 ```json
 {
-  "type": "text",
-  "body": "I'm at the gate",
-  "attachments": []
+    "type": "text",
+    "body": "I'm at the gate",
+    "attachments": []
 }
 ```
 
@@ -572,8 +572,8 @@ Response:
 
 ```json
 {
-  "masked_number": "…",
-  "expires_at": "2026-12-13T10:45:00+05:30"
+    "masked_number": "…",
+    "expires_at": "2026-12-13T10:45:00+05:30"
 }
 ```
 
@@ -613,10 +613,10 @@ Keep tests in the existing Pest structure:
 - `tests/Feature/Api/V1/CustomerProfileAndAddressTest.php`
 - `tests/Feature/Api/V1/BookingLifecycleTest.php`
 - Add focused files only for distinct domains:
-  - `PublicWorkerProfileTest.php`
-  - `JobVerificationTest.php`
-  - `WorkerEarningsApiTest.php`
-  - `PaymentCheckoutLifecycleTest.php`
+    - `PublicWorkerProfileTest.php`
+    - `JobVerificationTest.php`
+    - `WorkerEarningsApiTest.php`
+    - `PaymentCheckoutLifecycleTest.php`
 
 ### Required test categories
 
@@ -649,28 +649,28 @@ At minimum test:
 - Use a structured key such as `api.gap` or `booking.verification` for security events; never log code values.
 - Add staff-visible flags for repeated invalid codes and suspicious customer/worker mismatches.
 - Emit metrics for:
-  - Invalid/expired start codes
-  - Invalid/expired completion codes
-  - Chat attachment rejection
-  - Earnings summary query latency
-  - Payment retry duplication attempts
-  - Call bridge creation failures
+    - Invalid/expired start codes
+    - Invalid/expired completion codes
+    - Chat attachment rejection
+    - Earnings summary query latency
+    - Payment retry duplication attempts
+    - Call bridge creation failures
 - Add audit events for code generation, code invalidation, code lockout, worker reassignment, and call bridge creation.
 
 ---
 
 ## 6. Delivery Order
 
-| Phase | Scope | Priority | Exit condition |
-|---|---|---|---|
-| 0 | Contract freeze, decisions, primitives | P0 | Schemas and security rules approved |
-| 1 | P0-1/P0-2/P0-3 verification | P0 | Start/complete and customer code privacy verified |
-| 2 | P0-4/P0-5 actor payloads | P0 | Worker/customer detail payloads complete |
-| 3 | P1-4 locale + P3-2 enums | P1/P3 | Locale and enum contracts stable |
-| 4 | P1-2/P1-3 chat | P1 | Chat text/attachment contract complete |
-| 5 | P1-1/P3-3 profile/reviews/rating | P1/P3 | Public worker profile and rating direction complete |
-| 6 | P2 earnings/wallet/checkout | P2 | Financial and retry contracts stable |
-| 7 | P3-1/P3-4 email/calls | P3 | Registration and contact policy finalized |
+| Phase | Scope                                  | Priority | Exit condition                                      |
+| ----- | -------------------------------------- | -------- | --------------------------------------------------- |
+| 0     | Contract freeze, decisions, primitives | P0       | Schemas and security rules approved                 |
+| 1     | P0-1/P0-2/P0-3 verification            | P0       | Start/complete and customer code privacy verified   |
+| 2     | P0-4/P0-5 actor payloads               | P0       | Worker/customer detail payloads complete            |
+| 3     | P1-4 locale + P3-2 enums               | P1/P3    | Locale and enum contracts stable                    |
+| 4     | P1-2/P1-3 chat                         | P1       | Chat text/attachment contract complete              |
+| 5     | P1-1/P3-3 profile/reviews/rating       | P1/P3    | Public worker profile and rating direction complete |
+| 6     | P2 earnings/wallet/checkout            | P2       | Financial and retry contracts stable                |
+| 7     | P3-1/P3-4 email/calls                  | P3       | Registration and contact policy finalized           |
 
 P0 work must ship before mobile end-to-end booking work starts. P1-P2 can then proceed independently where dependencies are complete, but all phases must share the single generated API spec.
 
