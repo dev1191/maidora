@@ -21,7 +21,7 @@ class AdminBlogController extends Controller
             ->latest('created_at')
             ->paginate(15)
             ->withQueryString()
-            ->map(fn (Blog $blog): array => [
+            ->through(fn (Blog $blog): array => [
                 'id' => $blog->id,
                 'title' => $blog->title,
                 'slug' => $blog->slug,
