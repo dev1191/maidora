@@ -42,7 +42,7 @@ class GetPublishedBlogsAction
                 'category' => $blog->category,
                 'featured_image' => $blog->featured_image,
                 'author_name' => $blog->author?->name ?? 'Maidora Team',
-                'published_at' => $blog->published_at?->toDateString(),
+                'published_at' => format_date($blog->published_at),
             ]);
 
         $categories = Blog::query()

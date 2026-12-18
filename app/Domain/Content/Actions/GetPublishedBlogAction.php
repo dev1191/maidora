@@ -27,8 +27,8 @@ class GetPublishedBlogAction
             'featured_image' => $blog->featured_image,
             'category' => $blog->category,
             'author_name' => $blog->author?->name ?? 'Maidora Team',
-            'published_at' => $blog->published_at?->toDateString(),
-            'created_at' => $blog->created_at?->toDateString(),
+            'published_at' => format_date($blog->published_at),
+            'created_at' => format_date($blog->created_at),
         ];
     }
 }
