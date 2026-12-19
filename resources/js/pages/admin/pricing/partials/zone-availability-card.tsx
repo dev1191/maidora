@@ -1,7 +1,8 @@
-import { useForm } from '@inertiajs/react';
-import { Pencil } from 'lucide-react';
-import { type SyntheticEvent } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import { Pencil, Trash2 } from 'lucide-react';
+import { type SyntheticEvent, useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
@@ -14,7 +15,11 @@ import {
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { upsert as upsertZoneRule } from '@/routes/admin/pricing/zone-rules';
+import {
+    destroy as destroyZoneRule,
+    update as updateZoneRule,
+    upsert as upsertZoneRule,
+} from '@/routes/admin/pricing/zone-rules';
 
 export type ZoneRuleItem = {
     id: number;
@@ -36,6 +41,8 @@ type Props = {
 };
 
 export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
+    const [editingId, setEditingId] = useState<number | null>(null);
+
     const form = useForm({
         zone_id: String(zones[0]?.id ?? ''),
         service_id: String(services[0]?.id ?? ''),
@@ -47,6 +54,7 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
     });
 
     function startEdit(rule: ZoneRuleItem) {
+        setEditingId(rule.id);
         form.setData({
             zone_id: String(rule.zone_id),
             service_id: String(rule.service_id),
@@ -57,10 +65,27 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
             capacity_limit:
                 rule.capacity_limit !== null ? String(rule.capacity_limit) : '',
         });
+        form.clearErrors();
+    }
+
+    function cancelEdit() {
+        setEditingId(null);
+        form.reset();
+        form.clearErrors();
     }
 
     function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
+
+        if (editingId !== null) {
+            form.put(updateZoneRule.url(editingId), {
+                preserveScroll: true,
+                onSuccess: () => cancelEdit(),
+            });
+
+            return;
+        }
+
         form.post(upsertZoneRule().url, {
             preserveScroll: true,
         });
@@ -167,13 +192,27 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                         </label>
                     </div>
 
-                    <AppButton
-                        type="submit"
-                        size="sm"
-                        disabled={form.processing}
-                    >
-                        Save Zone Rule
-                    </AppButton>
+                    <div className="flex items-center gap-2">
+                        <AppButton
+                            type="submit"
+                            size="sm"
+                            disabled={form.processing}
+                        >
+                            {editingId !== null
+                                ? 'Update Zone Rule'
+                                : 'Save Zone Rule'}
+                        </AppButton>
+                        {editingId !== null && (
+                            <AppButton
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                onClick={cancelEdit}
+                            >
+                                Cancel
+                            </AppButton>
+                        )}
+                    </div>
                 </form>
 
                 <div className="divide-y divide-border border-t border-border pt-2">
@@ -185,7 +224,11 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                         zoneRules.map((rule) => (
                             <div
                                 key={rule.id}
-                                className="flex items-center justify-between gap-3 py-3 last:pb-0"
+                                className={`flex items-center justify-between gap-3 py-3 last:pb-0 ${
+                                    editingId === rule.id
+                                        ? 'rounded-[10px] bg-secondary/50 px-3'
+                                        : ''
+                                }`}
                             >
                                 <div className="min-w-0">
                                     <p className="truncate text-sm font-medium text-foreground">
@@ -218,6 +261,30 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                                     >
                                         <Pencil className="h-3.5 w-3.5" />
                                     </AppButton>
+                                    <AppAlertDialog
+                                        title="Delete zone rule?"
+                                        description={`Are you sure you want to delete the availability rule for "${rule.service_name ?? 'Service'} — ${rule.zone_name ?? 'Zone'}"? This action cannot be undone.`}
+                                        onConfirm={() => {
+                                            if (editingId === rule.id) {
+                                                cancelEdit();
+                                            }
+                                            router.delete(
+                                                destroyZoneRule.url(rule.id),
+                                                { preserveScroll: true },
+                                            );
+                                        }}
+                                        trigger={
+                                            <AppButton
+                                                type="button"
+                                                size="sm"
+                                                variant="ghost"
+                                                title="Delete"
+                                                className="text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/20"
+                                            >
+                                                <Trash2 className="h-3.5 w-3.5" />
+                                            </AppButton>
+                                        }
+                                    />
                                 </div>
                             </div>
                         ))

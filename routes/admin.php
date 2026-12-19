@@ -104,6 +104,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
 
     Route::get('/pricing', [AdminPricingController::class, 'index'])->name('pricing.index');
     Route::post('/pricing/zone-rules', [AdminPricingController::class, 'upsertZoneRule'])->name('pricing.zone-rules.upsert');
+    Route::put('/pricing/zone-rules/{zoneServiceRule}', [AdminPricingController::class, 'updateZoneRule'])->name('pricing.zone-rules.update');
+    Route::delete('/pricing/zone-rules/{zoneServiceRule}', [AdminPricingController::class, 'destroyZoneRule'])->name('pricing.zone-rules.destroy');
     Route::post('/pricing/rules', [AdminPricingController::class, 'storePricingRule'])->name('pricing.rules.store');
     Route::put('/pricing/rules/{pricingRule}', [AdminPricingController::class, 'updatePricingRule'])->name('pricing.rules.update');
     Route::patch('/pricing/rules/{pricingRule}/toggle', [AdminPricingController::class, 'togglePricingRule'])->name('pricing.rules.toggle');

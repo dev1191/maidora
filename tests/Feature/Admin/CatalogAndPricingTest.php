@@ -65,7 +65,30 @@ test('catalog manager can create catalog entities and pricing rules while dispat
         ])
         ->assertRedirect();
 
-    expect(ZoneServiceRule::query()->where('zone_id', $zone->id)->where('service_id', $service->id)->exists())->toBeTrue();
+    $zoneRule = ZoneServiceRule::query()->where('zone_id', $zone->id)->where('service_id', $service->id)->first();
+    expect($zoneRule)->not->toBeNull();
+
+    $this->actingAs($catalogManager)
+        ->put(route('admin.pricing.zone-rules.update', $zoneRule), [
+            'zone_id' => $zone->id,
+            'service_id' => $service->id,
+            'active' => true,
+            'min_notice_minutes' => 45,
+            'instant_enabled' => false,
+            'scheduled_enabled' => true,
+            'capacity_limit' => 5,
+        ])
+        ->assertRedirect();
+
+    expect($zoneRule->fresh()->min_notice_minutes)->toBe(45)
+        ->and($zoneRule->fresh()->instant_enabled)->toBeFalse()
+        ->and($zoneRule->fresh()->capacity_limit)->toBe(5);
+
+    $this->actingAs($catalogManager)
+        ->delete(route('admin.pricing.zone-rules.destroy', $zoneRule))
+        ->assertRedirect();
+
+    expect(ZoneServiceRule::query()->find($zoneRule->id))->toBeNull();
 
     $this->actingAs($catalogManager)
         ->post(route('admin.pricing.rules.store'), [

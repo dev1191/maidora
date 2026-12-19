@@ -92,6 +92,54 @@ class AdminPricingController extends Controller
         return back()->with('success', 'Zone service rule saved.');
     }
 
+    public function updateZoneRule(Request $request, ZoneServiceRule $zoneServiceRule): RedirectResponse
+    {
+        Gate::authorize('pricing.manage');
+
+        $validated = $request->validate([
+            'zone_id' => ['required', 'integer', 'exists:service_zones,id'],
+            'service_id' => ['required', 'integer', 'exists:services,id'],
+            'active' => ['required', 'boolean'],
+            'min_notice_minutes' => ['required', 'integer', 'min:0', 'max:10080'],
+            'instant_enabled' => ['required', 'boolean'],
+            'scheduled_enabled' => ['required', 'boolean'],
+            'capacity_limit' => ['nullable', 'integer', 'min:1', 'max:1000'],
+        ]);
+
+        $duplicate = ZoneServiceRule::query()
+            ->where('zone_id', (int) $validated['zone_id'])
+            ->where('service_id', (int) $validated['service_id'])
+            ->whereKeyNot($zoneServiceRule->getKey())
+            ->exists();
+
+        if ($duplicate) {
+            return back()
+                ->withErrors(['service_id' => 'A rule already exists for this zone and service.'])
+                ->withInput();
+        }
+
+        $zoneServiceRule->update([
+            'zone_id' => (int) $validated['zone_id'],
+            'service_id' => (int) $validated['service_id'],
+            'active' => (bool) $validated['active'],
+            'min_notice_minutes' => (int) $validated['min_notice_minutes'],
+            'instant_enabled' => (bool) $validated['instant_enabled'],
+            'scheduled_enabled' => (bool) $validated['scheduled_enabled'],
+            'capacity_limit' => $validated['capacity_limit'] ?? null,
+        ]);
+
+        return back()->with('success', 'Zone service rule updated.');
+    }
+
+    public function destroyZoneRule(ZoneServiceRule $zoneServiceRule): RedirectResponse
+    {
+        Gate::authorize('pricing.manage');
+
+        $zoneServiceRule->delete();
+
+        return back()->with('success', 'Zone service rule deleted.');
+    }
+
     public function storePricingRule(Request $request): RedirectResponse
     {
         Gate::authorize('pricing.manage');
