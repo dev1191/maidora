@@ -6,9 +6,8 @@ import {
     contact,
     faq,
     howItWorks,
-    services as servicesRoute,
+    pricing as pricingRoute,
 } from '@/routes/website';
-import { show as showService } from '@/routes/website/services';
 
 type FaqItem = {
     id: number;
@@ -127,7 +126,7 @@ export default function Home({
                                 asChild
                                 className="h-11 rounded-[10px] px-6 text-sm font-semibold"
                             >
-                                <Link href={servicesRoute()}>
+                                <Link href={pricingRoute()}>
                                     Explore Services
                                 </Link>
                             </Button>
@@ -180,7 +179,7 @@ export default function Home({
                                 </p>
                             </div>
                             <Link
-                                href={servicesRoute()}
+                                href={pricingRoute()}
                                 className="text-sm font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
                             >
                                 View all services
@@ -196,7 +195,7 @@ export default function Home({
                                 return (
                                     <Link
                                         key={service.id}
-                                        href={showService(service.slug)}
+                                        href={pricingRoute()}
                                         data-reveal=""
                                         style={
                                             {

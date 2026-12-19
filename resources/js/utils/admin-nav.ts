@@ -29,7 +29,6 @@ import { index as auditLogsIndex } from '@/routes/admin/audit-logs';
 import { index as bookingsIndex } from '@/routes/admin/bookings';
 import { index as compensationPlansAssignmentsIndex } from '@/routes/admin/compensation-plans/assignments';
 import { index as campaignsIndex } from '@/routes/admin/campaigns';
-import { index as catalogIndex } from '@/routes/admin/catalog';
 import { index as compensationPlansIndex } from '@/routes/admin/compensation-plans';
 import { index as contentIndex } from '@/routes/admin/content';
 import { index as blogsIndex } from '@/routes/admin/blogs';
@@ -149,12 +148,6 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
                 permission: 'wallets.manage',
             },
         ],
-    },
-    {
-        title: 'Service Catalog',
-        href: catalogIndex(),
-        icon: Layers,
-        permission: 'catalog.view',
     },
     {
         title: 'Service Packs',

@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
+import { AppInput } from '@/components/app-input';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -421,6 +422,62 @@ export default function WorkerShow({
                                 </div>
                             ))
                         )}
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Working Hours &amp; Lunch</CardTitle>
+                        <CardDescription>
+                            Configure the partner&apos;s daily 1-hour lunch
+                            window.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                router.post(
+                                    `/admin/workers/${worker.id}/schedule`,
+                                    {
+                                        lunch_start:
+                                            (
+                                                document.getElementById(
+                                                    'lunch_start',
+                                                ) as HTMLInputElement | null
+                                            )?.value ?? '13:00',
+                                        lunch_end:
+                                            (
+                                                document.getElementById(
+                                                    'lunch_end',
+                                                ) as HTMLInputElement | null
+                                            )?.value ?? '14:00',
+                                    },
+                                    { preserveScroll: true },
+                                );
+                            }}
+                            className="grid gap-4 sm:grid-cols-3 sm:items-end"
+                        >
+                            <AppInput
+                                id="lunch_start"
+                                label="Lunch Start (HH:MM)"
+                                defaultValue={
+                                    (worker as { lunch_start?: string })
+                                        .lunch_start ?? '13:00'
+                                }
+                            />
+                            <AppInput
+                                id="lunch_end"
+                                label="Lunch End (HH:MM)"
+                                defaultValue={
+                                    (worker as { lunch_end?: string })
+                                        .lunch_end ?? '14:00'
+                                }
+                            />
+                            <AppButton type="submit" size="sm">
+                                Save Schedule
+                            </AppButton>
+                        </form>
                     </CardContent>
                 </Card>
             </div>

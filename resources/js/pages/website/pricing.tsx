@@ -1,124 +1,158 @@
 import { Head, Link } from '@inertiajs/react';
 import type { CSSProperties } from 'react';
-import { show } from '@/routes/website/services';
+import { AppStoreButtons } from '@/components/app-store-buttons';
+import { Button } from '@/components/ui/button';
+import { contact, howItWorks } from '@/routes/website';
 
-type Props = {
-    services: Array<{
-        id: number;
-        name: string;
-        slug: string;
-        packages: Array<{
-            id: number;
-            name: string;
-            duration_minutes: number;
-            base_price: number;
-            currency: string;
-        }>;
-    }>;
-    addons: Array<{
-        id: number;
-        name: string;
-        description: string | null;
-        price: string;
-        currency: string;
-        duration_delta_minutes: number;
-    }>;
-};
+const hourlyDurations = [
+    {
+        duration: '60 min',
+        label: 'Quick Reset',
+        rate: '₹199',
+        detail: 'Ideal for daily sweeping, mopping, and one sink load of dishes.',
+    },
+    {
+        duration: '90 min',
+        label: 'Standard Visit',
+        rate: '₹289',
+        detail: 'Covers full-home floor care, dishwashing, and kitchen counter prep.',
+    },
+    {
+        duration: '120 min',
+        label: 'Extended Help',
+        rate: '₹379',
+        detail: 'Full chore coverage including laundry folding and deep kitchen tidy-up.',
+    },
+];
 
-export default function Pricing({ services, addons }: Props) {
+const includedChores = [
+    {
+        title: 'Floor & Surface Care',
+        detail: 'Sweeping, mopping, dusting, and wiping living spaces.',
+    },
+    {
+        title: 'Dishwashing',
+        detail: 'Washing, rinsing, and organizing utensils and sink areas.',
+    },
+    {
+        title: 'Laundry & Folding',
+        detail: 'Sorting, folding, and organizing everyday clothes.',
+    },
+    {
+        title: 'Kitchen Prep',
+        detail: 'Chopping, counter cleanup, and basic meal-prep assistance.',
+    },
+];
+
+export default function Pricing() {
     return (
         <>
-            <Head title="Pricing" />
+            <Head title="Hourly Pricing" />
 
-            <div className="mx-auto max-w-[1440px] space-y-14 px-4 py-14 sm:px-6 lg:px-12 lg:py-20">
+            <div className="mx-auto max-w-[1440px] space-y-16 px-4 py-14 sm:px-6 lg:px-12 lg:py-20">
                 <div className="max-w-2xl space-y-4">
                     <h1
                         className="hm-enter text-[clamp(2.25rem,3.6vw,3.5rem)] font-bold text-foreground"
-                        style={{ '--i': 0 } as CSSProperties}
+                        style={{ '--i': 0, overflowWrap: 'break-word' } as CSSProperties}
                     >
-                        Package &amp; Add-on Pricing
+                        Simple Hourly Pricing
                     </h1>
                     <p
                         className="hm-enter max-w-[54ch] text-base leading-relaxed text-muted-foreground sm:text-lg"
                         style={{ '--i': 1 } as CSSProperties}
                     >
-                        Base package rates are listed below. Zone adjustments,
-                        applicable taxes, and exact totals are shown in full
-                        before you confirm any booking.
+                        Book one background-checked Expert by the hour for
+                        instant 10–15 minute dispatch or a scheduled slot. No
+                        packages or hidden add-ons.
                     </p>
                 </div>
 
-                <div className="space-y-10">
-                    {services.map((service, index) => (
+                <section
+                    data-reveal=""
+                    style={{ '--i': 0 } as CSSProperties}
+                    className="grid gap-6 md:grid-cols-3"
+                >
+                    {hourlyDurations.map((tier) => (
                         <div
-                            key={service.id}
-                            data-reveal=""
-                            style={{ '--i': index } as CSSProperties}
-                            className="space-y-4"
+                            key={tier.duration}
+                            className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6"
                         >
-                            <div className="flex flex-wrap items-baseline justify-between gap-4">
-                                <h2 className="text-2xl font-bold text-foreground">
-                                    {service.name}
-                                </h2>
-                                <Link
-                                    href={show(service.slug)}
-                                    className="text-sm font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
-                                >
-                                    View details
-                                </Link>
-                            </div>
-
-                            <div className="ruled">
-                                {service.packages.map((pkg) => (
-                                    <div
-                                        key={pkg.id}
-                                        className="flex flex-wrap items-center justify-between gap-4 py-4 text-sm"
-                                    >
-                                        <div className="flex flex-wrap items-baseline gap-3">
-                                            <span className="font-semibold text-foreground">
-                                                {pkg.name}
-                                            </span>
-                                            <span className="num text-xs text-muted-foreground">
-                                                {pkg.duration_minutes} mins
-                                            </span>
-                                        </div>
-                                        <span className="num text-base font-bold text-primary">
-                                            {pkg.currency} {pkg.base_price}
-                                        </span>
-                                    </div>
-                                ))}
+                            <div className="space-y-3">
+                                <div className="flex items-baseline justify-between gap-2">
+                                    <span className="text-sm font-medium text-muted-foreground">
+                                        {tier.label}
+                                    </span>
+                                    <span className="text-sm font-medium text-foreground">
+                                        {tier.duration}
+                                    </span>
+                                </div>
+                                <div className="text-4xl font-bold tracking-tight text-foreground">
+                                    {tier.rate}
+                                </div>
+                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                    {tier.detail}
+                                </p>
                             </div>
                         </div>
                     ))}
-                </div>
+                </section>
 
-                {addons.length > 0 && (
-                    <div className="space-y-4 pt-4">
+                <section
+                    data-reveal=""
+                    style={{ '--i': 1 } as CSSProperties}
+                    className="space-y-6 border-t border-border pt-12"
+                >
+                    <div className="max-w-xl space-y-2">
                         <h2 className="text-2xl font-bold text-foreground">
-                            Optional Add-ons
+                            Everything covered in one booking
                         </h2>
-                        <div className="ruled">
-                            {addons.map((addon) => (
-                                <div
-                                    key={addon.id}
-                                    className="flex flex-wrap items-center justify-between gap-4 py-4 text-sm"
-                                >
-                                    <div className="flex flex-wrap items-baseline gap-3">
-                                        <span className="font-semibold text-foreground">
-                                            {addon.name}
-                                        </span>
-                                        <span className="num text-xs text-muted-foreground">
-                                            +{addon.duration_delta_minutes} mins
-                                        </span>
-                                    </div>
-                                    <span className="num text-base font-bold text-primary">
-                                        +{addon.currency} {addon.price}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
+                        <p className="text-sm text-muted-foreground">
+                            Direct your Expert to focus on any of these chores
+                            during your booked time.
+                        </p>
                     </div>
-                )}
+
+                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        {includedChores.map((chore) => (
+                            <div
+                                key={chore.title}
+                                className="space-y-2 rounded-xl border border-border bg-card p-5"
+                            >
+                                <h3 className="text-base font-semibold text-foreground">
+                                    {chore.title}
+                                </h3>
+                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                    {chore.detail}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <section
+                    data-reveal=""
+                    style={{ '--i': 2 } as CSSProperties}
+                    className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-border bg-card p-8"
+                >
+                    <div className="max-w-xl space-y-2">
+                        <h2 className="text-xl font-bold text-foreground">
+                            Ready to book an Expert?
+                        </h2>
+                        <p className="text-sm text-muted-foreground">
+                            Download the Maidora app for instant dispatch, live
+                            arrival tracking, and hour-pack savings.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <AppStoreButtons />
+                        <Button asChild variant="outline">
+                            <Link href={howItWorks().url}>How it works</Link>
+                        </Button>
+                        <Button asChild variant="ghost">
+                            <Link href={contact().url}>Contact us</Link>
+                        </Button>
+                    </div>
+                </section>
             </div>
         </>
     );

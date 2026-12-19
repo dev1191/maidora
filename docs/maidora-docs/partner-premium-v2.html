@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maidora Partner — v2 · Help now & packs flow</title>
+<link rel="stylesheet" href="assets/premium.css">
+<script src="assets/premium.js"></script>
+<style>
+/* ===== v2 additions only. premium.css is untouched; every existing screen below is copied from customer-premium.html as is ===== */
+/* labels: existing vs new */
+.shot figcaption .id b.old{background:var(--lav-200);color:var(--ink-2)}
+.shot.nw figcaption .id b{background:var(--g-brand)}
+.tago,.tagn,.tage{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.tago{background:var(--lav-100);color:var(--ink-3)}
+.tage{background:var(--warn-50);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(199,119,0,.25)}
+.tagn{background:var(--pink-50);color:var(--pink-strong);box-shadow:inset 0 0 0 1px var(--pink-200)}
+.shot.ex .phone{box-shadow:0 0 0 1px rgba(26,20,24,.08),0 0 0 9px #fff,0 0 0 10px rgba(26,20,24,.08),0 30px 60px -30px rgba(60,20,50,.25)}
+.shot.ex{opacity:.92}
+.shot.nw .phone{box-shadow:0 0 0 1px rgba(26,20,24,.08),0 0 0 9px #fff,0 0 0 11px var(--pink-200),0 40px 80px -30px rgba(194,24,91,.35)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.legend span{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:7px 14px 7px 8px;font-size:12.5px;font-weight:600;box-shadow:var(--e1)}
+.legend i{width:22px;height:22px;border-radius:8px;display:block}
+/* flow map */
+.flowmap{max-width:1560px;margin:0 auto;padding:22px 32px 0}
+.fm-in{background:#fff;border-radius:28px;box-shadow:var(--e1);padding:10px 22px}
+.fm-row{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:12px 0;align-items:start}
+.fm-row + .fm-row{border-top:1px solid var(--lav-100)}
+.fm-h{font-weight:800;font-size:14px;text-decoration:none;padding-top:6px}
+.fm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fm-chips a{display:flex;align-items:center;gap:7px;text-decoration:none;font-size:12px;font-weight:600;padding:6px 10px 6px 6px;border-radius:12px;transition:all var(--d1)}
+.fm-chips a b{font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px}
+.fm-chips a.o{background:var(--lav-50);color:var(--ink-3)}
+.fm-chips a.o b{background:var(--lav-200);color:var(--ink-2)}
+.fm-chips a.n{background:var(--pink-50);color:var(--pink-strong);box-shadow:inset 0 0 0 1px var(--pink-200)}
+.fm-chips a.n b{background:var(--g-brand);color:#fff}
+.fm-chips a:hover{transform:translateY(-1px);box-shadow:var(--e1)}
+.fm-chips a + a::before{content:'→';color:var(--ink-4);margin:0 4px 0 -2px;font-weight:700;display:none}
+
+/* sheets over a dimmed screen */
+.dim{position:absolute;inset:0;background:rgba(26,20,24,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:6}
+.bsheet{position:absolute;left:0;right:0;bottom:0;z-index:7;background:var(--canvas);border-radius:28px 28px 0 0;padding:10px 20px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -18px 40px -10px rgba(26,20,24,.3)}
+.bsheet::before{content:'';width:40px;height:5px;border-radius:3px;background:var(--lav-200);align-self:center;margin-bottom:2px}
+.play .bsheet{animation:sheetUp .7s var(--ease) .15s both}
+/* stepper */
+.stp{display:flex;align-items:center;gap:8px}
+.stp span{width:30px;height:30px;border-radius:10px;box-shadow:inset 0 0 0 1.25px var(--lav-200);display:grid;place-items:center;color:var(--ink-2);cursor:pointer;background:#fff}
+.stp span .ic{width:14px;height:14px}
+.stp b{min-width:16px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* Help now / Book later split card */
+.now{display:grid;grid-template-columns:1.35fr 1fr;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--e3);flex:none}
+.now-l{background:var(--g-ink);color:#fff;padding:16px;position:relative;display:flex;flex-direction:column;gap:2px;min-height:168px;justify-content:flex-end;overflow:hidden}
+.now-l::before{content:'';position:absolute;inset:0;background:var(--g-glow)}
+.now-l > *{position:relative}
+.now-r{background:#fff;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;cursor:pointer}
+.mini-radar{position:absolute!important;right:10px;top:10px;width:78px;height:78px}
+.mini-radar i{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,159,192,.35)}
+.mini-radar i:nth-child(2){inset:18px;border-style:dashed;animation:spin 14s linear infinite}
+.mini-radar b{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--g-brand);display:grid;place-items:center;color:#fff;box-shadow:0 0 0 6px rgba(255,64,129,.18);animation:breathe 2s ease-in-out infinite}
+.mini-radar b .ic{width:15px;height:15px}
+.mini-radar .av{position:absolute;left:50%;top:50%;width:24px!important;height:24px!important;font-size:8.5px!important;margin:-12px;transform:rotate(var(--a)) translateY(-39px) rotate(calc(var(--a) * -1));box-shadow:0 0 0 2px #2A2027}
+.mini-radar.lg{position:relative!important;right:auto;top:auto;width:104px;height:104px;flex:none}
+.mini-radar.lg .av{transform:rotate(var(--a)) translateY(-52px) rotate(calc(var(--a) * -1))}
+.mini-radar.lg i:nth-child(2){inset:24px}
+.mini-radar.lg b{width:38px;height:38px;margin:-19px 0 0 -19px}
+.play .mini-radar .av{animation:pop .5s var(--spring) both}
+
+/* pack tokens (same motif as C-31) */
+.toks{display:flex;gap:6px;flex:none}
+.toks i{width:30px;height:30px;border-radius:10px;background:var(--g-brand);box-shadow:var(--e-pink);display:block;position:relative}
+.toks i::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(70% 60% at 30% 20%,rgba(255,255,255,.45),transparent 60%)}
+.toks i.used{background:transparent;box-shadow:inset 0 0 0 1.5px var(--pink-200)}
+.toks i.used::after{display:none}
+.card.dark .toks i.used,.card.brand .toks i.used{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.toks i.out{opacity:.35;transform:translate(4px,-8px) rotate(12deg)}
+.play .toks i.out{animation:tokout 1.4s var(--ease) .9s both}
+@keyframes tokout{from{opacity:1;transform:none}}
+.toks.sm i{width:18px;height:18px;border-radius:6px;box-shadow:none}
+.toks.sm{gap:4px}
+.toks.sm i.used{box-shadow:inset 0 0 0 1.5px var(--pink-200)}
+.toks.lg i{width:46px;height:46px;border-radius:14px}
+.toks.lg{gap:10px}
+.toks.fan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.toks.fan i{width:64px;height:84px;border-radius:18px;position:absolute;left:-32px;top:-42px}
+.toks.fan i:nth-child(1){transform:rotate(-16deg) translate(-34px,6px)}
+.toks.fan i:nth-child(3){transform:rotate(16deg) translate(34px,6px)}
+.toks.fan i:nth-child(2){z-index:2}
+.play .toks.fan i{animation:deal .7s var(--spring) both}
+.play .toks.fan i:nth-child(2){animation-delay:.15s}.play .toks.fan i:nth-child(3){animation-delay:.3s}
+@keyframes deal{from{opacity:0;transform:translateY(40px) scale(.6)}}
+
+/* time ruler */
+.ruler{background:#fff;border-radius:var(--r-lg);box-shadow:var(--e1);border:1px solid rgba(26,20,24,.045);padding:30px 18px 12px;flex:none}
+.ruler .trk{height:8px;border-radius:8px;background:var(--lav-100);position:relative}
+.ruler .trk i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:var(--g-brand)}
+.ruler .trk b{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pink-50),0 4px 12px rgba(194,24,91,.4),inset 0 0 0 7px var(--pink)}
+.ruler .trk b span{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.ruler .tks{display:flex;justify-content:space-between;margin-top:12px}
+.ruler .tks span{font-size:11px;font-weight:700;color:var(--ink-4);cursor:pointer}
+.ruler .tks span.on{color:var(--pink-strong)}
+.play .ruler .trk i{animation:grow .9s var(--ease) .3s both;transform-origin:left}
+
+/* pro chooser */
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.who > div{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1.25px var(--lav-200);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:all var(--d2) var(--ease)}
+.who > div b{font-size:13px}
+.who > div small{font-size:11px;font-weight:700;color:var(--ink-3)}
+.who > div.on{background:var(--pink-50);box-shadow:inset 0 0 0 2px var(--pink),0 0 0 4px var(--pink-50)}
+.who > div.off{opacity:.5;cursor:default}
+.slotline{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--lav-100);font-size:11px;color:var(--ink-3);font-weight:600}
+.slotline b{font-size:11px;background:var(--lav-50);color:var(--ink-2);padding:4px 7px;border-radius:8px}
+.slotline b:first-of-type{background:var(--pink-50);color:var(--pink-strong)}
+
+/* trust passport */
+.passport{position:relative;border-radius:26px;padding:18px;background:linear-gradient(150deg,#3A2633 0%,#1A1418 75%);box-shadow:var(--e3);overflow:hidden;flex:none}
+.passport .holo{position:absolute;right:-30px;top:-10px;width:120px;height:240px;transform:rotate(18deg);background:linear-gradient(180deg,rgba(255,111,160,.0),rgba(255,111,160,.35),rgba(122,79,194,.35),rgba(91,227,168,.3),rgba(255,201,77,.25),rgba(255,111,160,0));background-size:100% 200%;animation:gradmove 6s ease infinite;filter:blur(2px)}
+.passport > *{position:relative}
+.passport .stat{background:rgba(255,255,255,.08);box-shadow:none;border-color:rgba(255,255,255,.1);color:#fff}
+.passport .stat .k{color:rgba(255,255,255,.6)}
+.passport .stamp{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.12em;color:#5BE3A8;border:1.5px solid rgba(91,227,168,.6);border-radius:8px;padding:4px 7px;transform:rotate(-8deg)}
+.passport .stamp .ic{width:13px;height:13px}
+.play .passport .stamp{animation:pop .6s var(--spring) .8s both}
+
+/* pro's day bar */
+.day-bar{position:relative;height:36px;margin:12px 0 8px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--lav-200)}
+.day-bar i{position:absolute;top:4px;bottom:4px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden}
+.day-bar i.you{background:var(--g-brand);color:#fff}
+.day-bar i.gap{background:repeating-linear-gradient(45deg,var(--lav-100) 0 4px,#fff 4px 8px)}
+.day-bar i.next{background:var(--lav-200);color:var(--ink-2)}
+.day-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:2px}
+.day-bar b::before{content:'now';position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;color:var(--ink)}
+.ed-new{outline:1.5px dashed var(--warn);outline-offset:3px;border-radius:12px}
+.shot.ed .phone{box-shadow:0 0 0 1px rgba(26,20,24,.08),0 0 0 9px #fff,0 0 0 11px #F5C97A,0 40px 80px -30px rgba(199,119,0,.3)}
+.fm-chips a.e{background:var(--warn-50);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(199,119,0,.25)}
+.fm-chips a.e b{background:var(--warn);color:#fff}
+.swap{display:flex;align-items:center;gap:14px;margin-top:20px}
+.swap .arr{width:36px;height:36px;border-radius:50%;background:var(--pink-50);color:var(--pink-strong);display:grid;place-items:center}
+.play .swap .av:last-child{animation:pop .6s var(--spring) .4s both}
+
+/* Partner app: same tokens, operational tuning — bigger type for money/time, ≥54 dp job actions, ink as the main surface for status */
+.partner .btn{height:58px;font-size:16px}
+.partner .btn.sm{height:42px;font-size:13.5px}
+.partner .btn.md{height:50px}
+.money{font-size:40px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1}
+.duty{border-radius:28px;padding:18px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(150deg,#14805C,#0B6B4B);box-shadow:0 18px 40px -16px rgba(11,107,75,.6)}
+.duty::after{content:'';position:absolute;width:240px;height:240px;border-radius:50%;right:-90px;top:-110px;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%)}
+.duty > *{position:relative;z-index:1}
+.duty .s,.duty .xs,.duty .caps{color:rgba(255,255,255,.78)}
+.sos-chip{height:36px;padding:0 12px;border-radius:999px;background:var(--sos);color:#fff;font-weight:800;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 6px 16px -6px rgba(229,56,59,.6);letter-spacing:.04em;flex:none}
+.sos-chip .ic{width:16px;height:16px}
+
+.who4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.who4 > div{height:64px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.25px var(--lav-200);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:800;cursor:pointer}
+.who4 > div small{font-size:10.5px;color:var(--ink-3)}
+.who4 > div.on{background:var(--warn-50);box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+.wkgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.wkgrid > div{position:relative;height:90px;border-radius:10px;background:rgba(255,255,255,.07)}
+.wkgrid > div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;color:rgba(255,255,255,.6)}
+.wkgrid i{position:absolute;left:3px;right:3px;border-radius:7px;background:linear-gradient(180deg,#22B884,#0F9D6E)}
+.wkgrid i.bk{background:var(--g-brand);left:6px;right:6px}
+.wkgrid > div.off{background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 4px,transparent 4px 8px)}
+.wkgrid + .row{margin-top:22px!important;color:rgba(255,255,255,.55)}
+.medal{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;flex:none;position:relative;overflow:hidden;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.45),0 8px 16px -8px rgba(26,20,24,.45)}
+.medal .ic{width:22px;height:22px}
+.medal.xs{width:28px;height:28px}.medal.xs .ic{width:15px;height:15px}
+.medal.sm{width:38px;height:38px}.medal.sm .ic{width:19px;height:19px}
+.medal.lg{width:60px;height:60px}.medal.lg .ic{width:28px;height:28px}
+.medal.xl{width:92px;height:92px}.medal.xl .ic{width:42px;height:42px}
+.medal.xxl{width:124px;height:124px}.medal.xxl .ic{width:56px;height:56px}
+.medal.shine::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%)}
+.m-bz{background:linear-gradient(145deg,#ECB27F,#A9622F)}
+.m-sv{background:linear-gradient(145deg,#F2F3F6,#A2A8B3);color:#4A505C}
+.m-gd{background:linear-gradient(145deg,#FFE08A,#C98E14);color:#6B4700}
+.m-dm{background:linear-gradient(145deg,#D6F1FF,#8B93F2);color:#2F3480}
+.ladder{position:relative;display:flex;flex-direction:column;gap:8px}
+.ladder::before{content:'';position:absolute;left:33px;top:24px;bottom:24px;width:2px;background:var(--lav-200)}
+.ladder .lr{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:#fff;box-shadow:var(--e1)}
+.ladder .lr.on{box-shadow:inset 0 0 0 2px var(--pink),var(--e1)}
+.ladder .lr b{font-size:17px;font-weight:800}.ladder .lr b small{font-size:11px;color:var(--ink-3);font-weight:700}
+.ladder .lr:not(.on){opacity:.92}
+.rules{display:flex;flex-direction:column;gap:8px}
+.rules .ru{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:#fff;box-shadow:var(--e1)}
+.rules .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none;margin-top:1px}
+.rules .t{font-size:14px}
+.sdot{width:8px;height:8px;border-radius:50%;background:#A3979F;display:inline-block}
+.trip{display:flex;align-items:center;gap:8px;margin-top:16px}
+.trip i{flex:1;height:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 6px,transparent 6px 12px);border-radius:2px}
+.trip .dot1,.trip .dot2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#fff}
+.trip .dot2{background:rgba(15,157,110,.25);color:#3ED49B;box-shadow:0 0 0 4px rgba(15,157,110,.12)}
+.zone-lab{position:absolute;left:52%;top:28%;background:#fff;color:var(--ok);font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;box-shadow:var(--e1)}
+.segline{position:relative;height:8px;border-radius:999px;background:var(--lav-100)}
+.segline i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:var(--g-brand)}
+.segline .g{position:absolute;top:-4px;width:2px;height:16px;background:var(--ok);border-radius:2px}
+.segline::after{content:'';position:absolute;right:0;top:-4px;width:2px;height:16px;background:var(--ink);border-radius:2px}
+.kvl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-size:13.5px;color:var(--ink-2);border-bottom:1px dashed var(--lav-200)}
+.kvl:last-child{border-bottom:0;padding-bottom:0}
+.kvl b{color:var(--ink);font-weight:800;text-align:right}
+.tline{display:flex;justify-content:space-between;position:relative;margin-top:18px}
+.tline::before{content:'';position:absolute;left:8px;right:8px;top:6px;height:2px;background:rgba(255,255,255,.18)}
+.tline div{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:18px;color:rgba(255,255,255,.6);font-size:11px}
+.tline div::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#3A3238;box-shadow:0 0 0 3px #1A1418}
+.tline div:nth-child(2)::before{background:#F5A524}
+.tline div.me::before{background:#fff}
+.tline b{color:#fff;font-size:15px;font-weight:800}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.mcal em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ink-3);text-align:center}
+.mcal span{height:38px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:#fff;box-shadow:inset 0 0 0 1px var(--lav-200);color:var(--ink)}
+.mcal span small{font-size:8.5px;font-weight:700;color:var(--ink-3);margin-top:-2px}
+.mcal span.p{background:var(--ok-50);color:var(--ok);box-shadow:none}
+.mcal span.ab{background:var(--ink);color:#fff;box-shadow:none}
+.mcal span.l{background:#EEE7FB;color:#6B4FC0;box-shadow:none}
+.mcal span.o{background:repeating-linear-gradient(45deg,var(--lav-100) 0 4px,transparent 4px 8px);color:var(--ink-4);box-shadow:none}
+.mcal span.f{color:var(--ink-2)}
+.mcal span.t{box-shadow:inset 0 0 0 2px var(--pink)}
+.mcal span.x{opacity:.38;background:var(--lav-100);box-shadow:none}
+.mcal span.x.t{opacity:.6;box-shadow:inset 0 0 0 2px var(--ink-4)}
+.mcal.pick span.on{background:var(--g-brand);color:#fff;box-shadow:var(--e-pink)}
+.lg2{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-weight:600}
+.lg2 i{width:10px;height:10px;border-radius:3px}
+.coin{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3ED49B,#0F9D6E 70%);color:#fff;font-size:24px;font-weight:800;box-shadow:0 0 0 10px var(--ok-50),0 18px 36px -12px rgba(15,157,110,.7)}
+.pip{width:10px;height:10px;border-radius:50%;background:var(--lav-200)}
+.pip.on{background:var(--ok)}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}
+.steps4 i{height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
+.steps4 i.d{background:#3ED49B}
+.steps4 i.on{box-shadow:0 0 0 3px rgba(62,212,155,.25)}
+.mark.sm{width:34px;height:34px;box-shadow:none}.mark.sm .ic{width:18px;height:18px}
+.gauge{position:relative;height:10px;border-radius:999px;background:rgba(199,119,0,.15);margin:26px 0 4px}
+.gauge i{position:absolute;top:0;bottom:0;border-radius:inherit;background:linear-gradient(90deg,#F5C97A,var(--warn))}
+.gauge .mk{position:absolute;top:-6px;width:2px;height:22px;background:var(--ink);transform:translateX(-50%)}
+.gauge .mk b{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;background:var(--ink);color:#fff;padding:2px 6px;border-radius:6px}
+.medal-glow{position:relative;display:grid;place-items:center}
+.medal-glow::before{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(245,201,105,.45),transparent 65%)}
+.payup{display:flex;align-items:center;gap:14px;margin-top:6px}
+.payup > div{display:flex;flex-direction:column;align-items:center;padding:10px 18px;border-radius:18px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.6)}
+.payup b{font-size:22px;color:rgba(255,255,255,.55)}
+.payup .hi{background:linear-gradient(145deg,rgba(255,224,138,.22),rgba(201,142,20,.18));box-shadow:inset 0 0 0 1.5px rgba(255,224,138,.6)}
+.payup .hi b{font-size:30px;color:#FFE08A}
+.payup .ic{color:rgba(255,255,255,.6)}
+.cf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cf i{position:absolute;width:7px;height:12px;border-radius:2px;opacity:.85}
+.cf i:nth-child(1){left:12%;top:14%;background:#FFE08A;transform:rotate(20deg)}
+.cf i:nth-child(2){left:26%;top:8%;background:#FF4081;transform:rotate(-30deg)}
+.cf i:nth-child(3){left:44%;top:16%;background:#3ED49B;transform:rotate(60deg)}
+.cf i:nth-child(4){left:63%;top:9%;background:#FFE08A;transform:rotate(-12deg)}
+.cf i:nth-child(5){left:80%;top:15%;background:#B7A3E6;transform:rotate(35deg)}
+.cf i:nth-child(6){left:88%;top:30%;background:#FF4081;transform:rotate(80deg)}
+.cf i:nth-child(7){left:8%;top:32%;background:#B7A3E6;transform:rotate(-55deg)}
+.cf i:nth-child(8){left:72%;top:26%;background:#3ED49B;transform:rotate(10deg)}
+.cf i:nth-child(9){left:20%;top:24%;background:#FFE08A;transform:rotate(70deg)}
+.cf i:nth-child(10){left:52%;top:5%;background:#fff;transform:rotate(-40deg)}
+.play .cf i{animation:cfpop .9s var(--ease) both}
+@keyframes cfpop{from{opacity:0;transform:translateY(-30px)}}
+.medal-swap{display:flex;align-items:center;gap:14px}
+.kvl b.okt{color:var(--ok)}
+.li.ed-new{outline-offset:-3px}
+.zone-lab{top:31%!important}
+</style>
+</head>
+<body class="partner">
+
+
+<header class="ph"><div class="ph-in">
+  <a class="ph-logo" href="design-premium.html"><span class="m" style="background:var(--g-ink);box-shadow:0 8px 18px -8px rgba(26,20,24,.6)"><span data-i="sparkles"></span></span>Maidora<small>Partner v2 · Help now & packs</small></a>
+  <nav class="ph-nav"><a href="#entry">Sign in & onboarding</a><a href="#hours">Setting her hours</a><a href="#day">Starting the day & attendance</a><a href="#jobs">Getting jobs</a><a href="#travel">On the way & at the door</a><a href="#job">On the job</a><a href="#finish">Finishing</a><a href="#plan">Plans & day pay</a><a href="#money">Regulars & account</a></nav>
+  <a class="ph-btn alt" href="customer-premium-v2.html">Customer v2 <span data-i="arrow"></span></a>
+  <button class="ph-btn" id="replay"><span data-i="refresh"></span>Replay motion</button>
+</div></header>
+<section class="intro">
+  <div class="eyebrow">Partner app v2 · 53 screens · 24 already built · 2 with a small edit · 27 new</div>
+  <h1>The partner side of<br>“a trusted pro, now or later”.</h1>
+  <p>Customers now book her by the hour, sometimes by name, start with a code at the door, can extend if she's free, and the visit ends by itself on time. Most of that is already in the partner app (offers, arrival check, start code, live timer, completion code). The built screens below are copied unchanged from partner-premium.html with a note on where each fits. W-16 has small edits marked in amber, and 27 screens are new, designed with the partner app's own rules: ink for status, green for money and online, pink for the next action, red only for SOS.</p>
+  <div class="legend"><span><i style="background:var(--lav-200)"></i>Existing · unchanged</span><span><i style="background:#F5C97A"></i>Existing · small edit</span><span><i style="background:var(--g-brand)"></i>New screen</span><span><i style="background:#0F9D6E"></i>Green = money / online</span></div>
+</section>
+<section class="flowmap"><div class="fm-in"><div class="fm-row"><a class="fm-h" href="#entry">Sign in & onboarding</a><div class="fm-chips"><a href="#w01" class="o"><b>W-01</b>Splash</a><a href="#w02" class="o"><b>W-02</b>Choose language</a><a href="#w03" class="o"><b>W-03</b>Phone entry</a><a href="#w04" class="o"><b>W-04</b>OTP verify</a><a href="#w05" class="o"><b>W-05</b>Profile details</a><a href="#w06" class="o"><b>W-06</b>KYC documents</a><a href="#w07" class="o"><b>W-07</b>Services you offer</a><a href="#p13" class="n"><b>P-13</b>Working style</a><a href="#w08" class="o"><b>W-08</b>Approval status</a><a href="#p14" class="n"><b>P-14</b>Your starting plan</a><a href="#p15" class="n"><b>P-15</b>Attendance rules</a></div></div><div class="fm-row"><a class="fm-h" href="#hours">Setting her hours</a><div class="fm-chips"><a href="#p01" class="n"><b>P-01</b>My availability</a><a href="#w10" class="o"><b>W-10</b>Shift check-in</a></div></div><div class="fm-row"><a class="fm-h" href="#day">Starting the day & attendance</a><div class="fm-chips"><a href="#p16" class="n"><b>P-16</b>Start my day</a><a href="#p17" class="n"><b>P-17</b>On the way to your area</a><a href="#p18" class="n"><b>P-18</b>Present, you're online</a><a href="#w09" class="o"><b>W-09</b>Duty home</a><a href="#p19" class="n"><b>P-19</b>Marked absent</a><a href="#p20" class="n"><b>P-20</b>Mark leave</a><a href="#p21" class="n"><b>P-21</b>Attendance</a></div></div><div class="fm-row"><a class="fm-h" href="#jobs">Getting jobs</a><div class="fm-chips"><a href="#w11" class="o"><b>W-11</b>Incoming offer · full-screen takeover</a><a href="#p02" class="n"><b>P-02</b>Request from a regular</a><a href="#w12" class="o"><b>W-12</b>Jobs list</a><a href="#w13" class="o"><b>W-13</b>Job detail</a><a href="#p09" class="n"><b>P-09</b>Job cancelled by customer</a><a href="#p10" class="n"><b>P-10</b>Job rescheduled</a></div></div><div class="fm-row"><a class="fm-h" href="#travel">On the way & at the door</a><div class="fm-chips"><a href="#p03" class="n"><b>P-03</b>Running late</a><a href="#p04" class="n"><b>P-04</b>Can't make it</a><a href="#w14" class="o"><b>W-14</b>Arrival check</a><a href="#p22" class="n"><b>P-22</b>On time at the door</a><a href="#p05" class="n"><b>P-05</b>Waiting at the door</a><a href="#w15" class="o"><b>W-15</b>Start OTP</a></div></div><div class="fm-row"><a class="fm-h" href="#job">On the job</a><div class="fm-chips"><a href="#w16" class="e"><b>W-16</b>Job in progress</a><a href="#p12" class="n"><b>P-12</b>10 minutes left</a><a href="#p06" class="n"><b>P-06</b>Visit extended</a><a href="#w25" class="o"><b>W-25</b>Chat with customer</a></div></div><div class="fm-row"><a class="fm-h" href="#finish">Finishing</a><div class="fm-chips"><a href="#p07" class="n"><b>P-07</b>Visit ended on time</a><a href="#w17" class="o"><b>W-17</b>Complete job · peak moment</a><a href="#w18" class="o"><b>W-18</b>Rate customer</a></div></div><div class="fm-row"><a class="fm-h" href="#plan">Plans & day pay</a><div class="fm-chips"><a href="#p23" class="n"><b>P-23</b>My plan</a><a href="#p24" class="n"><b>P-24</b>Moved up a plan</a><a href="#p25" class="n"><b>P-25</b>Plan at risk</a><a href="#p27" class="n"><b>P-27</b>Plan changed</a><a href="#w19" class="o"><b>W-19</b>Earnings</a><a href="#p26" class="n"><b>P-26</b>Day statement</a><a href="#w20" class="o"><b>W-20</b>Payout detail</a><a href="#w21" class="o"><b>W-21</b>Performance</a></div></div><div class="fm-row"><a class="fm-h" href="#money">Regulars & account</a><div class="fm-chips"><a href="#p08" class="n"><b>P-08</b>My regulars</a><a href="#w23" class="o"><b>W-23</b>Notifications</a><a href="#p11" class="n"><b>P-11</b>Issue raised</a><a href="#w22" class="o"><b>W-22</b>SOS</a><a href="#w24" class="e"><b>W-24</b>Profile & settings</a><a href="#w26" class="o"><b>W-26</b>Delete account</a></div></div></div></section>
+<section class="group" id="entry"><h2 class="gh">Sign in & onboarding <span>8 existing · 3 new</span></h2><p class="gsub">All already built and unchanged, plus new steps: choose own hours or fixed shifts, see her starting plan (Bronze), and agree to the attendance rules.</p><div class="grid">
+<figure class="shot ex" id="w01">
+  <div class="phone dark" style="background:radial-gradient(120% 70% at 50% 30%,#3A2733 0%,#1A1418 60%)">
+    <div class="sb on-dark"></div>
+    <div class="scr" style="align-items:center;justify-content:center;text-align:center;gap:16px">
+      <div style="position:absolute;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(255,64,129,.28),transparent 65%);top:140px;animation:breathe 4s ease-in-out infinite"></div>
+      <div class="a p" style="width:96px;height:96px;border-radius:30px;background:var(--g-brand);display:grid;place-items:center;color:#fff;box-shadow:0 24px 50px -16px rgba(255,64,129,.7);animation:float 4s ease-in-out infinite"><span data-i="sparkles" style="width:48px;height:48px" class="ic"></span></div>
+      <div class="a display" style="font-size:36px">Maidora</div>
+      <div class="a bdg" style="background:rgba(255,255,255,.1);color:#fff;height:28px;padding:0 14px;letter-spacing:.14em;font-size:11px">PARTNER</div>
+      <div class="a" style="font-size:16px;opacity:.75;font-weight:500">Work that fits your life.</div>
+      <div class="a f" style="position:absolute;bottom:56px;width:120px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden"><i style="display:block;height:100%;width:40%;background:var(--pink);border-radius:4px;animation:nudge 1.4s var(--ease) infinite"></i></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-01</b>Splash<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> App launch, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="w02">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr">
+      <div class="ab a"><div class="row g8"><span class="tile sm" style="background:var(--g-ink);color:#fff"><span data-i="sparkles"></span></span><b style="font-size:17px">Maidora Partner</b></div></div>
+      <div class="a" style="margin-top:22px"><span class="tile lg lilac"><span data-i="globe" class="ic lg"></span></span></div>
+      <div class="a h1" style="font-size:28px">Choose your<br>language</div>
+      <div class="a s" style="margin-top:-6px">You can change this anytime in Profile.</div>
+      <div data-pick style="display:flex;flex-direction:column;gap:12px;margin-top:6px">
+        <div class="a card hov" style="padding:18px"><div class="row"><span class="tile peach" style="font-weight:800;font-size:18px">Aa</span><div class="col grow"><span class="h3">English</span><span class="xs">English</span></div><span class="rd"></span></div></div>
+        <div class="a card hov sel on" style="padding:18px"><div class="row"><span class="tile mint" style="font-weight:800;font-size:20px">अ</span><div class="col grow"><span class="h3">हिन्दी</span><span class="xs">Hindi</span></div><span class="rd"></span></div></div>
+      </div>
+      <div class="a card soft pad-s"><div class="note"><span data-i="sparkles" class="pinkt"></span>More regional languages are coming. Your choice is saved to your account.</div></div>
+      <div class="cta mt-a a"><div class="btn pri wide shine">जारी रखें · Continue</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-02</b>Choose language<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> First run, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="w03">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Partner sign in</span></div>
+      <div class="a card dark" style="padding:18px"><span class="caps">Join Maidora</span><div class="h1" style="margin-top:6px;color:#fff">Start earning<br>near your home</div><div class="row g8 wrap" style="margin-top:12px"><span class="bdg glass"><span data-i="calendar"></span>Flexible shifts</span><span class="bdg glass"><span data-i="wallet"></span>Weekly payouts</span><span class="bdg glass"><span data-i="pin"></span>Jobs nearby</span></div></div>
+      <div class="a card pad-s soft"><div class="row"><span class="tile sm"><span data-i="timer"></span></span><div class="col grow"><span class="b" style="font-size:14px">New partner?</span><span class="xs">Onboarding takes about 10 minutes</span></div></div></div>
+      <div class="a lbl">Mobile number</div>
+      <div class="a fld focus" style="font-size:18px;height:60px"><span class="pre">🇮🇳 +91</span><span class="num">98765 43210</span><span class="caret"></span></div>
+      <div class="a xs">We'll text a one-time code to verify this number.</div>
+      <div class="cta mt-a a"><div class="btn pri wide shine">Send code</div><div class="btn ghost wide pinkt">I already have an account</div><div class="xs center">By joining you agree to the Partner Terms and Code of Conduct.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-03</b>Phone entry<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Sign-in, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="w04">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Verify number</span></div>
+      <div class="a"><span class="tile lg lilac"><span data-i="msg" class="ic lg"></span></span></div>
+      <div class="a h1" style="font-size:28px">Enter the<br>6-digit code</div>
+      <div class="a row g8"><span class="s">Sent to <b style="color:var(--ink)">+91 98765 43210</b></span><span class="link" style="font-size:13px">Edit</span></div>
+      <div class="a otp big"><span class="f">9</span><span class="f">1</span><span class="f">4</span><span class="f">0</span><span class="cur"></span><span></span></div>
+      <div class="a card soft pad-s row between"><span class="s">Didn't get it?</span><span class="row g6 b" style="font-size:13px"><span data-i="clock" class="ic sm mut"></span>Resend in <span class="num" data-timer="0:19">0:19</span></span></div>
+      <div class="a note"><span data-i="sparkles" class="pinkt"></span>Auto-read from SMS is on. If not, type the code.</div>
+      <div class="cta mt-a a"><div class="btn pri wide">Verify</div><div class="btn ghost wide"><span data-i="headset"></span>Trouble signing in? Call support</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-04</b>OTP verify<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Sign-in, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="w05">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:11px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Your profile</span><span class="step">1 of 3</span></div>
+      <div class="a segbar"><i class="on"></i><i></i><i></i></div>
+      <div class="a row" style="margin-top:4px"><div style="position:relative"><div class="av lg" style="width:68px;height:68px">MS</div><span style="position:absolute;right:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px var(--canvas)"><span data-i="camera" class="ic xs"></span></span></div><div class="col grow"><span class="h2">Tell us about you</span><span class="xs">Must match your ID documents.</span></div></div>
+      <div class="a lbl">Full name</div>
+      <div class="a fld"><span data-i="user"></span>Meera Sharma</div>
+      <div class="a row g10"><div class="col grow g6"><div class="lbl" style="margin:0">Date of birth</div><div class="fld"><span data-i="calendar"></span>12 Jun 1993</div></div><div class="col g6" style="width:120px"><div class="lbl" style="margin:0">Gender</div><div class="fld">Female<span data-i="chevd" style="margin-left:auto"></span></div></div></div>
+      <div class="a lbl">Home area</div>
+      <div class="a fld focus"><span data-i="pin"></span>HSR Layout, Bengaluru<span class="caret"></span></div>
+      <div class="a lbl">Emergency contact</div>
+      <div class="a fld"><span data-i="phone"></span><span class="ph">Name and phone</span></div>
+      <div class="cta mt-a a"><div class="btn pri wide">Save & continue</div><div class="xs center row g6" style="justify-content:center"><span data-i="lock" class="ic xs"></span>Home area is never shared with customers.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-05</b>Profile details<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Onboarding, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="w06">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Documents</span><span class="step">2 of 3</span></div>
+      <div class="a segbar"><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="a h2" style="margin-top:4px">Verify your identity</div>
+      <div class="a s" style="margin-top:-8px">Clear photos, no glare. Review takes 1–2 working days.</div>
+      <div class="a card"><div class="row"><span class="tile ok"><span data-i="id"></span></span><div class="col grow"><span class="b">Government ID</span><span class="xs">Aadhaar · uploaded today</span></div><span class="bdg ok"><span data-i="check"></span>Done</span></div></div>
+      <div class="a card"><div class="row"><span class="tile warn"><span data-i="home"></span></span><div class="col grow"><span class="b">Address proof</span><span class="xs">Utility bill or rent agreement</span></div><span class="bdg warn"><span data-i="clock"></span>In review</span></div><div class="bar" style="margin-top:12px;--w:65%;height:6px"><i style="background:linear-gradient(90deg,#FFC24D,#E59A2F)"></i></div></div>
+      <div class="a card sel"><div class="row"><span class="tile"><span data-i="shield"></span></span><div class="col grow"><span class="b">Police verification</span><span class="xs">Required before first job</span></div><span class="btn sm pri"><span data-i="upload"></span>Upload</span></div></div>
+      <div class="a dash-box" style="height:84px;display:flex;flex-direction:column;justify-content:center"><span data-i="camera" class="ic lg"></span><span class="b" style="font-size:13px">Take a photo or upload a file</span></div>
+      <div class="a note"><span data-i="lock" class="okt"></span>Encrypted. Only the verification team can see them.</div>
+      <div class="cta mt-a a"><div class="btn pri wide">Submit for review</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-06</b>KYC documents<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> KYC, as today. These checks feed the customer’s Trust passport (N-10).</p></figcaption>
+</figure>
+<figure class="shot ex" id="w07">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Your services</span><span class="step">3 of 3</span></div>
+      <div class="a segbar"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="a h2" style="margin-top:4px">What can you do?</div>
+      <div class="a s" style="margin-top:-8px">Pick only what you can complete confidently. This controls your offers.</div>
+      <div class="a" data-pick="multi" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="card hov pad-s on col" style="align-items:center;gap:8px;text-align:center;padding:14px 8px;position:relative"><span class="thumb rose s48"><span data-i="sparkles"></span></span><span class="b" style="font-size:12.5px">Deep clean</span><span class="cb" style="position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:6px"><span data-i="check"></span></span></div>
+        <div class="card hov pad-s on col" style="align-items:center;gap:8px;text-align:center;padding:14px 8px;position:relative"><span class="thumb peach s48"><span data-i="utensils"></span></span><span class="b" style="font-size:12.5px">Kitchen</span><span class="cb" style="position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:6px"><span data-i="check"></span></span></div>
+        <div class="card hov pad-s on col" style="align-items:center;gap:8px;text-align:center;padding:14px 8px;position:relative"><span class="thumb sky s48"><span data-i="bath"></span></span><span class="b" style="font-size:12.5px">Bathroom</span><span class="cb" style="position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:6px"><span data-i="check"></span></span></div>
+        <div class="card hov pad-s col" style="align-items:center;gap:8px;text-align:center;padding:14px 8px;position:relative"><span class="thumb lilac s48"><span data-i="sofa"></span></span><span class="b" style="font-size:12.5px">Sofa</span><span class="cb" style="position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:6px"><span data-i="check"></span></span></div>
+        <div class="card hov pad-s col" style="align-items:center;gap:8px;text-align:center;padding:14px 8px;position:relative"><span class="thumb mint s48"><span data-i="truck"></span></span><span class="b" style="font-size:12.5px">Move-in</span><span class="cb" style="position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:6px"><span data-i="check"></span></span></div>
+        <div class="card hov pad-s col" style="align-items:center;gap:8px;text-align:center;padding:14px 8px;position:relative"><span class="thumb butter s48"><span data-i="brush"></span></span><span class="b" style="font-size:12.5px">Post-reno</span><span class="cb" style="position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:6px"><span data-i="check"></span></span></div>
+      </div>
+      <div class="a h3">Experience</div>
+      <div class="a seg"><span>&lt; 1 yr</span><span>1–3 yrs</span><span class="on">3+ yrs</span></div>
+      <div class="a note"><span data-i="info"></span>You can change services later. Accepted jobs aren't affected.</div>
+      <div class="cta mt-a a"><div class="btn pri wide shine">Finish onboarding <span data-i="arrow"></span></div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-07</b>Services you offer<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Onboarding, as today. With one-pro-does-all, “house help” is the default service.</p></figcaption>
+</figure>
+<figure class="shot nw" id="p13">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Your working style</span><span class="step">4 of 5</span></div>
+      <div class="a segbar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="a s">You can switch once a month from Profile.</div>
+      <div data-pick style="display:flex;flex-direction:column;gap:12px">
+        <div class="a card hov sel on" style="padding:16px"><div class="row top"><span class="tile ok"><span data-i="sliders"></span></span><div class="col grow"><span class="h3">My own hours</span><span class="xs">Open the hours you like each week. Regulars can book you by name; take Help now jobs when you're online.</span><div class="row g6" style="margin-top:8px"><span class="bdg ok">Most flexible</span><span class="bdg">Pay per visit</span></div></div><span class="rd"></span></div></div>
+        <div class="a card hov" style="padding:16px"><div class="row top"><span class="tile info"><span data-i="briefcase"></span></span><div class="col grow"><span class="h3">Fixed shifts</span><span class="xs">Maidora gives you set shifts (e.g. 9–6). You check in, and jobs are filled for you.</span><div class="row g6" style="margin-top:8px"><span class="bdg info">Steady work</span><span class="bdg">Shift guarantee</span></div></div><span class="rd"></span></div></div>
+      </div>
+      <div class="a card soft pad-s"><div class="note"><span data-i="info"></span>Both can take Help now jobs, set travel time between jobs, and get booked by regulars.</div></div>
+      <div class="a btn pri wide mt-a">Continue</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-13</b>Working style<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> onboarding, right after W-07 Services (W-07 itself unchanged). Also in W-24 Profile to switch. <strong>Own hours</strong> → P-01 sets her week. <strong>Fixed shifts</strong> → W-10 Shift check-in each day, and P-01 shows the shift as read-only.</p>
+    <p><strong>Idea:</strong> two honest cards with what each means day to day, plus tags that sum up the trade-off.</p>
+    <div class="fl"><code>PATCH /partner/work-mode</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w08">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px">
+      <div class="ab a"><div class="row g8"><span class="tile sm" style="background:var(--g-ink);color:#fff"><span data-i="sparkles"></span></span><b style="font-size:17px">Maidora Partner</b></div><span class="ttl"></span><span class="ib"><span data-i="headset"></span></span></div>
+      <div class="a center col" style="align-items:center;gap:10px;margin-top:6px"><div class="ring" style="--c:302;--p:.66"><svg width="110" height="110"><circle class="tr" cx="55" cy="55" r="48" stroke-width="9"/><circle class="pr" cx="55" cy="55" r="48" stroke-width="9" style="stroke:var(--warn)"/></svg><div class="lab"><span data-i="clock" class="ic lg" style="color:var(--warn)"></span></div></div><span class="h1">You're in review</span><span class="s" style="max-width:270px">We're checking your documents. Usually 1–2 working days.</span></div>
+      <div class="a card"><div class="tl">
+        <div class="st done"><span class="dt"><span data-i="check"></span></span><div class="row"><span class="t">Profile submitted</span><span class="xs">Today</span></div></div>
+        <div class="st done"><span class="dt"><span data-i="check"></span></span><div class="row"><span class="t">Documents received</span><span class="xs">Today</span></div></div>
+        <div class="st now"><span class="dt"></span><div class="row"><span class="t">Verification in progress</span><span class="xs">1–2 days</span></div></div>
+        <div class="st"><span class="dt"></span><div class="row"><span class="t">Approved, go online</span><span class="xs">—</span></div></div>
+      </div></div>
+      <div class="a card soft pad-s"><div class="row"><span class="tile sm lav"><span data-i="file"></span></span><div class="col grow"><span class="b" style="font-size:14px">Missing something?</span><span class="xs">Add or re-upload anytime</span></div><span class="btn sm sec">Documents</span></div></div>
+      <div class="a note"><span data-i="bell"></span>You'll get a push and an SMS when approved. No need to keep this open.</div>
+      <div class="a xs center mt-a">Application #WP-2041</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-08</b>Approval status<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Approval, as today. Next: P-14 her starting plan, then P-15 attendance rules.</p></figcaption>
+</figure>
+<figure class="shot nw" id="p14">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="a col center" style="align-items:center;text-align:center;margin-top:8px;gap:8px">
+        <div class="medal xl m-bz shine"><span data-i="award"></span></div>
+        <span class="caps" style="color:var(--ink-3)">You're approved · your plan</span>
+        <span class="h1" style="font-size:26px">You start on Bronze</span>
+        <span class="s" style="max-width:290px">Every new pro starts here. Good ratings move you up a plan, and each plan pays more per day.</span>
+      </div>
+      <div class="a ladder">
+        <div class="lr"><span class="medal sm m-dm"><span data-i="sparkles"></span></span><div class="col grow"><span class="t">Diamond</span><span class="xs">Top pros · rating 4.9+</span></div><b class="num">₹800<small>/day</small></b></div>
+        <div class="lr"><span class="medal sm m-gd"><span data-i="crown"></span></span><div class="col grow"><span class="t">Gold</span><span class="xs">Rating 4.7+ · on time 95%</span></div><b class="num">₹700<small>/day</small></b></div>
+        <div class="lr"><span class="medal sm m-sv"><span data-i="award"></span></span><div class="col grow"><span class="t">Silver</span><span class="xs">Rating 4.5+ · on time 90%</span></div><b class="num">₹600<small>/day</small></b></div>
+        <div class="lr on"><span class="medal sm m-bz"><span data-i="award"></span></span><div class="col grow"><span class="t">Bronze <span class="bdg p" style="margin-left:4px">You</span></span><span class="xs">Where everyone starts</span></div><b class="num">₹500<small>/day</small></b></div>
+      </div>
+      <div class="a note"><span data-i="info"></span>Plans are reviewed on the 1st of each month. If your rating drops, your plan can drop too. Pay and rules are set by Maidora.</div>
+      <div class="cta mt-a a"><div class="btn pri wide">See how attendance works</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-14</b>Your starting plan<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> right after W-08 turns green (approved), before she goes online for the first time.</p>
+    <p><strong>Idea:</strong> the plan as a ladder of four medals she can see herself climbing. Bronze is lit and marked “You”; the steps above show the rating she needs and what each pays per day, so the reward for good work is clear from day one.</p>
+    <p><strong>Admin-set:</strong> names, day pay and the bar for each plan come from the admin panel. Numbers here are examples.</p>
+    <div class="fl"><code>GET /partner/plan</code><code>GET /plans</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p15">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">How attendance works</span></div>
+      <div class="a card dark pad-s"><div class="row"><span class="tile sm" style="background:rgba(15,157,110,.2);color:#3ED49B"><span data-i="map"></span></span><div class="col grow"><span class="xs" style="color:rgba(255,255,255,.6)">Your work area</span><span class="b" style="color:#fff">HSR Layout + 4 nearby areas</span></div></div></div>
+      <div class="a rules">
+        <div class="ru"><span class="n">1</span><div class="col grow"><span class="t">Go online inside your area</span><span class="xs">You can start your day from home, but you go online only when you reach your area.</span></div></div>
+        <div class="ru"><span class="n">2</span><div class="col grow"><span class="t">Reaching your area = present</span><span class="xs">Be there by your start time. More than 10 min late and the day is marked absent, with a ₹100 penalty.</span></div></div>
+        <div class="ru"><span class="n">3</span><div class="col grow"><span class="t">On time at the door earns more</span><span class="xs"><b class="okt">+₹20</b> for each visit you reach on time. Late visits cost <b style="color:var(--sos)">−₹20</b>.</span></div></div>
+        <div class="ru"><span class="n">4</span><div class="col grow"><span class="t">Leave needs one day's notice</span><span class="xs">Mark it by the evening before. Leave on the day counts as absent.</span></div></div>
+      </div>
+      <div class="a row g10" data-pick="multi" style="padding:0 4px"><span class="cb on ok"><span data-i="check"></span></span><span class="s" style="color:var(--ink)">I understand the attendance rules</span></div>
+      <div class="cta mt-a a"><div class="btn pri wide">Got it, let's start</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-15</b>Attendance rules<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> after P-14, once. Also opens from P-21 (“Rules”).</p>
+    <p><strong>Idea:</strong> four numbered rules in plain words, each with its money effect beside it, so no penalty ever comes as a surprise. Her work area sits on top in ink, because every rule depends on it.</p>
+    <p><strong>Admin-set:</strong> grace time (10 min), absent penalty (₹100), on-time bonus and late cut (₹20). All placeholders.</p>
+    <div class="fl"><code>GET /partner/attendance-rules</code><code>POST /partner/rules-accepted</code></div></figcaption>
+</figure>
+</div></section>
+<section class="group" id="hours"><h2 class="gh">Setting her hours <span>1 existing · 1 new</span></h2><p class="gsub">Partners choose own hours or fixed shifts (P-13). Own hours are set in P-01; fixed shifts use W-10, unchanged.</p><div class="grid">
+<figure class="shot nw" id="p01">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">My availability<small>Customers book you inside these hours</small></span></div>
+      <div class="a card dark" style="padding:16px">
+        <div class="row between"><span class="caps">This week · own hours</span><span class="bdg glass">38 hrs open</span></div>
+        <div class="wkgrid">
+          <div><span>M</span><i style="top:10%;height:55%"></i></div><div><span>T</span><i style="top:10%;height:55%"></i></div><div><span>W</span><i style="top:10%;height:55%"></i><i class="bk" style="top:15%;height:12%"></i></div><div><span>T</span><i style="top:10%;height:55%"></i></div><div><span>F</span><i style="top:10%;height:40%"></i></div><div><span>S</span><i style="top:30%;height:45%"></i></div><div class="off"><span>S</span></div>
+        </div>
+        <div class="row g10 xs" style="margin-top:6px"><span class="row g4"><i style="width:10px;height:10px;border-radius:3px;background:#22B884"></i>Open</span><span class="row g4"><i style="width:10px;height:10px;border-radius:3px;background:var(--pink)"></i>Booked</span><span class="row g4">Bars run 8 AM (top) to 8 PM</span></div>
+      </div>
+      <div class="a list">
+        <div class="li"><span class="tile sm ok"><span data-i="zap"></span></span><div class="col grow"><span class="t">Take Help now jobs</span><span class="xs">Instant requests within 3 km while online</span></div><span class="tg okc on"></span></div>
+        <div class="li"><span class="tile sm info"><span data-i="car"></span></span><div class="col grow"><span class="t">Travel time between jobs</span><span class="xs">Kept free so you're never late</span></div><span class="val">20 min</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li"><span class="tile sm butter"><span data-i="heart"></span></span><div class="col grow"><span class="t">Regulars first</span><span class="xs">Show my Saturday mornings only to regulars</span></div><span class="tg okc"></span></div>
+      </div>
+      <div class="a note"><span data-i="info"></span>Customers can only extend a visit if your next slot is free, so your travel time is always protected.</div>
+      <div class="a btn pri wide mt-a">Save hours</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-01</b>My availability<span class="tagn">New</span></div>
+    <p><strong>Why new:</strong> “Book later” lets customers pick her by name, and extensions depend on her next free slot, so she needs to set her own hours and travel buffer. Reached from W-24 Profile and W-09.</p>
+    <p>For partners on <b>fixed shifts</b> (P-13), the bars show the shift and can't be edited; only travel time and Help now stay editable.</p>
+    <p><strong>Idea:</strong> the week as seven mini bars on ink (booked visits shown inside), then three plain switches. No calendar grid to fight with.</p>
+    <div class="fl"><code>PUT /partner/availability</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w10">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Today's shift</span></div>
+      <div class="a card dark" style="padding:20px"><span class="caps">Mon 16 Dec</span><div class="money" style="margin-top:8px">09:00–18:00</div><div class="s" style="margin-top:6px">Zone: HSR Layout · 8 hours</div><div class="row g8" style="margin-top:14px"><span class="bdg glass"><span data-i="briefcase"></span>2 jobs assigned</span><span class="bdg glass"><span data-i="coffee"></span>30 min break</span></div></div>
+      <div class="a card"><div class="row between"><div class="col"><span class="b">Check-in</span><span class="xs">Not started</span></div><span class="bdg warn"><span data-i="clock"></span>Starts in 12 min</span></div></div>
+      <div class="a card pad-s"><div class="row"><span class="tile sm info"><span data-i="locate"></span></span><div class="col grow"><span class="b" style="font-size:14px">Location while online</span><span class="xs">Matches nearby jobs and powers live tracking. Paused when offline.</span></div><span class="tg on"></span></div></div>
+      <div class="a card warn pad-s"><div class="note"><span data-i="info" style="color:var(--warn)"></span>Checking out early is allowed, but repeated early check-outs can affect your reliability score.</div></div>
+      <div class="cta mt-a a"><div class="swipe ok"><span class="knob"><span data-i="arrow"></span></span><span class="lab">Swipe to check in</span></div><div class="btn ghost wide"><span data-i="flag"></span>Report a problem with this shift</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-10</b>Shift check-in<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Shift check-in, as today, for partners who chose fixed shifts in P-13. The swipe unlocks only inside her area (P-17), and that marks attendance.</p></figcaption>
+</figure>
+</div></section>
+<section class="group" id="day"><h2 class="gh">Starting the day & attendance <span>1 existing · 6 new</span></h2><p class="gsub">New: she starts her day from home but goes online only inside her work area. Reaching it marks her present; missing the cut-off marks her absent. Leave needs a day’s notice.</p><div class="grid">
+<figure class="shot nw" id="p16">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="row between a" style="min-height:48px"><div class="row g10"><div class="av v">MS</div><div class="col"><span class="xs">Good morning</span><span class="h3">Meera</span></div></div><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="a card dark duty-off" style="padding:18px">
+        <div class="row between"><span class="bdg glass"><i class="sdot"></i>Offline · at home</span><span class="medal xs m-sv"><span data-i="award"></span></span></div>
+        <div class="row" style="align-items:baseline;gap:8px;margin-top:14px"><span class="money" style="font-size:40px;color:#fff">9:00</span><span class="s" style="color:rgba(255,255,255,.7)">start · HSR Layout</span></div>
+        <div class="trip"><span class="dot1"><span data-i="home" class="ic sm"></span></span><i></i><span class="dot2"><span data-i="map" class="ic sm"></span></span></div>
+        <div class="row between xs" style="color:rgba(255,255,255,.65);margin-top:6px"><span>Home</span><span class="num">3.2 km · about 14 min</span><span>Your area</span></div>
+      </div>
+      <div class="a card soft pad-s"><div class="row"><span class="tile sm butter"><span data-i="clock"></span></span><div class="col grow"><span class="t">Leave by 8:40 to be on time</span><span class="xs">Present if you're in your area by 9:10</span></div></div></div>
+      <div class="a stats"><div class="stat"><div class="v num">3</div><div class="k">Visits booked</div></div><div class="stat"><div class="v num okt">₹600</div><div class="k">Day pay</div></div><div class="stat"><div class="v num">14<small class="xs">/15</small></div><div class="k">Present</div></div></div>
+      <div class="cta mt-a a"><div class="btn pri wide"><span data-i="nav"></span>Start my day</div><div class="btn ghost wide"><span data-i="calendar"></span>Not working tomorrow? Mark leave</div></div>
+    </div>
+    <nav class="tabbar" data-app="w" data-on="0"></nav>
+  </div>
+  <figcaption><div class="id"><b>P-16</b>Start my day<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> Home before she's online (W-09 is the online state, unchanged). Replaces any “Go online” tap from home.</p>
+    <p><strong>Idea:</strong> there is no “Go online” button here at all, so she can't break the rule by accident. The ink card shows the morning as a short trip, home to area, with the start time as the hero and a “leave by” hint worked out from traffic. Leave for tomorrow is one tap away.</p>
+    <div class="fl"><code>GET /partner/today</code><code>POST /partner/day/start</code><code>geofence</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p17">
+  <div class="phone">
+    <div class="sb" style="position:absolute;left:0;right:0;top:0"></div>
+    <div class="map" style="position:absolute;inset:0 0 330px 0">
+      <svg class="roads" viewBox="0 0 360 470" preserveAspectRatio="none"><path d="M0 120 H360 M0 300 H360 M90 0 V470 M250 0 V470 M0 420 L360 200" stroke="#fff" stroke-width="10" fill="none"/><path d="M150 110 L320 125 L335 260 L230 300 L140 250 Z" fill="rgba(15,157,110,.10)" stroke="#0F9D6E" stroke-width="2.5" stroke-dasharray="8 6"/><path d="M70 410 C120 380 150 330 190 300 S 220 270 230 260" stroke="var(--pink-500,#FF4081)" stroke-width="4" fill="none" stroke-dasharray="2 8" stroke-linecap="round"/></svg>
+      <span class="zone-lab">HSR Layout · your area</span>
+      <div class="me-dot" style="left:40%;top:72%"></div>
+      <div class="mpin" style="left:19%;top:88%"><span class="h" style="width:30px;height:30px;background:var(--ink)"><span data-i="home" class="ic sm"></span></span></div>
+      <div class="row a" style="position:absolute;left:20px;right:20px;top:52px;justify-content:space-between"><span class="ib"><span data-i="back"></span></span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+    </div>
+    <div class="sheet" style="position:absolute;left:0;right:0;bottom:0;height:350px">
+      <div class="a row between"><div class="col"><span class="caps" style="color:var(--ink-3)">On the way to your area</span><span class="h2">1.4 km to go</span></div><div class="col" style="align-items:flex-end"><span class="money" style="font-size:28px" data-timer="12:40">12:40</span><span class="xs">until 9:00</span></div></div>
+      <div class="a segline"><i style="width:56%"></i><span class="g" style="left:80%"></span></div>
+      <div class="row between xs a" style="margin-top:-6px"><span>Left home 8:41</span><span class="okt" style="font-weight:700">Start 9:00</span><span>Absent after 9:10</span></div>
+      <div class="a card soft pad-s"><div class="row top g10"><span data-i="zap" class="ic" style="color:var(--ok)"></span><span class="s">You'll go online by yourself the moment you enter HSR Layout. No button to press, and your attendance is marked at the same time.</span></div></div>
+      <div class="a row g8"><div class="btn md sec" style="flex:1"><span data-i="headset"></span>Support</div><div class="btn md sec" style="flex:1"><span data-i="alert"></span>I'm stuck</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-17</b>On the way to your area<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> after “Start my day” (P-16). Fixed-shift partners reach it the same way. Their W-10 swipe check-in works only once they're inside the area.</p>
+    <p><strong>Idea:</strong> the map draws her area as a dashed green border, the same green as “online”, so the goal is literally to get inside the green. The progress line shows start time and the absent cut-off in one strip. “I'm stuck” logs a reason before the cut-off, which supports a later appeal.</p>
+    <div class="fl"><code>geofence enter</code><code>POST /partner/attendance/checkin</code><code>POST /partner/day/delay</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p18">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="a" style="height:28px"></div>
+      <div class="a"><span class="mark ok draw" style="width:96px;height:96px;box-shadow:0 0 0 12px var(--ok-50),0 0 0 24px rgba(15,157,110,.06)"><span data-i="check" class="ic" style="width:44px;height:44px"></span></span></div>
+      <div class="a caps" style="color:var(--ok);margin-top:8px">Present · 8:52 AM</div>
+      <div class="a h1" style="font-size:26px">You're in your area<br>and online</div>
+      <div class="a s" style="max-width:280px">Attendance marked 8 minutes early. Help now offers can reach you from now.</div>
+      <div class="a card" style="width:100%;text-align:left;padding:14px">
+        <div class="row between"><span class="xs">Today so far</span><span class="medal xs m-sv"><span data-i="award"></span></span></div>
+        <div class="kvl"><span>Day pay · Silver</span><b class="num">₹600</b></div>
+        <div class="kvl"><span>Streak</span><b class="num okt">6 days on time 🔥</b></div>
+        <div class="kvl"><span>First visit</span><b class="num">10:00 · Asha R. · 2.1 km</b></div>
+      </div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn ok wide">Go to my day</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-18</b>Present, you're online<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> fires when she enters her area (P-17). Then W-09 Duty home, unchanged, takes over.</p>
+    <p><strong>Idea:</strong> a short, proud moment: the green check draws in, the time she was marked is the headline, and an on-time streak gives her a reason to keep it up. Green throughout, because this is online and money.</p>
+    <div class="fl"><code>attendance.present</code><code>HapticFeedback.mediumImpact</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w09">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px;padding-bottom:12px">
+      <div class="row a" style="min-height:48px"><div class="av ring v sm" style="width:42px;height:42px">MS</div><div class="col grow"><span class="xs">Good morning</span><span class="h3" style="font-size:17px">Meera</span></div><span class="ib dot"><span data-i="bell"></span></span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="a duty">
+        <div class="row between"><span class="caps" style="color:#fff">You're online</span><span class="tg okc on" style="background:rgba(255,255,255,.3)"></span></div>
+        <div class="row" style="margin-top:12px"><span style="position:relative;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none"><span class="live" style="color:#9BF5CF;width:12px;height:12px"></span></span><div class="col grow"><span class="b" style="font-size:17px">Receiving offers</span><span class="s">HSR Layout + 4 nearby areas</span></div></div>
+        <div class="row g8" style="margin-top:14px"><div class="btn sm glass" style="flex:1"><span data-i="pause"></span>Pause 30 min</div><div class="btn sm glass" style="flex:1"><span data-i="power"></span>Go offline</div></div>
+      </div>
+      <div class="a stats"><div class="stat"><div class="v" data-count="2">2</div><div class="k">Jobs today</div></div><div class="stat"><div class="v okt" data-count="960" data-pre="₹">₹960</div><div class="k">Earned</div></div><div class="stat"><div class="v"><span class="rt" style="font-size:19px"><span data-i="star" class="ic fill" style="width:16px;height:16px"></span>4.8</span></div><div class="k">Rating</div></div></div>
+      <div class="a card pad-s"><div class="row"><span class="tile sm butter"><span data-i="award"></span></span><div class="col grow"><div class="row between"><span class="b" style="font-size:14px">Weekly bonus</span><span class="xs">4 days left</span></div><div class="bar" style="margin-top:6px;--w:40%"><i></i></div><span class="xs" style="margin-top:4px"><b style="color:var(--ink)">3 more cleans</b> → ₹500 bonus</span></div></div></div>
+      <div class="a sec"><span class="h3">Next up</span><span class="xs">Shift 09:00–18:00 · 4h 12m left</span></div>
+      <div class="a card hov" style="padding:14px"><div class="row"><div class="col center" style="width:54px;height:58px;border-radius:16px;background:var(--ink);color:#fff;justify-content:center;gap:0;flex:none"><span style="font-size:10px;opacity:.7;font-weight:700">TODAY</span><b style="font-size:16px" class="num">10:00</b></div><div class="col grow"><span class="b">Asha R. · Deep clean</span><span class="xs row g4"><span data-i="pin" class="ic xs"></span>2.1 km · HSR Layout</span><span class="bdg ok" style="margin-top:4px;align-self:flex-start">Confirmed · ₹480</span></div><span class="ib" style="background:var(--g-brand);color:#fff;border:0;box-shadow:var(--e-pink)"><span data-i="arrow"></span></span></div></div>
+    </div>
+    <nav class="tabbar" data-app="w" data-on="0"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">W-09</b>Duty home<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Duty home, as today, once she is online. She only gets here by entering her area (P-17 → P-18); before that, Home shows P-16.</p></figcaption>
+</figure>
+<figure class="shot nw" id="p19">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Tue 17 Dec</span></div>
+      <div class="a card dark" style="padding:20px">
+        <span class="bdg glass" style="align-self:flex-start"><span data-i="x"></span>Marked absent</span>
+        <div class="h1" style="color:#fff;margin-top:12px;font-size:24px">You didn't reach your area by 9:10</div>
+        <div class="tline"><div><b>9:00</b><span>Start</span></div><div><b>9:10</b><span>Cut-off</span></div><div class="me"><b>9:24</b><span>You arrived</span></div></div>
+      </div>
+      <div class="a card pad-s">
+        <div class="kvl"><span>Today's day pay</span><b class="num strike" style="color:var(--ink-3)">₹600</b></div>
+        <div class="kvl"><span>Absent penalty</span><b class="num" style="color:var(--sos)">−₹100</b></div>
+        <div class="kvl"><span>Today's visits</span><b>Given to other pros</b></div>
+      </div>
+      <div class="a card warn pad-s"><div class="row top g10"><span data-i="info" class="ic" style="color:var(--warn)"></span><span class="s">Absences count toward your plan. One more this month and Silver is at risk.</span></div></div>
+      <div class="cta mt-a a"><div class="btn pri wide">Something went wrong? Appeal</div><div class="btn ghost wide">OK, I understand</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-19</b>Marked absent<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> when the cut-off passes and she's outside her area (or never started her day). Also sent as a push.</p>
+    <p><strong>Idea:</strong> firm but fair. A three-dot timeline shows exactly why (start, cut-off, when she arrived), the money is spelled out line by line, and the first button is an appeal, so a flat tyre or a hospital trip can still be reviewed by admin. Ink, not red: this is a status, not an alarm.</p>
+    <p><strong>To decide:</strong> can an absent pro still go online later that day? Shown here as no.</p>
+    <div class="fl"><code>attendance.absent</code><code>POST /partner/attendance/{id}/appeal</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p20">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Mark leave</span><span class="step">2 left in Dec</span></div>
+      <div class="a row between"><span class="h3">December 2026</span><span class="xs">Pick one or more days</span></div>
+      <div class="a mcal pick">
+        <em>M</em><em>T</em><em>W</em><em>T</em><em>F</em><em>S</em><em>S</em>
+        <span class="f x">16</span><span class="f x">17</span><span class="f x">18</span><span class="f t x">19<small>today</small></span><span class="f on">20</span><span class="f on">21</span><span class="f">22</span>
+        <span class="f">23</span><span class="f">24</span><span class="f">25</span><span class="f">26</span><span class="f">27</span><span class="f">28</span><span class="f">29</span>
+      </div>
+      <div class="a note"><span data-i="lock"></span>Today can't be picked. Leave needs one day's notice, so tomorrow is the earliest.</div>
+      <div class="a chips" data-pick><span class="chip sm on p">Personal</span><span class="chip sm">Health</span><span class="chip sm">Family function</span><span class="chip sm">Travel</span></div>
+      <div class="a card soft pad-s"><div class="row"><span class="tile sm lilac"><span data-i="users"></span></span><div class="col grow"><span class="t">2 visits on Fri 20</span><span class="xs">We'll move them to Sunita D. and tell the customers</span></div></div></div>
+      <div class="cta mt-a a"><div class="btn pri wide">Mark leave · Fri 20 – Sat 21</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-20</b>Mark leave<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> from P-16, P-21 and the W-24 “Attendance & leave” row.</p>
+    <p><strong>Idea:</strong> the one-day rule is built into the calendar: today is locked with a short reason, so she never has to remember it. Booked visits on those days are shown before she confirms, so she knows her regulars are looked after.</p>
+    <p><strong>Admin-set:</strong> leave days per month (2 left shown), whether paid or unpaid.</p>
+    <div class="fl"><code>POST /partner/leave</code><code>bookings.reassign</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p21">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Attendance</span><span class="link" style="font-size:13px;margin-left:auto">Rules</span></div>
+      <div class="a stats"><div class="stat"><div class="v num okt">14</div><div class="k">Present</div></div><div class="stat"><div class="v num">1</div><div class="k">Absent</div></div><div class="stat"><div class="v num" style="color:#7A5BC2">1</div><div class="k">Leave</div></div></div>
+      <div class="a row between"><span class="h3">December</span><div class="row g8"><span class="ib" style="width:32px;height:32px"><span data-i="back" class="ic sm"></span></span><span class="ib" style="width:32px;height:32px;opacity:.4"><span data-i="chevr" class="ic sm"></span></span></div></div>
+      <div class="a mcal">
+        <em>M</em><em>T</em><em>W</em><em>T</em><em>F</em><em>S</em><em>S</em>
+        <span class="p">2</span><span class="p">3</span><span class="p">4</span><span class="p">5</span><span class="p">6</span><span class="p">7</span><span class="o">8</span>
+        <span class="p">9</span><span class="p">10</span><span class="l">11</span><span class="p">12</span><span class="p">13</span><span class="p">14</span><span class="o">15</span>
+        <span class="p">16</span><span class="ab">17</span><span class="p">18</span><span class="p t">19</span><span class="f">20</span><span class="f">21</span><span class="o">22</span>
+      </div>
+      <div class="a row g10 xs" style="flex-wrap:wrap"><span class="lg2"><i style="background:var(--ok)"></i>Present</span><span class="lg2"><i style="background:var(--ink)"></i>Absent</span><span class="lg2"><i style="background:#B7A3E6"></i>Leave</span><span class="lg2"><i style="background:var(--lav-200)"></i>Day off</span></div>
+      <div class="a card pad-s"><div class="kvl"><span>On-time bonuses · 34 visits</span><b class="num okt">+₹680</b></div><div class="kvl"><span>Late visits · 2</span><b class="num" style="color:var(--sos)">−₹40</b></div><div class="kvl"><span>Absent · 17 Dec</span><b class="num" style="color:var(--sos)">−₹100</b></div></div>
+      <div class="cta mt-a a"><div class="btn sec wide"><span data-i="calendar"></span>Mark leave</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-21</b>Attendance<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> W-24 “Attendance & leave”, and links from P-19 and P-23.</p>
+    <p><strong>Idea:</strong> a month calendar she can read at a glance (green present, ink absent, lilac leave), then the month's bonuses and penalties as one short receipt. Tapping a day opens that day's statement (P-26).</p>
+    <div class="fl"><code>GET /partner/attendance?month=</code></div></figcaption>
+</figure>
+</div></section>
+<section class="group" id="jobs"><h2 class="gh">Getting jobs <span>3 existing · 3 new</span></h2><p class="gsub">Help now jobs keep the W-11 race. New: a calmer request when a regular books her by name, and clear notices when a customer cancels or moves a visit.</p><div class="grid">
+<figure class="shot ex" id="w11">
+  <div class="phone dark" style="background:radial-gradient(120% 60% at 50% 20%,#4A2135 0%,#1A1418 62%)">
+    <div class="sb on-dark"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:14px">
+      <div class="a row" style="width:100%;justify-content:center;margin-top:6px"><span class="bdg solid" style="height:30px;padding:0 14px;font-size:12.5px"><span class="live"></span>New job offer</span></div>
+      <div class="cd a p" style="margin-top:6px"><svg viewBox="0 0 150 150"><defs><linearGradient id="cdg" x1="0" x2="1"><stop offset="0" stop-color="#FF8AB3"/><stop offset="1" stop-color="#FF4081"/></linearGradient></defs><circle class="tr" cx="75" cy="75" r="70"/><circle class="pr" cx="75" cy="75" r="70" style="animation-duration:24s"/></svg><div class="lab"><div><div class="num" style="font-size:40px;font-weight:800;letter-spacing:-.03em" data-timer="0:24">0:24</div><div style="font-size:11px;opacity:.6;font-weight:700;letter-spacing:.1em">TO ACCEPT</div></div></div></div>
+      <div class="a col" style="align-items:center;gap:4px"><span class="h1" style="color:#fff">Deep clean</span><span style="opacity:.7;font-size:14px">Sat 14 Dec · 10:00–13:00 · 3 hrs</span></div>
+      <div class="a" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%">
+        <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:14px;text-align:left"><div class="caps" style="color:rgba(255,255,255,.55)">Payout</div><div class="money" style="font-size:32px;color:#7CF0C0;margin-top:4px">₹480</div></div>
+        <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:14px;text-align:left"><div class="caps" style="color:rgba(255,255,255,.55)">Distance</div><div class="money" style="font-size:32px;margin-top:4px">2.1<span style="font-size:16px;opacity:.6"> km</span></div></div>
+      </div>
+      <div class="a" style="width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:12px 14px;text-align:left;display:flex;gap:12px;align-items:center"><span class="tile sm glass"><span data-i="pin"></span></span><div class="col grow"><span class="b" style="font-size:14px">HSR Layout, Bengaluru</span><span style="font-size:12px;opacity:.6">3BHK · customer provides supplies</span></div><span class="bdg glass">Zone 4</span></div>
+      <div class="a" style="font-size:12px;opacity:.55">First come, first served. Declining won't affect your rating.</div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide xl shine"><span data-i="check"></span>Accept job</div><div class="btn ghost wide" style="color:rgba(255,255,255,.7)">Decline</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-11</b>Incoming offer · full-screen takeover<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Help now offers arrive here, as today (the 24 s race). Requests made for her by name use P-02 instead.</p></figcaption>
+</figure>
+<figure class="shot nw" id="p02">
+  <div class="phone dark" style="background:radial-gradient(120% 60% at 50% 20%,#3B2A1F 0%,#1A1418 62%)">
+    <div class="sb on-dark"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:14px">
+      <div class="a row" style="width:100%;justify-content:center;margin-top:6px"><span class="bdg" style="height:30px;padding:0 14px;font-size:12.5px;background:#FFC94D;color:#3B2A1F"><span data-i="heart" class="ic fill"></span>A regular booked you</span></div>
+      <div class="a p" style="position:relative;margin-top:10px"><div class="av xl alt" style="box-shadow:0 0 0 4px #1A1418,0 0 0 6px #FFC94D">AR</div></div>
+      <div class="a col" style="align-items:center;gap:4px"><span class="h1" style="color:#fff">Asha asked for you</span><span style="opacity:.7;font-size:14px">Tomorrow · 10:30–12:00 · 90 min</span></div>
+      <div class="a" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%">
+        <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:14px;text-align:left"><div class="caps" style="color:rgba(255,255,255,.55)">If on time</div><div class="money" style="font-size:32px;color:#7CF0C0;margin-top:4px">+₹20</div></div>
+        <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:14px;text-align:left"><div class="caps" style="color:rgba(255,255,255,.55)">Visits together</div><div class="money" style="font-size:32px;margin-top:4px">4</div></div>
+      </div>
+      <div class="a" style="width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:12px 14px;text-align:left;display:flex;gap:12px;align-items:center"><span class="tile sm glass"><span data-i="home"></span></span><div class="col grow"><span class="b" style="font-size:14px">12 Palm Grove · 2.1 km</span><span style="font-size:12px;opacity:.6">3 BHK · pets · water & charging OK</span></div></div>
+      <div class="a" style="font-size:12px;opacity:.6">Reply by 6:00 PM today. If you decline, Asha is offered her next favourite.</div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn ok wide xl"><span data-i="check"></span>Accept</div><div class="btn ghost wide" style="color:rgba(255,255,255,.7)">Can't make it</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-02</b>Request from a regular<span class="tagn">New</span></div>
+    <p><strong>Why new:</strong> W-11 is a 24-second race for open jobs. A booking made <i>for her by name</i> isn't a race, so it gets hours to reply and a warmer look.</p>
+    <p><strong>Idea:</strong> same takeover layout as W-11 so it's instantly familiar, but gold instead of pink, the customer's face instead of a countdown, and “visits together” as the second stat.</p>
+    <div class="fl"><code>FCM booking.requested_pro</code><code>POST /offers/{id}/accept</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w12">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="row between a" style="min-height:48px"><span class="h1">Jobs</span><span class="bdg ok" style="height:30px;padding:0 12px"><span class="live"></span>Online</span></div>
+      <div class="a seg"><span class="on">Today</span><span>Upcoming</span><span>Done</span></div>
+      <div class="a card brand" style="padding:16px"><div class="row between"><span class="bdg glass"><span class="live"></span>In progress</span><span class="xs b" style="color:#fff">Ends 13:00</span></div><div class="row" style="margin-top:10px"><div class="col grow"><span class="b" style="font-size:16px">Asha R. · Deep clean</span><span class="s">2.1 km · HSR Layout</span></div><span class="btn sm wh">Continue</span></div><div class="bar" style="margin-top:12px;--w:58%"><i></i></div></div>
+      <div class="a card hov pad-s"><div class="row"><div class="col center" style="width:54px;height:58px;border-radius:16px;background:var(--lav-50);justify-content:center;gap:0;flex:none"><b style="font-size:15px" class="num">15:00</b><span class="xs" style="font-size:10px">2 hrs</span></div><div class="col grow"><span class="b">Rohan K. · Kitchen</span><span class="xs">4.4 km · Koramangala</span><span class="bdg info" style="margin-top:4px;align-self:flex-start">Assigned</span></div><span class="b num">₹480</span></div></div>
+      <div class="a card pad-s" style="opacity:.75"><div class="row"><div class="col center" style="width:54px;height:58px;border-radius:16px;background:var(--ok-50);color:var(--ok);justify-content:center;flex:none"><span data-i="check" class="ic lg"></span></div><div class="col grow"><span class="b">Priya M. · Bathroom</span><span class="xs">09:00–10:00</span><span class="bdg ok" style="margin-top:4px;align-self:flex-start">Paid</span></div><span class="b num okt">₹240</span></div></div>
+      <div class="a card soft center col mt-a" style="align-items:center;gap:6px;padding:18px"><span class="tile lav" style="border-radius:50%"><span data-i="coffee"></span></span><span class="b">No more jobs today</span><span class="xs">Stay online for instant offers.</span></div>
+    </div>
+    <nav class="tabbar" data-app="w" data-on="1"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">W-12</b>Jobs list<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Jobs list, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="w13">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Job #BK-1042</span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="a map" style="height:130px;border-radius:22px;flex:none"><div class="mpin" style="left:72%;top:55%"><span class="h" style="width:32px;height:32px"><span data-i="home" class="ic sm"></span></span></div><div class="me-dot" style="left:22%;top:72%"></div><span class="btn sm dark" style="position:absolute;left:10px;bottom:10px;height:34px"><span data-i="nav"></span>Open in Maps</span><span class="bdg" style="position:absolute;right:10px;top:10px;background:#fff">2.1 km · 8 min</span></div>
+      <div class="a card pad-s"><div class="row"><div class="av">AR</div><div class="col grow"><span class="b">Asha R. <span class="rt" style="font-size:12px"><span data-i="star" class="ic fill"></span>4.9</span></span><span class="xs">Repeat customer · +91 98•••• 3210</span></div><span class="ib" style="width:42px;height:42px"><span data-i="msg"></span></span></div></div>
+      <div class="a card" style="padding:14px 16px"><div class="caps">Address</div><div class="b" style="margin-top:4px">12 Palm Grove, 2nd floor</div><div class="xs">HSR Layout, Sector 2 · 560102</div><div class="row g8 wrap" style="margin-top:8px"><span class="bdg"><span data-i="key"></span>Gate 4412</span><span class="bdg">Service lift</span><span class="bdg warn"><span data-i="paw"></span>Pets</span><span class="bdg ok"><span data-i="leaf"></span>Eco cleaner</span></div></div>
+      <div class="a stats" style="grid-template-columns:1fr 1fr"><div class="stat"><div class="k">Time</div><div class="v" style="font-size:18px">10:00–13:00</div></div><div class="stat"><div class="k">Payout</div><div class="v okt">₹480</div></div></div>
+      <div class="a htl"><div class="done"><i><span data-i="check"></span></i>Accepted</div><div class="now"><i></i>On the way</div><div><i></i>Arrived</div><div><i></i>Start</div></div>
+      <div class="cta mt-a a"><div class="btn pri wide shine"><span data-i="nav"></span>I'm on my way</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-13</b>Job detail<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Job detail, as today. Its home pills now carry the customer’s home preferences (water, charging, washroom). From here: P-03 Running late, P-04 Can’t make it.</p></figcaption>
+</figure>
+<figure class="shot nw" id="p09">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab a" style="width:100%"><span class="ib"><span data-i="x"></span></span><span class="ttl"></span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <span class="a mark" style="width:84px;height:84px;background:var(--lav-100);color:var(--ink-2);box-shadow:0 0 0 12px var(--lav-50);margin-top:14px"><span data-i="calendar" class="ic" style="width:38px;height:38px"></span></span>
+      <div class="a h1" style="margin-top:10px">Asha cancelled today's visit</div>
+      <div class="a s" style="max-width:290px;margin-top:-6px">10:12 · 60 min · 12 Palm Grove. You were already on the way. Your day pay isn't affected.</div>
+      <div class="a card dark" style="width:100%;padding:16px;text-align:left"><div class="row between"><div class="col"><span class="caps">Counts as</span><span class="money" style="color:#7CF0C0;font-size:32px">On time</span></div><div class="col" style="text-align:right"><span class="xs">Bonus kept</span><span class="b" style="font-size:13px;color:#7CF0C0">+₹20</span></div></div></div>
+      <div class="a card pad-s" style="width:100%;text-align:left"><div class="row"><span class="tile sm ok"><span data-i="zap"></span></span><div class="col grow"><span class="b" style="font-size:14px">You're free until 1:00 PM</span><span class="xs">Stay online for Help now jobs nearby</span></div><span class="tg okc on"></span></div></div>
+      <div class="a note" style="text-align:left"><span data-i="info"></span>Customer cancellations never affect your rating.</div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide">Back to home</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-09</b>Job cancelled by customer<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> takeover when the customer cancels (C-26). <strong>Fixes:</strong> the pro was never told. If she was already on the way, she keeps her on-time bonus; if not, that card is hidden.</p>
+    <p><strong>Idea:</strong> neutral lavender (not red: it isn't her fault), money first, then turn the gap into a chance to earn.</p>
+    <div class="fl"><code>WS booking.cancelled</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p10">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Visit moved</span></div>
+      <div class="a card dark" style="padding:16px">
+        <span class="caps">Asha R. changed the time</span>
+        <div class="row" style="margin-top:12px;gap:10px">
+          <div class="col center" style="flex:1;padding:10px;border-radius:16px;background:rgba(255,255,255,.07)"><span class="xs">Was</span><s class="b num" style="font-size:15px;opacity:.6;white-space:nowrap">Tue 10:30</s></div>
+          <span data-i="arrow" class="ic" style="color:#FF9FC0"></span>
+          <div class="col center" style="flex:1;padding:10px;border-radius:16px;background:var(--g-brand)"><span class="xs" style="color:rgba(255,255,255,.85)">Now</span><b class="num" style="font-size:18px">Sat 4:30 PM</b></div>
+        </div>
+      </div>
+      <div class="a card ok pad-s"><div class="row top g10"><span data-i="checkc" class="ic okt"></span><span class="s"><b style="color:var(--ink)">Fits your hours.</b> Sat is open until 8 PM, and your 6:00 PM job is 1.2 km away with 30 min to spare.</span></div></div>
+      <div class="a card pad-s"><div class="row"><span class="tile sm lav"><span data-i="clock"></span></span><div class="col grow"><span class="t">90 min · same visit</span><span class="xs">Counts in Saturday's day pay</span></div></div></div>
+      <div class="cta mt-a a"><div class="btn ok wide"><span data-i="check"></span>Keep this visit</div><div class="btn ghost wide">I can't do Saturday</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-10</b>Job rescheduled<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> when the customer reschedules (C-25). <strong>Fixes:</strong> the pro wasn't asked. The customer can only pick times inside her hours, so usually this is a quick “Keep”. “I can't” sends the customer to N-23.</p>
+    <p><strong>Idea:</strong> was → now, struck through, plus a green check that it fits her day.</p>
+    <div class="fl"><code>WS booking.rescheduled</code></div></figcaption>
+</figure>
+</div></section>
+<section class="group" id="travel"><h2 class="gh">On the way & at the door <span>2 existing · 4 new</span></h2><p class="gsub">New: tell the customer she’s late, hand over a job she can’t make, and wait fairly when nobody answers. These drive the customer’s N-16, N-17 and N-18.</p><div class="grid">
+<figure class="shot nw" id="p03">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="opacity:.55"><div class="ab"><span class="ttl">Job #BK-1042</span></div><div class="card" style="height:160px"></div></div>
+    <div class="dim"></div>
+    <div class="bsheet">
+      <div class="a row g10"><span class="tile warn"><span data-i="clock"></span></span><div class="col grow"><span class="h2">Running late?</span><span class="xs">Asha sees the new time right away</span></div></div>
+      <div class="a who4" data-pick><div>+5<small>min</small></div><div class="on">+10<small>min</small></div><div>+15<small>min</small></div><div>+20<small>min</small></div></div>
+      <div class="a chips" data-pick><span class="chip sm on p">Traffic</span><span class="chip sm">Previous job ran long</span><span class="chip sm">Can't find the building</span></div>
+      <div class="a card soft pad-s"><div class="row between"><span class="s">New arrival</span><span class="b num">10:22 <s class="xs">10:12</s></span></div><div class="note" style="margin-top:6px"><span data-i="info"></span><span>Asha still gets her full 60 minutes. Arriving late cuts ₹20 from today's pay. Late by more than 20 min? Use “Can't make it” so she can get someone else.</span></div></div>
+      <div class="a btn pri wide">Send new time</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-03</b>Running late<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> from W-13 Job detail while travelling (also suggested automatically when GPS shows she can't make it). Drives the customer's N-17.</p>
+    <p><strong>Idea:</strong> four big time chips and one-tap reasons, no typing on the road. The W-25 quick reply still exists for chat.</p>
+    <div class="fl"><code>POST /bookings/{id}/eta</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p04">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Can't make it</span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="a card pad-s"><div class="row"><div class="col center" style="width:54px;height:58px;border-radius:16px;background:var(--ink);color:#fff;justify-content:center;gap:0;flex:none"><span style="font-size:10px;opacity:.7;font-weight:700">TODAY</span><b style="font-size:16px" class="num">10:12</b></div><div class="col grow"><span class="b">Asha R. · 60 min</span><span class="xs">Help now · 2.1 km</span></div></div></div>
+      <div class="a h3">What happened?</div>
+      <div class="a list" data-pick>
+        <div class="li on" style="min-height:50px"><span class="rd"></span><span class="t">Family or health emergency</span></div>
+        <div class="li" style="min-height:50px"><span class="rd"></span><span class="t">Vehicle broke down</span></div>
+        <div class="li" style="min-height:50px"><span class="rd"></span><span class="t">Previous job is running over</span></div>
+        <div class="li" style="min-height:50px"><span class="rd"></span><span class="t">Something else</span></div>
+      </div>
+      <div class="a card ok pad-s"><div class="row top g10"><span data-i="checkc" class="ic okt"></span><span class="s"><b style="color:var(--ink)">We'll find Asha another pro now.</b> Emergencies don't count against you. Other reasons count once a month.</span></div></div>
+      <div class="cta mt-a a"><div class="swipe"><span class="knob"><span data-i="arrow"></span></span><span class="lab">Swipe to hand over this job</span></div><div class="btn ghost wide">I can still go</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-04</b>Can't make it<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> from W-13 before arrival. Drives the customer's N-16 “Sunita is coming instead”.</p>
+    <p><strong>Idea:</strong> a calm, fair screen: the customer is looked after first, emergencies are clearly not penalised, and a swipe (like W-10/W-17) stops it happening by accident.</p>
+    <div class="fl"><code>POST /bookings/{id}/release</code><code>slide_to_act</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w14">
+  <div class="phone">
+    <div class="sb" style="position:absolute;left:0;right:0;top:0"></div>
+    <div class="map" style="position:absolute;inset:0 0 340px 0">
+      <div class="pulse-ring" style="left:52%;top:55%;width:160px;height:160px;background:rgba(15,157,110,.16)"></div>
+      <div style="position:absolute;left:52%;top:55%;width:110px;height:110px;border-radius:50%;transform:translate(-50%,-50%);border:2px dashed rgba(15,157,110,.5);background:rgba(15,157,110,.06)"></div>
+      <div class="mpin" style="left:52%;top:55%"><span class="h" style="width:36px;height:36px"><span data-i="home" class="ic sm"></span></span></div>
+      <div class="me-dot" style="left:44%;top:60%"></div>
+      <div class="row a" style="position:absolute;left:20px;right:20px;top:52px;justify-content:space-between"><span class="ib"><span data-i="back"></span></span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+    </div>
+    <div class="sheet" style="position:absolute;left:0;right:0;bottom:0;height:360px">
+      <div class="a row"><span class="mark ok" style="width:48px;height:48px;box-shadow:0 0 0 6px var(--ok-50)"><span data-i="check" class="ic" style="width:24px;height:24px"></span></span><div class="col grow"><span class="h2">You're at the address</span><span class="xs">40 m from the pin · accuracy ±8 m</span></div></div>
+      <div class="a card soft pad-s"><div class="row"><span class="tile sm"><span data-i="key"></span></span><div class="col grow"><span class="xs">Customer note</span><span class="b" style="font-size:14px">Gate code 4412 · use service lift</span></div><span class="ib" style="width:40px;height:40px"><span data-i="phone"></span></span></div></div>
+      <div class="a xs row g6"><span data-i="shield" class="ic xs okt"></span>GPS check is recorded with your arrival time.</div>
+      <div class="cta mt-a a"><div class="btn pri wide shine"><span data-i="pin"></span>I've arrived</div><div class="btn ghost wide">Can't find the address</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-14</b>Arrival check<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Arrival check, as today. On time → P-22 bonus sheet. If the customer doesn’t answer: P-05.</p></figcaption>
+</figure>
+<figure class="shot nw" id="p22">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="opacity:.5"><div class="ab"><span class="ttl">Arrival check</span></div><div class="card" style="height:220px;background:#EFEBF2"></div></div>
+    <div class="dim"></div>
+    <div class="bsheet" style="align-items:center;text-align:center">
+      <div class="a coin"><span class="num">+₹20</span></div>
+      <div class="a h2" style="margin-top:4px">On time at Asha's</div>
+      <div class="a s" style="margin-top:-6px">Arrived 9:58 for a 10:00 visit. Added to today's pay.</div>
+      <div class="a card soft pad-s" style="width:100%;text-align:left"><div class="row between"><span class="s">On time today</span><span class="row g6"><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div><div class="xs" style="margin-top:6px">2 more on-time visits today = +₹40 more</div></div>
+      <div class="a btn pri wide">Ask Asha for the start code</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-22</b>On time at the door<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> a sheet over W-14 when the arrival check passes before the visit time. Then W-15 Start code, as today.</p>
+    <p><strong>Idea:</strong> a small, instant reward. A green coin pops with the amount, and three dots show today's visits so the next bonus is in sight. If she's late, the same sheet appears in ink with the cut amount and no coin, and P-03 already warned her before she arrived.</p>
+    <div class="fl"><code>visit.arrived_on_time</code><code>HapticFeedback.lightImpact</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p05">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab a" style="width:100%"><span class="ib"><span data-i="back"></span></span><span class="ttl"></span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="a ring" style="--c:427;--p:.45;margin-top:4px"><svg width="160" height="160"><circle class="tr" cx="80" cy="80" r="68" stroke-width="10"/><circle class="pr" cx="80" cy="80" r="68" stroke-width="10" style="stroke:var(--warn)"/></svg><div class="lab"><div class="caps">Waiting</div><div class="money" style="font-size:34px;margin-top:4px" data-timer="5:28">5:28</div><div class="xs">of 10:00</div></div></div>
+      <div class="a h1">No answer at the door</div>
+      <div class="a s" style="max-width:290px;margin-top:-6px">We've told Asha you're here. Stay close; the code may come from someone else at home.</div>
+      <div class="a row g8" style="width:100%;text-align:left"><div class="av sm alt">AR</div><div class="bub" style="max-width:none;flex:1">I'm coming, 2 min 🙏<span class="tm">Asha · just now</span></div></div>
+      <div class="a row g8" style="width:100%"><div class="btn md sec" style="flex:1"><span data-i="phone"></span>Call Asha</div><div class="btn md sec" style="flex:1"><span data-i="msg"></span>Message</div></div>
+      <div class="a card soft pad-s" style="width:100%;text-align:left"><div class="row"><span class="tile sm ok"><span data-i="cash"></span></span><div class="col grow"><span class="t">Your day pay is safe</span><span class="xs">If Asha doesn't come, it still counts as on time</span></div></div></div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide">Enter start code</div><div class="btn ghost wide" style="opacity:.45">Mark as not home · in 4:32</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-05</b>Waiting at the door<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> after W-14 Arrival check if the start code (W-15) doesn't come within ~3 min. Mirrors the customer's N-18.</p>
+    <p><strong>Idea:</strong> the same amber ring the customer sees, so both sides read one clock. The customer's “I'm coming” reply appears as a bubble. “Not home” unlocks only when the wait is over, and her day pay is safe either way.</p>
+    <p><strong>To decide:</strong> wait time (10 min placeholder).</p>
+    <div class="fl"><code>POST /bookings/{id}/no-show</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w15">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:14px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Start job</span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="a card pad-s"><div class="row"><div class="av">AR</div><div class="col grow"><span class="b">Asha R. · Deep clean</span><span class="xs">12 Palm Grove · 3 hrs</span></div><span class="bdg ok">Arrived 09:58</span></div></div>
+      <div class="a center col" style="align-items:center;gap:6px;margin-top:10px"><span class="tile lg" style="background:var(--g-brand);color:#fff;box-shadow:var(--e-pink)"><span data-i="key" class="ic lg"></span></span><span class="h1" style="margin-top:8px">Enter the start code</span><span class="s" style="max-width:270px">Ask Asha to read the 4-digit code from her app.</span></div>
+      <div class="a otp big" style="padding:0 20px"><span class="f">7</span><span class="f">2</span><span class="cur"></span><span></span></div>
+      <div class="a note" style="justify-content:center"><span data-i="shield"></span>Confirms you're at the right home before the clock starts.</div>
+      <div class="a card soft pad-s row between"><span class="s">Code not working?</span><span class="link" style="font-size:13px">Ask customer to refresh</span></div>
+      <div class="cta mt-a a"><div class="btn pri wide" style="opacity:.45">Start job</div><div class="xs center">Starting without a code needs support approval and is logged.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-15</b>Start OTP<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Start code, as today. Matches the customer’s N-09; the timer starts here.</p></figcaption>
+</figure>
+</div></section>
+<section class="group" id="job"><h2 class="gh">On the job <span>1 existing · 1 edited · 2 new</span></h2><p class="gsub">W-16 keeps its layout with small edits: the timer counts down and the visit ends by itself. New: a 10-minutes-left state and a notice when the customer extends.</p><div class="grid">
+<figure class="shot ed" id="w16">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ttl">House help · 60 min<small>Asha R. · #BK-1042</small></span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="a card dark center" style="padding:20px;display:flex;flex-direction:column;align-items:center"><div class="ring" style="--c:566;--p:.6"><svg width="200" height="200"><circle cx="100" cy="100" r="90" stroke-width="12" style="stroke:rgba(255,255,255,.1)"/><circle class="pr" cx="100" cy="100" r="90" stroke-width="12"/></svg><div class="lab"><div class="caps ed-new" style="color:rgba(255,255,255,.55)">Time left</div><div class="money" style="font-size:38px;margin-top:6px" data-timer="35:55">35:55</div><div class="xs ed-new" style="margin-top:4px">ends by itself 11:12</div></div></div></div>
+      <div class="a row between"><span class="h3">Asha's list</span><span class="bdg p">2 of 4</span></div>
+      <div class="a list" data-pick="multi">
+        <div class="li on" style="min-height:52px"><span class="cb ok"><span data-i="check"></span></span><span class="t grow">Sweep & mop all rooms</span></div>
+        <div class="li on" style="min-height:52px"><span class="cb ok"><span data-i="check"></span></span><span class="t grow">Kitchen wipe-down</span></div>
+        <div class="li" style="min-height:52px"><span class="cb"><span data-i="check"></span></span><span class="t grow">Dusting living room</span></div>
+        <div class="li" style="min-height:52px"><span class="cb"><span data-i="check"></span></span><span class="t grow">Fold laundry</span></div>
+      </div>
+      <div class="a row g8"><div class="btn sm sec" style="flex:1"><span data-i="msg"></span>Chat</div><div class="btn sm sec" style="flex:1"><span data-i="phone"></span>Call</div><div class="btn sm sec ed-new" style="flex:1"><span data-i="help"></span>Help</div></div>
+      <div class="cta mt-a a"><div class="btn sec wide ed-new">Finish early (needs Asha's code)</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-16</b>Job in progress<span class="tage">Existing · small edit</span></div>
+    <p><strong>Layout unchanged.</strong> Edits (dotted outline): the timer counts <i>down</i> and says the visit ends by itself; “Extend” is removed (customers extend, and P-06 tells her); the pink “Complete job” becomes a quiet “Finish early”, which opens W-17 for the code. Most visits now end on their own (P-07).</p>
+    <div class="fl"><code>same widgets as v1</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p12">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ttl">House help · 60 min<small>Asha R. · #BK-1042</small></span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="a card dark center" style="padding:20px;display:flex;flex-direction:column;align-items:center"><div class="ring" style="--c:566;--p:.17"><svg width="200" height="200"><circle cx="100" cy="100" r="90" stroke-width="12" style="stroke:rgba(255,255,255,.1)"/><circle class="pr" cx="100" cy="100" r="90" stroke-width="12" style="stroke:#F5B53D"/></svg><div class="lab"><div class="caps" style="color:#F5B53D">Ending soon</div><div class="money" style="font-size:38px;margin-top:6px" data-timer="9:58">9:58</div><div class="xs" style="margin-top:4px">ends by itself 11:12</div></div></div></div>
+      <div class="a card warn pad-s"><div class="row"><span class="tile sm warn"><span data-i="bell"></span></span><div class="col grow"><span class="b" style="font-size:14px">10 minutes left</span><span class="xs">Wrap up the current task. Asha has been told and may add time.</span></div></div></div>
+      <div class="a row between"><span class="h3">Asha's list</span><span class="bdg ok">4 of 4</span></div>
+      <div class="a list"><div class="li on" style="min-height:48px"><span class="cb ok on"><span data-i="check"></span></span><span class="t grow">All tasks done</span><span class="xs">Mark anything missed</span></div></div>
+      <div class="a card pad-s"><div class="row"><span class="tile sm info"><span data-i="car"></span></span><div class="col grow"><span class="b" style="font-size:14px">Next: 1:00 PM · Kavya N.</span><span class="xs">Leave by 12:40</span></div></div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-12</b>10 minutes left<span class="tagn">New state of W-16</span></div>
+    <p><strong>Where:</strong> W-16 at 10 minutes left, at the same moment the customer gets the “need more time?” prompt. If Asha extends, P-06 slides up.</p>
+    <p><strong>Idea:</strong> the ring turns amber like the customer's, a gentle vibration and banner, and her next job appears so she can plan.</p>
+    <div class="fl"><code>FCM t-10</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p06">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="opacity:.55"><div class="ab"><span class="ttl">House help · 60 min</span></div><div class="card dark" style="height:230px"></div></div>
+    <div class="dim"></div>
+    <div class="bsheet" style="align-items:center;text-align:center">
+      <span class="a mark" style="width:72px;height:72px;background:var(--ok-50);color:var(--ok);box-shadow:0 0 0 10px #F3FBF7;margin-top:10px"><span data-i="plus" class="ic" style="width:32px;height:32px"></span></span>
+      <div class="a h1" style="margin-top:8px">Asha added 60 minutes</div>
+      <div class="a s" style="margin-top:-6px">Your visit now ends at <b style="color:var(--ink)">12:12</b> instead of 11:12</div>
+      <div class="a card dark" style="width:100%;padding:16px;text-align:left"><div class="row between"><div class="col"><span class="caps">Extra time pay</span><span class="money" style="color:#7CF0C0;font-size:32px" data-count="80" data-pre="+₹">+₹80</span></div><div class="col" style="text-align:right"><span class="xs">Next job</span><span class="b" style="font-size:13px">1:00 PM · 1.4 km</span><span class="xs okt" style="color:#7CF0C0">Still on time</span></div></div></div>
+      <div class="a note" style="text-align:left"><span data-i="info"></span>Extensions only happen when your next slot and travel time are free.</div>
+      <div class="a btn pri wide">Got it</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-06</b>Visit extended<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> slides up over W-16 when the customer extends in C-23. No accept needed, because her calendar was already checked; the W-16 ring grows to match.</p>
+    <p><strong>Idea:</strong> lead with what she cares about: the new end time, the extra money in green, and that her next job is safe.</p>
+    <div class="fl"><code>WS booking.extended</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w25">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:10px">
+      <div class="ab a" style="border-bottom:1px solid var(--lav-100);margin:0 -20px;padding:0 20px 10px"><span class="ib"><span data-i="back"></span></span><div class="av sm">AR</div><span class="ttl">Asha R.<small>Deep clean · #BK-1042</small></span><span class="ib"><span data-i="phone"></span></span></div>
+      <div class="msgs">
+        <span class="day a">Today</span>
+        <div class="bub me a">Hi, I'm 10 minutes away. Is the gate code still 4412?<span class="tm">09:58 ✓✓</span></div>
+        <div class="bub a">Yes, please use the service lift.<span class="tm">09:59</span></div>
+        <div class="bub me a">Noted, see you soon.<span class="tm">10:00 ✓✓</span></div>
+        <div class="bub me a">I've arrived. I'll enter the start code when you're ready.<span class="tm">10:03 ✓</span></div>
+      </div>
+      <div class="a row g8" style="margin-top:4px"><span class="chip sm">On my way</span><span class="chip sm">I've arrived</span><span class="chip sm">Running 5 min late</span></div>
+      <div class="a card soft pad-s mt-a"><div class="note"><span data-i="shield" class="okt"></span>Keep communication in the app. Phone numbers are masked for your safety.</div></div>
+      <div class="composer" style="margin-top:0"><span class="ib" style="width:44px;height:44px;border-radius:50%;box-shadow:none;background:var(--lav-50)"><span data-i="camera"></span></span><div class="in">Message…</div><span class="send"><span data-i="send"></span></span></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-25</b>Chat with customer<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Chat, as today.</p></figcaption>
+</figure>
+</div></section>
+<section class="group" id="finish"><h2 class="gh">Finishing <span>2 existing · 1 new</span></h2><p class="gsub">Most visits now end on their own (P-07). W-17 with the code is only for finishing early.</p><div class="grid">
+<figure class="shot nw" id="p07">
+  <div class="phone" style="background:linear-gradient(180deg,#E6F6F0 0%,#FBF9FC 45%)">
+    <div class="confetti"></div>
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ttl"></span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="center col" style="align-items:center;gap:6px"><div class="mark ok draw" style="width:84px;height:84px"><span data-i="check" class="ic"></span></div><span class="a h1" style="margin-top:14px">Time's up, well done!</span><span class="a xs">Asha R. · 60 min · ended automatically at 11:12</span></div>
+      <div class="a card dark" style="padding:16px"><div class="row between"><div class="col"><span class="caps">Today so far</span><span class="money" style="color:#7CF0C0;font-size:34px" data-count="620" data-pre="₹">₹620</span></div><div class="col" style="text-align:right"><span class="xs">Day pay ₹600</span><span class="b" style="font-size:13px;color:#7CF0C0">+₹20 on time</span></div></div></div>
+      <div class="a card pad-s"><div class="row"><span class="tile sm info"><span data-i="car"></span></span><div class="col grow"><span class="b" style="font-size:14px">Next: 1:00 PM · Kavya N.</span><span class="xs">1.4 km · leave by 12:40</span></div><span class="btn sm soft">Directions</span></div></div>
+      <div class="a note"><span data-i="star" class="ic fill" style="color:#FFB020"></span>Asha can now rate you, tip you and save you as a favourite.</div>
+      <div class="cta mt-a a"><div class="btn pri wide">Rate Asha</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-07</b>Visit ended on time<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> opens on its own when the timer hits zero; no code. Early finishes still use <b>W-17</b> with the code. “Rate Asha” goes to <b>W-18</b>, unchanged.</p>
+    <p><strong>Idea:</strong> W-17's celebration without the swipe, plus the one thing she needs next: when to leave for the next job.</p>
+    <div class="fl"><code>WS booking.completed{auto:true}</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w17">
+  <div class="phone" style="background:linear-gradient(180deg,#E6F6F0 0%,#FBF9FC 45%)">
+    <div class="confetti"></div>
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Complete job</span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="center col" style="align-items:center;gap:6px"><div class="mark ok draw" style="width:84px;height:84px"><span data-i="check" class="ic"></span></div><span class="a h1" style="margin-top:14px">Great work, Meera!</span><span class="a xs">Asha R. · Deep clean · finished on time</span></div>
+      <div class="a card" style="padding:14px 16px"><div class="h3" style="font-size:14.5px">Enter the completion code</div><div class="xs">Ask Asha to read it from her app.</div><div class="otp" style="margin-top:10px"><span class="f" style="box-shadow:inset 0 0 0 2px var(--ok);color:var(--ok)">9</span><span class="f" style="box-shadow:inset 0 0 0 2px var(--ok);color:var(--ok)">1</span><span class="f" style="box-shadow:inset 0 0 0 2px var(--ok);color:var(--ok)">7</span><span class="f" style="box-shadow:inset 0 0 0 2px var(--ok);color:var(--ok)">3</span></div></div>
+      <div class="a card dark" style="padding:16px"><div class="row between"><div class="col"><span class="caps">Job payout</span><span class="money" style="color:#7CF0C0;font-size:34px" data-count="480" data-pre="₹">₹480</span></div><div class="col" style="text-align:right"><span class="xs">Paid to</span><span class="b" style="font-size:13px">Weekly payout · Fri</span></div></div></div>
+      <div class="a note"><span data-i="star" class="ic fill" style="color:#FFB020"></span>Asha can now rate you and add a tip.</div>
+      <div class="cta mt-a a"><div class="swipe ok"><span class="knob"><span data-i="arrow"></span></span><span class="lab">Swipe to complete & get paid</span></div><div class="btn ghost wide">Customer can't find the code</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-17</b>Complete job · peak moment<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Now used only to finish early with the customer’s code. On-time visits end on their own (P-07).</p></figcaption>
+</figure>
+<figure class="shot ex" id="w18">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab a" style="width:100%"><span class="ib"><span data-i="x"></span></span><span class="ttl"></span><span class="link" style="font-size:13.5px">Skip</span></div>
+      <div class="a av lg">AR</div>
+      <div class="a h1" style="font-size:22px">How was the job?</div>
+      <div class="a xs" style="margin-top:-6px">Asha R. · Deep clean · 14 Dec</div>
+      <div class="stars a"><span data-i="star" class="ic fill on"></span><span data-i="star" class="ic fill on"></span><span data-i="star" class="ic fill on"></span><span data-i="star" class="ic fill on"></span><span data-i="star" class="ic fill on"></span></div>
+      <div class="a bdg p" style="height:28px;font-size:13px;padding:0 12px">Excellent! 🌟</div>
+      <div class="a h3" style="margin-top:4px">What went well?</div>
+      <div class="a chips" data-pick="multi" style="justify-content:center"><span class="chip on p">Home was ready</span><span class="chip on p">Clear instructions</span><span class="chip">Friendly</span><span class="chip on p">Safe environment</span><span class="chip">Good supplies</span></div>
+      <div class="a fld ta" style="width:100%;text-align:left;height:76px"><span class="ph">Add a note (optional)</span></div>
+      <div class="a note" style="text-align:left"><span data-i="info"></span>Ratings help us match you with customers who suit your work style.</div>
+      <div class="a btn pri wide mt-a">Submit</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-18</b>Rate customer<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Rate customer, as today.</p></figcaption>
+</figure>
+</div></section>
+<section class="group" id="plan"><h2 class="gh">Plans & day pay <span>3 existing · 5 new</span></h2><p class="gsub">New: Bronze, Silver, Gold and Diamond plans with a fixed day pay each, set by admin. Ratings move her up or down on the 1st of each month. W-19, W-20 and W-21 are unchanged; they now show day pay, bonuses and penalties.</p><div class="grid">
+<figure class="shot nw" id="p23">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">My plan</span></div>
+      <div class="a card dark plan-hero" style="padding:18px">
+        <div class="row"><span class="medal lg m-sv shine"><span data-i="award"></span></span><div class="col grow"><span class="caps" style="color:rgba(255,255,255,.6)">Your plan</span><span class="h1" style="color:#fff;font-size:26px">Silver</span><span class="xs" style="color:rgba(255,255,255,.7)">Next review 1 Jan</span></div><div class="col" style="align-items:flex-end"><span class="money" style="font-size:26px;color:#3ED49B">₹600</span><span class="xs" style="color:rgba(255,255,255,.6)">per day</span></div></div>
+        <div class="steps4"><i class="d"></i><i class="d on"></i><i></i><i></i></div>
+        <div class="row between xs" style="color:rgba(255,255,255,.55);margin-top:6px"><span>Bronze</span><span style="color:#fff;font-weight:700">Silver</span><span>Gold</span><span>Diamond</span></div>
+      </div>
+      <div class="a row between"><span class="h3">To reach Gold</span><span class="bdg ok">2 of 3 done</span></div>
+      <div class="a list">
+        <div class="li" style="min-height:56px"><span class="mark ok sm"><span data-i="check"></span></span><div class="col grow"><span class="t">Rating 4.7 or more</span><span class="xs">This month 4.8</span></div><b class="num okt">✓</b></div>
+        <div class="li" style="min-height:56px"><div class="ring" style="--c:94;--p:.93;flex:none"><svg width="34" height="34"><circle class="tr" cx="17" cy="17" r="15" stroke-width="4"/><circle class="pr" cx="17" cy="17" r="15" stroke-width="4" style="stroke:var(--warn)"/></svg></div><div class="col grow"><span class="t">On time 95% or more</span><span class="xs">This month 93% · about 3 more on-time visits</span></div><b class="num" style="color:var(--warn)">93%</b></div>
+        <div class="li" style="min-height:56px"><span class="mark ok sm"><span data-i="check"></span></span><div class="col grow"><span class="t">No more than 1 absence</span><span class="xs">1 so far (17 Dec)</span></div><b class="num okt">✓</b></div>
+      </div>
+      <div class="a card soft pad-s"><div class="row"><span class="tile sm"><span data-i="shield"></span></span><div class="col grow"><span class="t">Keep Silver</span><span class="xs">Stay at rating 4.5+ and on time 90%+ to month end</span></div></div></div>
+      <div class="cta mt-a a"><div class="btn sec wide">See all plans & pay</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-23</b>My plan<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> W-24 “My plan” row, the medal on P-16 and the plan notices (P-24, P-25, P-27).</p>
+    <p><strong>Idea:</strong> one ink hero with the medal, the day pay in green, and a four-step track. Below it, the next plan's rules turned into a checklist with her live numbers, so “move up” becomes “3 more on-time visits”. The rule to <i>keep</i> her plan sits right under it.</p>
+    <p><strong>Admin-set:</strong> every bar and amount comes from the admin's plan rules.</p>
+    <div class="fl"><code>GET /partner/plan/progress</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p24">
+  <div class="phone" style="background:linear-gradient(180deg,#2A2017 0%,#1A1418 60%)">
+    <div class="sb" style="color:#fff"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px;color:#fff">
+      <div class="cf"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="a" style="height:30px"></div>
+      <div class="a medal-glow"><span class="medal xxl m-gd shine"><span data-i="crown"></span></span></div>
+      <div class="a caps" style="color:#F5C969;margin-top:10px">New plan from 1 Jan</div>
+      <div class="a h1" style="color:#fff;font-size:30px">You're Gold, Meera</div>
+      <div class="a s" style="color:rgba(255,255,255,.7);max-width:280px">December: rating 4.8 and 95% on time. That's in the top 15% of pros in HSR Layout.</div>
+      <div class="a payup"><div><span class="xs">Silver</span><b class="num strike">₹600</b></div><span data-i="arrow" class="ic"></span><div class="hi"><span class="xs">Gold</span><b class="num">₹700</b></div></div>
+      <div class="a xs" style="color:#3ED49B;font-weight:700">+₹100 a day · about +₹2,600 a month</div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide shine">Share with family</div><div class="btn ghost wide" style="color:#fff">See what Gold needs to stay</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-24</b>Moved up a plan<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> on the 1st of the month after the admin review, as a full-screen moment on next open (and a push).</p>
+    <p><strong>Idea:</strong> the one place the partner app gets theatrical: a warm dark backdrop, the gold medal with a glow, confetti, and the pay rise shown as old → new. “Share with family” turns the promotion into pride, which keeps good pros.</p>
+    <div class="fl"><code>plan.upgraded</code><code>share_plus</code><code>confetti</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p25">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Silver is at risk</span></div>
+      <div class="a card warn" style="padding:18px">
+        <div class="row"><span class="medal lg m-sv" style="filter:saturate(.6)"><span data-i="award"></span></span><div class="col grow"><span class="caps" style="color:var(--warn)">12 days to month end</span><span class="h2">Rating 4.4 this month</span><span class="xs">Silver needs 4.5 or more</span></div></div>
+        <div class="gauge"><i style="left:0;width:88%"></i><span class="mk" style="left:90%"><b>4.5</b></span></div>
+      </div>
+      <div class="a h3">What's pulling it down</div>
+      <div class="a list">
+        <div class="li" style="min-height:58px"><span class="tile sm butter"><span data-i="clock"></span></span><div class="col grow"><span class="t">2 late arrivals</span><span class="xs">Both rated 3★ · “came late”</span></div></div>
+        <div class="li" style="min-height:58px"><span class="tile sm lilac"><span data-i="check"></span></span><div class="col grow"><span class="t">1 checklist item missed</span><span class="xs">Rohan K. · “didn't fold laundry”</span></div></div>
+      </div>
+      <div class="a card ok pad-s"><div class="row top g10"><span data-i="trend" class="ic okt"></span><span class="s"><b style="color:var(--ink)">About 6 five-star visits</b> brings you back to 4.5. Your regulars rate you 4.9 on average.</span></div></div>
+      <div class="cta mt-a a"><div class="btn pri wide">See my week</div><div class="xs" style="text-align:center;padding:6px 0">If it stays below 4.5 on 31 Dec: Bronze · ₹500/day</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-25</b>Plan at risk<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> when her month-to-date rating falls below her plan's bar (checked daily). Push plus a card on W-09.</p>
+    <p><strong>Idea:</strong> an early, private warning, not a punishment. An amber gauge shows how close she is to the line, the reasons come from her own ratings, and the green card turns it into a reachable goal. What happens if it drops is said once, quietly, at the bottom.</p>
+    <div class="fl"><code>plan.at_risk</code><code>GET /partner/ratings?month=</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="p27">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="a" style="height:34px"></div>
+      <div class="a medal-swap"><span class="medal lg m-sv" style="opacity:.35"><span data-i="award"></span></span><span data-i="arrow" class="ic" style="color:var(--ink-3)"></span><span class="medal xl m-bz"><span data-i="award"></span></span></div>
+      <div class="a caps" style="color:var(--ink-3);margin-top:8px">From 1 Jan</div>
+      <div class="a h1" style="font-size:26px">You're on Bronze<br>this month</div>
+      <div class="a s" style="max-width:290px">December's rating was 4.4, just under Silver's 4.5. Your day pay is ₹500 from 1 Jan.</div>
+      <div class="a card" style="width:100%;text-align:left;padding:14px"><div class="row between"><span class="t">Back to Silver on 1 Feb</span><span class="bdg ok">Almost there</span></div><div class="xs" style="margin-top:4px">Rating 4.5 and on time 90% in January</div><div class="bar" style="margin-top:10px;--w:88%"><i></i></div></div>
+      <div class="a note" style="text-align:left"><span data-i="heart"></span>Your regulars, rating history and streaks all stay with you.</div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide">Show me how to get back</div><div class="btn ghost wide">Think this is wrong? Ask support</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-27</b>Plan changed<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> on the 1st, when the review moves her down. Same slot as P-24.</p>
+    <p><strong>Idea:</strong> calm and respectful. The medals step down quietly, the reason is one number, and the way back is shown straight away as a nearly-full bar. Nothing she earned (regulars, history) is taken away, and support is one tap.</p>
+    <div class="fl"><code>plan.downgraded</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w19">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px">
+      <div class="row between a" style="min-height:48px"><span class="h1">Earnings</span><span class="chip sm">This week<span data-i="chevd"></span></span></div>
+      <div class="a card dark" style="padding:18px">
+        <div class="row between"><span class="caps">This week · 9 jobs</span><span class="bdg glass"><span data-i="trend"></span>+18%</span></div>
+        <div class="money" style="margin-top:8px;font-size:44px" data-count="4280" data-pre="₹">₹4,280</div>
+        <div class="row" style="align-items:flex-end;gap:7px;height:56px;margin-top:14px">
+          <i style="flex:1;height:40%;border-radius:6px;background:rgba(255,255,255,.18)"></i><i style="flex:1;height:65%;border-radius:6px;background:rgba(255,255,255,.18)"></i><i style="flex:1;height:30%;border-radius:6px;background:rgba(255,255,255,.18)"></i><i style="flex:1;height:85%;border-radius:6px;background:rgba(255,255,255,.18)"></i><i style="flex:1;height:55%;border-radius:6px;background:rgba(255,255,255,.18)"></i><i style="flex:1;height:100%;border-radius:6px;background:var(--g-brand)"></i><i style="flex:1;height:8%;border-radius:6px;background:rgba(255,255,255,.1)"></i>
+        </div>
+        <div class="row between" style="font-size:10px;opacity:.5;margin-top:4px;font-weight:700"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      </div>
+      <div class="a stats" style="grid-template-columns:1fr 1fr"><div class="stat"><div class="k row g6"><i style="width:8px;height:8px;border-radius:50%;background:var(--ok)"></i>Available</div><div class="v okt">₹1,940</div></div><div class="stat"><div class="k row g6"><i style="width:8px;height:8px;border-radius:50%;background:var(--warn)"></i>Reserved</div><div class="v">₹2,340</div></div></div>
+      <div class="a card ok pad-s"><div class="row"><span class="tile sm ok" style="background:#fff"><span data-i="bank"></span></span><div class="col grow"><span class="b" style="font-size:14px">Next payout · Fri 20 Dec</span><span class="xs">₹1,940 to HDFC ••4412</span></div><span data-i="chevr" class="ic mut"></span></div></div>
+      <div class="a sec"><span class="h3">Daily statements</span><span class="link" style="font-size:13px">All payouts</span></div>
+      <div class="a list">
+        <div class="li" style="min-height:54px"><div class="col grow"><span class="b" style="font-size:14px">13 Dec</span><span class="xs">2 jobs</span></div><span class="bdg ok">Available</span><span class="b num" style="width:62px;text-align:right">₹960</span></div>
+        <div class="li" style="min-height:54px"><div class="col grow"><span class="b" style="font-size:14px">12 Dec</span><span class="xs">1 job</span></div><span class="bdg warn">Pending</span><span class="b num" style="width:62px;text-align:right">₹480</span></div>
+      </div>
+    </div>
+    <nav class="tabbar" data-app="w" data-on="2"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">W-19</b>Earnings<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Earnings, as today. Bars and totals now come from day pay ± bonuses; “Daily statements” opens P-26.</p></figcaption>
+</figure>
+<figure class="shot nw" id="p26">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Thu 19 Dec</span><span class="bdg ok" style="margin-left:auto">Present 8:52</span></div>
+      <div class="a card dark" style="padding:18px;display:flex;flex-direction:column"><div class="row between"><span class="caps" style="color:rgba(255,255,255,.6)">Today's pay</span><span class="medal xs m-sv"><span data-i="award"></span></span></div><span class="money" style="font-size:42px;color:#fff;margin-top:4px" data-count="700">₹700</span><span class="xs" style="color:rgba(255,255,255,.6)">In Friday's payout · HDFC ••4412</span></div>
+      <div class="a list">
+        <div class="li" style="min-height:54px"><span class="tile sm mint"><span data-i="sun"></span></span><div class="col grow"><span class="t">Day pay · Silver</span><span class="xs">8:52 AM – 6:05 PM in your area</span></div><b class="num">₹600</b></div>
+        <div class="li" style="min-height:54px"><span class="tile sm ok"><span data-i="clock"></span></span><div class="col grow"><span class="t">On time · Asha R.</span><span class="xs">10:00 visit · arrived 9:58</span></div><b class="num okt">+₹20</b></div>
+        <div class="li" style="min-height:54px"><span class="tile sm ok"><span data-i="clock"></span></span><div class="col grow"><span class="t">On time · Rohan K.</span><span class="xs">12:30 visit · arrived 12:24</span></div><b class="num okt">+₹20</b></div>
+        <div class="li" style="min-height:54px"><span class="tile sm butter"><span data-i="plus"></span></span><div class="col grow"><span class="t">Extra time · Asha R.</span><span class="xs">Visit extended 60 min</span></div><b class="num okt">+₹80</b></div>
+        <div class="li" style="min-height:54px"><span class="tile sm rose"><span data-i="alert"></span></span><div class="col grow"><span class="t">Late · Kavya M.</span><span class="xs">3:00 visit · arrived 3:06</span></div><b class="num" style="color:var(--sos)">−₹20</b></div>
+      </div>
+      <div class="a note"><span data-i="info"></span>Think a line is wrong? Tap it to ask support.</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-26</b>Day statement<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> W-19 “Daily statements” and a day in P-21. W-19 and W-20 stay as they are; their lines now read day pay, bonuses and penalties instead of per-job amounts.</p>
+    <p><strong>Idea:</strong> one honest receipt per day. Day pay first, then every bonus in green and every cut in red, each with the exact time that caused it. Any line can be questioned with one tap.</p>
+    <p><strong>To decide:</strong> extra-time pay for extensions (₹80 per hour placeholder).</p>
+    <div class="fl"><code>GET /partner/statements/{date}</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w20">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Payout #PO-2201</span><span class="ib"><span data-i="download"></span></span></div>
+      <div class="a card center col" style="align-items:center;padding:20px;gap:6px"><span class="bdg ok"><span data-i="checkc"></span>Paid · 20 Dec 2026</span><div class="money" style="margin-top:6px" data-count="1940" data-pre="₹">₹1,940</div><span class="xs row g6"><span data-i="bank" class="ic xs"></span>HDFC ••4412 · UPI transfer</span></div>
+      <div class="a card" style="padding:14px 16px"><div class="kv"><span>Gross earnings</span><span>₹1,980</span></div><div class="kv"><span>Adjustments</span><span style="color:var(--sos)">−₹40</span></div><div class="hr" style="margin:6px 0"></div><div class="kv tot"><span>Net paid</span><span class="okt">₹1,940</span></div></div>
+      <div class="a h3">Items</div>
+      <div class="a list">
+        <div class="li" style="min-height:56px"><span class="thumb rose s48" style="width:40px;height:40px;border-radius:12px"><span data-i="sparkles"></span></span><div class="col grow"><span class="b" style="font-size:14px">Deep clean · Asha R.</span><span class="xs">#BK-1042</span></div><span class="b num">₹480</span></div>
+        <div class="li" style="min-height:56px"><span class="thumb peach s48" style="width:40px;height:40px;border-radius:12px"><span data-i="utensils"></span></span><div class="col grow"><span class="b" style="font-size:14px">Kitchen · Rohan K.</span><span class="xs">#BK-1039</span></div><span class="b num">₹300</span></div>
+        <div class="li" style="min-height:56px"><span class="tile sm butter" style="width:40px;height:40px"><span data-i="award"></span></span><div class="col grow"><span class="b" style="font-size:14px">Weekly bonus</span><span class="xs">5 cleans completed</span></div><span class="b num okt">₹1,200</span></div>
+        <div class="li" style="min-height:56px"><span class="tile sm sos" style="width:40px;height:40px"><span data-i="minus"></span></span><div class="col grow"><span class="b" style="font-size:14px">Adjustment</span><span class="xs">Supply reimbursement</span></div><span class="b num" style="color:var(--sos)">−₹40</span></div>
+      </div>
+      <div class="a btn ghost wide mt-a"><span data-i="headset"></span>Need help with this payout?</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-20</b>Payout detail<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Payout detail, as today. Its item lines now read day pay per day, on-time bonuses (green) and penalties (red), which its layout already supports.</p></figcaption>
+</figure>
+<figure class="shot ex" id="w21">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Performance</span></div>
+      <div class="a card brand" style="padding:18px"><div class="row"><div class="col grow"><span class="caps">Your rating</span><div class="row g8" style="align-items:baseline;margin-top:4px"><span class="money" style="font-size:48px" data-count="4.8">4.8</span><span class="s">/ 5 · 128 ratings</span></div><span class="bdg glass" style="margin-top:8px;align-self:flex-start"><span data-i="crown"></span>Top 20% of partners</span></div><span data-i="star" class="ic fill" style="width:64px;height:64px;color:rgba(255,255,255,.35)"></span></div></div>
+      <div class="a stats">
+        <div class="stat center col" style="align-items:center"><div class="ring" style="--c:150;--p:.96"><svg width="56" height="56"><circle class="tr" cx="28" cy="28" r="24" stroke-width="5"/><circle class="pr" cx="28" cy="28" r="24" stroke-width="5" style="stroke:var(--ok)"/></svg><div class="lab"><b style="font-size:13px">96%</b></div></div><div class="k" style="margin-top:4px">On time</div></div>
+        <div class="stat center col" style="align-items:center"><div class="ring" style="--c:150;--p:.99"><svg width="56" height="56"><circle class="tr" cx="28" cy="28" r="24" stroke-width="5"/><circle class="pr" cx="28" cy="28" r="24" stroke-width="5" style="stroke:var(--ok)"/></svg><div class="lab"><b style="font-size:13px">99%</b></div></div><div class="k" style="margin-top:4px">Completed</div></div>
+        <div class="stat center col" style="align-items:center"><div class="ring" style="--c:150;--p:.68"><svg width="56" height="56"><circle class="tr" cx="28" cy="28" r="24" stroke-width="5"/><circle class="pr" cx="28" cy="28" r="24" stroke-width="5"/></svg><div class="lab"><b style="font-size:13px">68%</b></div></div><div class="k" style="margin-top:4px">Repeat</div></div>
+      </div>
+      <div class="a card pad-s"><div class="row"><span class="tile sm butter"><span data-i="award"></span></span><div class="col grow"><div class="row between"><span class="b" style="font-size:14px">Weekly bonus · 2 of 5</span><span class="xs">4 days left</span></div><div class="bar" style="margin-top:6px;--w:40%"><i></i></div><span class="xs" style="margin-top:4px">3 more cleans → ₹500</span></div></div></div>
+      <div class="a card ok pad-s"><div class="row"><span class="tile sm ok" style="background:#fff"><span data-i="shield"></span></span><div class="col grow"><span class="b" style="font-size:14px">Red cards: none active</span><span class="xs">You'll always get a chance to respond.</span></div></div></div>
+      <div class="a card" style="background:var(--lav-50);box-shadow:none"><span data-i="quote" class="ic pinkt"></span><div class="t" style="margin-top:2px">Very thorough and respectful.</div><div class="xs" style="margin-top:6px">Asha R. · <span style="color:#FFB020">★★★★★</span> · 2 Nov</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-21</b>Performance<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Performance, as today. Its rating and on-time numbers are the ones that decide her plan (P-23). Links to P-08 My regulars.</p></figcaption>
+</figure>
+</div></section>
+<section class="group" id="money"><h2 class="gh">Regulars & account <span>3 existing · 1 edited · 2 new</span></h2><p class="gsub">All already built and unchanged, plus P-08 My regulars, P-11 for complaints, and two new rows on W-24.</p><div class="grid">
+<figure class="shot nw" id="p08">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">My regulars</span></div>
+      <div class="a card" style="padding:18px;background:linear-gradient(140deg,#3B2A1F,#1A1418);color:#fff;border:0;box-shadow:var(--e3)">
+        <div class="row"><span class="tile" style="background:#FFC94D;color:#3B2A1F"><span data-i="heart" class="ic fill"></span></span><div class="col grow"><span class="caps" style="color:rgba(255,255,255,.6)">Saved you as favourite</span><span class="money" style="font-size:34px">12 homes</span></div></div>
+        <div class="xs" style="color:rgba(255,255,255,.7);margin-top:10px">Regulars booked 61% of your visits this month</div>
+      </div>
+      <div class="a list">
+        <div class="li"><div class="av sm alt">AR</div><div class="col grow"><span class="t">Asha R.</span><span class="xs">4 visits · next: tomorrow 10:30</span></div><span class="bdg ok">Booked</span></div>
+        <div class="li"><div class="av sm alt2">KN</div><div class="col grow"><span class="t">Kavya N.</span><span class="xs">7 visits · usually Mon & Thu</span></div><span class="rt"><span data-i="star" class="ic fill"></span>5</span></div>
+        <div class="li"><div class="av sm">RD</div><div class="col grow"><span class="t">Rohit D.</span><span class="xs">2 visits · last 3 Dec</span></div><span class="rt"><span data-i="star" class="ic fill"></span>5</span></div>
+      </div>
+      <div class="a card pad-s" style="background:var(--t-butter);border-color:rgba(168,118,0,.15);box-shadow:none"><div class="note" style="color:var(--ink)"><span data-i="sparkles" style="color:#A87600"></span>Open more morning hours and your regulars can book you directly.</div></div>
+    </div>
+    <nav class="tabbar" data-app="w" data-on="3"></nav>
+  </div>
+  <figcaption><div class="id"><b>P-08</b>My regulars<span class="tagn">New</span></div>
+    <p><strong>Why new:</strong> favourites are now central for customers, so partners should see who chose them. Reached from W-21 Performance and W-24 Profile.</p>
+    <p><strong>Idea:</strong> recognition first (gold, like a badge), then the people, with their next booking or usual days.</p>
+    <div class="fl"><code>GET /partner/regulars</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w23">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:10px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Notifications</span><span class="link" style="font-size:13px">Read all</span></div>
+      <div class="a row g8 caps" style="margin-top:4px">Today <span class="ndot">3</span></div>
+      <div class="a card pad-s" style="background:var(--pink-50);border-color:var(--pink-100);box-shadow:none"><div class="row top"><span class="tile sm" style="background:#fff"><span data-i="zap"></span></span><div class="col grow"><span class="b" style="font-size:14px">New job offer</span><span class="xs">Deep clean · Sat 10:00 · ₹480</span></div><span class="xs">now</span><i style="width:8px;height:8px;border-radius:50%;background:var(--pink);margin-top:6px"></i></div></div>
+      <div class="a card pad-s" style="background:var(--pink-50);border-color:var(--pink-100);box-shadow:none"><div class="row top"><span class="tile sm ok" style="background:#fff"><span data-i="checkc"></span></span><div class="col grow"><span class="b" style="font-size:14px">Job completed</span><span class="xs">₹480 added to your earnings</span></div><span class="xs">1h</span><i style="width:8px;height:8px;border-radius:50%;background:var(--pink);margin-top:6px"></i></div></div>
+      <div class="a card pad-s" style="background:var(--pink-50);border-color:var(--pink-100);box-shadow:none"><div class="row top"><span class="tile sm ok" style="background:#fff"><span data-i="bank"></span></span><div class="col grow"><span class="b" style="font-size:14px">Weekly payout sent</span><span class="xs">₹1,940 to HDFC ••4412</span></div><span class="xs">5h</span><i style="width:8px;height:8px;border-radius:50%;background:var(--pink);margin-top:6px"></i></div></div>
+      <div class="a caps" style="margin-top:6px">Earlier</div>
+      <div class="a card pad-s"><div class="row top"><span class="tile sm butter"><span data-i="crown"></span></span><div class="col grow"><span class="b" style="font-size:14px">You hit 4.8★</span><span class="xs">Top 20% of partners this month</span></div><span class="xs">2d</span></div></div>
+      <div class="a card pad-s"><div class="row top"><span class="tile sm sky"><span data-i="calendar"></span></span><div class="col grow"><span class="b" style="font-size:14px">Shift reminder</span><span class="xs">Mon 16 Dec · 09:00 check-in</span></div><span class="xs">3d</span></div></div>
+      <div class="a col mt-a" style="align-items:center;gap:6px;padding:8px"><span class="tile ok" style="border-radius:50%"><span data-i="check"></span></span><span class="xs">You're all caught up.</span></div>
+    </div>
+    <nav class="tabbar" data-app="w" data-on="0"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">W-23</b>Notifications<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Notifications, as today (adds regular-request, extension, late, attendance and plan types).</p></figcaption>
+</figure>
+<figure class="shot nw" id="p11">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">A customer raised an issue</span></div>
+      <div class="a card warn pad-s"><div class="row top g10"><span data-i="info" class="ic" style="color:var(--warn)"></span><span class="s"><b style="color:var(--ink)">Nothing has been decided.</b> Tell us your side. Your rating and pay aren't affected while we look into it.</span></div></div>
+      <div class="a card" style="padding:14px 16px">
+        <div class="row between"><span class="caps">Kavya N. · 16 Dec · 60 min</span><span class="bdg warn">Open</span></div>
+        <div class="b" style="margin-top:8px;font-size:15px">“Balcony was not cleaned”</div>
+        <div class="row g6" style="margin-top:8px"><span class="thumb sky s48"><span data-i="image"></span></span><span class="thumb sky s48"><span data-i="image"></span></span></div>
+      </div>
+      <div class="a h3">Your side</div>
+      <div class="a chips" data-pick><span class="chip sm on p">Customer asked me to skip it</span><span class="chip sm">Ran out of time</span><span class="chip sm">It was cleaned</span></div>
+      <div class="a fld ta" style="height:76px"><span class="ph">Add a note (optional)</span></div>
+      <div class="a dash-box" style="height:56px;font-size:13px;font-weight:600;display:flex;gap:8px"><span data-i="camera" class="ic sm"></span>Add a photo</div>
+      <div class="a btn pri wide mt-a">Send my reply</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>P-11</b>Issue raised<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> from a W-23 notification after a customer reports a problem (C-28). <strong>Fixes:</strong> the pro had no way to see or answer complaints.</p>
+    <p><strong>Idea:</strong> fairness first: the amber note says nothing is decided, then the complaint as written, then one-tap reasons and an optional photo.</p>
+    <div class="fl"><code>GET /partner/issues/{id}</code><code>POST …/reply</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w22">
+  <div class="phone" style="background:linear-gradient(180deg,#FFF5F5 0%,#FBF9FC 60%)">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:14px">
+      <div class="ab a" style="width:100%"><span class="ib"><span data-i="back"></span></span><span class="ttl">Emergency</span></div>
+      <div class="a h1" style="color:var(--sos)">Get help now</div>
+      <div class="a s" style="max-width:280px;margin-top:-6px">Your live location and job details go to the Maidora safety team.</div>
+      <div class="sos-btn a p" style="margin:26px 0 20px"><svg class="hold" viewBox="0 0 216 216"><circle cx="108" cy="108" r="105" transform="rotate(-90 108 108)"/></svg><div><span data-i="siren" class="ic xl" style="width:46px;height:46px"></span><div style="font-weight:800;font-size:22px;letter-spacing:.08em;margin-top:4px">HOLD</div><div style="font-size:12px;opacity:.85">for 3 seconds</div></div></div>
+      <div class="a list" style="width:100%;text-align:left">
+        <div class="li"><span class="tile sm sos"><span data-i="phone"></span></span><div class="col grow"><span class="b" style="font-size:14px">Call emergency services · 112</span><span class="xs">Police · ambulance · fire</span></div><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li"><span class="tile sm"><span data-i="headset"></span></span><div class="col grow"><span class="b" style="font-size:14px">Maidora safety line</span><span class="xs">24/7 · priority answer</span></div><span data-i="chevr" class="chev ic"></span></div>
+      </div>
+      <div class="a xs" style="max-width:290px">Accidental trigger? You'll have 5 seconds to cancel before the alert is sent.</div>
+      <div class="a card soft pad-s mt-a" style="width:100%"><div class="row g8 xs" style="justify-content:center"><span data-i="briefcase" class="ic xs"></span>Job #BK-1042 · Asha R. · HSR Layout</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-22</b>SOS<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> SOS, as today.</p></figcaption>
+</figure>
+<figure class="shot ed" id="w24">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="row between a" style="min-height:48px"><span class="h1">Profile</span><span class="sos-chip"><span data-i="siren"></span>SOS</span></div>
+      <div class="a card dark" style="padding:16px"><div class="row"><div class="av lg v" style="width:60px;height:60px;box-shadow:0 0 0 3px rgba(255,255,255,.15)">MS</div><div class="col grow"><span class="h3" style="font-size:17px;color:#fff">Meera Sharma</span><span class="xs num">+91 98765 43210 · HSR Layout</span><div class="row g6" style="margin-top:4px"><span class="bdg glass"><span data-i="shield"></span>Verified</span><span class="bdg glass"><span data-i="star"></span>4.8</span></div></div><span class="ib ghost" style="width:38px;height:38px"><span data-i="edit" class="ic sm"></span></span></div></div>
+      <div class="a list">
+        <div class="li ed-new" style="min-height:52px;padding:9px 14px"><span class="medal xs m-sv"><span data-i="award"></span></span><span class="grow t">My plan</span><span class="val">Silver · ₹600/day</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li ed-new" style="min-height:52px;padding:9px 14px"><span class="tile sm ok"><span data-i="checkc"></span></span><span class="grow t">Attendance & leave</span><span class="val">14 / 15</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm ok"><span data-i="file"></span></span><span class="grow t">Documents</span><span class="bdg ok">Approved</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm rose"><span data-i="sparkles"></span></span><span class="grow t">Services</span><span class="val">3 selected</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm sky"><span data-i="calendar"></span></span><span class="grow t">Shift & availability</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm mint"><span data-i="bank"></span></span><span class="grow t">Bank & payouts</span><span class="val">HDFC ••4412</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm lilac"><span data-i="globe"></span></span><span class="grow t">Language</span><span class="val">हिन्दी</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm butter"><span data-i="headset"></span></span><span class="grow t">Partner support</span><span data-i="chevr" class="chev ic"></span></div>
+      </div>
+      <div class="a row between" style="padding:0 6px"><span class="link row g6" style="color:var(--ink-2);font-size:14px"><span data-i="power" class="ic sm"></span>Go offline & log out</span><span class="link" style="color:var(--sos);font-size:13px">Delete account</span></div>
+    </div>
+    <nav class="tabbar" data-app="w" data-on="3"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">W-24</b>Profile & settings<span class="tage">Existing · small edit</span></div>
+    <p><strong>Layout unchanged.</strong> Edit (dotted outline): two rows at the top of the list, <b>My plan</b> (opens P-23) and <b>Attendance & leave</b> (opens P-21). Nothing else moves.</p>
+    <div class="fl"><code>same SettingsList</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="w26">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Delete account</span></div>
+      <div class="a card" style="background:var(--g-ink);color:#fff;border:0;padding:16px"><div class="row"><span class="tile glass"><span data-i="coffee"></span></span><div class="col grow"><span class="b" style="font-size:15px">Need a break instead?</span><span class="xs" style="color:rgba(255,255,255,.7)">Just go offline. Your rating and history stay.</span></div></div><div class="btn sm wh" style="margin-top:12px">Go offline instead</div></div>
+      <div class="a h2" style="margin-top:4px">Delete your partner account?</div>
+      <div class="a card" style="padding:14px 16px"><div class="col g8">
+        <div class="row top g10 s"><span data-i="x" class="ic sm" style="color:var(--sos)"></span>Profile, documents and job history are closed.</div>
+        <div class="row top g10 s"><span data-i="check" class="ic sm okt"></span>Unpaid earnings are still paid to your bank.</div>
+        <div class="row top g10 s"><span data-i="lock" class="ic sm mut"></span>KYC records are kept as the law requires.</div>
+        <div class="row top g10 s"><span data-i="logout" class="ic sm mut"></span>All devices are signed out immediately.</div>
+      </div></div>
+      <div class="a card warn pad-s"><div class="row top g10"><span data-i="alert" class="ic sm" style="color:var(--warn)"></span><span class="s"><b style="color:var(--ink)">1 job on Sat 10:00.</b> Complete or cancel it first.</span></div></div>
+      <div class="a lbl">Type DELETE to confirm</div>
+      <div class="a fld"><span class="ph">DELETE</span></div>
+      <div class="cta mt-a a"><div class="btn pri wide">Keep my account</div><div class="btn danger wide" style="opacity:.4"><span data-i="trash"></span>Delete my account</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">W-26</b>Delete account<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Delete account, as today.</p></figcaption>
+</figure>
+</div></section>
+<footer style="max-width:1560px;margin:40px auto 0;padding:24px 32px 60px;color:var(--ink-3);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px"><span>Maidora · Partner app v2 · Dec 2026 · existing screens copied unchanged from partner-premium.html</span><span><a href="partner-premium.html">v1 partner screens</a> · <a href="customer-premium-v2.html">Customer v2</a> · <a href="design-premium.html">Design system</a></span></footer></body></html>

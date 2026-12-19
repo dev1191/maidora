@@ -44,6 +44,7 @@ it('updates email settings from admin settings', function (): void {
         'date_format' => 'Y-m-d',
         'time_format' => 'H:i',
         'maintenance_mode' => false,
+        'maintenance_text' => 'Brief maintenance. Please check back soon.',
         'min_lead_time_minutes' => 60,
         'cancellation_cutoff_minutes' => 120,
         'reschedule_cutoff_minutes' => 120,

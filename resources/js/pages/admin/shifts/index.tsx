@@ -31,14 +31,25 @@ type ShiftRow = {
     rejection_reason: string | null;
 };
 
+type LeaveRow = {
+    id: number;
+    leave_date: string;
+    reason: string | null;
+    status: string;
+    worker_name: string;
+    worker_code: string | null;
+};
+
 export default function AdminShiftsIndex({
     shifts,
+    leaves = [],
     statusFilter,
     statuses,
     workers,
     zones,
 }: {
     shifts: PaginatedResponse<ShiftRow>;
+    leaves?: LeaveRow[];
     statusFilter: string;
     statuses: string[];
     workers: { id: number; display_name: string; worker_code: string }[];
@@ -327,6 +338,87 @@ export default function AdminShiftsIndex({
                         <div className="mt-4">
                             <DataTablePagination paginated={shifts} />
                         </div>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Worker Leave Requests</CardTitle>
+                    </CardHeader>
+                    <CardContent className="overflow-x-auto">
+                        {leaves.length === 0 ? (
+                            <p className="py-4 text-sm text-muted-foreground">
+                                No leave requests yet.
+                            </p>
+                        ) : (
+                            <table className="w-full text-left text-sm">
+                                <thead className="border-b border-border text-xs text-muted-foreground uppercase">
+                                    <tr>
+                                        <th className="py-2 pr-4">Worker</th>
+                                        <th className="py-2 pr-4">Date</th>
+                                        <th className="py-2 pr-4">Reason</th>
+                                        <th className="py-2 pr-4">Status</th>
+                                        <th className="py-2 text-right">
+                                            Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border">
+                                    {leaves.map((leave) => (
+                                        <tr key={leave.id}>
+                                            <td className="py-2.5 pr-4 font-medium">
+                                                {leave.worker_name} (
+                                                {leave.worker_code ?? '—'})
+                                            </td>
+                                            <td className="py-2.5 pr-4 tabular-nums">
+                                                {leave.leave_date}
+                                            </td>
+                                            <td className="py-2.5 pr-4 text-muted-foreground">
+                                                {leave.reason ?? '—'}
+                                            </td>
+                                            <td className="py-2.5 pr-4">
+                                                <StatusBadge
+                                                    status={leave.status}
+                                                />
+                                            </td>
+                                            <td className="py-2.5 text-right">
+                                                <div className="inline-flex gap-2">
+                                                    <AppButton
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            router.post(
+                                                                `/admin/shifts/leaves/${leave.id}/approve`,
+                                                                {},
+                                                                {
+                                                                    preserveScroll: true,
+                                                                },
+                                                            )
+                                                        }
+                                                    >
+                                                        Approve
+                                                    </AppButton>
+                                                    <AppButton
+                                                        size="sm"
+                                                        variant="outline"
+                                                        onClick={() =>
+                                                            router.post(
+                                                                `/admin/shifts/leaves/${leave.id}/reject`,
+                                                                {},
+                                                                {
+                                                                    preserveScroll: true,
+                                                                },
+                                                            )
+                                                        }
+                                                    >
+                                                        Reject
+                                                    </AppButton>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
                     </CardContent>
                 </Card>
             </div>

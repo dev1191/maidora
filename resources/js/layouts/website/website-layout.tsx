@@ -15,7 +15,7 @@ import {
     faq,
     howItWorks,
     privacy,
-    services,
+    pricing,
     terms,
 } from '@/routes/website';
 import { index as blogIndex } from '@/routes/website/blog';
@@ -98,7 +98,7 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
     }, [url]);
 
     const navLinks = [
-        { label: 'Services', href: services() },
+        { label: 'Pricing', href: pricing() },
         { label: 'Areas', href: areas() },
         { label: 'How It Works', href: howItWorks() },
         { label: 'About', href: about() },
@@ -261,10 +261,10 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                             <ul className="space-y-2.5 text-background/70">
                                 <li>
                                     <Link
-                                        href={services()}
+                                        href={pricing()}
                                         className="hover:text-background hover:underline"
                                     >
-                                        Services
+                                        Hourly Pricing
                                     </Link>
                                 </li>
                                 <li>

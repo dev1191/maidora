@@ -381,4 +381,21 @@ class AdminWorkerController extends Controller
 
         return back()->with('success', "{$services->count()} service(s) approved.");
     }
+
+    public function updateSchedule(Request $request, WorkerProfile $worker): RedirectResponse
+    {
+        Gate::authorize('workers.manage');
+
+        $validated = $request->validate([
+            'lunch_start' => ['required', 'string', 'size:5'],
+            'lunch_end' => ['required', 'string', 'size:5'],
+        ]);
+
+        $worker->forceFill([
+            'lunch_start' => $validated['lunch_start'],
+            'lunch_end' => $validated['lunch_end'],
+        ])->save();
+
+        return back()->with('success', 'Worker lunch schedule updated.');
+    }
 }

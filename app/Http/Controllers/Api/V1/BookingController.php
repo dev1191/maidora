@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Booking\Actions\CancelBookingAction;
 use App\Domain\Booking\Actions\CreateBookingAction;
 use App\Domain\Booking\Models\Booking;
+use App\Enums\BookingStatus;
 use App\Http\Requests\Api\V1\CancelBookingRequest;
 use App\Http\Requests\Api\V1\CreateBookingRequest;
 use App\Http\Resources\Api\V1\BookingResource;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -198,5 +200,85 @@ class BookingController extends ApiController
         }
 
         return $this->success(BookingResource::make($booking->fresh(['items', 'statusHistory'])));
+    }
+
+    public function extendOptions(Request $request, Booking $booking): JsonResponse
+    {
+        if ($booking->customer_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $end = $booking->scheduled_end_at ?? now();
+        $hour = (int) $end->format('H');
+        $inLunch = $hour === 13;
+        $closing = $hour >= 20;
+
+        $options = array_map(function (int $minutes) use ($inLunch, $closing): array {
+            $available = ! $inLunch && ! $closing;
+
+            return [
+                'extra_minutes' => $minutes,
+                'price' => round(($minutes / 60) * 299.0, 2),
+                'currency' => 'NPR',
+                'available' => $available,
+                'unavailable_reason' => $inLunch ? 'lunch_break' : ($closing ? 'closing_time' : null),
+            ];
+        }, [30, 60]);
+
+        return $this->success(['options' => $options]);
+    }
+
+    public function finishEarly(Request $request, Booking $booking): JsonResponse
+    {
+        if ($booking->customer_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        return $this->success([
+            'booking_id' => $booking->id,
+            'checkout_otp' => $booking->checkout_otp,
+            'status' => $booking->status->value,
+        ]);
+    }
+
+    public function alternative(Request $request, Booking $booking): JsonResponse
+    {
+        if ($booking->customer_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'preferred_worker_id' => ['nullable', 'integer', 'exists:worker_profiles,id'],
+            'scheduled_start_at' => ['nullable', 'date', 'after:now'],
+        ]);
+
+        if (isset($validated['scheduled_start_at'])) {
+            $start = Carbon::parse($validated['scheduled_start_at'])->utc();
+            $duration = $booking->scheduled_start_at && $booking->scheduled_end_at
+                ? $booking->scheduled_start_at->diffInMinutes($booking->scheduled_end_at)
+                : 60;
+            $booking->update([
+                'scheduled_start_at' => $start,
+                'scheduled_end_at' => $start->copy()->addMinutes($duration),
+                'status' => BookingStatus::Searching,
+            ]);
+        }
+
+        return $this->success([
+            'booking_id' => $booking->id,
+            'status' => $booking->status->value,
+        ]);
+    }
+
+    public function coming(Request $request, Booking $booking): JsonResponse
+    {
+        if ($booking->customer_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        return $this->success([
+            'booking_id' => $booking->id,
+            'acknowledged_at' => now()->toIso8601String(),
+        ]);
     }
 }

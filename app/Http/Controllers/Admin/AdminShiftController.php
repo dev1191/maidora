@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -47,8 +48,22 @@ class AdminShiftController extends Controller
                 'rejection_reason' => $shift->rejection_reason,
             ]);
 
+        $leaves = DB::table('worker_leaves')
+            ->join('worker_profiles', 'worker_profiles.id', '=', 'worker_leaves.worker_profile_id')
+            ->orderByDesc('worker_leaves.leave_date')
+            ->limit(30)
+            ->get([
+                'worker_leaves.id',
+                'worker_leaves.leave_date',
+                'worker_leaves.reason',
+                'worker_leaves.status',
+                'worker_profiles.display_name as worker_name',
+                'worker_profiles.worker_code',
+            ]);
+
         return Inertia::render('admin/shifts/index', [
             'shifts' => $shifts,
+            'leaves' => $leaves,
             'statusFilter' => $status,
             'statuses' => array_map(fn (ShiftStatus $s): string => $s->value, ShiftStatus::cases()),
             'workers' => WorkerProfile::query()->orderBy('display_name')->get(['id', 'display_name', 'worker_code']),
@@ -158,5 +173,50 @@ class AdminShiftController extends Controller
         $shift->delete();
 
         return back()->with('success', 'Shift deleted.');
+    }
+
+    public function approveLeave(int $leave): RedirectResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        DB::table('worker_leaves')
+            ->where('id', $leave)
+            ->update(['status' => 'approved', 'updated_at' => now()]);
+
+        return back()->with('success', 'Leave approved.');
+    }
+
+    public function rejectLeave(int $leave): RedirectResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        DB::table('worker_leaves')
+            ->where('id', $leave)
+            ->update(['status' => 'rejected', 'updated_at' => now()]);
+
+        return back()->with('success', 'Leave rejected.');
+    }
+
+    public function approveAppeal(WorkerShift $shift): RedirectResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        $shift->update([
+            'appeal_status' => 'approved',
+            'status' => ShiftStatus::Approved,
+        ]);
+
+        return back()->with('success', 'Attendance appeal approved.');
+    }
+
+    public function rejectAppeal(WorkerShift $shift): RedirectResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        $shift->update([
+            'appeal_status' => 'rejected',
+        ]);
+
+        return back()->with('success', 'Attendance appeal rejected.');
     }
 }

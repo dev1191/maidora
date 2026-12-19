@@ -76,6 +76,13 @@ class AdminSettingsController extends Controller
                 'worker_verification_review_hours' => $sla->worker_verification_review_hours,
                 'safety_issue_acknowledge_minutes' => $sla->safety_issue_acknowledge_minutes,
                 'finance_exception_review_hours' => $sla->finance_exception_review_hours,
+                'grace_time_minutes' => $general->grace_time_minutes,
+                'on_time_bonus_minor' => $general->on_time_bonus_minor,
+                'late_penalty_minor' => $general->late_penalty_minor,
+                'absent_penalty_minor' => $general->absent_penalty_minor,
+                'late_cancel_fee_minor' => $general->late_cancel_fee_minor,
+                'door_wait_minutes' => $general->door_wait_minutes,
+                'max_earnings_date_range_days' => $general->max_earnings_date_range_days,
             ],
             'timezones' => $timezones,
             'currencies' => $currencies,
@@ -91,6 +98,7 @@ class AdminSettingsController extends Controller
                 'date_format' => $general->date_format,
                 'time_format' => $general->time_format,
                 'maintenance_mode' => $general->maintenance_mode,
+                'maintenance_text' => $general->maintenance_text,
                 'android_app_url' => $general->android_app_url ?? '',
                 'ios_app_url' => $general->ios_app_url ?? '',
                 'light_logo_url' => $general->light_logo ? Storage::disk('public')->url($general->light_logo) : null,
@@ -246,6 +254,7 @@ class AdminSettingsController extends Controller
         $general->date_format = (string) $validated['date_format'];
         $general->time_format = (string) $validated['time_format'];
         $general->maintenance_mode = (bool) $validated['maintenance_mode'];
+        $general->maintenance_text = (string) $validated['maintenance_text'];
         $general->android_app_url = filled($validated['android_app_url'] ?? null) ? (string) $validated['android_app_url'] : null;
         $general->ios_app_url = filled($validated['ios_app_url'] ?? null) ? (string) $validated['ios_app_url'] : null;
         $this->syncBrandingAsset($request, $general, 'light_logo', 'remove_light_logo');
@@ -372,7 +381,7 @@ class AdminSettingsController extends Controller
             : null;
     }
 
-    public function updateSla(Request $request, OperationsSlaSettings $sla): RedirectResponse
+    public function updateSla(Request $request, OperationsSlaSettings $sla, GeneralSettings $general): RedirectResponse
     {
         Gate::authorize('settings.manage');
 
@@ -383,10 +392,24 @@ class AdminSettingsController extends Controller
             'worker_verification_review_hours' => ['required', 'integer', 'min:1'],
             'safety_issue_acknowledge_minutes' => ['required', 'integer', 'min:1'],
             'finance_exception_review_hours' => ['required', 'integer', 'min:1'],
+            'grace_time_minutes' => ['sometimes', 'integer', 'min:0'],
+            'on_time_bonus_minor' => ['sometimes', 'integer', 'min:0'],
+            'late_penalty_minor' => ['sometimes', 'integer', 'min:0'],
+            'absent_penalty_minor' => ['sometimes', 'integer', 'min:0'],
+            'late_cancel_fee_minor' => ['sometimes', 'integer', 'min:0'],
+            'door_wait_minutes' => ['sometimes', 'integer', 'min:0'],
+            'max_earnings_date_range_days' => ['sometimes', 'integer', 'min:1', 'max:3650'],
         ]);
 
         $sla->fill($validated);
         $sla->save();
+
+        foreach (['grace_time_minutes', 'on_time_bonus_minor', 'late_penalty_minor', 'absent_penalty_minor', 'late_cancel_fee_minor', 'door_wait_minutes', 'max_earnings_date_range_days'] as $key) {
+            if (array_key_exists($key, $validated)) {
+                $general->{$key} = (int) $validated[$key];
+            }
+        }
+        $general->save();
 
         return back()->with('success', 'Operations SLA settings updated.');
     }

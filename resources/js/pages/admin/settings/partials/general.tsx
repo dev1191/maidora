@@ -3,6 +3,7 @@ import { AppInput } from '@/components/app-input';
 import { AppPhoneInput } from '@/components/app-phone-input';
 import { AppSelect } from '@/components/app-select';
 import { AppUploader } from '@/components/app-uploader';
+import InputError from '@/components/input-error';
 import {
     Card,
     CardContent,
@@ -12,6 +13,7 @@ import {
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 export type GeneralSettingsData = {
     platform_name: string;
@@ -23,6 +25,7 @@ export type GeneralSettingsData = {
     date_format: string;
     time_format: string;
     maintenance_mode: boolean;
+    maintenance_text: string;
     android_app_url: string;
     ios_app_url: string;
     light_logo_url?: string | null;
@@ -295,6 +298,22 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
                         Maintenance mode (pause new customer booking
                         submissions)
                     </Label>
+                </div>
+
+                <div className="grid gap-2 sm:col-span-2">
+                    <Label htmlFor="maintenance_text">Maintenance Message</Label>
+                    <Textarea
+                        id="maintenance_text"
+                        rows={3}
+                        value={data.maintenance_text}
+                        onChange={(e) =>
+                            setData('maintenance_text', e.target.value)
+                        }
+                        placeholder="Message displayed to customers while maintenance mode is enabled..."
+                        aria-invalid={Boolean(errors.maintenance_text)}
+                        required
+                    />
+                    <InputError message={errors.maintenance_text} />
                 </div>
             </CardContent>
         </Card>

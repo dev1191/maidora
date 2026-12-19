@@ -12,21 +12,21 @@ class ServiceZoneSeeder extends Seeder
     {
         $zones = [
             [
-                'code' => 'KTM-CENTRAL',
-                'name' => 'Kathmandu Central',
+                'code' => 'BTW-CENTRAL',
+                'name' => 'Butwal Central',
                 'active' => true,
-                'center_latitude' => 27.7172000,
-                'center_longitude' => 85.3240000,
-                'dispatch_radius_km' => 8.00,
+                'center_latitude' => 27.686386,
+                'center_longitude' => 83.432426,
+                'dispatch_radius_km' => 10.00,
                 'timezone' => 'Asia/Kathmandu',
             ],
             [
                 'code' => 'DEL-CENTRAL',
                 'name' => 'New Delhi',
                 'active' => true,
-                'center_latitude' => 28.6139000,
-                'center_longitude' => 77.2090000,
-                'dispatch_radius_km' => 10.00,
+                'center_latitude' => 28.63256,
+                'center_longitude' => 77.045744,
+                'dispatch_radius_km' => 20.00,
                 'timezone' => 'Asia/Kolkata',
             ],
             [

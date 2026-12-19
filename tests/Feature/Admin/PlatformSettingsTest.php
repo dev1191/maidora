@@ -25,6 +25,7 @@ test('super admin can view and update platform settings with audit trail', funct
             'date_format' => DateFormat::Iso->value,
             'time_format' => TimeFormat::Hour12->value,
             'maintenance_mode' => false,
+            'maintenance_text' => 'Scheduled maintenance in progress. Please check back soon.',
             'min_lead_time_minutes' => 45,
             'cancellation_cutoff_minutes' => 90,
             'reschedule_cutoff_minutes' => 120,
@@ -42,6 +43,7 @@ test('super admin can view and update platform settings with audit trail', funct
 
     expect($general->platform_name)->toBe('Maidora Nepal');
     expect($general->default_currency)->toBe('NPR');
+    expect($general->maintenance_text)->toBe('Scheduled maintenance in progress. Please check back soon.');
     expect($booking->offer_expiry_seconds)->toBe(25);
 
     $activity = Activity::query()->where('log_name', 'settings')->latest('id')->first();

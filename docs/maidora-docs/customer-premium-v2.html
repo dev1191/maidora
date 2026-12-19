@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maidora — Customer app v2 · Help now & packs flow</title>
+<link rel="stylesheet" href="assets/premium.css">
+<script src="assets/premium.js"></script>
+<style>
+/* ===== v2 additions only. premium.css is untouched; every existing screen below is copied from customer-premium.html as is ===== */
+/* labels: existing vs new */
+.shot figcaption .id b.old{background:var(--lav-200);color:var(--ink-2)}
+.shot.nw figcaption .id b{background:var(--g-brand)}
+.tago,.tagn,.tage{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.tago{background:var(--lav-100);color:var(--ink-3)}
+.tage{background:var(--warn-50);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(199,119,0,.25)}
+.tagn{background:var(--pink-50);color:var(--pink-strong);box-shadow:inset 0 0 0 1px var(--pink-200)}
+.shot.ex .phone{box-shadow:0 0 0 1px rgba(26,20,24,.08),0 0 0 9px #fff,0 0 0 10px rgba(26,20,24,.08),0 30px 60px -30px rgba(60,20,50,.25)}
+.shot.ex{opacity:.92}
+.shot.nw .phone{box-shadow:0 0 0 1px rgba(26,20,24,.08),0 0 0 9px #fff,0 0 0 11px var(--pink-200),0 40px 80px -30px rgba(194,24,91,.35)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.legend span{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:7px 14px 7px 8px;font-size:12.5px;font-weight:600;box-shadow:var(--e1)}
+.legend i{width:22px;height:22px;border-radius:8px;display:block}
+/* flow map */
+.flowmap{max-width:1560px;margin:0 auto;padding:22px 32px 0}
+.fm-in{background:#fff;border-radius:28px;box-shadow:var(--e1);padding:10px 22px}
+.fm-row{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:12px 0;align-items:start}
+.fm-row + .fm-row{border-top:1px solid var(--lav-100)}
+.fm-h{font-weight:800;font-size:14px;text-decoration:none;padding-top:6px}
+.fm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fm-chips a{display:flex;align-items:center;gap:7px;text-decoration:none;font-size:12px;font-weight:600;padding:6px 10px 6px 6px;border-radius:12px;transition:all var(--d1)}
+.fm-chips a b{font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px}
+.fm-chips a.o{background:var(--lav-50);color:var(--ink-3)}
+.fm-chips a.o b{background:var(--lav-200);color:var(--ink-2)}
+.fm-chips a.n{background:var(--pink-50);color:var(--pink-strong);box-shadow:inset 0 0 0 1px var(--pink-200)}
+.fm-chips a.n b{background:var(--g-brand);color:#fff}
+.fm-chips a:hover{transform:translateY(-1px);box-shadow:var(--e1)}
+.fm-chips a + a::before{content:'→';color:var(--ink-4);margin:0 4px 0 -2px;font-weight:700;display:none}
+
+/* sheets over a dimmed screen */
+.dim{position:absolute;inset:0;background:rgba(26,20,24,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:6}
+.bsheet{position:absolute;left:0;right:0;bottom:0;z-index:7;background:var(--canvas);border-radius:28px 28px 0 0;padding:10px 20px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -18px 40px -10px rgba(26,20,24,.3)}
+.bsheet::before{content:'';width:40px;height:5px;border-radius:3px;background:var(--lav-200);align-self:center;margin-bottom:2px}
+.play .bsheet{animation:sheetUp .7s var(--ease) .15s both}
+/* stepper */
+.stp{display:flex;align-items:center;gap:8px}
+.stp span{width:30px;height:30px;border-radius:10px;box-shadow:inset 0 0 0 1.25px var(--lav-200);display:grid;place-items:center;color:var(--ink-2);cursor:pointer;background:#fff}
+.stp span .ic{width:14px;height:14px}
+.stp b{min-width:16px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* Help now / Book later split card */
+.now{display:grid;grid-template-columns:1.35fr 1fr;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--e3);flex:none}
+.now-l{background:var(--g-ink);color:#fff;padding:16px;position:relative;display:flex;flex-direction:column;gap:2px;min-height:168px;justify-content:flex-end;overflow:hidden}
+.now-l::before{content:'';position:absolute;inset:0;background:var(--g-glow)}
+.now-l > *{position:relative}
+.now-r{background:#fff;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;cursor:pointer}
+.mini-radar{position:absolute!important;right:10px;top:10px;width:78px;height:78px}
+.mini-radar i{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,159,192,.35)}
+.mini-radar i:nth-child(2){inset:18px;border-style:dashed;animation:spin 14s linear infinite}
+.mini-radar b{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--g-brand);display:grid;place-items:center;color:#fff;box-shadow:0 0 0 6px rgba(255,64,129,.18);animation:breathe 2s ease-in-out infinite}
+.mini-radar b .ic{width:15px;height:15px}
+.mini-radar .av{position:absolute;left:50%;top:50%;width:24px!important;height:24px!important;font-size:8.5px!important;margin:-12px;transform:rotate(var(--a)) translateY(-39px) rotate(calc(var(--a) * -1));box-shadow:0 0 0 2px #2A2027}
+.mini-radar.lg{position:relative!important;right:auto;top:auto;width:104px;height:104px;flex:none}
+.mini-radar.lg .av{transform:rotate(var(--a)) translateY(-52px) rotate(calc(var(--a) * -1))}
+.mini-radar.lg i:nth-child(2){inset:24px}
+.mini-radar.lg b{width:38px;height:38px;margin:-19px 0 0 -19px}
+.play .mini-radar .av{animation:pop .5s var(--spring) both}
+
+/* pack tokens (same motif as C-31) */
+.toks{display:flex;gap:6px;flex:none}
+.toks i{width:30px;height:30px;border-radius:10px;background:var(--g-brand);box-shadow:var(--e-pink);display:block;position:relative}
+.toks i::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(70% 60% at 30% 20%,rgba(255,255,255,.45),transparent 60%)}
+.toks i.used{background:transparent;box-shadow:inset 0 0 0 1.5px var(--pink-200)}
+.toks i.used::after{display:none}
+.card.dark .toks i.used,.card.brand .toks i.used{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.toks i.out{opacity:.35;transform:translate(4px,-8px) rotate(12deg)}
+.play .toks i.out{animation:tokout 1.4s var(--ease) .9s both}
+@keyframes tokout{from{opacity:1;transform:none}}
+.toks.sm i{width:18px;height:18px;border-radius:6px;box-shadow:none}
+.toks.sm{gap:4px}
+.toks.sm i.used{box-shadow:inset 0 0 0 1.5px var(--pink-200)}
+.toks.lg i{width:46px;height:46px;border-radius:14px}
+.toks.lg{gap:10px}
+.toks.fan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.toks.fan i{width:64px;height:84px;border-radius:18px;position:absolute;left:-32px;top:-42px}
+.toks.fan i:nth-child(1){transform:rotate(-16deg) translate(-34px,6px)}
+.toks.fan i:nth-child(3){transform:rotate(16deg) translate(34px,6px)}
+.toks.fan i:nth-child(2){z-index:2}
+.play .toks.fan i{animation:deal .7s var(--spring) both}
+.play .toks.fan i:nth-child(2){animation-delay:.15s}.play .toks.fan i:nth-child(3){animation-delay:.3s}
+@keyframes deal{from{opacity:0;transform:translateY(40px) scale(.6)}}
+
+/* time ruler */
+.ruler{background:#fff;border-radius:var(--r-lg);box-shadow:var(--e1);border:1px solid rgba(26,20,24,.045);padding:30px 18px 12px;flex:none}
+.ruler .trk{height:8px;border-radius:8px;background:var(--lav-100);position:relative}
+.ruler .trk i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:var(--g-brand)}
+.ruler .trk b{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pink-50),0 4px 12px rgba(194,24,91,.4),inset 0 0 0 7px var(--pink)}
+.ruler .trk b span{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.ruler .tks{display:flex;justify-content:space-between;margin-top:12px}
+.ruler .tks span{font-size:11px;font-weight:700;color:var(--ink-4);cursor:pointer}
+.ruler .tks span.on{color:var(--pink-strong)}
+.play .ruler .trk i{animation:grow .9s var(--ease) .3s both;transform-origin:left}
+
+/* pro chooser */
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.who > div{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1.25px var(--lav-200);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:all var(--d2) var(--ease)}
+.who > div b{font-size:13px}
+.who > div small{font-size:11px;font-weight:700;color:var(--ink-3)}
+.who > div.on{background:var(--pink-50);box-shadow:inset 0 0 0 2px var(--pink),0 0 0 4px var(--pink-50)}
+.who > div.off{opacity:.5;cursor:default}
+.slotline{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--lav-100);font-size:11px;color:var(--ink-3);font-weight:600}
+.slotline b{font-size:11px;background:var(--lav-50);color:var(--ink-2);padding:4px 7px;border-radius:8px}
+.slotline b:first-of-type{background:var(--pink-50);color:var(--pink-strong)}
+
+/* trust passport */
+.passport{position:relative;border-radius:26px;padding:18px;background:linear-gradient(150deg,#3A2633 0%,#1A1418 75%);box-shadow:var(--e3);overflow:hidden;flex:none}
+.passport .holo{position:absolute;right:-30px;top:-10px;width:120px;height:240px;transform:rotate(18deg);background:linear-gradient(180deg,rgba(255,111,160,.0),rgba(255,111,160,.35),rgba(122,79,194,.35),rgba(91,227,168,.3),rgba(255,201,77,.25),rgba(255,111,160,0));background-size:100% 200%;animation:gradmove 6s ease infinite;filter:blur(2px)}
+.passport > *{position:relative}
+.passport .stat{background:rgba(255,255,255,.08);box-shadow:none;border-color:rgba(255,255,255,.1);color:#fff}
+.passport .stat .k{color:rgba(255,255,255,.6)}
+.passport .stamp{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.12em;color:#5BE3A8;border:1.5px solid rgba(91,227,168,.6);border-radius:8px;padding:4px 7px;transform:rotate(-8deg)}
+.passport .stamp .ic{width:13px;height:13px}
+.play .passport .stamp{animation:pop .6s var(--spring) .8s both}
+
+/* pro's day bar */
+.day-bar{position:relative;height:36px;margin:12px 0 8px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--lav-200)}
+.day-bar i{position:absolute;top:4px;bottom:4px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden}
+.day-bar i.you{background:var(--g-brand);color:#fff}
+.day-bar i.gap{background:repeating-linear-gradient(45deg,var(--lav-100) 0 4px,#fff 4px 8px)}
+.day-bar i.next{background:var(--lav-200);color:var(--ink-2)}
+.day-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:2px}
+.day-bar b::before{content:'now';position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;color:var(--ink)}
+.ed-new{outline:1.5px dashed var(--warn);outline-offset:3px;border-radius:12px}
+.shot.ed .phone{box-shadow:0 0 0 1px rgba(26,20,24,.08),0 0 0 9px #fff,0 0 0 11px #F5C97A,0 40px 80px -30px rgba(199,119,0,.3)}
+.fm-chips a.e{background:var(--warn-50);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(199,119,0,.25)}
+.fm-chips a.e b{background:var(--warn);color:#fff}
+.swap{display:flex;align-items:center;gap:14px;margin-top:20px}
+.swap .arr{width:36px;height:36px;border-radius:50%;background:var(--pink-50);color:var(--pink-strong);display:grid;place-items:center}
+.play .swap .av:last-child{animation:pop .6s var(--spring) .4s both}
+</style>
+</head>
+<body>
+
+<header class="ph"><div class="ph-in">
+  <a class="ph-logo" href="design-premium.html"><span class="m"><span data-i="sparkles"></span></span>Maidora<small>Customer v2 · Help now & packs</small></a>
+  <nav class="ph-nav">
+    <a href="#entry">Sign in</a><a href="#home">Home & starter pack</a><a href="#book">Booking</a><a href="#arrive">Arrival</a><a href="#visit">During the visit</a><a href="#after">After</a><a href="#more">Packs & account</a>
+  </nav>
+  <a class="ph-btn alt" href="customer-premium.html">v1 screens <span data-i="arrow"></span></a>
+  <button class="ph-btn" id="replay"><span data-i="refresh"></span>Replay motion</button>
+</div></header>
+
+<section class="intro">
+  <div class="eyebrow">Customer app v2 · 60 screens in the full journey · 35 already built · 2 with small edits · 23 new</div>
+  <h1>Same Maidora, a new way to book.<br>A trusted pro, now or later, by the hour.</h1>
+  <p>The new flow sells time with one pro instead of priced services: a low-cost starter pack, then visits that come in minutes (<b>Help now</b>) or on a day you choose (<b>Book later</b>), a start code at the door, a live timer, and an automatic end. The screens you've already built stay exactly as they are. They appear below, copied unchanged from customer-premium.html, with a note on where each one fits. 2 existing screens (C-20, C-23) have small text and button edits, marked in amber with dotted outlines. 23 screens are new, designed with the same kit: ink for anything live, the pink gradient for the one next action, and C-31's pack tokens for visits.</p>
+  <div class="legend"><span><i style="background:var(--lav-200)"></i>Existing · unchanged (grey number)</span><span><i style="background:#F5C97A"></i>Existing · small edit (amber)</span><span><i style="background:var(--g-brand)"></i>New screen (pink number, pink frame)</span><span><i style="background:var(--g-ink)"></i>Ink = live (ETA, visit timer)</span><span><i style="background:linear-gradient(135deg,#FF6FA0,#E0306F);border-radius:6px;width:16px;height:16px;margin:3px"></i>Tokens = pack visits</span></div>
+</section>
+
+<section class="flowmap"><div class="fm-in"><div class="fm-row"><a class="fm-h" href="#entry">Sign in & your home</a><div class="fm-chips"><a href="#c01" class="o"><b>C-01</b>Splash</a><a href="#c02" class="o"><b>C-02</b>Choose language</a><a href="#c03" class="o"><b>C-03</b>Phone entry</a><a href="#c04" class="o"><b>C-04</b>OTP verify</a><a href="#c05" class="o"><b>C-05</b>Create account</a><a href="#c06" class="o"><b>C-06</b>Zone check</a><a href="#c12" class="o"><b>C-12</b>Add address & preferences</a><a href="#n01" class="n"><b>N-01</b>About your home</a></div></div><div class="fm-row"><a class="fm-h" href="#home">Home & the starter pack</a><div class="fm-chips"><a href="#n02" class="n"><b>N-02</b>Home · new customer</a><a href="#n03" class="n"><b>N-03</b>Starter pack offer</a><a href="#c14" class="o"><b>C-14</b>Review & pay</a><a href="#c15" class="o"><b>C-15</b>Hosted checkout</a><a href="#c16" class="o"><b>C-16</b>Payment failed</a><a href="#n04" class="n"><b>N-04</b>Pack ready</a><a href="#n05" class="n"><b>N-05</b>Home · pack active</a><a href="#n20" class="n"><b>N-20</b>Home · visit booked</a><a href="#n19" class="n"><b>N-19</b>Home · pack used up</a></div></div><div class="fm-row"><a class="fm-h" href="#book">Booking a visit</a><div class="fm-chips"><a href="#n06" class="n"><b>N-06</b>Help now</a><a href="#n21" class="n"><b>N-21</b>Help now · pay per visit</a><a href="#n07" class="n"><b>N-07</b>Book later · pro & length</a><a href="#c13" class="o"><b>C-13</b>Date & time</a><a href="#c11" class="o"><b>C-11</b>Choose address</a><a href="#n08" class="n"><b>N-08</b>Confirm with a pack</a><a href="#n22" class="n"><b>N-22</b>Waiting for the pro to confirm</a><a href="#n23" class="n"><b>N-23</b>Pro declined</a><a href="#c17" class="o"><b>C-17</b>Finding a pro</a><a href="#n15" class="n"><b>N-15</b>No pro available</a><a href="#c18" class="o"><b>C-18</b>Booking confirmed · peak moment</a></div></div><div class="fm-row"><a class="fm-h" href="#arrive">The pro arrives</a><div class="fm-chips"><a href="#c21" class="o"><b>C-21</b>Live tracking</a><a href="#n16" class="n"><b>N-16</b>Pro changed</a><a href="#n17" class="n"><b>N-17</b>Pro running late</a><a href="#n09" class="n"><b>N-09</b>Arrived · start code</a><a href="#n18" class="n"><b>N-18</b>Pro waiting at the door</a><a href="#n10" class="n"><b>N-10</b>Trust passport</a><a href="#c36" class="o"><b>C-36</b>Pro profile</a><a href="#c22" class="o"><b>C-22</b>Chat</a><a href="#c25" class="o"><b>C-25</b>Reschedule</a><a href="#c26" class="o"><b>C-26</b>Cancel booking</a></div></div><div class="fm-row"><a class="fm-h" href="#visit">During the visit</a><div class="fm-chips"><a href="#c20" class="e"><b>C-20</b>Booking detail</a><a href="#n13" class="n"><b>N-13</b>Home · visit live</a><a href="#c23" class="e"><b>C-23</b>Extend booking</a><a href="#n11" class="n"><b>N-11</b>Extend not possible</a><a href="#n12" class="n"><b>N-12</b>Finish early</a></div></div><div class="fm-row"><a class="fm-h" href="#after">After the visit</a><div class="fm-chips"><a href="#n14" class="n"><b>N-14</b>Visit ended on time</a><a href="#c27" class="o"><b>C-27</b>Rate & review</a><a href="#c24" class="o"><b>C-24</b>Tip your pro</a><a href="#c29" class="o"><b>C-29</b>Invoice</a><a href="#c28" class="o"><b>C-28</b>Report an issue</a><a href="#c19" class="o"><b>C-19</b>Bookings list</a></div></div><div class="fm-row"><a class="fm-h" href="#more">Packs, favourites & account</a><div class="fm-chips"><a href="#c30" class="o"><b>C-30</b>Packs store</a><a href="#c31" class="o"><b>C-31</b>Buy a pack</a><a href="#c32" class="o"><b>C-32</b>My packs</a><a href="#c35" class="o"><b>C-35</b>Favourite pros</a><a href="#c33" class="o"><b>C-33</b>Referrals</a><a href="#c34" class="o"><b>C-34</b>Offers & campaigns</a><a href="#c37" class="o"><b>C-37</b>Notifications</a><a href="#c38" class="o"><b>C-38</b>Help & support</a><a href="#c39" class="o"><b>C-39</b>Ticket thread</a><a href="#c40" class="o"><b>C-40</b>Account & settings</a><a href="#c41" class="o"><b>C-41</b>Delete account</a></div></div></div></section>
+<section class="group" id="entry"><h2 class="gh">Sign in & your home <span>7 existing · 1 new</span></h2><p class="gsub">Everything up to the address is already built and stays as it is. One new step asks about the home, so visit length can be suggested.</p><div class="grid">
+<figure class="shot ex" id="c01">
+  <div class="phone" style="background:linear-gradient(160deg,#FF7AA8,#FF4081 45%,#D12A66);background-size:200% 200%;animation:gradmove 8s ease infinite;color:#fff">
+    <div class="sb on-dark"></div>
+    <div class="scr" style="align-items:center;justify-content:center;text-align:center;gap:18px">
+      <div style="position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);top:120px"></div>
+      <div class="a p" style="width:96px;height:96px;border-radius:30px;background:#fff;display:grid;place-items:center;color:var(--pink);box-shadow:0 24px 50px -16px rgba(80,0,30,.5);animation:float 4s ease-in-out infinite">
+        <span data-i="sparkles" class="ic xl" style="width:48px;height:48px"></span>
+      </div>
+      <div class="a display" style="font-size:38px">Maidora</div>
+      <div class="a" style="font-size:16px;opacity:.9;max-width:240px;font-weight:500">A spotless home, without the mental load.</div>
+      <div class="a f" style="position:absolute;bottom:56px;width:120px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden"><i style="display:block;height:100%;width:40%;background:#fff;border-radius:4px;animation:nudge 1.4s var(--ease) infinite"></i></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-01</b>Splash<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> App launch, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c02">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr">
+      <div class="ab a"><div class="row g8"><span class="tile sm" style="background:var(--g-brand);color:#fff"><span data-i="sparkles"></span></span><b style="font-size:17px">Maidora</b></div></div>
+      <div class="a" style="margin-top:22px"><span class="tile lg lilac"><span data-i="globe" class="ic lg"></span></span></div>
+      <div class="a h1" style="font-size:28px">Choose your<br>language</div>
+      <div class="a s" style="margin-top:-6px">You can change this anytime in Account.</div>
+      <div data-pick style="display:flex;flex-direction:column;gap:12px;margin-top:6px">
+        <div class="a card hov sel on" style="padding:18px"><div class="row"><span class="tile peach" style="font-weight:800;font-size:18px">Aa</span><div class="col grow"><span class="h3">English</span><span class="xs">English</span></div><span class="rd"></span></div></div>
+        <div class="a card hov" style="padding:18px"><div class="row"><span class="tile mint" style="font-weight:800;font-size:20px">अ</span><div class="col grow"><span class="h3">हिन्दी</span><span class="xs">Hindi</span></div><span class="rd"></span></div></div>
+      </div>
+      <div class="a card soft pad-s"><div class="note"><span data-i="sparkles" class="pinkt"></span>More regional languages are coming. Your choice is saved to your account.</div></div>
+      <div class="cta mt-a a"><div class="btn pri wide shine">Continue <span data-i="arrow"></span></div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-02</b>Choose language<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> First run, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c03">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl"></span></div>
+      <div class="a"><span class="tile lg" style="background:var(--g-brand);color:#fff;box-shadow:var(--e-pink)"><span data-i="phone" class="ic lg"></span></span></div>
+      <div class="a h1" style="font-size:28px">What's your<br>number?</div>
+      <div class="a s" style="margin-top:-4px">We'll text you a one-time code. New numbers create an account in the next step.</div>
+      <div class="a fld focus" style="margin-top:6px;font-size:18px"><span class="pre">🇮🇳 +91</span><span class="num">98765 43210</span><span class="caret"></span></div>
+      <div class="a row g16" style="margin-top:4px">
+        <div class="row g6 xs"><span data-i="lock" class="ic sm okt"></span>Secure</div>
+        <div class="row g6 xs"><span data-i="shield" class="ic sm okt"></span>No spam</div>
+        <div class="row g6 xs"><span data-i="bell" class="ic sm okt"></span>Updates only</div>
+      </div>
+      <div class="cta mt-a a">
+        <div class="btn pri wide shine">Send code</div>
+        <div class="xs center">By continuing you agree to our <span class="link">Terms</span> and <span class="link">Privacy Policy</span>.</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-03</b>Phone entry<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Sign-in, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c04">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl"></span><span class="step">Step 1 of 2</span></div>
+      <div class="a"><span class="tile lg lilac"><span data-i="msg" class="ic lg"></span></span></div>
+      <div class="a h1" style="font-size:28px">Enter the<br>6-digit code</div>
+      <div class="a row g8"><span class="s">Sent to <b style="color:var(--ink)">+91 98765 43210</b></span><span class="link" style="font-size:13px">Edit</span></div>
+      <div class="a otp err"><span class="f">4</span><span class="f">8</span><span class="f">2</span><span class="f">1</span><span class="cur"></span><span></span></div>
+      <div class="a row g8" style="color:var(--sos);font-size:13px;font-weight:600"><span data-i="alert" class="ic sm"></span>That code doesn't match. 2 tries left.</div>
+      <div class="a card soft pad-s row between"><span class="s">Didn't get it?</span><span class="row g6 b" style="font-size:13px"><span data-i="clock" class="ic sm mut"></span>Resend in <span class="num" data-timer="0:24">0:24</span></span></div>
+      <div class="cta mt-a a">
+        <div class="btn pri wide">Verify</div>
+        <div class="xs center row g6" style="justify-content:center"><span data-i="sparkles" class="ic xs pinkt"></span>Auto-read from SMS where your phone allows it.</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-04</b>OTP verify<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Sign-in, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c05">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl"></span><span class="step">Step 2 of 2</span></div>
+      <div class="a h1" style="font-size:26px">Create your account</div>
+      <div class="a s" style="margin-top:-6px">Add your name so your pro knows who to ask for.</div>
+      <div class="a card ok pad-s"><div class="row"><span class="tile sm ok" style="background:#fff"><span data-i="checkc"></span></span><div class="col grow"><span class="b num" style="font-size:14px">+91 98765 43210</span><span class="xs">Verified just now</span></div><span class="bdg ok"><span data-i="check"></span>Verified</span></div></div>
+      <div class="a lbl">Full name</div>
+      <div class="a fld"><span data-i="user"></span>Asha Rao</div>
+      <div class="a lbl">Email</div>
+      <div class="a fld focus"><span data-i="mail"></span>asha@example.com<span class="caret"></span></div>
+      <div class="a xs" style="margin-top:-6px">Invoices and booking confirmations go here.</div>
+      <div class="a card soft pad-s" style="border-style:dashed;border-width:1.5px;border-color:var(--pink-200);background:var(--pink-50)"><div class="row"><span class="tile sm" style="background:#fff"><span data-i="gift"></span></span><div class="col grow"><span class="b" style="font-size:13.5px">Have a referral code?</span><span class="xs">Unlock ₹200 credit after your first clean</span></div><span class="link" style="font-size:13px">Add</span></div></div>
+      <div class="cta mt-a a">
+        <div class="btn pri wide shine">Create account</div>
+        <div class="xs center">By creating an account you agree to our <span class="link">Terms</span> and <span class="link">Privacy</span>.</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-05</b>Create account<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> New customers only, as today. The referral code field also accepts the ₹100 invite code.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c06">
+  <div class="phone">
+    <div class="sb" style="position:absolute;left:0;right:0;top:0"></div>
+    <div class="map" style="position:absolute;inset:0 0 300px 0">
+      <div class="pulse-ring" style="left:50%;top:52%"></div>
+      <div class="mpin" style="left:50%;top:52%"><span class="h"><span data-i="home"></span></span></div>
+      <div style="position:absolute;left:20px;right:20px;top:52px;display:flex;gap:10px" class="a">
+        <span class="ib"><span data-i="back"></span></span>
+        <div class="search" style="flex:1;height:42px;border-radius:14px;font-size:13.5px"><span data-i="search" class="ic sm"></span>HSR Layout · 560102</div>
+      </div>
+      <div class="bdg dark a" style="position:absolute;left:50%;top:60%;transform:translateX(-50%);height:28px;padding:0 12px"><span data-i="hand"></span>Drag to adjust</div>
+      <span class="ib a" style="position:absolute;right:20px;bottom:44px"><span data-i="locate"></span></span>
+    </div>
+    <div class="sheet" style="position:absolute;left:0;right:0;bottom:0;height:330px">
+      <div class="row a"><span class="mark ok" style="width:44px;height:44px;box-shadow:0 0 0 6px var(--ok-50)"><span data-i="check" class="ic" style="width:22px;height:22px"></span></span><div class="col grow"><span class="h2">We clean here!</span><span class="s">You're in our service area</span></div></div>
+      <div class="a card soft pad-s"><div class="row"><span class="tile sm"><span data-i="pin"></span></span><div class="col grow"><span class="b" style="font-size:14px">HSR Layout, Bengaluru</span><span class="xs">Sector 2 · 560102</span></div><span class="bdg ok"><span class="live"></span>Live</span></div></div>
+      <div class="a btn pri wide shine">Use this location</div>
+      <div class="a btn ghost wide pinkt">Enter address manually</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-06</b>Zone check<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Confirms the area is served. Out of zone, the “Notify me” state stays as is.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c12">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:11px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Add address</span></div>
+      <div class="a map" style="height:120px;border-radius:20px;flex:none"><div class="mpin" style="left:50%;top:62%"><span class="h" style="width:34px;height:34px"><span data-i="home" class="ic sm"></span></span></div><span class="bdg" style="position:absolute;right:10px;bottom:10px;background:#fff;box-shadow:var(--e1)"><span data-i="hand"></span>Adjust pin</span></div>
+      <div class="a chips" data-pick><span class="chip on p"><span data-i="home"></span>Home</span><span class="chip"><span data-i="briefcase"></span>Work</span><span class="chip"><span data-i="pin"></span>Other</span></div>
+      <div class="a fld" style="height:52px"><span data-i="home"></span>12 Palm Grove, 2nd floor</div>
+      <div class="a row g10"><div class="fld grow" style="height:52px"><span data-i="flag"></span>Near park</div><div class="fld num" style="height:52px;width:118px">560102</div></div>
+      <div class="a h3" style="margin-top:2px">Home preferences</div>
+      <div class="a list">
+        <div class="li" style="min-height:52px;padding:8px 14px"><span class="tile sm peach"><span data-i="paw"></span></span><span class="grow t">Pets at home</span><span class="tg on"></span></div>
+        <div class="li" style="min-height:52px;padding:8px 14px"><span class="tile sm sky"><span data-i="car"></span></span><span class="grow t">Parking available</span><span class="tg"></span></div>
+        <div class="li" style="min-height:52px;padding:8px 14px"><span class="tile sm mint"><span data-i="leaf"></span></span><span class="grow t">I'll provide supplies</span><span class="tg"></span></div>
+      </div>
+      <div class="a fld" style="height:52px"><span data-i="key"></span><span class="ph">Gate code or entry note (optional)</span></div>
+      <div class="a btn pri wide mt-a">Save address</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-12</b>Add address & preferences<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Saves the home address and its preferences (pets, supplies). Next: N-01 About your home.</p></figcaption>
+</figure>
+<figure class="shot nw" id="n01">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">About your home</span><span class="link" style="font-size:13.5px">Skip</span></div>
+      <div class="a h1" style="font-size:24px">So your pro walks in<br>already knowing it</div>
+      <div class="a seg" data-pick><span>1 RK</span><span>1 BHK</span><span>2 BHK</span><span class="on">3 BHK</span><span>4+</span></div>
+      <div class="a card" style="padding:6px 16px">
+        <div class="li" style="padding:10px 0;min-height:52px"><span class="tile sm lilac"><span data-i="users"></span></span><span class="grow t">People at home</span><span class="stp"><span><span data-i="minus"></span></span><b>4</b><span><span data-i="plus"></span></span></span></div>
+        <div class="li" style="padding:10px 0;min-height:52px"><span class="tile sm sky"><span data-i="bath"></span></span><span class="grow t">Bathrooms</span><span class="stp"><span><span data-i="minus"></span></span><b>2</b><span><span data-i="plus"></span></span></span></div>
+        <div class="li" style="padding:10px 0;min-height:52px"><span class="tile sm butter"><span data-i="sun"></span></span><span class="grow t">Balconies</span><span class="stp"><span><span data-i="minus"></span></span><b>2</b><span><span data-i="plus"></span></span></span></div>
+      </div>
+      <div class="a card dark" style="padding:16px">
+        <div class="row"><div class="ring" style="--c:163;--p:.75"><svg width="62" height="62"><circle class="tr" cx="31" cy="31" r="26" stroke-width="6" style="stroke:rgba(255,255,255,.14)"/><circle class="pr" cx="31" cy="31" r="26" stroke-width="6"/></svg><div class="lab"><b style="font-size:15px">90</b><div style="font-size:9px;opacity:.7">min</div></div></div>
+        <div class="col grow"><span class="caps">Suggested visit</span><span class="b" style="font-size:15.5px">90 min covers a 3 BHK</span><span class="xs">Floors, dusting, 2 bathrooms, kitchen wipe-down</span></div></div>
+      </div>
+      <div class="a note"><span data-i="sparkles" class="pinkt"></span>We pre-fill this length every time you book. You can always change it.</div>
+      <div class="a btn pri wide mt-a">Continue</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-01</b>About your home<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> after C-12 Add address, first time only. <strong>Why new:</strong> hourly visits need home size to suggest a length; v1 priced by service, so it never asked.</p>
+    <p><strong>Idea:</strong> the answer is shown back at once as a “suggested visit” ring, so the questions feel useful, not like a form. Uses the existing segmented control, list rows and ink card.</p>
+    <div class="fl"><code>PATCH /addresses/{id}/profile</code><code>MdSegmented</code></div></figcaption>
+</figure>
+</div></section>
+<section class="group" id="home"><h2 class="gh">Home & the starter pack <span>3 existing · 6 new</span></h2><p class="gsub">Home keeps C-07’s look and widgets; its top half changes to the two ways to book (Help now / Book later) and the pack. The starter pack is paid through the existing checkout.</p><div class="grid">
+<figure class="shot nw" id="n02">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px;padding-bottom:12px">
+      <div class="row a" style="min-height:48px"><div class="av ring sm" style="width:42px;height:42px">AR</div><div class="col grow"><span class="xs row g4"><span data-i="pin" class="ic xs pinkt"></span>Home · 12 Palm Grove</span><span class="h3" style="font-size:17px">Hi Asha 👋</span></div><span class="ib dot"><span data-i="bell"></span></span></div>
+      <div class="a now">
+        <div class="now-l">
+          <div class="mini-radar"><i></i><i></i><span class="av sm alt" style="--a:20deg">MS</span><span class="av sm alt2" style="--a:150deg">PK</span><span class="av sm" style="--a:260deg">LR</span><b><span data-i="zap" class="ic fill"></span></b></div>
+          <span class="caps" style="color:#FF9FC0">Help now</span>
+          <div class="row g4" style="align-items:baseline"><span class="display num" style="font-size:34px">9</span><span class="b">min away</span></div>
+          <span class="xs" style="color:rgba(255,255,255,.65)">6 pros free nearby</span>
+        </div>
+        <div class="now-r">
+          <span class="tile sm lav"><span data-i="calendar"></span></span>
+          <div><span class="caps">Book later</span><div class="b" style="font-size:14.5px;margin-top:2px">Pick a day & your pro</div></div>
+          <span class="link row g4" style="font-size:12.5px">Schedule <span data-i="arrow" class="ic xs"></span></span>
+        </div>
+      </div>
+      <div class="a card brand" style="padding:16px">
+        <div class="row between"><span class="bdg glass"><span data-i="timer"></span>Ends in <span class="num" data-timer="59:02">59:02</span></span><span class="caps">First-time offer</span></div>
+        <div class="row" style="margin-top:12px;align-items:flex-end"><div class="col grow"><span class="display" style="font-size:26px">3 visits · ₹99</span><span class="s">60 min each, use within 30 days</span></div><div class="toks"><i></i><i></i><i></i></div></div>
+        <div class="btn sm wh" style="margin-top:12px;width:100%">See the starter pack</div>
+      </div>
+      <div class="a sec"><span class="h3">What a pro can do</span><span class="xs">Included in every visit</span></div>
+      <div class="a row" style="justify-content:space-between;gap:6px;margin-top:-4px">
+        <div class="col" style="align-items:center;gap:6px"><span class="thumb rose s56"><span data-i="sparkles"></span></span><span class="xs b" style="color:var(--ink)">Floors</span></div>
+        <div class="col" style="align-items:center;gap:6px"><span class="thumb peach s56"><span data-i="utensils"></span></span><span class="xs b" style="color:var(--ink)">Kitchen</span></div>
+        <div class="col" style="align-items:center;gap:6px"><span class="thumb sky s56"><span data-i="bath"></span></span><span class="xs b" style="color:var(--ink)">Bathroom</span></div>
+        <div class="col" style="align-items:center;gap:6px"><span class="thumb lilac s56"><span data-i="sofa"></span></span><span class="xs b" style="color:var(--ink)">Dusting</span></div>
+        <div class="col" style="align-items:center;gap:6px"><span class="thumb mint s56"><span data-i="drop"></span></span><span class="xs b" style="color:var(--ink)">Laundry</span></div>
+      </div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="0"></nav>
+  </div>
+  <figcaption><div class="id"><b>N-02</b>Home · new customer<span class="tagn">New state of C-07</span></div>
+    <p><strong>Where:</strong> Home for someone who hasn't bought a pack. <strong>What's kept from C-07:</strong> greeting row, bell, category tiles, tab bar. <strong>What's new:</strong> one split card for the two ways to book, and the starter offer as a pink brand card.</p>
+    <p><strong>Idea:</strong> “Help now” is ink (Maidora's colour for live things) with a tiny radar of real nearby pros orbiting a bolt; “Book later” is the calm white half. The ETA number is the biggest text on the screen.</p>
+    <div class="fl"><code>GET /home</code><code>GET /eta</code><code>reuses C-07 widgets</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n03">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="opacity:.55"><div class="row" style="min-height:48px"><div class="av ring sm">AR</div><span class="h3">Hi Asha 👋</span></div><div class="card dark" style="height:150px"></div></div>
+    <div class="dim"></div>
+    <div class="bsheet" style="padding-top:12px">
+      <div class="a card dark" style="padding:20px;margin-top:4px">
+        <div class="row between"><span class="caps">Maidora starter pack</span><span class="bdg glass"><span data-i="timer"></span><span class="num" data-timer="57:50">57:50</span></span></div>
+        <div class="display" style="font-size:40px;margin-top:6px">3 visits</div>
+        <div class="s">60 minutes each · any task in the home</div>
+        <div class="toks lg" style="margin-top:16px"><i></i><i></i><i></i></div>
+      </div>
+      <div class="a stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="k">You pay</div><div class="v">₹99</div></div><div class="stat"><div class="k">Per visit</div><div class="v">₹33</div></div><div class="stat"><div class="k">You save</div><div class="v okt" data-count="798" data-pre="₹">₹798</div></div></div>
+      <div class="a col g8">
+        <div class="row g10 s"><span data-i="zap" class="ic sm pinkt"></span>Use for Help now or Book later</div>
+        <div class="row g10 s"><span data-i="calendar" class="ic sm pinkt"></span>Valid for 30 days from today</div>
+        <div class="row g10 s"><span data-i="shield" class="ic sm okt"></span>Verified, trained pros only</div>
+      </div>
+      <div class="a btn pri wide shine">Get 3 visits · ₹99</div>
+      <div class="a xs center" style="margin-top:-4px">One per home · taxes shown at checkout</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-03</b>Starter pack offer<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> opens once on the first Home, and from the brand card. Then it goes to <b>C-14 Review & pay</b> and <b>C-15 Checkout</b> (both unchanged).</p>
+    <p><strong>Idea:</strong> the same dark card and gradient tokens as C-31 Buy a pack, so the starter pack visibly is “a pack”, just smaller. Savings count up on open.</p>
+    <div class="fl"><code>GET /offers/starter</code><code>showModalBottomSheet</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="c14">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Review & pay<small>Step 3 of 3</small></span></div>
+      <div class="a card pad-s"><div class="row"><span class="tile"><span data-i="calendar"></span></span><div class="col grow"><span class="b" style="font-size:14.5px">Sat, 14 Dec · 10:00–13:00</span><span class="xs">3BHK · 2 bath · HSR Layout</span></div><span class="link" style="font-size:13px">Change</span></div></div>
+      <div class="a card" style="padding:14px 16px">
+        <div class="row"><span class="thumb rose s48"><span data-i="sparkles"></span></span><div class="col grow"><span class="b">Deep cleaning</span><span class="xs">3 hrs</span></div><span class="b num">₹1,499</span></div>
+        <div class="hr" style="margin:12px 0"></div>
+        <div class="row"><span class="thumb peach s48"><span data-i="utensils"></span></span><div class="col grow"><span class="b">Kitchen add-on</span><span class="xs">+1 hr</span></div><span class="b num">₹399</span></div>
+        <div class="row g8 link" style="margin-top:12px;font-size:13px"><span data-i="plus" class="ic sm"></span>Add another service</div>
+      </div>
+      <div class="a card ok pad-s" style="border:1.5px dashed rgba(15,157,110,.35)"><div class="row"><span class="tile sm ok" style="background:#fff"><span data-i="tag"></span></span><div class="col grow"><span class="b" style="font-size:14px">MAID200 applied</span><span class="xs okt b">You save ₹200 on this clean</span></div><span class="link" style="font-size:12.5px;color:var(--ink-3)">Remove</span></div></div>
+      <div class="a col" style="gap:2px;padding:0 4px">
+        <div class="kv"><span>Subtotal</span><span>₹1,898</span></div>
+        <div class="kv"><span>Coupon</span><span class="okt">−₹200</span></div>
+        <div class="kv"><span>Taxes & fees</span><span>₹180</span></div>
+      </div>
+      <div class="a card pad-s hov"><div class="row"><span class="tile sm lav"><span data-i="wallet"></span></span><div class="col grow"><span class="b" style="font-size:14px">UPI · Google Pay</span><span class="xs">Change payment method</span></div><span data-i="chevr" class="ic mut"></span></div></div>
+      <div class="dock"><div class="row between"><div class="col"><span class="xs">Total</span><span class="price num" data-count="1878" data-pre="₹">₹1,878</span></div><div class="btn pri shine" style="width:180px"><span data-i="lock"></span>Pay ₹1,878</div></div><div class="xs center">You won't be charged until the booking is confirmed.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-14</b>Review & pay<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Pays for the starter pack, other packs, or a top-up when a visit is longer than the pack covers.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c15">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="x"></span></span><span class="ttl center" style="text-align:center">Secure checkout</span><span class="bdg ok"><span data-i="lock"></span>https</span></div>
+      <div class="a card dark" style="padding:18px"><div class="row between"><div class="col"><span class="caps">Paying Maidora</span><span class="display num" style="font-size:32px">₹1,878</span></div><span class="tile glass lg"><span data-i="shield" class="ic lg"></span></span></div><div class="xs" style="margin-top:8px">Booking #1042 · Deep clean · Sat 14 Dec</div></div>
+      <div class="a card" style="padding:16px;display:flex;flex-direction:column;gap:14px;flex:1">
+        <div class="row between"><span class="caps">Payment provider</span><span class="xs">Razorpay</span></div>
+        <div class="row g10"><div class="sk" style="width:44px;height:44px;border-radius:14px"></div><div class="col grow g6"><div class="sk" style="height:12px;width:60%"></div><div class="sk" style="height:10px;width:40%"></div></div></div>
+        <div class="row g10"><div class="sk" style="width:44px;height:44px;border-radius:14px"></div><div class="col grow g6"><div class="sk" style="height:12px;width:70%"></div><div class="sk" style="height:10px;width:35%"></div></div></div>
+        <div class="row g10"><div class="sk" style="width:44px;height:44px;border-radius:14px"></div><div class="col grow g6"><div class="sk" style="height:12px;width:50%"></div><div class="sk" style="height:10px;width:45%"></div></div></div>
+        <div class="sk" style="height:54px;border-radius:999px;margin-top:auto"></div>
+      </div>
+      <div class="a note"><span data-i="lock"></span>Card, UPI and netbanking are handled by the provider. Maidora never sees your card details.</div>
+      <div class="a card soft pad-s row between"><span class="s">Having trouble?</span><span class="link" style="font-size:13px">Choose another method</span></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-15</b>Hosted checkout<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> UPI / card checkout, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c16">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:14px">
+      <div class="ab a" style="width:100%"><span class="ib"><span data-i="x"></span></span></div>
+      <div class="mark bad" style="margin-top:28px"><span data-i="alert" class="ic"></span></div>
+      <div class="a h1" style="margin-top:14px">Payment didn't<br>go through</div>
+      <div class="a s" style="max-width:270px">Your bank declined the payment.</div>
+      <div class="a bdg ok" style="height:30px;padding:0 12px;font-size:12.5px"><span data-i="shield"></span>No money has been taken</div>
+      <div class="a card" style="width:100%;text-align:left;margin-top:6px"><div class="kv"><span>Amount</span><span>₹1,878</span></div><div class="kv"><span>Reference</span><span class="code-box" style="font-size:13px;letter-spacing:.06em">PAY-8F21C</span></div><div class="kv"><span>Booking slot</span><span>Held for 10 min</span></div></div>
+      <div class="a s" style="max-width:280px">Try a different method, or pay in cash after your clean.</div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide"><span data-i="refresh"></span>Try again</div><div class="btn sec wide"><span data-i="cash"></span>Pay after service</div><div class="btn ghost wide"><span data-i="headset"></span>Chat with support</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-16</b>Payment failed<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Payment failure, as today.</p></figcaption>
+</figure>
+<figure class="shot nw" id="n04">
+  <div class="phone" style="background:linear-gradient(180deg,#FFF1F6 0%,#FBF9FC 50%)">
+    <div class="confetti"></div>
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab" style="width:100%"><span class="ib"><span data-i="x"></span></span></div>
+      <div class="a p" style="position:relative;width:150px;height:110px;margin-top:6px"><div class="toks lg fan"><i></i><i></i><i></i></div></div>
+      <div class="a h1">Your 3 visits are ready</div>
+      <div class="a s" style="max-width:270px;margin-top:-6px">Starter pack is active until 17 Jan. Paid ₹116.40 via UPI.</div>
+      <div class="a h3" style="margin-top:8px">When do you want the first one?</div>
+      <div data-pick style="display:flex;flex-direction:column;gap:10px;width:100%;text-align:left">
+        <div class="a card hov sel on"><div class="row"><span class="tile" style="background:var(--ink);color:#FF9FC0"><span data-i="zap" class="ic fill"></span></span><div class="col grow"><span class="h3">Right now</span><span class="xs">A pro can be here in 9 min</span></div><span class="rd"></span></div></div>
+        <div class="a card hov"><div class="row"><span class="tile lav"><span data-i="calendar"></span></span><div class="col grow"><span class="h3">Later</span><span class="xs">Choose a day, time and pro</span></div><span class="rd"></span></div></div>
+      </div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide shine">Continue</div><div class="btn ghost wide">I'll book later</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-04</b>Pack ready<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> after a successful pack payment (C-15). <strong>Why new:</strong> C-18 celebrates a booking; this moment is about a pack, and it is the best time to ask “now or later”.</p>
+    <p><strong>Idea:</strong> the three tokens fan out like cards being dealt, then the choice uses the same radio cards as C-02.</p>
+    <div class="fl"><code>GET /orders/{id}/status</code><code>flutter_animate stagger</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n05">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px;padding-bottom:12px">
+      <div class="row a" style="min-height:48px"><div class="av ring sm" style="width:42px;height:42px">AR</div><div class="col grow"><span class="xs row g4"><span data-i="pin" class="ic xs pinkt"></span>Home · 12 Palm Grove</span><span class="h3" style="font-size:17px">Good morning, Asha</span></div><span class="ib dot"><span data-i="bell"></span></span></div>
+      <div class="a now">
+        <div class="now-l">
+          <div class="mini-radar"><i></i><i></i><span class="av sm alt" style="--a:20deg">MS</span><span class="av sm alt2" style="--a:150deg">PK</span><span class="av sm" style="--a:260deg">LR</span><b><span data-i="zap" class="ic fill"></span></b></div>
+          <span class="caps" style="color:#FF9FC0">Help now</span>
+          <div class="row g4" style="align-items:baseline"><span class="display num" style="font-size:34px">9</span><span class="b">min away</span></div>
+          <span class="xs" style="color:#5BE3A8">Covered by your pack</span>
+        </div>
+        <div class="now-r">
+          <span class="tile sm lav"><span data-i="calendar"></span></span>
+          <div><span class="caps">Book later</span><div class="b" style="font-size:14.5px;margin-top:2px">Pick a day & your pro</div></div>
+          <span class="link row g4" style="font-size:12.5px">Schedule <span data-i="arrow" class="ic xs"></span></span>
+        </div>
+      </div>
+      <div class="a card brand" style="padding:16px">
+        <div class="row"><div class="ring" style="--c:201;--p:.667"><svg width="74" height="74"><circle class="tr" cx="37" cy="37" r="32" stroke-width="7" style="stroke:rgba(255,255,255,.22)"/><circle class="pr" cx="37" cy="37" r="32" stroke-width="7" style="stroke:#fff"/></svg><div class="lab"><b style="font-size:20px">2</b><div style="font-size:9.5px;opacity:.85">of 3 left</div></div></div>
+        <div class="col grow" style="gap:3px"><span class="caps">Starter pack</span><span class="b" style="font-size:16px">2 visits left</span><span class="s">₹166 saved so far · till 17 Jan</span></div></div>
+      </div>
+      <div class="a card" style="padding:14px 16px;background:linear-gradient(135deg,#FFFFFF 40%,var(--pink-50));border-color:var(--pink-100)">
+        <div class="row"><div class="av ring v alt">MS</div><div class="col grow"><span class="xs row g4"><span data-i="heart" class="ic xs fill pinkt"></span>Your favourite</span><span class="b" style="font-size:14.5px">Meera is free tomorrow, 10:30</span></div></div>
+        <div class="row g8" style="margin-top:12px"><div class="btn sm dark" style="flex:1">Book Meera · 60 min</div><div class="btn sm sec">Other times</div></div>
+      </div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="0"></nav>
+  </div>
+  <figcaption><div class="id"><b>N-05</b>Home · pack active<span class="tagn">New state of C-07</span></div>
+    <p><strong>Where:</strong> Home once a pack is active, and after every visit. <strong>What's new:</strong> the pack shows as C-32's ring card in brand pink (visits left at a glance); “Help now” says it's covered; a favourite card offers her next free slot.</p>
+    <p><strong>Idea:</strong> rebooking a favourite is one tap from Home. The card only appears when a favourite is free in the next 48 hours.</p>
+    <div class="fl"><code>GET /packs/active</code><code>GET /favourites/next-slots</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n20">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px;padding-bottom:12px">
+      <div class="row a" style="min-height:48px"><div class="av ring sm" style="width:42px;height:42px">AR</div><div class="col grow"><span class="xs row g4"><span data-i="pin" class="ic xs pinkt"></span>Home · 12 Palm Grove</span><span class="h3" style="font-size:17px">Good evening, Asha</span></div><span class="ib dot"><span data-i="bell"></span></span></div>
+      <div class="a card dark" style="padding:16px">
+        <div class="row between"><span class="caps">Next visit · tomorrow</span><span class="bdg glass"><span class="live" style="color:#5BE3A8"></span>Confirmed</span></div>
+        <div class="row" style="margin-top:12px"><div class="av ring alt" style="box-shadow:0 0 0 2.5px #2A2027,0 0 0 4.5px var(--pink)">MS</div><div class="col grow"><span class="b" style="font-size:16px">10:30 – 12:00 · 90 min</span><span class="s">Meera S. · <span style="color:#FFC94D">★</span> 4.9 · pack visit</span></div></div>
+        <div class="row g8" style="margin-top:14px"><div class="btn sm glass" style="flex:1"><span data-i="calendar"></span>Change</div><div class="btn sm wh" style="flex:1">Details <span data-i="arrow"></span></div></div>
+      </div>
+      <div class="a row g10">
+        <div class="card hov pad-s" style="flex:1;background:var(--g-ink);color:#fff;border:0"><span class="tile sm glass"><span data-i="zap" class="ic fill"></span></span><div class="b" style="margin-top:8px;font-size:14px">Help now</div><span class="xs" style="color:rgba(255,255,255,.65)">9 min away</span></div>
+        <div class="card hov pad-s" style="flex:1"><span class="tile sm lav"><span data-i="calendar"></span></span><div class="b" style="margin-top:8px;font-size:14px">Book later</div><span class="xs">Another day</span></div>
+      </div>
+      <div class="a card brand" style="padding:14px 16px">
+        <div class="row"><div class="ring" style="--c:163;--p:.667"><svg width="62" height="62"><circle class="tr" cx="31" cy="31" r="26" stroke-width="6" style="stroke:rgba(255,255,255,.22)"/><circle class="pr" cx="31" cy="31" r="26" stroke-width="6" style="stroke:#fff"/></svg><div class="lab"><b style="font-size:17px">2</b></div></div>
+        <div class="col grow"><span class="caps">Starter pack</span><span class="b">2 visits left · 1 booked</span><span class="s">Till 17 Jan</span></div></div>
+      </div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="0"></nav>
+  </div>
+  <figcaption><div class="id"><b>N-20</b>Home · visit booked<span class="tagn">New state of C-07</span></div>
+    <p><strong>Where:</strong> Home when a Book later visit is coming up. <strong>Fixes:</strong> the new Home states had dropped C-07's “next clean” card.</p>
+    <p><strong>Idea:</strong> C-07's ink card returns as-is for the next visit; Help now and Book later shrink to two tiles below it. The pack ring notes the visit already reserved.</p>
+    <div class="fl"><code>reuses C-07 next-clean card</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n19">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px;padding-bottom:12px">
+      <div class="row a" style="min-height:48px"><div class="av ring sm" style="width:42px;height:42px">AR</div><div class="col grow"><span class="xs row g4"><span data-i="pin" class="ic xs pinkt"></span>Home · 12 Palm Grove</span><span class="h3" style="font-size:17px">Good morning, Asha</span></div><span class="ib dot"><span data-i="bell"></span></span></div>
+      <div class="a now">
+        <div class="now-l">
+          <div class="mini-radar"><i></i><i></i><span class="av sm alt" style="--a:20deg">MS</span><span class="av sm alt2" style="--a:150deg">PK</span><span class="av sm" style="--a:260deg">LR</span><b><span data-i="zap" class="ic fill"></span></b></div>
+          <span class="caps" style="color:#FF9FC0">Help now</span>
+          <div class="row g4" style="align-items:baseline"><span class="display num" style="font-size:34px">9</span><span class="b">min away</span></div>
+          <span class="xs" style="color:rgba(255,255,255,.65)">₹199 for 60 min</span>
+        </div>
+        <div class="now-r">
+          <span class="tile sm lav"><span data-i="calendar"></span></span>
+          <div><span class="caps">Book later</span><div class="b" style="font-size:14.5px;margin-top:2px">Pick a day & your pro</div></div>
+          <span class="link row g4" style="font-size:12.5px">Schedule <span data-i="arrow" class="ic xs"></span></span>
+        </div>
+      </div>
+      <div class="a card" style="padding:16px">
+        <div class="row"><div class="toks"><i class="used"></i><i class="used"></i><i class="used"></i></div><div class="col grow"><span class="b" style="font-size:15px">Starter pack used up</span><span class="xs">3 visits · you saved ₹798</span></div></div>
+        <div class="hr" style="margin:12px 0"></div>
+        <div class="row"><div class="col grow"><span class="caps" style="color:var(--pink-strong)">Picked for you</span><span class="b" style="font-size:14.5px">Everyday pack · 10 visits</span><span class="xs">₹129/visit · save ₹700 · 60 days</span></div><span class="btn sm pri">View</span></div>
+      </div>
+      <div class="a card pad-s"><div class="row"><div class="av alt v">MS</div><div class="col grow"><span class="b" style="font-size:14px">Keep Meera coming</span><span class="xs">Weekday pack: Mon–Fri, same pro</span></div><span data-i="chevr" class="ic mut"></span></div></div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="0"></nav>
+  </div>
+  <figcaption><div class="id"><b>N-19</b>Home · pack used up<span class="tagn">New state of C-07</span></div>
+    <p><strong>Where:</strong> Home when the last pack visit is used or the pack has expired (copy changes to “expired on 17 Jan”). <strong>Fixes:</strong> no prompt to continue after the starter pack.</p>
+    <p><strong>Idea:</strong> empty tokens show the pack was fully used, with the savings as proof; one recommended pack based on how often they booked; Help now shows the pay-per-visit price.</p>
+    <div class="fl"><code>GET /packs/recommended</code></div></figcaption>
+</figure>
+</div></section>
+<section class="group" id="book"><h2 class="gh">Booking a visit <span>4 existing · 7 new</span></h2><p class="gsub">Two paths. Help now: N-06 → N-08 → C-17 → C-18 (no pack: N-21 → C-14; nobody free: N-15). Book later: N-07 → C-13 → N-08 → C-18. If anything is left to pay, N-08 hands over to C-14.</p><div class="grid">
+<figure class="shot nw" id="n06">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Help now<small>Home · 12 Palm Grove</small></span></div>
+      <div class="a card dark" style="padding:16px;overflow:hidden">
+        <div class="row"><div class="col grow"><span class="bdg glass" style="align-self:flex-start"><span class="live" style="color:#5BE3A8"></span>6 pros free nearby</span><div class="row g6" style="align-items:baseline;margin-top:8px"><span class="display num" style="font-size:40px">9</span><span class="b">min to your door</span></div><span class="xs">Fastest pro accepts in under a minute</span></div>
+        <div class="mini-radar lg"><i></i><i></i><span class="av sm alt" style="--a:30deg">MS</span><span class="av sm alt2" style="--a:140deg">PK</span><span class="av sm" style="--a:250deg">LR</span><b><span data-i="zap" class="ic fill"></span></b></div></div>
+      </div>
+      <div class="a row between"><span class="h3">How long?</span><span class="s">Done by <b class="num" style="color:var(--ink)">11:12</b></span></div>
+      <div class="a ruler" data-pick>
+        <div class="trk"><i style="width:30%"></i><b style="left:30%"><span>60 min</span></b></div>
+        <div class="tks"><span>30m</span><span>45m</span><span class="on">1h</span><span>1.5h</span><span>2h</span><span>3h</span><span>4h</span></div>
+      </div>
+      <div class="a card pad-s" style="background:var(--ok-50);border-color:rgba(15,157,110,.15);box-shadow:none"><div class="row"><div class="toks sm"><i></i><i></i><i class="used"></i></div><span class="s grow" style="color:var(--ink)">Covered by 1 pack visit. <span class="xs">Longer than 60 min adds ₹89 per 30 min.</span></span></div></div>
+      <div class="a h3">Who should come?</div>
+      <div class="a who" data-pick>
+        <div class="on"><span class="av sm" style="background:var(--g-brand);color:#fff"><span data-i="zap" class="ic sm fill"></span></span><b>Fastest</b><small>9 min</small></div>
+        <div><span class="av sm alt v">MS</span><b>Meera</b><small class="okt">14 min</small></div>
+        <div class="off"><span class="av sm alt2">SD</span><b>Sunita</b><small>Busy till 1 pm</small></div>
+      </div>
+      <div class="dock a"><div class="row"><div class="col grow"><span class="xs">60 min · pack visit</span><span class="price xb" style="font-size:22px">₹0</span></div><div class="btn pri shine" style="flex:1.4">Find my pro <span data-i="arrow"></span></div></div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-06</b>Help now<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> from “Help now” on Home. Next is <b>N-08 Confirm</b>, then <b>C-17 Finding a pro</b> and <b>C-21 Live tracking</b> (both unchanged).</p>
+    <p><strong>Idea:</strong> one live ink card answers “how soon?”, a time ruler (not a grid of prices) answers “how long?” and shows the finish time, and favourites sit beside “Fastest” with their own ETA. Busy favourites stay visible but greyed, so it's clear why they can't come.</p>
+    <div class="fl"><code>GET /instant/quote</code><code>Slider with divisions</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n21">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Help now<small>Home · 12 Palm Grove</small></span></div>
+      <div class="a card dark" style="padding:14px 16px"><div class="row"><span class="bdg glass"><span class="live" style="color:#5BE3A8"></span>6 pros free</span><span class="grow"></span><span class="display num" style="font-size:28px">9</span><span class="b">min</span></div></div>
+      <div class="a row between"><span class="h3">How long?</span><span class="s">Done by <b class="num" style="color:var(--ink)">11:42</b></span></div>
+      <div class="a ruler" data-pick>
+        <div class="trk"><i style="width:47%"></i><b style="left:47%"><span>90 min</span></b></div>
+        <div class="tks"><span>30m</span><span>45m</span><span>1h</span><span class="on">1.5h</span><span>2h</span><span>3h</span><span>4h</span></div>
+      </div>
+      <div class="a card" style="padding:14px 16px"><div class="kv"><span>Visit · 90 min</span><span>₹279</span></div><div class="kv"><span>Platform fee</span><span>₹15</span></div><div class="kv"><span>Taxes</span><span>₹16</span></div><div class="hr" style="margin:6px 0"></div><div class="kv tot"><span>To pay</span><span>₹310</span></div></div>
+      <div class="a card pad-s" style="background:var(--pink-50);border-color:var(--pink-100);box-shadow:none"><div class="row"><div class="toks sm"><i></i><i></i><i></i></div><div class="col grow"><span class="t b" style="font-size:13.5px">Pay ₹129/visit with a pack</span><span class="xs">This visit would cost ₹194 · save ₹116</span></div><span class="link" style="font-size:12.5px">See packs</span></div></div>
+      <div class="dock a"><div class="row"><div class="col grow"><span class="xs">90 min · pay now</span><span class="price xb" style="font-size:22px">₹310</span></div><div class="btn pri shine" style="flex:1.4">Pay & find pro <span data-i="arrow"></span></div></div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-21</b>Help now · pay per visit<span class="tagn">New state of N-06</span></div>
+    <p><strong>Where:</strong> Help now with no pack (or pack used up). Pays through <b>C-14</b> / <b>C-15</b>, then C-17. <strong>Fixes:</strong> the single-visit path was implied but not designed.</p>
+    <p><strong>Idea:</strong> the full bill sits in the screen, and a quiet pink card shows what this exact visit would cost with a pack.</p>
+    <div class="fl"><code>GET /instant/quote</code><code>→ C-14</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n07">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Book later</span><span class="step">1 of 2</span></div>
+      <div class="a segbar"><i class="on"></i><i></i></div>
+      <div class="a h1" style="font-size:22px">Who would you like?</div>
+      <div data-pick style="display:flex;flex-direction:column;gap:10px">
+        <div class="a card hov sel on pad-s"><div class="row"><div class="av ring v alt">MS</div><div class="col grow"><span class="b">Meera S. <span class="rt" style="font-size:12px"><span data-i="star" class="ic fill"></span>4.9</span></span><span class="xs">Favourite · 3 visits with you</span></div><span class="rd"></span></div><div class="slotline"><span>Next free</span><b>Tomorrow 10:30</b><b>Sat 9:00</b><b>Sat 4:30</b></div></div>
+        <div class="a card hov pad-s"><div class="row"><div class="av alt2 v">SD</div><div class="col grow"><span class="b">Sunita D. <span class="rt" style="font-size:12px"><span data-i="star" class="ic fill"></span>4.8</span></span><span class="xs">Favourite · free Fri afternoon</span></div><span class="rd"></span></div></div>
+        <div class="a card hov pad-s"><div class="row"><span class="tile" style="background:var(--g-brand);color:#fff;border-radius:50%"><span data-i="sparkles"></span></span><div class="col grow"><span class="b">Any top-rated pro</span><span class="xs">Most slots available</span></div><span class="rd"></span></div></div>
+      </div>
+      <div class="a row between"><span class="h3">How long?</span><span class="s">Suggested for 3 BHK</span></div>
+      <div class="a chips" data-pick style="margin-top:-4px"><span class="chip">45 min</span><span class="chip">60 min</span><span class="chip on p">90 min</span><span class="chip">2 hrs</span><span class="chip">3 hrs</span></div>
+      <div class="dock a"><div class="btn pri wide">Choose day & time <span data-i="arrow"></span></div><div class="xs center">Next: pick a slot that suits Meera</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-07</b>Book later · pro & length<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> from “Book later”. Next is <b>C-13 Date & time</b>, unchanged; it just receives the chosen pro and length, so it only shows her free slots.</p>
+    <p><strong>Idea:</strong> choose the person first, because that's what regular customers care about. Each favourite card previews her next three free slots, so the choice is informed before the calendar.</p>
+    <div class="fl"><code>GET /favourites/next-slots</code><code>→ C-13(proId, duration)</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="c13">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Pick a time<small>Step 2 of 3</small></span></div>
+      <div class="a segbar"><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="a row between"><span class="h3">December 2026</span><div class="row g6"><span class="ib" style="width:34px;height:34px;border-radius:11px"><span data-i="chevl" class="ic sm"></span></span><span class="ib" style="width:34px;height:34px;border-radius:11px"><span data-i="chevr" class="ic sm"></span></span></div></div>
+      <div class="a dates" data-pick><div class="date"><span class="xs">FRI</span><b>13</b></div><div class="date on"><span class="xs">SAT</span><b>14</b></div><div class="date"><span class="xs">SUN</span><b>15</b></div><div class="date"><span class="xs">MON</span><b>16</b></div><div class="date"><span class="xs">TUE</span><b>17</b></div></div>
+      <div class="a row g8 caps"><span data-i="sunset" class="ic sm" style="color:#E59A2F"></span>Morning</div>
+      <div class="a slots" data-pick style="margin-top:-4px"><span class="slot off">8:00</span><span class="slot">9:00</span><span class="slot on">10:00</span></div>
+      <div class="a row g8 caps"><span data-i="sun" class="ic sm" style="color:#E5B800"></span>Afternoon</div>
+      <div class="a slots" data-pick style="margin-top:-4px"><span class="slot">12:00</span><span class="slot off">1:00</span><span class="slot">2:00</span></div>
+      <div class="a row g8 caps"><span data-i="moon" class="ic sm" style="color:#7A4FC2"></span>Evening</div>
+      <div class="a slots" data-pick style="margin-top:-4px"><span class="slot">4:00</span><span class="slot">5:00</span><span class="slot off">6:00</span></div>
+      <div class="a note"><span data-i="info"></span>Struck-out slots are taken. Prices stay the same all day.</div>
+      <div class="dock"><div class="btn pri wide shine">Continue · Sat 10:00 <span data-i="arrow"></span></div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-13</b>Date & time<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Book later step 2. Gets the pro and length from N-07, so it only shows slots when that pro is free.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c11">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Service address<small>Step 1 of 3</small></span></div>
+      <div class="a segbar"><i class="on"></i><i></i><i></i></div>
+      <div data-pick style="display:flex;flex-direction:column;gap:12px">
+        <div class="a card hov sel on"><div class="row top"><span class="tile rose"><span data-i="home"></span></span><div class="col grow" style="gap:4px"><div class="row g8"><span class="h3">Home</span><span class="bdg p">Default</span></div><span class="s">12 Palm Grove, 2nd floor, HSR Layout, Bengaluru 560102</span><span class="link" style="font-size:12.5px;margin-top:2px">Edit</span></div><span class="rd"></span></div></div>
+        <div class="a card hov"><div class="row top"><span class="tile sky"><span data-i="briefcase"></span></span><div class="col grow" style="gap:4px"><span class="h3">Work</span><span class="s">4th Block, Koramangala, Bengaluru 560034</span><span class="link" style="font-size:12.5px;margin-top:2px">Edit</span></div><span class="rd"></span></div></div>
+      </div>
+      <div class="a dash-box" style="height:60px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px"><span data-i="plus" class="ic sm"></span>Add a new address</div>
+      <div class="a card ok pad-s"><div class="note" style="color:var(--ink-2)"><span data-i="shield" class="okt"></span><span>Inside your zone. Gate and parking details are shared with your pro <b>only after booking</b>.</span></div></div>
+      <div class="dock"><div class="btn pri wide shine">Continue</div><div class="xs center">You can add home preferences on the next step.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-11</b>Choose address<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Only shown when the customer has more than one saved address.</p></figcaption>
+</figure>
+<figure class="shot nw" id="n08">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Confirm visit</span></div>
+      <div class="a card" style="padding:0;overflow:hidden">
+        <div style="padding:16px" class="row"><span class="thumb rose s56"><span data-i="zap"></span></span><div class="col grow"><span class="b" style="font-size:15.5px">Help now · 60 min</span><span class="xs">Arrives in about 9 min · done by 11:12</span></div></div>
+        <div style="position:relative;height:0;border-top:1.5px dashed var(--lav-200);margin:0 16px"><i style="position:absolute;left:-26px;top:-10px;width:20px;height:20px;border-radius:50%;background:var(--canvas)"></i><i style="position:absolute;right:-26px;top:-10px;width:20px;height:20px;border-radius:50%;background:var(--canvas)"></i></div>
+        <div style="padding:14px 16px" class="col g8">
+          <div class="row"><span data-i="pin" class="ic sm mut"></span><span class="s grow">12 Palm Grove, HSR Layout</span><span class="link" style="font-size:12.5px">Change</span></div>
+          <div class="row"><span data-i="user" class="ic sm mut"></span><span class="s grow">Fastest available pro</span></div>
+          <div class="row"><span data-i="home" class="ic sm mut"></span><span class="s grow">Water & charging point allowed</span><span class="link" style="font-size:12.5px">Edit</span></div>
+        </div>
+      </div>
+      <div class="a card dark" style="padding:16px">
+        <div class="row between"><span class="caps">Paying with</span><span class="bdg glass">Starter pack</span></div>
+        <div class="row" style="margin-top:12px"><div class="toks"><i></i><i></i><i class="out"></i></div><div class="col grow"><span class="b">1 visit will be used</span><span class="xs">2 left after this one</span></div></div>
+      </div>
+      <div class="a card" style="padding:14px 16px"><div class="kv"><span>Visit · 60 min</span><span><s class="xs">₹199</s> ₹0</span></div><div class="kv"><span>Platform fee</span><span class="okt">Free</span></div><div class="hr" style="margin:6px 0"></div><div class="kv tot"><span>To pay</span><span>₹0</span></div></div>
+      <div class="a note"><span data-i="shield" class="okt"></span>Free to cancel until your pro arrives. The visit goes back into your pack.</div>
+      <div class="dock a"><div class="btn pri wide shine"><span data-i="zap" class="ic fill"></span>Confirm & find my pro</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-08</b>Confirm with a pack<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> after N-06 or C-13 when the pack covers the visit. If there's a top-up or no pack, it goes to <b>C-14 Review & pay</b> instead (unchanged).</p>
+    <p><strong>Idea:</strong> the ticket card from C-18 holds the visit; below it the pack is shown “paying”, with the third token sliding out as you confirm. Nothing to pay means no payment screen at all.</p>
+    <div class="fl"><code>POST /bookings {pack_id}</code><code>AnimatedSlide token</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n22">
+  <div class="phone" style="background:linear-gradient(180deg,#FFF8E6 0%,#FBF9FC 45%)">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab" style="width:100%"><span class="ib"><span data-i="x"></span></span></div>
+      <div class="a p" style="position:relative;width:150px;height:150px;flex:none;margin-top:4px">
+        <div class="pulse-ring" style="left:50%;top:50%;width:150px;height:150px;background:rgba(255,201,77,.18)"></div>
+        <div class="av xl ring v alt" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">MS</div>
+      </div>
+      <div class="a h1">Request sent to Meera</div>
+      <div class="a s" style="max-width:280px;margin-top:-6px">She usually replies within an hour. Your slot is held until she does.</div>
+      <div class="a card" style="width:100%;text-align:left;padding:14px 16px">
+        <div class="tl">
+          <div class="st done"><span class="dt"><span data-i="check"></span></span><div class="row"><span class="t">Request sent</span><span class="xs num">4:12 PM</span></div></div>
+          <div class="st now"><span class="dt"></span><div class="row"><span class="t">Meera confirms</span><span class="xs">by 6:00 PM</span></div></div>
+          <div class="st"><span class="dt"></span><div class="row"><span class="t">Tomorrow 10:30 · 90 min</span><span class="xs">pack visit</span></div></div>
+        </div>
+      </div>
+      <div class="a card soft pad-s" style="width:100%;text-align:left"><div class="row"><span class="tile sm lav"><span data-i="sparkles"></span></span><span class="s grow">If Meera can't come, we'll offer you Sunita (your other favourite) or a top-rated pro, at the same time.</span></div></div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide">Done</div><div class="btn ghost wide">Cancel request</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-22</b>Waiting for the pro to confirm<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> after N-08 when a <i>named</i> pro is booked for later. Matches the partner's P-02 (she has until 6 PM). Accepted → <b>C-18</b>; declined → <b>N-23</b>. Home (N-20) shows this card as “Waiting for Meera” until then.</p>
+    <p><strong>Idea:</strong> warm gold (the regulars colour on the partner side), her face pulsing softly, and a three-step timeline with the reply deadline. The backup plan is stated up front.</p>
+    <div class="fl"><code>booking.status = awaiting_pro</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n23">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Tomorrow, 10:30</span></div>
+      <div class="a card pad-s"><div class="row"><div class="av alt" style="opacity:.5;filter:grayscale(1)">MS</div><div class="col grow"><span class="b">Meera can't make it tomorrow</span><span class="xs">She's away for a family function</span></div></div></div>
+      <div class="a h3">Same time, another pro</div>
+      <div data-pick style="display:flex;flex-direction:column;gap:10px">
+        <div class="a card hov sel on pad-s"><div class="row"><div class="av ring v alt2">SD</div><div class="col grow"><span class="b">Sunita D. <span class="rt" style="font-size:12px"><span data-i="star" class="ic fill"></span>4.8</span></span><span class="xs">Your favourite · 2 visits with you</span></div><span class="rd"></span></div></div>
+        <div class="a card hov pad-s"><div class="row"><span class="tile" style="background:var(--g-brand);color:#fff;border-radius:50%"><span data-i="sparkles"></span></span><div class="col grow"><span class="b">Any top-rated pro</span><span class="xs">Confirmed straight away</span></div><span class="rd"></span></div></div>
+      </div>
+      <div class="a h3" style="margin-top:4px">Or wait for Meera</div>
+      <div class="a slotline" style="border:0;margin:0;padding:0"><span>Her next free</span><b>Sat 9:00</b><b>Sat 4:30</b><b>Mon 10:30</b></div>
+      <div class="dock a"><div class="btn pri wide">Book Sunita for 10:30</div><div class="xs center">Nothing is charged until a pro confirms</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-23</b>Pro declined<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> when the named pro declines P-02 or doesn't reply in time. <strong>Fixes:</strong> the customer had no screen for a declined request.</p>
+    <p><strong>Idea:</strong> keep the time, change the person (favourite first), or keep the person and change the time. One tap either way.</p>
+    <div class="fl"><code>WS booking.pro_declined</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="c17">
+  <div class="phone" style="background:linear-gradient(180deg,#FFF1F6 0%,#FBF9FC 55%)">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center">
+      <div style="position:relative;width:300px;height:300px;margin-top:30px;flex:none">
+        <div class="pulse-ring" style="left:50%;top:50%;width:300px;height:300px;background:rgba(255,64,129,.10)"></div>
+        <div class="pulse-ring" style="left:50%;top:50%;width:300px;height:300px;background:rgba(255,64,129,.10);animation-delay:1.2s"></div>
+        <div style="position:absolute;inset:50px;border-radius:50%;border:1.5px dashed var(--pink-200);animation:spin 18s linear infinite"><div class="av sm" style="position:absolute;top:-18px;left:50%;margin-left:-18px">LR</div><div class="av sm alt" style="position:absolute;bottom:10px;left:-6px">AD</div><div class="av sm alt2" style="position:absolute;bottom:10px;right:-6px">PK</div></div>
+        <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:var(--g-brand);display:grid;place-items:center;color:#fff;box-shadow:var(--e-pink);animation:breathe 2s ease-in-out infinite"><span data-i="search" class="ic xl"></span></div>
+      </div>
+      <div class="a h1">Finding your pro…</div>
+      <div class="a s" style="max-width:270px">Usually under 2 minutes. Checking 6 pros near HSR Layout.</div>
+      <div class="a card" style="width:100%;text-align:left;margin-top:8px"><div class="row"><span class="thumb rose s48"><span data-i="sparkles"></span></span><div class="col grow"><span class="b">Deep clean · 3 hrs</span><span class="xs">Sat 14 Dec · 10:00</span></div><span class="xb num">₹1,878</span></div></div>
+      <div class="a note" style="text-align:left"><span data-i="bell"></span>We'll notify you the moment someone accepts. You can keep using the app.</div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn ghost wide">Cancel booking</div><div class="xs">No cancellation fee while we're still searching.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-17</b>Finding a pro<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> After confirming “Help now”. The orbit shows the real pros nearby. If nobody accepts, N-15 opens.</p></figcaption>
+</figure>
+<figure class="shot nw" id="n15">
+  <div class="phone" style="background:linear-gradient(180deg,#FFF1F6 0%,#FBF9FC 55%)">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab" style="width:100%"><span class="ib"><span data-i="x"></span></span></div>
+      <div class="a p" style="position:relative;width:200px;height:170px;flex:none">
+        <div style="position:absolute;inset:0;border-radius:50%;border:1.5px dashed var(--pink-200)"></div>
+        <div style="position:absolute;inset:40px;border-radius:50%;border:1.5px dashed var(--lav-200)"></div>
+        <div class="av sm" style="position:absolute;left:14px;top:70px;opacity:.45">LR</div><div class="av sm alt2" style="position:absolute;right:10px;top:30px;opacity:.45">PK</div>
+        <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:var(--lav-100);display:grid;place-items:center;color:var(--ink-3)"><span data-i="clock" class="ic xl"></span></div>
+      </div>
+      <div class="a h1">Every pro nearby<br>is busy right now</div>
+      <div class="a s" style="max-width:280px;margin-top:-6px">We looked for 3 minutes. Nothing was booked and your pack visit is untouched.</div>
+      <div class="a card hov sel on" style="width:100%;text-align:left"><div class="row"><span class="tile" style="background:var(--g-brand);color:#fff"><span data-i="calendar"></span></span><div class="col grow"><span class="h3">Earliest: today 12:30</span><span class="xs">Meera, your favourite, is free then</span></div></div></div>
+      <div class="a card hov pad-s" style="width:100%;text-align:left"><div class="row"><span class="tile sm lav"><span data-i="bell"></span></span><div class="col grow"><span class="t">Tell me when someone's free</span><span class="xs">We'll notify you within the next hour</span></div><span class="tg on" style="transform:scale(.8)"></span></div></div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide shine">Book 12:30 with Meera</div><div class="btn ghost wide">See other times</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-15</b>No pro available<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> C-17 searching runs out (e.g. 3 min) with no accept. <strong>Fixes:</strong> the dead end after Help now.</p>
+    <p><strong>Idea:</strong> the radar from C-17 goes quiet and grey; the earliest real slot (favourite first) becomes the main action, plus an opt-in alert.</p>
+    <div class="fl"><code>WS booking.no_match</code><code>GET /slots/earliest</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="c18">
+  <div class="phone" style="background:linear-gradient(180deg,#E6F6F0 0%,#FBF9FC 42%)">
+    <div class="confetti"></div>
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab" style="width:100%"><span class="ib"><span data-i="x"></span></span></div>
+      <div class="mark ok draw" style="margin-top:4px"><span data-i="check" class="ic"></span></div>
+      <div class="a h1" style="margin-top:14px">You're booked, Asha!</div>
+      <div class="a s">Sat, 14 Dec · 10:00–13:00</div>
+      <div class="a card" style="width:100%;text-align:left;padding:0;overflow:hidden">
+        <div style="padding:14px 16px" class="row"><div class="av ring v alt">MS</div><div class="col grow"><span class="b" style="font-size:15px">Meera S. <span class="rt" style="font-size:12.5px"><span data-i="star" class="ic fill"></span>4.9</span></span><span class="xs">320 cleans · Hindi, English</span></div><span class="bdg ok"><span data-i="shield"></span>Verified</span></div>
+        <div style="position:relative;height:0;border-top:1.5px dashed var(--lav-200);margin:0 16px"><i style="position:absolute;left:-26px;top:-10px;width:20px;height:20px;border-radius:50%;background:#F4F7F5"></i><i style="position:absolute;right:-26px;top:-10px;width:20px;height:20px;border-radius:50%;background:#F7F7F9"></i></div>
+        <div style="padding:12px 16px" class="col g8">
+          <div class="row"><span data-i="pin" class="ic sm mut"></span><span class="s grow">12 Palm Grove, HSR Layout</span><span class="link" style="font-size:12.5px">Change</span></div>
+          <div class="row"><span data-i="sparkles" class="ic sm mut"></span><span class="s grow">Deep clean + kitchen</span><span class="b num">₹1,878</span></div>
+          <div class="row"><span data-i="wallet" class="ic sm mut"></span><span class="s grow">Paid via UPI</span><span class="bdg ok">Paid</span></div>
+        </div>
+      </div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide shine"><span data-i="nav"></span>Track booking</div><div class="btn sec wide"><span data-i="calplus"></span>Add to calendar</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-18</b>Booking confirmed · peak moment<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> The booking confirmation, as today. For Help now it shows the assigned pro and ETA; for a named pro it opens once she accepts (after N-22).</p></figcaption>
+</figure>
+</div></section>
+<section class="group" id="arrive"><h2 class="gh">The pro arrives <span>5 existing · 5 new</span></h2><p class="gsub">Tracking, chat, reschedule and cancel are already built. New: a start code at the door, what happens if the pro changes, is late, or nobody answers the door, and a trust passport behind every “Verified” badge.</p><div class="grid">
+<figure class="shot ex" id="c21">
+  <div class="phone">
+    <div class="sb" style="position:absolute;left:0;right:0;top:0"></div>
+    <div class="map" style="position:absolute;inset:0 0 280px 0">
+      <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 360 520" preserveAspectRatio="xMidYMid slice"><path id="rt21" d="M60 470 L60 395 Q60 380 75 380 L235 395 Q252 395 252 380 L252 280 Q252 261 270 261 L300 261" fill="none" stroke="var(--pink)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 0" style="--len:600;stroke-dasharray:600;animation:route 1.6s var(--ease) both"/><path d="M60 470 L60 395 Q60 380 75 380 L235 395 Q252 395 252 380 L252 280 Q252 261 270 261 L300 261" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/></svg>
+      <div style="position:absolute;left:0;top:0;width:360px;height:520px;transform-origin:0 0"><div style="position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 6px 14px rgba(26,20,24,.25);display:grid;place-items:center;color:var(--pink-deep);offset-path:path('M60 470 L60 395 Q60 380 75 380 L235 395 Q252 395 252 380 L252 280 Q252 261 270 261 L300 261');offset-rotate:0deg;animation:drive 9s linear infinite"><span data-i="car" class="ic sm"></span></div></div>
+      <div class="mpin" style="left:300px;top:261px"><span class="h" style="width:36px;height:36px"><span data-i="home" class="ic sm"></span></span></div>
+      <div class="row a" style="position:absolute;left:20px;right:20px;top:52px;justify-content:space-between"><span class="ib"><span data-i="back"></span></span><span class="btn sm" style="background:#fff;box-shadow:var(--e1)"><span data-i="help"></span>Help</span></div>
+      <div class="a" style="position:absolute;left:50%;top:112px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:18px;padding:10px 16px;text-align:center;box-shadow:var(--e3)"><div style="font-size:22px;font-weight:800" class="num">8 min</div><div style="font-size:11px;opacity:.7;display:flex;gap:6px;align-items:center;justify-content:center"><span class="live" style="color:#5BE3A8;width:6px;height:6px"></span>2.1 km · updated 3s ago</div></div>
+    </div>
+    <div class="sheet" style="position:absolute;left:0;right:0;bottom:0;height:300px">
+      <div class="a row"><div class="av ring v alt lg" style="width:54px;height:54px;font-size:18px">MS</div><div class="col grow"><span class="h3" style="font-size:16.5px">Meera is on the way</span><span class="xs"><span class="rt" style="font-size:12px"><span data-i="star" class="ic fill"></span>4.9</span> · 320 cleans · Hindi, English</span></div></div>
+      <div class="a row g8"><div class="btn md pri" style="flex:1.3"><span data-i="msg"></span>Message</div><div class="btn md sec" style="flex:1"><span data-i="phone"></span>Call</div><span class="ib" style="width:46px;height:46px;border-radius:50%"><span data-i="share"></span></span></div>
+      <div class="a htl" style="margin-top:6px"><div class="done"><i><span data-i="check"></span></i>Accepted<br><span class="num mut">10:02</span></div><div class="now"><i></i>On the way<br><span class="num mut">now</span></div><div><i></i>Arrived<br>—</div><div><i></i>Cleaning<br>—</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-21</b>Live tracking<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Live tracking, as today. Late ETA → N-17, pro dropped out → N-16, at the door → N-09.</p></figcaption>
+</figure>
+<figure class="shot nw" id="n16">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab a" style="width:100%"><span class="ib"><span data-i="back"></span></span></div>
+      <div class="a swap"><div class="av lg alt" style="opacity:.5;filter:grayscale(1)">MS</div><span class="arr"><span data-i="arrow"></span></span><div class="av lg ring v alt2">SD</div></div>
+      <div class="a h1">Sunita is coming instead</div>
+      <div class="a s" style="max-width:290px;margin-top:-6px">Meera had a family emergency and can't make it. We found Sunita right away, so your time stays the same.</div>
+      <div class="a card" style="width:100%;text-align:left;padding:14px 16px">
+        <div class="row"><div class="av ring v alt2">SD</div><div class="col grow"><span class="b">Sunita D. <span class="rt" style="font-size:12px"><span data-i="star" class="ic fill"></span>4.8</span></span><span class="xs">410 visits · Hindi, Kannada</span></div><span class="bdg ok">Verified</span></div>
+        <div class="hr" style="margin:12px 0"></div>
+        <div class="kv"><span>Arrives</span><span>in 12 min (was 9)</span></div>
+        <div class="kv"><span>Your visit</span><span>60 min · pack</span></div>
+      </div>
+      <div class="a note" style="text-align:left"><span data-i="info"></span>Not happy with the change? Cancel free and your pack visit goes back.</div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide">Okay, track Sunita</div><div class="btn ghost wide">Cancel for free</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-16</b>Pro changed<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> the assigned pro drops out before arrival. Push first, then this screen; “track” returns to C-21.</p>
+    <p><strong>Idea:</strong> a simple “from → to” swap with faces, one honest reason, and the new ETA next to the old one. Free cancel is always one tap.</p>
+    <div class="fl"><code>WS booking.reassigned</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n17">
+  <div class="phone">
+    <div class="scr p0">
+      <div class="map" style="height:300px;flex:none;position:relative">
+        <div class="sb" style="position:absolute;top:0;left:0;right:0"></div>
+        <span class="ib" style="position:absolute;left:20px;top:52px;z-index:3"><span data-i="back"></span></span>
+        <div class="mpin" style="left:250px;top:200px"><span class="h" style="width:36px;height:36px"><span data-i="home" class="ic sm"></span></span></div>
+        <div style="position:absolute;left:90px;top:130px;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;box-shadow:0 6px 14px rgba(26,20,24,.25);display:grid;place-items:center;color:var(--warn)"><span data-i="car" class="ic sm"></span></div>
+        <div class="a" style="position:absolute;left:50%;top:60px;transform:translateX(-50%);background:var(--warn-50);color:var(--warn);border-radius:16px;padding:8px 14px;box-shadow:var(--e2);font-weight:800;font-size:13px;display:flex;gap:6px;align-items:center;white-space:nowrap"><span data-i="alert" class="ic sm"></span>Running 12 min late</div>
+      </div>
+      <div class="sheet" style="flex:1;margin-top:-28px">
+        <div class="a row"><div class="av ring v alt">MS</div><div class="col grow"><span class="h3">Meera is stuck in traffic</span><span class="xs">New arrival <b class="num" style="color:var(--ink)">10:24</b> <s>10:12</s></span></div></div>
+        <div class="a card warn pad-s"><div class="row top g10"><span data-i="gift" class="ic" style="color:var(--warn)"></span><span class="s"><b style="color:var(--ink)">Sorry for the wait.</b> You still get the full 60 minutes, and ₹50 has been added to your wallet.</span></div></div>
+        <div class="a btns"><div class="btn sec md"><span data-i="phone"></span>Call Meera</div><div class="btn sec md"><span data-i="zap"></span>Faster pro</div></div>
+        <div class="a btn ghost wide" style="color:var(--sos)">Cancel for free</div>
+      </div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-17</b>Pro running late<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> state of C-21 when the ETA slips past a threshold (e.g. 10 min). <strong>Fixes:</strong> C-21 only shows stale GPS.</p>
+    <p><strong>Idea:</strong> amber, not red. Say the new time, protect the full 60 minutes, make up for it, and offer a faster pro or a free cancel.</p>
+    <div class="fl"><code>WS booking.eta_changed</code><code>POST /wallet/credit</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n09">
+  <div class="phone" style="background:linear-gradient(180deg,#E6F6F0 0%,#FBF9FC 45%)">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab a" style="width:100%"><span class="ib"><span data-i="back"></span></span><span class="ttl"></span><span class="ib"><span data-i="phone"></span></span></div>
+      <div class="a p" style="position:relative;margin-top:6px"><div class="av xl ring v alt">MS</div><span class="bdg ok" style="position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);box-shadow:0 0 0 3px #fff">At your door</span></div>
+      <div class="a h1" style="margin-top:14px">Meera has arrived</div>
+      <div class="a s" style="margin-top:-6px">Give her this code to start your 60 minutes</div>
+      <div class="a card dark" style="width:100%;padding:18px 16px">
+        <span class="caps">Start code</span>
+        <div class="otp code" style="gap:8px;margin-top:10px"><span style="background:#fff;color:var(--ink);height:62px;font-size:30px">5</span><span style="background:#fff;color:var(--ink);height:62px;font-size:30px">2</span><span style="background:#fff;color:var(--ink);height:62px;font-size:30px">9</span><span style="background:#fff;color:var(--ink);height:62px;font-size:30px">1</span></div>
+        <div class="xs" style="margin-top:10px">The timer starts the moment she enters it</div>
+      </div>
+      <div class="a card pad-s" style="width:100%;text-align:left"><div class="row"><span class="tile sm ok"><span data-i="share"></span></span><div class="col grow"><span class="t">Someone else at home?</span><span class="xs">Send them the code</span></div><span class="btn sm soft">Share</span></div></div>
+      <div class="a note mt-a" style="text-align:left"><span data-i="lock"></span>Maidora will never call to ask for this code.</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-09</b>Arrived · start code<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> opens from the “arrived” push, or replaces the map in C-21 when she reaches the door. <strong>Why new:</strong> v1 had only a completion code (C-20); the new flow starts the timer with a code too.</p>
+    <p><strong>Idea:</strong> a mint wash (the colour of C-18's success), her face first, then the code in the same tiles as C-20's completion code, inverted on ink so the two codes never get mixed up.</p>
+    <div class="fl"><code>WS booking.arrived</code><code>WS booking.started</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n18">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab a" style="width:100%"><span class="ib"><span data-i="back"></span></span><span class="ttl"></span><span class="ib"><span data-i="phone"></span></span></div>
+      <div class="a ring" style="--c:427;--p:.55;margin-top:6px"><svg width="160" height="160"><circle class="tr" cx="80" cy="80" r="68" stroke-width="10"/><circle class="pr" cx="80" cy="80" r="68" stroke-width="10" style="stroke:var(--warn)"/></svg><div class="lab"><div class="av lg ring v alt" style="margin:0 auto">MS</div><b class="num" style="font-size:18px;display:block;margin-top:6px" data-timer="5:28">5:28</b></div></div>
+      <div class="a h1">Meera is waiting<br>at your door</div>
+      <div class="a s" style="max-width:290px;margin-top:-6px">She rang twice. She can wait 10 minutes, then the visit is marked as missed.</div>
+      <div class="a card pad-s" style="width:100%;text-align:left"><div class="row"><span class="tile sm ok"><span data-i="share"></span></span><div class="col grow"><span class="t">Someone else can open?</span><span class="xs">Send them the start code</span></div><span class="btn sm soft">Share</span></div></div>
+      <div class="a card soft pad-s" style="width:100%;text-align:left"><div class="note"><span data-i="info"></span>If missed, the pack visit is used. Cancel now instead and only a ₹49 fee applies.</div></div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide">I'm coming · 2 min</div><div class="btn ghost wide">Cancel visit</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-18</b>Pro waiting at the door<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> pro has arrived (N-09) but the start code isn't entered within ~3 min. <strong>Fixes:</strong> the “customer not home” gap.</p>
+    <p><strong>Idea:</strong> her face inside an amber countdown ring makes the wait feel real; “I'm coming” tells her in her app.</p>
+    <p><strong>To decide:</strong> wait time, and the missed-visit / late-cancel rule (₹49 shown as a placeholder).</p>
+    <div class="fl"><code>WS booking.waiting</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n10">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="x"></span></span><span class="ttl">Trust passport</span></div>
+      <div class="a passport">
+        <div class="holo"></div>
+        <div class="row"><div class="av lg alt" style="border-radius:20px">MS</div><div class="col grow"><span class="caps" style="color:rgba(255,255,255,.65)">Maidora pro</span><span class="h2" style="color:#fff">Meera Sharma</span><span class="xs" style="color:rgba(255,255,255,.7)">ID MD-20417 · since Mar 2025</span></div></div>
+        <div class="stats" style="margin-top:14px"><div class="stat"><div class="v">4.9</div><div class="k">Rating</div></div><div class="stat"><div class="v">320</div><div class="k">Visits</div></div><div class="stat"><div class="v">98%</div><div class="k">On time</div></div></div>
+        <div class="stamp"><span data-i="shield"></span>VERIFIED</div>
+      </div>
+      <div class="a card" style="padding:14px 16px"><div class="tl">
+        <div class="st done"><span class="dt"><span data-i="check"></span></span><div class="row"><div class="col"><span class="t">Identity</span><span class="xs">Aadhaar & PAN matched</span></div><span class="xs num">Mar 2025</span></div></div>
+        <div class="st done"><span class="dt"><span data-i="check"></span></span><div class="row"><div class="col"><span class="t">Police verification</span><span class="xs">No records found</span></div><span class="xs num">Mar 2025</span></div></div>
+        <div class="st done"><span class="dt"><span data-i="check"></span></span><div class="row"><div class="col"><span class="t">Maidora training</span><span class="xs">Cleaning, safety, etiquette</span></div><span class="xs num">Apr 2025</span></div></div>
+        <div class="st done"><span class="dt"><span data-i="check"></span></span><div class="row"><div class="col"><span class="t">Re-checked</span><span class="xs">Every 6 months</span></div><span class="xs num">Nov 2026</span></div></div>
+      </div></div>
+      <div class="a btn sec wide mt-a">See full profile</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-10</b>Trust passport<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> tap “Verified” on any pro (C-18, C-20, C-21, N-09). “See full profile” goes to <b>C-36 Pro profile</b>, unchanged.</p>
+    <p><strong>Idea:</strong> verification as a passport: an ink ID card with a slowly shifting holographic strip and a stamp, then a dated timeline of each check. It feels official without being a document dump.</p>
+    <div class="fl"><code>GET /pros/{id}/verification</code><code>ShaderMask holo</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="c36">
+  <div class="phone">
+    <div class="sb on-dark" style="position:absolute;left:0;right:0;top:0;color:#fff"></div>
+    <div class="hero" style="padding-top:44px;padding-bottom:56px;text-align:center">
+      <div class="row between"><span class="ib ghost"><span data-i="back"></span></span><span class="ib ghost"><span data-i="share"></span></span></div>
+    </div>
+    <div class="scr" style="margin-top:-104px;padding-top:52px;gap:12px">
+      <div class="a card" style="text-align:center;padding-top:0"><div class="av xl v alt" style="margin:-46px auto 0;box-shadow:0 0 0 5px #fff,var(--e2)">MS</div><div class="h2" style="margin-top:10px">Meera S.</div><div class="row g6" style="justify-content:center;margin-top:6px"><span class="bdg ok"><span data-i="shield"></span>Background checked</span><span class="bdg p"><span data-i="crown"></span>Top rated</span></div><div class="stats" style="margin-top:14px"><div class="stat" style="box-shadow:none;background:var(--lav-50)"><div class="v"><span class="rt" style="font-size:18px"><span data-i="star" class="ic fill" style="width:16px;height:16px"></span>4.9</span></div><div class="k">Rating</div></div><div class="stat" style="box-shadow:none;background:var(--lav-50)"><div class="v" data-count="320">320</div><div class="k">Cleans</div></div><div class="stat" style="box-shadow:none;background:var(--lav-50)"><div class="v" data-count="68" data-suf="%">68%</div><div class="k">Repeat</div></div></div></div>
+      <div class="a card pad-s"><div class="row"><span class="tile sm ok"><span data-i="file"></span></span><div class="col grow"><span class="b" style="font-size:14px">Police verification</span><span class="xs">Valid to Jun 2027 · Since Jan 2022</span></div><span class="link" style="font-size:13px">View</span></div></div>
+      <div class="a card" style="background:var(--lav-50);box-shadow:none"><span data-i="quote" class="ic pinkt"></span><div class="t" style="margin-top:4px">Kitchen looked brand new. Very careful with our things.</div><div class="row g8" style="margin-top:8px"><div class="av sm" style="width:26px;height:26px;font-size:10px">AR</div><span class="xs grow">Asha R. · 2 Nov</span><span style="color:#FFB020;font-size:12px">★★★★★</span></div></div>
+      <div class="dock"><div class="row g10"><span class="ib" style="width:54px;height:54px;border-radius:50%;color:var(--pink)"><span data-i="heart" class="ic fill"></span></span><div class="btn pri grow shine">Book Meera again</div></div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-36</b>Pro profile<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Full pro profile, reached from N-10.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c22">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:10px">
+      <div class="ab a" style="border-bottom:1px solid var(--lav-100);margin:0 -20px;padding:0 20px 10px"><span class="ib"><span data-i="back"></span></span><div class="av sm alt" style="position:relative">MS<i style="position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px #fff"></i></div><span class="ttl">Meera S.<small style="color:var(--ok)">Online · Deep clean</small></span><span class="ib"><span data-i="phone"></span></span></div>
+      <div class="msgs">
+        <span class="day a">Today</span>
+        <div class="bub a">Hi Asha, I'm 10 minutes away. Is the gate code still 4412?<span class="tm">10:04</span></div>
+        <div class="bub me a">Yes! Please use the service lift 🙏<span class="tm">10:05 ✓✓</span></div>
+        <div class="bub a">Noted. I'll start with the kitchen.<span class="tm">10:09</span></div>
+        <div class="bub me a">Perfect. The supplies are under the sink.<span class="tm">10:10 ✓✓</span></div>
+        <div class="bub a" style="padding:6px"><div class="thumb peach" style="width:190px;height:120px;border-radius:14px"><span data-i="image"></span></div><div style="padding:6px 6px 2px" class="xs">kitchen-before.jpg</div></div>
+        <div class="bub a typing"><i></i><i></i><i></i></div>
+      </div>
+      <div class="note a mt-a" style="justify-content:center"><span data-i="shield" class="okt"></span>Messages are monitored for safety.</div>
+      <div class="composer"><span class="ib" style="width:44px;height:44px;border-radius:50%;box-shadow:none;background:var(--lav-50)"><span data-i="camera"></span></span><div class="in">Message…</div><span class="send"><span data-i="send"></span></span></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-22</b>Chat<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Chat with the pro, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c25">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Reschedule</span></div>
+      <div class="a card soft pad-s"><div class="row"><span class="tile sm lav"><span data-i="calendar"></span></span><div class="col grow"><span class="xs">Current</span><span class="b strike" style="font-size:14px">Sat 14 Dec · 10:00–13:00</span><span class="xs">Deep clean · Meera S. · ₹1,878</span></div></div></div>
+      <div class="a h3">New date</div>
+      <div class="a dates" data-pick style="margin-top:-4px"><div class="date"><span class="xs">SUN</span><b>15</b></div><div class="date on"><span class="xs">MON</span><b>16</b></div><div class="date"><span class="xs">TUE</span><b>17</b></div><div class="date"><span class="xs">WED</span><b>18</b></div><div class="date"><span class="xs">THU</span><b>19</b></div></div>
+      <div class="a h3">New time</div>
+      <div class="a slots" data-pick style="margin-top:-4px"><span class="slot">9:00</span><span class="slot on">10:00</span><span class="slot off">11:00</span><span class="slot">12:00</span><span class="slot">1:00</span><span class="slot">2:00</span></div>
+      <div class="a card info pad-s"><div class="note"><span data-i="info" style="color:var(--info)"></span>Free to reschedule until 24 hours before. Your pro may change.</div></div>
+      <div class="dock"><div class="row g10" style="justify-content:center;font-size:13px"><span class="strike">Sat 14 · 10:00</span><span data-i="arrow" class="ic sm pinkt"></span><b>Mon 16 · 10:00</b></div><div class="btn pri wide shine">Confirm new time</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-25</b>Reschedule<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Reschedule, free until the pro arrives. Only times inside the pro’s hours are offered; she confirms on P-10.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c26">
+  <div class="phone">
+    <div class="sb"></div>
+    <div style="position:absolute;inset:0;background:rgba(26,20,24,.45);backdrop-filter:blur(3px);z-index:2" class="a f"></div>
+    <div class="sheet" style="position:absolute;left:0;right:0;bottom:0;height:640px;z-index:3">
+      <div class="row between"><span class="h2">Cancel booking?</span><span class="ib" style="width:36px;height:36px"><span data-i="x" class="ic sm"></span></span></div>
+      <div class="card soft pad-s"><div class="row"><span class="thumb rose s48"><span data-i="sparkles"></span></span><div class="col grow"><span class="b" style="font-size:14px">Deep clean · Sat 14 Dec · 10:00</span><span class="xs">Meera S. · Paid ₹1,878</span></div></div></div>
+      <div class="card ok pad-s"><div class="row top g10"><span data-i="checkc" class="ic okt"></span><span class="s"><b style="color:var(--ink)">Full refund of ₹1,878</b> to your UPI in 3–5 days. You're more than 24 hours away.</span></div></div>
+      <div class="h3">Why are you cancelling?</div>
+      <div class="list" data-pick>
+        <div class="li on" style="min-height:48px"><span class="rd"></span><span class="t">Plans changed</span></div>
+        <div class="li" style="min-height:48px"><span class="rd"></span><span class="t">Found another service</span></div>
+        <div class="li" style="min-height:48px"><span class="rd"></span><span class="t">Price is too high</span></div>
+        <div class="li" style="min-height:48px"><span class="rd"></span><span class="t">Booked by mistake</span></div>
+      </div>
+      <div class="cta mt-a"><div class="btn pri wide">Keep my booking</div><div class="btn danger-o wide">Cancel booking</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-26</b>Cancel booking<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Cancel. Before arrival the pack visit goes back into the pack. The pro is told on P-09.</p></figcaption>
+</figure>
+</div></section>
+<section class="group" id="visit"><h2 class="gh">During the visit <span>0 existing · 2 edited · 3 new</span></h2><p class="gsub">C-20 and C-23 keep their layout with small edits (Extend / Finish early buttons, hourly prices, pay with a pack). New: what happens when the pro can’t stay longer, finishing early, and Home while a visit is live.</p><div class="grid">
+<figure class="shot ed" id="c20">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:10px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Visit with Meera<small>60 min · Help now</small></span><span class="ib"><span data-i="more"></span></span></div>
+      <div class="a card dark" style="padding:16px"><div class="row"><div class="ring" style="--c:207;--p:.6"><svg width="76" height="76"><circle class="tr" cx="38" cy="38" r="33" stroke-width="7" style="stroke:rgba(255,255,255,.12)"/><circle class="pr" cx="38" cy="38" r="33" stroke-width="7"/></svg><div class="lab"><span data-i="sparkles" class="ic" style="color:#FF9FC0"></span></div></div><div class="col grow"><span class="bdg glass" style="align-self:flex-start"><span class="live" style="color:#5BE3A8"></span>In progress</span><span class="display num" style="font-size:28px;margin-top:4px" data-timer="35:55">35:55</span><span class="xs">left · ends by itself at 11:12</span></div></div>
+        <div class="row g8 ed-new" style="margin-top:14px"><div class="btn sm wh" style="flex:1"><span data-i="plus"></span>Extend</div><div class="btn sm glass" style="flex:1">Finish early</div></div></div>
+      <div class="a card pad-s"><div class="row"><div class="av ring v alt">MS</div><div class="col grow"><span class="b">Meera S. <span class="rt" style="font-size:12px"><span data-i="star" class="ic fill"></span>4.9</span></span><span class="xs">Verified · 320 visits</span></div><span class="ib" style="width:40px;height:40px"><span data-i="msg"></span></span><span class="ib" style="width:40px;height:40px"><span data-i="phone"></span></span></div></div>
+      <div class="a card" style="background:var(--pink-50);border-color:var(--pink-100);box-shadow:none;padding:14px 16px"><div class="row between"><span class="caps" style="color:var(--pink-strong)">Completion code</span><span class="xs ed-new">Only to finish early</span></div><div class="row between" style="margin-top:8px"><div class="otp code" style="gap:6px;width:200px"><span style="background:#fff;height:52px;font-size:26px">9</span><span style="background:#fff;height:52px;font-size:26px">1</span><span style="background:#fff;height:52px;font-size:26px">7</span><span style="background:#fff;height:52px;font-size:26px">3</span></div><span class="xs" style="max-width:80px;text-align:right">Not needed when time is up</span></div></div>
+      <div class="a card" style="padding:14px 16px"><div class="tl">
+        <div class="st done"><span class="dt"><span data-i="check"></span></span><div class="row"><span class="t">Assigned to Meera</span><span class="xs num">10:01</span></div></div>
+        <div class="st done"><span class="dt"><span data-i="check"></span></span><div class="row"><span class="t">Arrived · start code</span><span class="xs num">10:12</span></div></div>
+        <div class="st now"><span class="dt"></span><div class="row"><span class="t">Visit in progress</span><span class="xs num">10:12</span></div></div>
+        <div class="st"><span class="dt"></span><div class="row"><span class="t">Ends automatically</span><span class="xs num">11:12</span></div></div>
+      </div></div>
+      <div class="a row g8"><div class="btn sm sec" style="flex:1"><span data-i="receipt"></span>Invoice</div><div class="btn sm sec" style="flex:1"><span data-i="flag"></span>Report issue</div></div>
+      <div class="a row between card soft pad-s mt-a"><span class="s">Something not right?</span><span class="link ed-new" style="font-size:13px">Get help now</span></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-20</b>Booking detail<span class="tage">Existing · small edit</span></div>
+    <p><strong>Layout unchanged.</strong> Edits (dotted outline): <b>Extend</b> and <b>Finish early</b> buttons in the live card (open C-23 / N-11 and N-12); the timer counts <i>down</i> and says it ends by itself; the code card says it's only for finishing early; the timeline gains “start code” and “ends automatically”; “Reschedule or cancel” becomes “Get help now”, since a started visit can't be rescheduled.</p>
+    <div class="fl"><code>same widgets as v1</code><code>+2 buttons</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n13">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px;padding-bottom:12px">
+      <div class="row a" style="min-height:48px"><div class="av ring sm" style="width:42px;height:42px">AR</div><div class="col grow"><span class="xs row g4"><span data-i="pin" class="ic xs pinkt"></span>Home · 12 Palm Grove</span><span class="h3" style="font-size:17px">Good morning, Asha</span></div><span class="ib dot"><span data-i="bell"></span></span></div>
+      <div class="a card dark" style="padding:16px">
+        <div class="row between"><span class="caps">Visit in progress</span><span class="bdg glass"><span class="live" style="color:#5BE3A8"></span>Meera</span></div>
+        <div class="row" style="margin-top:12px"><div class="ring" style="--c:207;--p:.46"><svg width="76" height="76"><circle class="tr" cx="38" cy="38" r="33" stroke-width="7" style="stroke:rgba(255,255,255,.12)"/><circle class="pr" cx="38" cy="38" r="33" stroke-width="7"/></svg><div class="lab"><span data-i="sparkles" class="ic" style="color:#FF9FC0"></span></div></div><div class="col grow"><span class="display num" style="font-size:30px" data-timer="27:47">27:47</span><span class="xs">left · ends 11:12</span></div></div>
+        <div class="row g8" style="margin-top:14px"><div class="btn sm glass" style="flex:1"><span data-i="plus"></span>Extend</div><div class="btn sm wh" style="flex:1">Open visit <span data-i="arrow"></span></div></div>
+      </div>
+      <div class="a row g10">
+        <div class="card hov pad-s" style="flex:1"><span class="tile sm lav"><span data-i="calendar"></span></span><div class="b" style="margin-top:8px;font-size:14px">Book later</div><span class="xs">Tomorrow onward</span></div>
+        <div class="card hov pad-s" style="flex:1"><span class="tile sm"><span data-i="zap"></span></span><div class="b" style="margin-top:8px;font-size:14px">Extra help now</div><span class="xs">Another pro · 9 min</span></div>
+      </div>
+      <div class="a card pad-s"><div class="row"><div class="toks sm"><i></i><i class="used"></i><i class="used"></i></div><div class="col grow"><span class="b" style="font-size:14px">2 visits left after today</span><span class="xs">Starter pack · till 17 Jan</span></div><span class="link" style="font-size:12.5px">Packs</span></div></div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="0"></nav>
+  </div>
+  <figcaption><div class="id"><b>N-13</b>Home · visit live<span class="tagn">New state of C-07</span></div>
+    <p><strong>Where:</strong> Home while a visit runs. <strong>What's kept:</strong> C-07's ink “next clean” card becomes the live card, with C-20's ring and a live countdown. Extend opens C-23 or N-11.</p>
+    <p><strong>Idea:</strong> the split Now/Later card steps aside into two small tiles, so the live visit owns the top of the screen.</p>
+    <div class="fl"><code>WS booking.timer</code><code>reuses C-07 + C-20 widgets</code></div></figcaption>
+</figure>
+<figure class="shot ed" id="c23">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Need more time?</span></div>
+      <div class="a"><span class="tile lg butter"><span data-i="timer" class="ic lg"></span></span></div>
+      <div class="a h1">Extend your visit</div>
+      <div class="a s ed-new" style="margin-top:-6px">Meera is free until 1:00 PM, so she can stay on.</div>
+      <div data-pick style="display:flex;flex-direction:column;gap:12px">
+        <div class="a card hov"><div class="row"><div class="col grow"><span class="h3">+30 minutes</span><span class="xs">New finish <b class="num" style="color:var(--ink)">11:42</b></span></div><span class="xb num ed-new" style="font-size:17px">₹89</span><span class="rd"></span></div></div>
+        <div class="a card hov sel on"><div class="row"><div class="col grow"><div class="row g8"><span class="h3">+60 minutes</span><span class="bdg p">Best value</span></div><span class="xs">New finish <b class="num" style="color:var(--ink)">12:12</b></span></div><span class="xb num ed-new" style="font-size:17px">₹149</span><span class="rd"></span></div></div>
+      </div>
+      <div class="a card soft pad-s ed-new"><div class="row"><div class="toks sm"><i></i><i></i><i class="used"></i></div><div class="col grow"><span class="t" style="font-size:13.5px">Use 1 pack visit instead</span><span class="xs">Covers +60 min · 2 left</span></div><span class="tg"></span></div></div>
+      <div class="dock"><div class="btn pri wide shine">Confirm extension · ₹149</div><div class="xs center ed-new">Paid by UPI now. Can't be cancelled once added.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-23</b>Extend booking<span class="tage">Existing · small edit</span></div>
+    <p><strong>Layout unchanged.</strong> Edits (dotted outline): the subtitle confirms the pro is free (if she isn't, N-11 opens instead); hourly prices replace the v1 deep-clean prices; a new row lets a pack visit pay for +60 min; the footnote explains payment.</p>
+    <div class="fl"><code>GET /bookings/{id}/extend-options</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n11">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="opacity:.55"><div class="ab"><span class="ib"><span data-i="back"></span></span><span class="ttl">Booking #1042</span></div><div class="card dark" style="height:110px"></div></div>
+    <div class="dim"></div>
+    <div class="bsheet">
+      <div class="a row g10"><span class="tile butter"><span data-i="timer"></span></span><div class="col grow"><span class="h2">Meera can't stay longer</span><span class="xs">Your visit still ends at 11:12</span></div></div>
+      <div class="a card soft" style="padding:14px">
+        <span class="caps">Meera's day</span>
+        <div class="day-bar"><i class="you" style="left:8%;width:42%"><span>Your visit</span></i><i class="gap" style="left:50%;width:10%"></i><i class="next" style="left:60%;width:34%"><span>Next booking</span></i><b style="left:46%"></b></div>
+        <div class="row between xs num"><span>10:12</span><span>11:12</span><span>11:30</span><span>12:30</span></div>
+        <div class="note" style="margin-top:8px"><span data-i="info"></span>She needs 18 minutes to reach her next home.</div>
+      </div>
+      <div class="a card hov pad-s"><div class="row"><span class="tile sm" style="background:var(--ink);color:#FF9FC0"><span data-i="zap" class="ic fill"></span></span><div class="col grow"><span class="t b">Another pro for 30 min</span><span class="xs">Can arrive at 11:15 · ₹89</span></div><span data-i="chevr" class="ic mut"></span></div></div>
+      <div class="a card hov pad-s"><div class="row"><div class="av sm alt v">MS</div><div class="col grow"><span class="t b">Book Meera again</span><span class="xs">Next free: tomorrow 10:30</span></div><span data-i="chevr" class="ic mut"></span></div></div>
+      <div class="a btn dark wide">Got it</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-11</b>Extend not possible<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> tapping Extend when the pro's next slot is taken. When she <i>is</i> free, it opens <b>C-23 Extend booking</b>, unchanged.</p>
+    <p><strong>Idea:</strong> instead of an error, a small picture of her day shows why: your visit, travel gap, her next booking. Then two ways forward.</p>
+    <div class="fl"><code>GET /bookings/{id}/extend-options</code><code>409 next_slot_booked</code></div></figcaption>
+</figure>
+<figure class="shot nw" id="n12">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="opacity:.55"><div class="ab"><span class="ib"><span data-i="back"></span></span><span class="ttl">Booking #1042</span></div><div class="card dark" style="height:110px"></div></div>
+    <div class="dim"></div>
+    <div class="bsheet" style="align-items:center;text-align:center">
+      <div class="a ring" style="--c:239;--p:.4;margin-top:6px"><svg width="96" height="96"><circle class="tr" cx="48" cy="48" r="38" stroke-width="9"/><circle class="pr" cx="48" cy="48" r="38" stroke-width="9"/></svg><div class="lab"><b class="num" style="font-size:22px">24</b><div class="xs">min left</div></div></div>
+      <div class="a h2">Finish early?</div>
+      <div class="a s" style="max-width:280px;margin-top:-6px">Give Meera the completion code. The 24 minutes left won't be carried over.</div>
+      <div class="a otp code" style="gap:8px;width:100%"><span style="height:58px;font-size:28px">9</span><span style="height:58px;font-size:28px">1</span><span style="height:58px;font-size:28px">7</span><span style="height:58px;font-size:28px">3</span></div>
+      <div class="a card soft pad-s" style="width:100%;text-align:left"><div class="note"><span data-i="info"></span>If Meera finishes first, she'll end the visit from her app and ask you for this code. If no one ends it, the visit closes by itself at 11:12.</div></div>
+      <div class="a btns" style="width:100%"><div class="btn pri">Keep going</div><div class="btn sec">Code shared</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-12</b>Finish early<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> from C-20 Booking detail, which already shows the timer and completion code. This sheet adds the rules for ending early. “Keep going” stays the pink action so no one ends a visit by accident.</p>
+    <p><strong>To decide:</strong> whether unused minutes are lost, carried over or refunded.</p>
+    <div class="fl"><code>POST /bookings/{id}/complete</code></div></figcaption>
+</figure>
+</div></section>
+<section class="group" id="after"><h2 class="gh">After the visit <span>5 existing · 1 new</span></h2><p class="gsub">The visit ends by itself when the time is up. Rating, tip, favourites and invoice are the existing screens.</p><div class="grid">
+<figure class="shot nw" id="n14">
+  <div class="phone" style="background:linear-gradient(180deg,#E6F6F0 0%,#FBF9FC 42%)">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab" style="width:100%"><span class="ib"><span data-i="x"></span></span></div>
+      <div class="mark ok draw" style="margin-top:4px"><span data-i="check" class="ic"></span></div>
+      <div class="a h1" style="margin-top:14px">All done, Asha</div>
+      <div class="a s" style="margin-top:-6px">The visit ended on time at 11:12. No code needed.</div>
+      <div class="a card" style="width:100%;text-align:left;padding:14px 16px">
+        <div class="row"><div class="av ring v alt">MS</div><div class="col grow"><span class="b">Meera S.</span><span class="xs">60 min · 10:12 – 11:12</span></div><span class="bdg ok">Completed</span></div>
+        <div class="hr" style="margin:12px 0"></div>
+        <div class="row"><div class="toks sm"><i></i><i></i><i class="used"></i></div><span class="s grow">1 pack visit used · <b style="color:var(--ink)">2 left</b></span><span class="okt b" style="font-size:13px">Saved ₹199</span></div>
+      </div>
+      <div class="a h3" style="margin-top:6px">How was Meera today?</div>
+      <div class="stars a" style="justify-content:center"><span data-i="star" class="ic fill"></span><span data-i="star" class="ic fill"></span><span data-i="star" class="ic fill"></span><span data-i="star" class="ic fill"></span><span data-i="star" class="ic fill"></span></div>
+      <div class="a xs">Tap a star to rate, tip and save her as a favourite</div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn sec wide"><span data-i="receipt"></span>View invoice</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b>N-14</b>Visit ended on time<span class="tagn">New</span></div>
+    <p><strong>Where:</strong> opens by itself when the timer reaches zero (no code), or from the push. Tapping a star goes to <b>C-27 Rate & review</b> (its favourite switch already exists), then <b>C-24 Tip</b>; invoice is <b>C-29</b>. All unchanged.</p>
+    <p><strong>Idea:</strong> a calm mint ending that matches C-18, and the pack tokens show the visit was “spent”.</p>
+    <div class="fl"><code>WS booking.completed{auto:true}</code></div></figcaption>
+</figure>
+<figure class="shot ex" id="c27">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center;gap:12px">
+      <div class="ab a" style="width:100%"><span class="ib"><span data-i="x"></span></span><span class="ttl"></span><span class="link" style="font-size:13.5px">Skip</span></div>
+      <div class="a av lg ring v alt">MS</div>
+      <div class="a h1" style="font-size:22px">How was your clean?</div>
+      <div class="a xs" style="margin-top:-6px">Meera S. · Deep clean · Sat 14 Dec</div>
+      <div class="stars a"><span data-i="star" class="ic fill on"></span><span data-i="star" class="ic fill on"></span><span data-i="star" class="ic fill on"></span><span data-i="star" class="ic fill on"></span><span data-i="star" class="ic fill"></span></div>
+      <div class="a bdg p" style="height:28px;font-size:13px;padding:0 12px">Great! 😊</div>
+      <div class="a h3" style="margin-top:4px">What went well?</div>
+      <div class="a chips" data-pick="multi" style="justify-content:center"><span class="chip on p">On time</span><span class="chip on p">Thorough</span><span class="chip">Friendly</span><span class="chip">Respectful</span><span class="chip on p">Great with kitchen</span><span class="chip">Bathroom shine</span></div>
+      <div class="a fld ta" style="width:100%;text-align:left;height:76px"><span class="ph">Add a comment (optional)</span></div>
+      <div class="a card soft pad-s row g8" style="width:100%;text-align:left"><span class="tg on" style="transform:scale(.8)"></span><span class="s grow">Save Meera to favourites</span></div>
+      <div class="a btn pri wide mt-a shine">Submit rating</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-27</b>Rate & review<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Opens from the stars on N-14. Its “save to favourites” switch drives the favourite cards on Home and N-07.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c24">
+  <div class="phone" style="background:linear-gradient(180deg,#FFF1F6 0%,#FBF9FC 50%)">
+    <div class="sb"></div>
+    <div class="scr" style="align-items:center;text-align:center">
+      <div class="ab a" style="width:100%"><span class="ib"><span data-i="x"></span></span></div>
+      <div class="a p" style="position:relative;margin-top:8px"><div class="av xl ring alt">MS</div><span style="position:absolute;right:-6px;bottom:-4px;width:38px;height:38px;border-radius:50%;background:var(--g-brand);color:#fff;display:grid;place-items:center;box-shadow:var(--e-pink);animation:breathe 1.6s ease-in-out infinite"><span data-i="heart" class="ic fill sm"></span></span></div>
+      <div class="a h1" style="margin-top:8px">Say thanks to Meera</div>
+      <div class="a s">Deep clean · 3 hrs · 100% of your tip goes to her.</div>
+      <div class="a slots" data-pick style="width:100%;grid-template-columns:repeat(3,1fr);margin-top:8px">
+        <div class="slot" style="height:70px;flex-direction:column;display:flex;justify-content:center;gap:2px"><span style="font-size:18px">₹50</span></div>
+        <div class="slot on" style="height:70px;display:flex;flex-direction:column;justify-content:center;gap:2px;position:relative"><span style="font-size:18px">₹100</span><span class="xs" style="color:var(--pink-strong);font-size:10.5px">Most given</span></div>
+        <div class="slot" style="height:70px;display:flex;flex-direction:column;justify-content:center"><span style="font-size:18px">₹150</span></div>
+      </div>
+      <div class="a btn ghost pinkt">Other amount</div>
+      <div class="a card pad-s hov" style="width:100%;text-align:left"><div class="row"><span class="tile sm lav"><span data-i="wallet"></span></span><div class="col grow"><span class="b" style="font-size:14px">UPI ···4412</span><span class="xs">Paid with</span></div><span class="link" style="font-size:13px">Change</span></div></div>
+      <div class="cta mt-a a" style="width:100%"><div class="btn pri wide shine"><span data-i="heart"></span>Add ₹100 tip</div><div class="xs">You can tip any time until 7 days after the clean.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-24</b>Tip your pro<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Tip after rating, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c29">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Invoice</span><span class="ib"><span data-i="share"></span></span></div>
+      <div class="a card" style="padding:0;overflow:hidden;box-shadow:var(--e2)">
+        <div style="background:var(--g-ink);color:#fff;padding:16px;position:relative;overflow:hidden"><div class="row between"><div class="row g8"><span class="tile sm" style="background:var(--g-brand);color:#fff;width:30px;height:30px;border-radius:9px"><span data-i="sparkles" class="ic sm"></span></span><b style="letter-spacing:.08em;font-size:13px">MAIDORA</b></div><span class="bdg glass">GST invoice</span></div><div class="row between" style="margin-top:14px"><div class="col"><span style="font-size:11px;opacity:.6">INV-1042</span><span class="b">Asha Rao · HSR Layout</span></div><span style="font-size:12px;opacity:.7">14 Dec 2026</span></div></div>
+        <div style="padding:14px 16px" class="col g4">
+          <div class="kv"><span>Deep cleaning</span><span>₹1,499</span></div>
+          <div class="kv"><span>Kitchen add-on</span><span>₹399</span></div>
+          <div class="kv"><span>Coupon MAID200</span><span class="okt">−₹200</span></div>
+          <div class="kv"><span>Taxes</span><span>₹180</span></div>
+          <div class="hr dash" style="margin:8px 0"></div>
+          <div class="kv tot"><span>Total paid</span><span>₹1,878</span></div>
+          <div class="xs row g6" style="margin-top:4px"><span data-i="checkc" class="ic xs okt"></span>UPI · 14 Dec 2026, 09:58</div>
+        </div>
+        <div style="height:12px;background:radial-gradient(circle at 8px -2px,transparent 8px,#fff 8.5px) 0 0/16px 12px repeat-x;transform:rotate(180deg);margin-bottom:-1px;background-color:var(--canvas)"></div>
+      </div>
+      <div class="a card pad-s hov"><div class="row"><span class="tile sm sos"><span data-i="file"></span></span><div class="col grow"><span class="b" style="font-size:14px">INV-1042.pdf</span><span class="xs">PDF · 84 KB</span></div><span data-i="download" class="ic mut"></span></div></div>
+      <div class="a note"><span data-i="info"></span>Invoices are available for every completed booking, forever.</div>
+      <div class="dock"><div class="btns"><div class="btn sec md"><span data-i="mail"></span>Email</div><div class="btn pri md"><span data-i="download"></span>Download PDF</div></div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-29</b>Invoice<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Invoice, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c28">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Report an issue</span></div>
+      <div class="a h2">What went wrong?</div>
+      <div class="a s" style="margin-top:-8px">We'll review with your pro and reply within 24 hours.</div>
+      <div class="a" data-pick style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="card hov sel on pad-s col" style="gap:8px"><span class="tile sm sos"><span data-i="alert"></span></span><span class="b" style="font-size:14px">Damage</span></div>
+        <div class="card hov pad-s col" style="gap:8px"><span class="tile sm warn"><span data-i="checkc"></span></span><span class="b" style="font-size:14px">Not completed</span></div>
+        <div class="card hov pad-s col" style="gap:8px"><span class="tile sm lilac"><span data-i="user"></span></span><span class="b" style="font-size:14px">Behaviour</span></div>
+        <div class="card hov pad-s col" style="gap:8px"><span class="tile sm sky"><span data-i="receipt"></span></span><span class="b" style="font-size:14px">Billing</span></div>
+      </div>
+      <div class="a fld ta focus" style="height:84px">The kitchen counter was missed and a glass was broken.<span class="caret" style="height:16px"></span></div>
+      <div class="a row g8"><div class="thumb peach s64"><span data-i="image"></span></div><div class="thumb sky s64"><span data-i="image"></span></div><div class="dash-box" style="width:64px;height:64px;border-radius:18px"><span data-i="camera"></span></div><span class="xs" style="flex:1">Up to 5 photos, 10 MB each.</span></div>
+      <div class="cta mt-a a"><div class="btn pri wide">Submit report</div><div class="xs center row g6" style="justify-content:center"><span data-i="siren" class="ic xs" style="color:var(--sos)"></span>Emergency? Call local emergency services first.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-28</b>Report an issue<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Report a problem with a visit, as today. The pro answers on P-11.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c19">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px">
+      <div class="row between a" style="min-height:48px"><span class="h1">Bookings</span><span class="ib"><span data-i="sliders"></span></span></div>
+      <div class="a seg"><span class="on">Upcoming</span><span>Past</span></div>
+      <div class="a card brand" style="padding:16px">
+        <div class="row between"><span class="bdg glass"><span class="live"></span>In progress</span><span class="xs b">Ends 13:00</span></div>
+        <div class="row" style="margin-top:10px"><div class="col grow"><span class="b" style="font-size:17px">Deep clean · 3 hrs</span><span class="s">Sat 14 Dec · Meera S.</span></div><span class="btn sm wh">Track</span></div>
+        <div class="bar" style="margin-top:12px;--w:62%"><i></i></div>
+        <div class="row between xs" style="margin-top:6px"><span>10:08 started</span><span class="b" style="color:#fff">1h 12m left</span></div>
+      </div>
+      <div class="a card hov pad-s"><div class="row"><div class="col center" style="width:52px;height:56px;border-radius:14px;background:var(--lav-50);justify-content:center;gap:0;flex:none"><span class="caps" style="font-size:9.5px">Mon</span><b style="font-size:19px">16</b></div><div class="col grow"><span class="b">Kitchen deep clean</span><span class="xs">09:00 · 2 hrs · ₹699</span><span class="bdg ok" style="margin-top:4px;align-self:flex-start">Confirmed</span></div><span data-i="chevr" class="ic mut"></span></div></div>
+      <div class="a card hov pad-s"><div class="row"><div class="col center" style="width:52px;height:56px;border-radius:14px;background:var(--lav-50);justify-content:center;gap:0;flex:none"><span class="caps" style="font-size:9.5px">Sat</span><b style="font-size:19px">21</b></div><div class="col grow"><span class="b">Bathroom clean</span><span class="xs">11:00 · 1 hr · ₹449</span><span class="bdg warn" style="margin-top:4px;align-self:flex-start">Finding a pro</span></div><span data-i="chevr" class="ic mut"></span></div></div>
+      <div class="a card soft pad-s"><div class="row"><div class="av ring alt sm">MS</div><div class="col grow"><span class="b" style="font-size:14px">Book Meera again</span><span class="xs">Last clean · 2 Nov</span></div><span class="btn sm dark"><span data-i="refresh"></span>Repeat</span></div></div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="1"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">C-19</b>Bookings list<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Bookings tab, as today.</p></figcaption>
+</figure>
+</div></section>
+<section class="group" id="more"><h2 class="gh">Packs, favourites & account <span>11 existing · 0 new</span></h2><p class="gsub">All already built and unchanged.</p><div class="grid">
+<figure class="shot ex" id="c30">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px">
+      <div class="row between a" style="min-height:48px"><span class="h1">Packs</span><span class="link" style="font-size:13px">How it works</span></div>
+      <div class="a card brand" style="padding:18px"><span class="caps">Clean more, pay less</span><div class="display" style="font-size:26px;margin-top:6px">Save up to <span data-count="20" data-suf="%">20%</span></div><div class="s" style="margin-top:2px">Buy a pack once, book anytime for 6 months.</div><span data-i="box" class="ic" style="position:absolute;right:16px;bottom:14px;width:56px;height:56px;opacity:.35"></span></div>
+      <div class="a card hov sel"><div class="row top"><span class="thumb rose s56"><span data-i="sparkles"></span></span><div class="col grow" style="gap:2px"><div class="row g6"><span class="h3">5 × Deep clean</span><span class="bdg solid">Popular</span></div><span class="xs"><span class="b num" style="color:var(--ink)">₹1,399</span> / clean · <span class="strike num">₹1,499</span></span><div class="row between" style="margin-top:8px"><div class="col" style="gap:0"><span class="xb num" style="font-size:18px">₹6,999</span><span class="xs okt b">Save ₹500</span></div><span class="btn sm pri">Buy pack</span></div></div></div></div>
+      <div class="a card hov"><div class="row top"><span class="thumb peach s56"><span data-i="utensils"></span></span><div class="col grow" style="gap:2px"><div class="row g6"><span class="h3">3 × Kitchen</span><span class="bdg ok">Save 15%</span></div><span class="xs"><span class="b num" style="color:var(--ink)">₹599</span> / clean</span><div class="row between" style="margin-top:8px"><span class="xb num" style="font-size:18px">₹1,799</span><span class="btn sm soft">Buy pack</span></div></div></div></div>
+      <div class="a card hov"><div class="row top"><span class="thumb sky s56"><span data-i="bath"></span></span><div class="col grow" style="gap:2px"><div class="row g6"><span class="h3">10 × Bathroom</span><span class="bdg info"><span data-i="crown"></span>Best value</span></div><span class="xs"><span class="b num" style="color:var(--ink)">₹499</span> / clean</span><div class="row between" style="margin-top:8px"><span class="xb num" style="font-size:18px">₹4,999</span><span class="btn sm soft">Buy pack</span></div></div></div></div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="2"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">C-30</b>Packs store<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Packs tab: buy more visits after the starter pack.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c31">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Deep clean pack</span></div>
+      <div class="a card dark" style="padding:20px;min-height:180px"><span class="caps">Maidora pack</span><div class="display" style="font-size:40px;margin-top:6px">5 cleans</div><div class="s">Any deep clean, any home size.</div><div class="row g6" style="margin-top:16px"><i style="width:30px;height:30px;border-radius:10px;background:var(--g-brand);box-shadow:var(--e-pink)"></i><i style="width:30px;height:30px;border-radius:10px;background:var(--g-brand);opacity:.85"></i><i style="width:30px;height:30px;border-radius:10px;background:var(--g-brand);opacity:.7"></i><i style="width:30px;height:30px;border-radius:10px;background:var(--g-brand);opacity:.55"></i><i style="width:30px;height:30px;border-radius:10px;background:var(--g-brand);opacity:.4"></i></div></div>
+      <div class="a stats" style="grid-template-columns:1fr 1fr"><div class="stat"><div class="k">Per clean</div><div class="v">₹1,399</div></div><div class="stat"><div class="k">You save</div><div class="v okt" data-count="500" data-pre="₹">₹500</div></div><div class="stat"><div class="k">Valid for</div><div class="v">6 months</div></div><div class="stat"><div class="k">Per booking</div><div class="v">1 clean</div></div></div>
+      <div class="a card" style="padding:14px 16px"><div class="kv"><span>Pack price</span><span>₹6,999</span></div><div class="kv"><span>Taxes</span><span class="okt">Included</span></div><div class="hr" style="margin:6px 0"></div><div class="kv tot"><span>Total</span><span>₹6,999</span></div></div>
+      <div class="a note"><span data-i="shield" class="okt"></span>Balance added instantly. Unused cleans refundable for 7 days.</div>
+      <div class="dock"><div class="btn pri wide shine">Buy pack · ₹6,999</div><div class="xs center">You'll choose a payment method next.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-31</b>Buy a pack<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Buy a pack, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c32">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px">
+      <div class="row between a" style="min-height:48px"><span class="h1">My packs</span><span class="btn sm soft"><span data-i="plus"></span>Buy</span></div>
+      <div class="a card brand" style="padding:18px;min-height:178px"><div class="row between"><span class="caps">Deep clean pack</span><span class="bdg glass">Active</span></div><div class="row" style="margin-top:12px"><div class="ring" style="--c:239;--p:.6"><svg width="86" height="86"><circle class="tr" cx="43" cy="43" r="38" stroke-width="8" style="stroke:rgba(255,255,255,.22)"/><circle class="pr" cx="43" cy="43" r="38" stroke-width="8" style="stroke:#fff"/></svg><div class="lab"><b style="font-size:22px">3</b><div style="font-size:10px;opacity:.8">of 5 left</div></div></div><div class="col grow" style="gap:4px"><span class="b" style="font-size:16px">3 cleans left</span><span class="s">Expires 14 Jun 2027</span><span class="s">₹1,399 / clean</span></div></div><div class="btn sm wh" style="margin-top:14px;width:100%">Book with pack</div></div>
+      <div class="a card"><div class="row"><span class="thumb peach s48"><span data-i="utensils"></span></span><div class="col grow"><div class="row between"><span class="b">Kitchen pack</span><span class="bdg warn">Expires soon</span></div><span class="xs">1 of 3 left · expires 2 May</span><div class="bar" style="margin-top:6px;--w:33%"><i></i></div></div></div></div>
+      <div class="a card" style="opacity:.7"><div class="row"><span class="thumb sky s48"><span data-i="bath"></span></span><div class="col grow"><div class="row between"><span class="b">Bathroom pack</span><span class="bdg">Used up</span></div><span class="xs">4 of 4 used</span><div class="bar" style="margin-top:6px;--w:100%"><i style="background:var(--ink-4)"></i></div></div></div></div>
+      <div class="a note"><span data-i="sparkles" class="pinkt"></span>Pack cleans apply automatically at checkout. You can opt out there.</div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="2"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">C-32</b>My packs<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> My packs, as today. The starter pack appears here with its ring.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c35">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Favourite pros</span></div>
+      <div class="a s" style="margin-top:-6px">Save pros you trust and request them again.</div>
+      <div class="a card"><div class="row"><div class="av ring v alt">MS</div><div class="col grow"><div class="row between"><span class="h3">Meera S.</span><span data-i="heart" class="ic fill pinkt"></span></div><span class="xs"><span class="rt" style="font-size:12px"><span data-i="star" class="ic fill"></span>4.9</span> · 320 cleans</span><div class="row g6" style="margin-top:4px"><span class="bdg">Hindi</span><span class="bdg">English</span></div></div></div><div class="btns" style="margin-top:12px"><div class="btn sm sec">Profile</div><div class="btn sm pri">Book again</div></div></div>
+      <div class="a card"><div class="row"><div class="av ring v">LR</div><div class="col grow"><div class="row between"><span class="h3">Lakshmi R.</span><span data-i="heart" class="ic fill pinkt"></span></div><span class="xs"><span class="rt" style="font-size:12px"><span data-i="star" class="ic fill"></span>4.8</span> · 190 cleans</span><div class="row g6" style="margin-top:4px"><span class="bdg">Kannada</span><span class="bdg">Hindi</span></div></div></div><div class="btns" style="margin-top:12px"><div class="btn sm sec">Profile</div><div class="btn sm pri">Book again</div></div></div>
+      <div class="a card"><div class="row"><div class="av ring v alt2">AD</div><div class="col grow"><div class="row between"><span class="h3">Anita D.</span><span data-i="heart" class="ic fill pinkt"></span></div><span class="xs"><span class="rt" style="font-size:12px"><span data-i="star" class="ic fill"></span>5.0</span> · 84 cleans</span><div class="row g6" style="margin-top:4px"><span class="bdg">Hindi</span></div></div></div><div class="btns" style="margin-top:12px"><div class="btn sm sec">Profile</div><div class="btn sm pri">Book again</div></div></div>
+      <div class="a note mt-a" style="justify-content:center"><span data-i="star" class="ic fill" style="color:#FFB020"></span>Pros you rate 5★ are saved here automatically.</div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="3"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">C-35</b>Favourite pros<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Favourites, as today. Book again goes to N-07 with her preselected.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c33">
+  <div class="phone">
+    <div class="sb on-dark" style="position:absolute;left:0;right:0;top:0;color:#fff"></div>
+    <div class="hero" style="padding-top:44px;padding-bottom:28px">
+      <div class="ab"><span class="ib ghost"><span data-i="back"></span></span><span class="ttl">Refer & earn</span></div>
+      <div class="row" style="margin-top:10px"><div class="col grow"><div class="display" style="font-size:28px">Give ₹200,<br>get ₹200</div><div class="s" style="margin-top:6px">When a friend completes their first clean.</div></div><span class="a p" style="width:84px;height:84px;border-radius:26px;background:rgba(255,255,255,.2);display:grid;place-items:center;animation:float 3.5s ease-in-out infinite"><span data-i="gift" class="ic" style="width:44px;height:44px"></span></span></div>
+    </div>
+    <div class="scr" style="margin-top:-22px;gap:12px">
+      <div class="a card" style="padding:14px"><div class="row"><div class="grow" style="border:1.75px dashed var(--pink-200);background:var(--pink-50);border-radius:14px;height:50px;display:flex;align-items:center;justify-content:center" class="code-box"><span class="code-box" style="color:var(--pink-strong)">ASHA200</span></div><span class="btn sm sec" style="height:50px"><span data-i="copy"></span>Copy</span></div><div class="btn pri wide md" style="margin-top:10px"><span data-i="share"></span>Share invite</div></div>
+      <div class="a stats"><div class="stat"><div class="v" data-count="4">4</div><div class="k">Invited</div></div><div class="stat"><div class="v" data-count="2">2</div><div class="k">Joined</div></div><div class="stat"><div class="v okt" data-count="400" data-pre="₹">₹400</div><div class="k">Earned</div></div></div>
+      <div class="a h3">Your referrals</div>
+      <div class="a list">
+        <div class="li"><div class="av sm alt2">PM</div><div class="col grow"><span class="b" style="font-size:14px">Priya M.</span><span class="xs">Credited 12 Nov</span></div><span class="bdg ok">+₹200</span></div>
+        <div class="li"><div class="av sm alt">RK</div><div class="col grow"><span class="b" style="font-size:14px">Rohan K.</span><span class="xs">First clean on 18 Dec</span></div><span class="bdg warn">Pending</span></div>
+      </div>
+      <div class="a xs center mt-a">Rewards land as booking credit, not cash.</div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-33</b>Referrals<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Refer & earn, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c34">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:13px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Offers</span></div>
+      <div class="a card" style="padding:0;overflow:hidden;box-shadow:var(--e2)">
+        <div style="height:150px;background:linear-gradient(135deg,#5A5FD8,#9A5BD8 50%,#FF4081);position:relative;padding:16px;color:#fff;overflow:hidden"><span class="bdg glass"><span data-i="clock"></span>Ends in 15 days</span><div style="position:absolute;right:-10px;bottom:-24px;font-size:84px;font-weight:800;opacity:.18;letter-spacing:-.04em">₹200</div><div style="position:absolute;left:16px;bottom:14px"><div style="font-size:12px;opacity:.85;font-weight:600">Monsoon special</div><div class="display" style="font-size:28px">₹200 OFF</div></div><span data-i="drop" class="ic" style="position:absolute;right:22px;top:20px;width:40px;height:40px;opacity:.5"></span></div>
+        <div style="padding:14px 16px" class="row"><div class="col grow"><span class="b">Monsoon deep clean</span><span class="xs">Auto-applied at checkout</span></div><span class="btn sm pri">Book now</span></div>
+      </div>
+      <div class="a card hov" style="padding:0;display:flex;overflow:hidden"><div style="width:84px;background:var(--pink-50);display:grid;place-items:center;border-right:1.75px dashed var(--pink-200);position:relative;flex:none"><div class="center"><b style="font-size:20px;color:var(--pink-strong)">20%</b><div class="xs" style="font-size:10px">OFF</div></div></div><div style="padding:14px" class="row grow"><div class="col grow"><span class="b">First clean offer</span><span class="xs">20% off your first booking</span></div><span data-i="chevr" class="ic mut"></span></div></div>
+      <div class="a card hov" style="padding:0;display:flex;overflow:hidden"><div style="width:84px;background:var(--t-peach);display:grid;place-items:center;border-right:1.75px dashed #F5B99C;flex:none"><div class="center"><b style="font-size:20px;color:#C4572A">₹100</b><div class="xs" style="font-size:10px">OFF</div></div></div><div style="padding:14px" class="row grow"><div class="col grow"><span class="b">Weekend kitchen</span><span class="xs">Sat & Sun only</span></div><span data-i="chevr" class="ic mut"></span></div></div>
+      <div class="a card soft pad-s mt-a"><div class="note"><span data-i="sparkles" class="pinkt"></span>The best eligible offer is applied automatically. Offers can't be combined unless stated.</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-34</b>Offers & campaigns<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Offers, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c37">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:10px">
+      <div class="ab a"><span class="ib"><span data-i="back"></span></span><span class="ttl">Notifications</span><span class="link" style="font-size:13px">Mark all read</span></div>
+      <div class="a row g8 caps" style="margin-top:4px">Today <span class="ndot">3</span></div>
+      <div class="a card pad-s" style="background:var(--pink-50);border-color:var(--pink-100);box-shadow:none"><div class="row top"><span class="tile sm" style="background:#fff"><span data-i="nav"></span></span><div class="col grow"><span class="b" style="font-size:14px">Meera is on the way</span><span class="xs">ETA 8 min · Deep clean · 10:00</span></div><span class="xs">2m</span><i style="width:8px;height:8px;border-radius:50%;background:var(--pink);margin-top:6px"></i></div></div>
+      <div class="a card pad-s" style="background:var(--pink-50);border-color:var(--pink-100);box-shadow:none"><div class="row top"><span class="tile sm ok" style="background:#fff"><span data-i="receipt"></span></span><div class="col grow"><span class="b" style="font-size:14px">Payment received</span><span class="xs">₹1,878 · Invoice ready</span></div><span class="xs">1h</span><i style="width:8px;height:8px;border-radius:50%;background:var(--pink);margin-top:6px"></i></div></div>
+      <div class="a card pad-s" style="background:var(--pink-50);border-color:var(--pink-100);box-shadow:none"><div class="row top"><span class="tile sm butter" style="background:#fff"><span data-i="star"></span></span><div class="col grow"><span class="b" style="font-size:14px">Rate your clean</span><span class="xs">Tell us how Meera did</span></div><span class="xs">3h</span><i style="width:8px;height:8px;border-radius:50%;background:var(--pink);margin-top:6px"></i></div></div>
+      <div class="a caps" style="margin-top:6px">Earlier</div>
+      <div class="a card pad-s"><div class="row top"><span class="tile sm lilac"><span data-i="tag"></span></span><div class="col grow"><span class="b" style="font-size:14px">Monsoon offer ends soon</span><span class="xs">₹200 off deep cleaning</span></div><span class="xs">2d</span></div></div>
+      <div class="a card pad-s"><div class="row top"><span class="tile sm mint"><span data-i="gift"></span></span><div class="col grow"><span class="b" style="font-size:14px">Your referral joined</span><span class="xs">Rohan K. booked their first clean</span></div><span class="xs">5d</span></div></div>
+      <div class="a col mt-a" style="align-items:center;gap:6px;padding:10px"><span class="tile ok" style="border-radius:50%"><span data-i="check"></span></span><span class="xs">You're all caught up.</span></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-37</b>Notifications<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Notifications, as today (adds the “pro has arrived” type).</p></figcaption>
+</figure>
+<figure class="shot ex" id="c38">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="row between a" style="min-height:48px"><span class="h1">Help</span><span class="ib"><span data-i="search"></span></span></div>
+      <div class="a card dark" style="padding:18px"><div class="row"><div class="avs"><div class="av sm">RS</div><div class="av sm alt">NP</div><div class="av sm alt2">KJ</div></div><span class="bdg glass" style="margin-left:auto"><span class="live" style="color:#5BE3A8"></span>Online</span></div><div class="h2" style="margin-top:12px">Chat with support</div><div class="s">Usually replies in about 3 minutes.</div><div class="btn sm wh" style="margin-top:12px;align-self:flex-start;display:inline-flex"><span data-i="msg"></span>Start a chat</div></div>
+      <div class="a sec"><span class="h3">Your tickets</span><span class="link" style="font-size:13px">See all</span></div>
+      <div class="a list">
+        <div class="li"><span class="tile sm warn"><span data-i="msg"></span></span><div class="col grow"><span class="b" style="font-size:14px">Broken glass in kitchen</span><span class="xs">#T-204 · 2 messages</span></div><span class="bdg warn">Open</span></div>
+        <div class="li"><span class="tile sm ok"><span data-i="checkc"></span></span><div class="col grow"><span class="b" style="font-size:14px">Refund for cancellation</span><span class="xs">#T-198 · 5 messages</span></div><span class="bdg ok">Resolved</span></div>
+      </div>
+      <div class="a h3">Quick help</div>
+      <div class="a" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="card hov pad-s row g8"><span class="tile sm rose"><span data-i="calendar"></span></span><span class="b" style="font-size:13px">Cancellation</span></div>
+        <div class="card hov pad-s row g8"><span class="tile sm sky"><span data-i="card"></span></span><span class="b" style="font-size:13px">Payments</span></div>
+        <div class="card hov pad-s row g8"><span class="tile sm mint"><span data-i="shield"></span></span><span class="b" style="font-size:13px">Safety</span></div>
+        <div class="card hov pad-s row g8"><span class="tile sm lilac"><span data-i="phone"></span></span><span class="b" style="font-size:13px">Contact us</span></div>
+      </div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="3"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">C-38</b>Help & support<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Help, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c39">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:10px">
+      <div class="ab a" style="border-bottom:1px solid var(--lav-100);margin:0 -20px;padding:0 20px 10px"><span class="ib"><span data-i="back"></span></span><span class="ttl">Broken glass<small>Ticket #T-204</small></span><span class="bdg warn">Open</span></div>
+      <div class="a card info pad-s"><div class="note"><span data-i="clock" style="color:var(--info)"></span>We usually reply in under 10 minutes.</div></div>
+      <div class="msgs">
+        <div class="bub me a">A glass broke during today's clean. Can you help?<span class="tm">11:02 ✓✓</span></div>
+        <div class="row top g8 a"><div class="av sm" style="width:28px;height:28px;font-size:10px">RS</div><div class="bub" style="max-width:82%">I'm sorry about that, Asha. Could you share a photo and tell us if anyone was hurt?<span class="tm">Riya · Support · 11:04</span></div></div>
+        <div class="bub me a">No one was hurt. Photo attached.<span class="tm">11:06 ✓✓</span></div>
+        <div class="bub me a" style="padding:6px"><div class="thumb" style="width:170px;height:110px;border-radius:14px;background:rgba(255,255,255,.25);color:#fff"><span data-i="image"></span></div><div class="row g6" style="padding:6px 6px 2px;font-size:11px"><span data-i="checkc" class="ic xs"></span>glass.jpg uploaded</div></div>
+        <div class="row top g8 a"><div class="av sm" style="width:28px;height:28px;font-size:10px">RS</div><div class="bub" style="max-width:82%">Thank you. We've raised this with your pro and will update you here within 24 hours.<span class="tm">11:08</span></div></div>
+      </div>
+      <div class="composer"><span class="ib" style="width:44px;height:44px;border-radius:50%;box-shadow:none;background:var(--lav-50)"><span data-i="camera"></span></span><div class="in">Message…</div><span class="send"><span data-i="send"></span></span></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-39</b>Ticket thread<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Support ticket, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c40">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="row between a" style="min-height:48px"><span class="h1">Account</span><span class="ib"><span data-i="bell"></span></span></div>
+      <div class="a card" style="padding:16px"><div class="row"><div class="av lg ring" style="width:58px;height:58px">AR</div><div class="col grow"><span class="h3" style="font-size:17px">Asha Rao</span><span class="xs num">+91 98765 43210</span></div><span class="btn sm sec"><span data-i="edit"></span>Edit</span></div>
+        <div class="stats" style="margin-top:14px"><div class="stat" style="box-shadow:none;background:var(--lav-50);text-align:center"><div class="v" style="font-size:17px">2</div><div class="k">Packs</div></div><div class="stat" style="box-shadow:none;background:var(--lav-50);text-align:center"><div class="v okt" style="font-size:17px">₹400</div><div class="k">Credit</div></div><div class="stat" style="box-shadow:none;background:var(--lav-50);text-align:center"><div class="v" style="font-size:17px">3</div><div class="k">Fav pros</div></div></div></div>
+      <div class="a list">
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm rose"><span data-i="pin"></span></span><span class="grow t">Saved addresses</span><span class="val">2</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm mint"><span data-i="gift"></span></span><span class="grow t">Refer & earn</span><span class="val">₹400</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm butter"><span data-i="bell"></span></span><span class="grow t">Notifications</span><span class="tg on" style="transform:scale(.85)"></span></div>
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm sky"><span data-i="globe"></span></span><span class="grow t">Language</span><span class="val">English</span><span data-i="chevr" class="chev ic"></span></div>
+        <div class="li" style="min-height:52px;padding:9px 14px"><span class="tile sm lilac"><span data-i="lock"></span></span><span class="grow t">Terms & privacy</span><span data-i="chevr" class="chev ic"></span></div>
+      </div>
+      <div class="a row between" style="padding:0 6px"><span class="link row g6" style="color:var(--ink-2);font-size:14px"><span data-i="logout" class="ic sm"></span>Log out</span><span class="link" style="color:var(--sos);font-size:13px">Delete account</span></div>
+      <div class="a xs center">Maidora v1.0.0</div>
+    </div>
+    <nav class="tabbar" data-app="c" data-on="3"></nav>
+  </div>
+  <figcaption><div class="id"><b class="old">C-40</b>Account & settings<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Account, as today.</p></figcaption>
+</figure>
+<figure class="shot ex" id="c41">
+  <div class="phone">
+    <div class="sb"></div>
+    <div class="scr" style="gap:12px">
+      <div class="ab a"><span class="ib"><span data-i="x"></span></span><span class="ttl">Delete account</span></div>
+      <div class="a"><span class="mark bad" style="width:64px;height:64px;box-shadow:0 0 0 8px #FEF5F5"><span data-i="trash" class="ic" style="width:28px;height:28px"></span></span></div>
+      <div class="a h1" style="font-size:22px;margin-top:6px">This can't be undone</div>
+      <div class="a card" style="padding:14px 16px"><div class="col g8">
+        <div class="row top g10 s"><span data-i="x" class="ic sm" style="color:var(--sos)"></span>Profile, addresses, saved pros and pack balances are removed.</div>
+        <div class="row top g10 s"><span data-i="check" class="ic sm okt"></span>Completed bookings and invoices are kept for tax records.</div>
+        <div class="row top g10 s"><span data-i="alert" class="ic sm" style="color:var(--warn)"></span>Active bookings must be completed or cancelled first.</div>
+      </div></div>
+      <div class="a h3">Why are you leaving?</div>
+      <div class="a chips" data-pick style="margin-top:-4px"><span class="chip">Too expensive</span><span class="chip on">No longer needed</span><span class="chip">Service issue</span><span class="chip">Other</span></div>
+      <div class="a lbl">Type DELETE to confirm</div>
+      <div class="a fld err code-box" style="font-size:16px;color:var(--sos)">DELETE</div>
+      <div class="cta mt-a a"><div class="btn pri wide">Keep my account</div><div class="btn danger wide"><span data-i="trash"></span>Delete my account</div></div>
+    </div>
+  </div>
+  <figcaption><div class="id"><b class="old">C-41</b>Delete account<span class="tago">Existing · unchanged</span></div><p><strong>In the new flow:</strong> Delete account, as today.</p></figcaption>
+</figure>
+</div></section>
+<section class="group"><h2 class="gh">Not on the new path <span>C-07 · C-08 · C-09 · C-10</span></h2>
+<p class="gsub"><b>C-07 Home</b> stays as the base layout: N-02, N-05 and N-13 are its three new states (same greeting row, cards and tab bar). <b>C-08 Search</b>, <b>C-09 Category services</b> and <b>C-10 Service detail</b> are not needed when one pro does every task; keep them in the code behind a flag in case priced add-on services come back. None of them were changed.</p></section>
+<footer style="max-width:1560px;margin:40px auto 0;padding:24px 32px 60px;color:var(--ink-3);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+  <span>Maidora · Customer app v2 · Dec 2026 · existing screens copied unchanged from customer-premium.html</span>
+  <span><a href="customer-premium.html">v1 customer screens</a> · <a href="design-premium.html">Design system</a> · <a href="partner-premium.html">Partner app</a></span>
+</footer>
+</body>
+</html>

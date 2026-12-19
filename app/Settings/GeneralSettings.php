@@ -26,10 +26,24 @@ class GeneralSettings extends Settings
 
     public bool $maintenance_mode;
 
+    public string $maintenance_text = '';
+
     /**
      * Maximum inclusive date range (in days) for earnings queries.
      */
     public int $max_earnings_date_range_days = 90;
+
+    public int $grace_time_minutes = 10;
+
+    public int $on_time_bonus_minor = 5000;
+
+    public int $late_penalty_minor = 5000;
+
+    public int $absent_penalty_minor = 20000;
+
+    public int $late_cancel_fee_minor = 5000;
+
+    public int $door_wait_minutes = 10;
 
     public ?string $android_app_url = null;
 

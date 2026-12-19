@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\AdminBackupController;
 use App\Http\Controllers\Admin\AdminBlogController;
 use App\Http\Controllers\Admin\AdminBookingController;
 use App\Http\Controllers\Admin\AdminCampaignController;
-use App\Http\Controllers\Admin\AdminCatalogController;
 use App\Http\Controllers\Admin\AdminCompensationPlanController;
 use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminCouponController;
@@ -64,6 +63,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
         ->name('workers.documents.approve-all');
     Route::post('/workers/{worker}/services/approve-all', [AdminWorkerController::class, 'approveAllServices'])
         ->name('workers.services.approve-all');
+    Route::post('/workers/{worker}/schedule', [AdminWorkerController::class, 'updateSchedule'])
+        ->name('workers.schedule.update');
 
     Route::get('/worker-documents', [AdminWorkerDocumentController::class, 'index'])->name('worker-documents.index');
     Route::patch('/worker-documents/{document}/review', [AdminWorkerDocumentController::class, 'review'])
@@ -100,21 +101,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::post('/dispatch/{booking}/start', [AdminDispatchController::class, 'start'])->name('dispatch.start');
     Route::post('/dispatch/{booking}/assign', [AdminDispatchController::class, 'assign'])->name('dispatch.assign');
     Route::post('/dispatch/{booking}/reassign', [AdminDispatchController::class, 'reassign'])->name('dispatch.reassign');
-
-    Route::get('/catalog', [AdminCatalogController::class, 'index'])->name('catalog.index');
-    Route::post('/catalog/categories', [AdminCatalogController::class, 'storeCategory'])->name('catalog.categories.store');
-    Route::put('/catalog/categories/{category}', [AdminCatalogController::class, 'updateCategory'])->name('catalog.categories.update');
-    Route::patch('/catalog/categories/{category}/toggle', [AdminCatalogController::class, 'toggleCategory'])->name('catalog.categories.toggle');
-    Route::post('/catalog/services', [AdminCatalogController::class, 'storeService'])->name('catalog.services.store');
-    Route::put('/catalog/services/{service}', [AdminCatalogController::class, 'updateService'])->name('catalog.services.update');
-    Route::post('/catalog/services/{service}/image', [AdminCatalogController::class, 'uploadServiceImage'])->name('catalog.services.image');
-    Route::patch('/catalog/services/{service}/toggle', [AdminCatalogController::class, 'toggleService'])->name('catalog.services.toggle');
-    Route::post('/catalog/packages', [AdminCatalogController::class, 'storePackage'])->name('catalog.packages.store');
-    Route::put('/catalog/packages/{package}', [AdminCatalogController::class, 'updatePackage'])->name('catalog.packages.update');
-    Route::patch('/catalog/packages/{package}/toggle', [AdminCatalogController::class, 'togglePackage'])->name('catalog.packages.toggle');
-    Route::post('/catalog/addons', [AdminCatalogController::class, 'storeAddon'])->name('catalog.addons.store');
-    Route::put('/catalog/addons/{addon}', [AdminCatalogController::class, 'updateAddon'])->name('catalog.addons.update');
-    Route::patch('/catalog/addons/{addon}/toggle', [AdminCatalogController::class, 'toggleAddon'])->name('catalog.addons.toggle');
 
     Route::get('/pricing', [AdminPricingController::class, 'index'])->name('pricing.index');
     Route::post('/pricing/zone-rules', [AdminPricingController::class, 'upsertZoneRule'])->name('pricing.zone-rules.upsert');
@@ -166,6 +152,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::delete('/shifts/{shift}', [AdminShiftController::class, 'destroy'])->name('shifts.destroy');
     Route::post('/shifts/{shift}/approve', [AdminShiftController::class, 'approve'])->name('shifts.approve');
     Route::post('/shifts/{shift}/reject', [AdminShiftController::class, 'reject'])->name('shifts.reject');
+    Route::post('/shifts/leaves/{leave}/approve', [AdminShiftController::class, 'approveLeave'])->name('shifts.leaves.approve');
+    Route::post('/shifts/leaves/{leave}/reject', [AdminShiftController::class, 'rejectLeave'])->name('shifts.leaves.reject');
+    Route::post('/shifts/{shift}/appeal/approve', [AdminShiftController::class, 'approveAppeal'])->name('shifts.appeal.approve');
+    Route::post('/shifts/{shift}/appeal/reject', [AdminShiftController::class, 'rejectAppeal'])->name('shifts.appeal.reject');
 
     Route::get('/earnings', [AdminEarningController::class, 'index'])->name('earnings.index');
     Route::get('/earnings/export', [AdminEarningController::class, 'export'])->name('earnings.export');

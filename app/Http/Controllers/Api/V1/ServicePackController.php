@@ -87,4 +87,25 @@ class ServicePackController extends ApiController
             'remaining_visits' => (int) $servicePack->visit_count,
         ], status: 201);
     }
+
+    public function showCustomerPack(Request $request, int $customerPack): JsonResponse
+    {
+        $row = DB::table('customer_packs')
+            ->where('id', $customerPack)
+            ->where('user_id', $request->user()->id)
+            ->first();
+
+        abort_if($row === null, 404);
+
+        $pack = ServicePack::query()->find($row->service_pack_id, ['id', 'name', 'description', 'visit_count', 'validity_days']);
+
+        return $this->success([
+            'id' => $row->id,
+            'pack' => $pack,
+            'total_credits' => (int) ($row->total_visits ?? $pack?->visit_count ?? 0),
+            'remaining_credits' => (int) $row->remaining_visits,
+            'used_credits' => max(0, (int) ($row->total_visits ?? $pack?->visit_count ?? 0) - (int) $row->remaining_visits),
+            'expires_at' => $row->expires_at,
+        ]);
+    }
 }

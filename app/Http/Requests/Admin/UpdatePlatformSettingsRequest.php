@@ -32,6 +32,7 @@ class UpdatePlatformSettingsRequest extends FormRequest
             'date_format' => ['required', 'string', Rule::enum(DateFormat::class)],
             'time_format' => ['required', 'string', Rule::enum(TimeFormat::class)],
             'maintenance_mode' => ['required', 'boolean'],
+            'maintenance_text' => ['required', 'string', 'max:1000'],
             'android_app_url' => ['nullable', 'url', 'max:255'],
             'ios_app_url' => ['nullable', 'url', 'max:255'],
             'light_logo' => ['nullable', 'file', 'mimes:jpeg,jpg,png,webp,svg', 'max:2048'],

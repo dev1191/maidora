@@ -13,7 +13,6 @@ use App\Http\Controllers\Api\V1\BookingSlotController;
 use App\Http\Controllers\Api\V1\BookingTipController;
 use App\Http\Controllers\Api\V1\BookingTrackingController;
 use App\Http\Controllers\Api\V1\CampaignController;
-use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ContentController;
 use App\Http\Controllers\Api\V1\CouponController;
 use App\Http\Controllers\Api\V1\DeviceController;
@@ -28,6 +27,7 @@ use App\Http\Controllers\Api\V1\QuoteController;
 use App\Http\Controllers\Api\V1\ReferralController;
 use App\Http\Controllers\Api\V1\ServicePackController;
 use App\Http\Controllers\Api\V1\SupportTicketController;
+use App\Http\Controllers\Api\V1\V2HomeController;
 use App\Http\Controllers\Api\V1\WorkerAppFeaturesController;
 use App\Http\Controllers\Api\V1\WorkerAvailabilityController;
 use App\Http\Controllers\Api\V1\WorkerDocumentController;
@@ -37,6 +37,7 @@ use App\Http\Controllers\Api\V1\WorkerOfferController;
 use App\Http\Controllers\Api\V1\WorkerOnboardingController;
 use App\Http\Controllers\Api\V1\WorkerServiceController;
 use App\Http\Controllers\Api\V1\WorkerShiftController;
+use App\Http\Controllers\Api\V1\WorkerV2Controller;
 use App\Http\Controllers\Api\V1\WorkerVerificationController;
 use App\Http\Controllers\Api\V1\ZoneController;
 use Illuminate\Support\Facades\Broadcast;
@@ -65,10 +66,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     Route::get('zones/check', [ZoneController::class, 'check'])->name('zones.check');
     Route::get('zones', [ZoneController::class, 'index'])->name('zones.index');
-
-    Route::get('catalog/categories', [CatalogController::class, 'categories'])->name('catalog.categories');
-    Route::get('catalog/services', [CatalogController::class, 'services'])->name('catalog.services');
-    Route::get('catalog/services/{service}', [CatalogController::class, 'show'])->name('catalog.services.show');
 
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
@@ -150,7 +147,17 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('workers/{worker}/verification-certificate', [WorkerVerificationController::class, 'show'])->name('workers.verification-certificate');
         Route::get('referrals', [ReferralController::class, 'index'])->name('referrals.index');
         Route::get('packs', [ServicePackController::class, 'index'])->name('packs.index');
+        Route::get('home', [V2HomeController::class, 'home'])->name('v2.home');
+        Route::get('instant/quote', [V2HomeController::class, 'instantQuote'])->name('v2.instant.quote');
+        Route::get('offers/starter-pack', [V2HomeController::class, 'starterPack'])->name('v2.offers.starter-pack');
+        Route::get('favorites/workers/next-slots', [V2HomeController::class, 'favoriteWorkersNextSlots'])->name('v2.favorites.next-slots');
+        Route::patch('addresses/{address}/home-profile', [V2HomeController::class, 'updateHomeProfile'])->name('v2.addresses.home-profile');
         Route::get('me/packs', [ServicePackController::class, 'myPacks'])->name('me.packs');
+        Route::get('me/packs/{customerPack}', [ServicePackController::class, 'showCustomerPack'])->name('me.packs.show');
+        Route::get('bookings/{booking}/extend-options', [BookingController::class, 'extendOptions'])->name('bookings.extend-options');
+        Route::post('bookings/{booking}/finish-early', [BookingController::class, 'finishEarly'])->name('bookings.finish-early');
+        Route::post('bookings/{booking}/alternative', [BookingController::class, 'alternative'])->name('bookings.alternative');
+        Route::post('bookings/{booking}/coming', [BookingController::class, 'coming'])->name('bookings.coming');
         Route::post('packs/{pack}/purchase', [ServicePackController::class, 'purchase'])->name('packs.purchase');
         Route::post('coupons/validate', [CouponController::class, 'validateCode'])->name('coupons.validate');
         Route::post('payments/checkout', [PaymentController::class, 'checkout'])->name('payments.checkout');
@@ -167,12 +174,34 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::patch('services', [WorkerServiceController::class, 'update'])->name('services.update');
 
             Route::post('availability/online', [WorkerAvailabilityController::class, 'goOnline'])->name('availability.online');
+            Route::get('availability', [WorkerV2Controller::class, 'availability'])->name('v2.availability');
+            Route::patch('availability', [WorkerV2Controller::class, 'updateAvailability'])->name('v2.availability.update');
+            Route::get('today', [WorkerV2Controller::class, 'today'])->name('v2.today');
+            Route::post('attendance/check-in', [WorkerV2Controller::class, 'attendanceCheckIn'])->name('v2.attendance.check-in');
+            Route::get('plan', [WorkerV2Controller::class, 'plan'])->name('v2.plan');
+            Route::get('plans', [WorkerV2Controller::class, 'plans'])->name('v2.plans');
+            Route::get('attendance-rules', [WorkerV2Controller::class, 'attendanceRules'])->name('v2.attendance-rules');
+            Route::post('attendance-rules/accept', [WorkerV2Controller::class, 'acceptAttendanceRules'])->name('v2.attendance-rules.accept');
+            Route::post('day/start', [WorkerV2Controller::class, 'dayStart'])->name('v2.day.start');
+            Route::post('day/delay', [WorkerV2Controller::class, 'dayDelay'])->name('v2.day.delay');
+            Route::get('attendance', [WorkerV2Controller::class, 'attendanceHistory'])->name('v2.attendance.index');
+            Route::post('attendance/{attendance}/appeal', [WorkerV2Controller::class, 'attendanceAppeal'])->name('v2.attendance.appeal');
+            Route::get('leave', [WorkerV2Controller::class, 'leaveIndex'])->name('v2.leave.index');
+            Route::post('leave', [WorkerV2Controller::class, 'leaveStore'])->name('v2.leave.store');
+            Route::delete('leave/{leave}', [WorkerV2Controller::class, 'leaveDestroy'])->name('v2.leave.destroy');
+            Route::post('bookings/{booking}/eta', [WorkerV2Controller::class, 'bookingEta'])->name('v2.bookings.eta');
+            Route::post('bookings/{booking}/release', [WorkerV2Controller::class, 'bookingRelease'])->name('v2.bookings.release');
+            Route::post('bookings/{booking}/no-show', [WorkerV2Controller::class, 'bookingNoShow'])->name('v2.bookings.no-show');
+            Route::get('statements/{date}', [WorkerV2Controller::class, 'statement'])->name('v2.statements.show');
+            Route::get('ratings', [WorkerV2Controller::class, 'ratings'])->name('v2.ratings');
+            Route::get('regulars', [WorkerV2Controller::class, 'regulars'])->name('v2.regulars');
+            Route::get('issues/{issue}', [WorkerV2Controller::class, 'issueShow'])->name('v2.issues.show');
+            Route::post('issues/{issue}/reply', [WorkerV2Controller::class, 'issueReply'])->name('v2.issues.reply');
             Route::post('sos', [WorkerAppFeaturesController::class, 'sos'])->name('sos');
             Route::get('performance', [WorkerAppFeaturesController::class, 'performance'])->name('performance');
             Route::get('bonus-progress', [WorkerAppFeaturesController::class, 'bonusProgress'])->name('bonus-progress');
             Route::get('red-cards', [WorkerAppFeaturesController::class, 'redCards'])->name('red-cards');
             Route::post('availability/offline', [WorkerAvailabilityController::class, 'goOffline'])->name('availability.offline');
-            Route::post('availability/pause', [WorkerAvailabilityController::class, 'pause'])->name('availability.pause');
             Route::post('location', [WorkerAvailabilityController::class, 'updateLocation'])->name('location.update');
 
             Route::get('offers', [WorkerOfferController::class, 'index'])->name('offers.index');

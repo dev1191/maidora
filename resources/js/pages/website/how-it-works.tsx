@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import type { CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
-import { contact, services } from '@/routes/website';
+import { contact, pricing } from '@/routes/website';
 
 const steps = [
     {
@@ -78,7 +78,7 @@ export default function HowItWorks() {
                         asChild
                         className="h-11 rounded-[10px] px-6 text-sm font-semibold"
                     >
-                        <Link href={services()}>Browse Services</Link>
+                        <Link href={pricing()}>View Pricing</Link>
                     </Button>
                     <Button
                         asChild

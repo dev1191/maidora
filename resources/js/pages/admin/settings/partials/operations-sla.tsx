@@ -17,6 +17,13 @@ export type OperationsSlaSettingsData = {
     worker_verification_review_hours: number;
     safety_issue_acknowledge_minutes: number;
     finance_exception_review_hours: number;
+    grace_time_minutes?: number;
+    on_time_bonus_minor?: number;
+    late_penalty_minor?: number;
+    absent_penalty_minor?: number;
+    late_cancel_fee_minor?: number;
+    door_wait_minutes?: number;
+    max_earnings_date_range_days?: number;
 };
 
 export function OperationsSlaTab({
@@ -121,6 +128,97 @@ export function OperationsSlaTab({
                             )
                         }
                         error={form.errors.finance_exception_review_hours}
+                    />
+                    <AppInput
+                        label="Grace time (minutes)"
+                        type="number"
+                        min={0}
+                        value={form.data.grace_time_minutes ?? 10}
+                        onChange={(e) =>
+                            form.setData(
+                                'grace_time_minutes',
+                                Number(e.target.value),
+                            )
+                        }
+                        error={form.errors.grace_time_minutes}
+                    />
+                    <AppInput
+                        label="Door wait time (minutes)"
+                        type="number"
+                        min={0}
+                        value={form.data.door_wait_minutes ?? 10}
+                        onChange={(e) =>
+                            form.setData(
+                                'door_wait_minutes',
+                                Number(e.target.value),
+                            )
+                        }
+                        error={form.errors.door_wait_minutes}
+                    />
+                    <AppInput
+                        label="On-time bonus (minor units)"
+                        type="number"
+                        min={0}
+                        value={form.data.on_time_bonus_minor ?? 5000}
+                        onChange={(e) =>
+                            form.setData(
+                                'on_time_bonus_minor',
+                                Number(e.target.value),
+                            )
+                        }
+                        error={form.errors.on_time_bonus_minor}
+                    />
+                    <AppInput
+                        label="Late penalty (minor units)"
+                        type="number"
+                        min={0}
+                        value={form.data.late_penalty_minor ?? 5000}
+                        onChange={(e) =>
+                            form.setData(
+                                'late_penalty_minor',
+                                Number(e.target.value),
+                            )
+                        }
+                        error={form.errors.late_penalty_minor}
+                    />
+                    <AppInput
+                        label="Absent penalty (minor units)"
+                        type="number"
+                        min={0}
+                        value={form.data.absent_penalty_minor ?? 20000}
+                        onChange={(e) =>
+                            form.setData(
+                                'absent_penalty_minor',
+                                Number(e.target.value),
+                            )
+                        }
+                        error={form.errors.absent_penalty_minor}
+                    />
+                    <AppInput
+                        label="Late-cancel fee (minor units)"
+                        type="number"
+                        min={0}
+                        value={form.data.late_cancel_fee_minor ?? 5000}
+                        onChange={(e) =>
+                            form.setData(
+                                'late_cancel_fee_minor',
+                                Number(e.target.value),
+                            )
+                        }
+                        error={form.errors.late_cancel_fee_minor}
+                    />
+                    <AppInput
+                        label="Max earnings date range (days)"
+                        type="number"
+                        min={1}
+                        value={form.data.max_earnings_date_range_days ?? 90}
+                        onChange={(e) =>
+                            form.setData(
+                                'max_earnings_date_range_days',
+                                Number(e.target.value),
+                            )
+                        }
+                        error={form.errors.max_earnings_date_range_days}
                     />
                     <div className="md:col-span-2">
                         <AppButton type="submit" loading={form.processing}>
