@@ -2,7 +2,10 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
+import InputError from '@/components/input-error';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 type PackRow = {
     id: number;
@@ -67,6 +70,29 @@ export default function AdminPacksIndex({ packs }: { packs: PackRow[] }) {
                                     error={form.errors.name}
                                     required
                                 />
+                                <div className="grid gap-2">
+                                    <Label htmlFor="description">
+                                        Description
+                                    </Label>
+                                    <Textarea
+                                        id="description"
+                                        rows={3}
+                                        value={form.data.description}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'description',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="Describe what this pack includes..."
+                                        aria-invalid={Boolean(
+                                            form.errors.description,
+                                        )}
+                                    />
+                                    <InputError
+                                        message={form.errors.description}
+                                    />
+                                </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     <AppInput
                                         label="Visits"
@@ -147,6 +173,11 @@ export default function AdminPacksIndex({ packs }: { packs: PackRow[] }) {
                                             <p className="font-medium">
                                                 {pack.name}
                                             </p>
+                                            {pack.description && (
+                                                <p className="text-xs text-muted-foreground">
+                                                    {pack.description}
+                                                </p>
+                                            )}
                                             <p className="text-xs text-muted-foreground">
                                                 {pack.visit_count} visits ·{' '}
                                                 {pack.duration_minutes} min ·{' '}

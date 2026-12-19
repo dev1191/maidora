@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             WorkerDocumentTypeSeeder::class,
             ServiceZoneSeeder::class,
             CatalogSeeder::class,
+            ServicePackSeeder::class,
             CouponSeeder::class,
             ReferralAndCampaignSeeder::class,
             InitialContentSeeder::class,
