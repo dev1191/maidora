@@ -105,28 +105,50 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                     </button>
                 </div>
 
-                {mobileOpen && (
-                    <div className="border-t border-[var(--hm-line)] bg-[var(--hm-bg)] px-4 py-4 sm:px-6 lg:hidden">
-                        <nav className="flex flex-col gap-3">
-                            {navLinks.map((item) => (
+            </header>
+
+            {mobileOpen && (
+                <div className="fixed inset-x-0 top-16 bottom-0 z-50 flex flex-col justify-between overflow-y-auto border-t border-[var(--hm-line)] bg-[var(--hm-bg)] px-4 py-6 sm:px-6 lg:hidden">
+                    <nav
+                        aria-label="Mobile navigation"
+                        className="divide-y divide-[var(--hm-line)] border-y border-[var(--hm-line)]"
+                    >
+                        {navLinks.map((item) => {
+                            const active = isCurrentUrl(item.href);
+                            return (
                                 <Link
                                     key={item.label}
                                     href={item.href}
-                                    className="py-1.5 text-base font-medium text-[var(--hm-ink)]"
+                                    className={`flex items-center justify-between py-4 text-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)] ${
+                                        active
+                                            ? 'text-[var(--hm-accent)]'
+                                            : 'text-[var(--hm-ink)] hover:text-[var(--hm-accent)]'
+                                    }`}
                                 >
-                                    {item.label}
+                                    <span>{item.label}</span>
+                                    {active && (
+                                        <span className="text-xs font-medium text-[var(--hm-muted)]">
+                                            Current
+                                        </span>
+                                    )}
                                 </Link>
-                            ))}
-                            <Link
-                                href={pricing()}
-                                className="mt-2 inline-flex items-center justify-center rounded-full bg-[var(--hm-accent)] px-5 py-2.5 text-sm font-semibold text-[var(--hm-accent-ink)]"
-                            >
-                                Book an hour
-                            </Link>
-                        </nav>
+                            );
+                        })}
+                    </nav>
+
+                    <div className="space-y-4 pt-6">
+                        <Link
+                            href={pricing()}
+                            className="inline-flex w-full items-center justify-center rounded-full bg-[var(--hm-accent)] px-6 py-3.5 text-base font-semibold text-[var(--hm-accent-ink)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)]"
+                        >
+                            Book an hour
+                        </Link>
+                        <div className="flex justify-center">
+                            <AppStoreButtons />
+                        </div>
                     </div>
-                )}
-            </header>
+                </div>
+            )}
 
             {/* Main Content */}
             <main className="flex-1">{children}</main>
