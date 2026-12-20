@@ -53,7 +53,12 @@ export default function Pricing() {
                 <div className="max-w-2xl space-y-4">
                     <h1
                         className="hm-enter text-[clamp(2.25rem,3.6vw,3.5rem)] font-bold text-foreground"
-                        style={{ '--i': 0, overflowWrap: 'break-word' } as CSSProperties}
+                        style={
+                            {
+                                '--i': 0,
+                                overflowWrap: 'break-word',
+                            } as CSSProperties
+                        }
                     >
                         Simple Hourly Pricing
                     </h1>

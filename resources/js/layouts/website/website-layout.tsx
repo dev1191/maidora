@@ -1,6 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Menu, X } from 'lucide-react';
-import { useEffect, useState, type CSSProperties, type PropsWithChildren } from 'react';
+import {
+    useEffect,
+    useState,
+    type CSSProperties,
+    type PropsWithChildren,
+} from 'react';
 import AppLogo from '@/components/app-logo';
 import { AppStoreButtons } from '@/components/app-store-buttons';
 import { AppearanceSync } from '@/components/appearance-sync';
@@ -101,10 +106,13 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                         aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
                         className="inline-flex items-center justify-center rounded-lg p-2 text-[var(--hm-ink)] hover:bg-[var(--hm-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)] lg:hidden"
                     >
-                        {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                        {mobileOpen ? (
+                            <X className="h-5 w-5" />
+                        ) : (
+                            <Menu className="h-5 w-5" />
+                        )}
                     </button>
                 </div>
-
             </header>
 
             {mobileOpen && (
@@ -158,11 +166,15 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                 <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-12 lg:py-16">
                     <div className="grid gap-10 md:grid-cols-12">
                         <div className="space-y-4 md:col-span-5">
-                            <Link href={home()} className="inline-flex items-center gap-2">
+                            <Link
+                                href={home()}
+                                className="inline-flex items-center gap-2"
+                            >
                                 <AppLogo />
                             </Link>
                             <p className="max-w-[38ch] text-sm leading-relaxed text-[var(--hm-muted)]">
-                                {tagline || 'Instant hourly home-help at your door in 10–15 minutes.'}
+                                {tagline ||
+                                    'Instant hourly home-help at your door in 10–15 minutes.'}
                             </p>
                             <div className="pt-1">
                                 <AppStoreButtons />
@@ -176,12 +188,18 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                                 </p>
                                 <ul className="space-y-2.5 text-sm text-[var(--hm-muted)]">
                                     <li>
-                                        <Link href={pricing()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                        <Link
+                                            href={pricing()}
+                                            className="hover:text-[var(--hm-ink)] hover:underline"
+                                        >
                                             Hourly Pricing
                                         </Link>
                                     </li>
                                     <li>
-                                        <Link href={areas()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                        <Link
+                                            href={areas()}
+                                            className="hover:text-[var(--hm-ink)] hover:underline"
+                                        >
                                             Service areas
                                         </Link>
                                     </li>
@@ -194,22 +212,34 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                                 </p>
                                 <ul className="space-y-2.5 text-sm text-[var(--hm-muted)]">
                                     <li>
-                                        <Link href={about()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                        <Link
+                                            href={about()}
+                                            className="hover:text-[var(--hm-ink)] hover:underline"
+                                        >
                                             About
                                         </Link>
                                     </li>
                                     <li>
-                                        <Link href={blogIndex()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                        <Link
+                                            href={blogIndex()}
+                                            className="hover:text-[var(--hm-ink)] hover:underline"
+                                        >
                                             Blog
                                         </Link>
                                     </li>
                                     <li>
-                                        <Link href={faq()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                        <Link
+                                            href={faq()}
+                                            className="hover:text-[var(--hm-ink)] hover:underline"
+                                        >
                                             FAQ
                                         </Link>
                                     </li>
                                     <li>
-                                        <Link href={contact()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                        <Link
+                                            href={contact()}
+                                            className="hover:text-[var(--hm-ink)] hover:underline"
+                                        >
                                             Contact
                                         </Link>
                                     </li>
@@ -222,17 +252,26 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                                 </p>
                                 <ul className="space-y-2.5 text-sm text-[var(--hm-muted)]">
                                     <li>
-                                        <Link href={privacy()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                        <Link
+                                            href={privacy()}
+                                            className="hover:text-[var(--hm-ink)] hover:underline"
+                                        >
                                             Privacy
                                         </Link>
                                     </li>
                                     <li>
-                                        <Link href={terms()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                        <Link
+                                            href={terms()}
+                                            className="hover:text-[var(--hm-ink)] hover:underline"
+                                        >
                                             Terms
                                         </Link>
                                     </li>
                                     <li>
-                                        <Link href={cancellation()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                        <Link
+                                            href={cancellation()}
+                                            className="hover:text-[var(--hm-ink)] hover:underline"
+                                        >
                                             Cancellation
                                         </Link>
                                     </li>
@@ -249,9 +288,9 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
 
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none select-none overflow-hidden px-4 py-4 sm:px-6 lg:px-12"
+                    className="pointer-events-none overflow-hidden px-4 py-4 select-none sm:px-6 lg:px-12"
                 >
-                    <p className="w-full truncate text-center text-[clamp(5.5rem,24vw,22rem)] font-bold leading-[0.9] tracking-tighter text-[var(--hm-ink)] opacity-15">
+                    <p className="w-full truncate text-center text-[clamp(5.5rem,24vw,22rem)] leading-[0.9] font-bold tracking-tighter text-[var(--hm-ink)] opacity-15">
                         {name}
                     </p>
                 </div>

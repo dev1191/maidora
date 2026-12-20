@@ -99,9 +99,7 @@ export default function BlogShow({ blog }: Props) {
                     <aside className="mt-12 lg:col-span-3 lg:col-start-10 lg:mt-0">
                         <div className="blog-aside lg:sticky lg:top-28">
                             <h3>About this post</h3>
-                            <p>
-                                {blog.excerpt ?? 'No excerpt available.'}
-                            </p>
+                            <p>{blog.excerpt ?? 'No excerpt available.'}</p>
                             {blog.published_at && (
                                 <p className="blog-aside-date">
                                     Published{' '}

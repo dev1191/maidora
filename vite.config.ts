@@ -62,6 +62,7 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'composer.json',
+            'docs/maidora-docs/**',
             'public/**',
             'resources/js/components/ui/*',
             'resources/views/mail/*',

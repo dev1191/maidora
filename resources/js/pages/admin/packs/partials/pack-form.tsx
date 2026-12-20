@@ -37,12 +37,7 @@ type Props = {
     onReset: () => void;
 };
 
-export function PackFormPartial({
-    form,
-    editingId,
-    onSubmit,
-    onReset,
-}: Props) {
+export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
     return (
         <Card>
             <CardHeader>

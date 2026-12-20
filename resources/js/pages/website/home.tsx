@@ -128,15 +128,15 @@ export default function Home({
                     <div className="flex flex-col justify-between space-y-8 lg:col-span-7">
                         <div className="space-y-5">
                             <h1
-                                className="min-w-0 text-[clamp(2.5rem,4.6vw,4.25rem)] font-bold leading-[1.04] tracking-tight text-[var(--hm-ink)]"
+                                className="min-w-0 text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[1.04] font-bold tracking-tight text-[var(--hm-ink)]"
                                 style={{ overflowWrap: 'break-word' }}
                             >
                                 Home help at your door in 10 to 15 minutes.
                             </h1>
                             <p className="max-w-[50ch] text-base leading-relaxed text-[var(--hm-muted)] sm:text-lg">
                                 Book a background-checked helper by the hour for
-                                cleaning, dishwashing, laundry, and kitchen prep.
-                                No phone calls, no negotiation.
+                                cleaning, dishwashing, laundry, and kitchen
+                                prep. No phone calls, no negotiation.
                             </p>
                         </div>
 
@@ -166,7 +166,7 @@ export default function Home({
 
                             <div className="flex flex-wrap items-baseline justify-between gap-4">
                                 <div>
-                                    <span className="text-3xl font-bold tabular-nums text-[var(--hm-ink)]">
+                                    <span className="text-3xl font-bold text-[var(--hm-ink)] tabular-nums">
                                         {activeTier.price}
                                     </span>
                                     <p className="mt-1 text-sm text-[var(--hm-muted)]">
@@ -208,7 +208,7 @@ export default function Home({
                                             <span className="text-sm font-semibold text-[var(--hm-ink)]">
                                                 {item.stage}
                                             </span>
-                                            <span className="text-xs font-semibold tabular-nums text-[var(--hm-muted)]">
+                                            <span className="text-xs font-semibold text-[var(--hm-muted)] tabular-nums">
                                                 {item.time}
                                             </span>
                                         </div>
@@ -224,7 +224,10 @@ export default function Home({
             </section>
 
             {/* 2. How it works (3 steps) */}
-            <section id="how-it-works" className="border-b border-[var(--hm-line)]">
+            <section
+                id="how-it-works"
+                className="border-b border-[var(--hm-line)]"
+            >
                 <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-12 lg:py-20">
                     <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                         <h2 className="text-2xl font-bold text-[var(--hm-ink)] sm:text-3xl">
@@ -238,7 +241,7 @@ export default function Home({
                                 key={step.number}
                                 className="space-y-2 border-t border-[var(--hm-line)] pt-5"
                             >
-                                <span className="text-xs font-semibold tabular-nums text-[var(--hm-accent)]">
+                                <span className="text-xs font-semibold text-[var(--hm-accent)] tabular-nums">
                                     {step.number}
                                 </span>
                                 <h3 className="text-lg font-bold text-[var(--hm-ink)]">
@@ -285,7 +288,7 @@ export default function Home({
                             <p className="text-sm leading-relaxed text-[var(--hm-muted)] sm:col-span-7">
                                 {chore.detail}
                             </p>
-                            <div className="text-sm font-semibold tabular-nums text-[var(--hm-ink)] sm:col-span-2 sm:text-right">
+                            <div className="text-sm font-semibold text-[var(--hm-ink)] tabular-nums sm:col-span-2 sm:text-right">
                                 {currencySymbol}
                                 {hourlyRate} / hr
                             </div>

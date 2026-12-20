@@ -91,9 +91,12 @@ export function PackListPartial({
                                         if (editingId === pack.id) {
                                             onCancelEdit();
                                         }
-                                        router.delete(`/admin/packs/${pack.id}`, {
-                                            preserveScroll: true,
-                                        });
+                                        router.delete(
+                                            `/admin/packs/${pack.id}`,
+                                            {
+                                                preserveScroll: true,
+                                            },
+                                        );
                                     }}
                                     trigger={
                                         <AppButton

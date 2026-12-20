@@ -35,11 +35,7 @@ type Props = {
     };
 };
 
-export default function BlogIndex({
-    blogs,
-    categories = [],
-    filters,
-}: Props) {
+export default function BlogIndex({ blogs, categories = [], filters }: Props) {
     const activeCategory = filters?.category || 'all';
     const [search, setSearch] = useState(filters?.search ?? '');
 

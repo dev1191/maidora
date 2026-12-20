@@ -301,7 +301,9 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
                 </div>
 
                 <div className="grid gap-2 sm:col-span-2">
-                    <Label htmlFor="maintenance_text">Maintenance Message</Label>
+                    <Label htmlFor="maintenance_text">
+                        Maintenance Message
+                    </Label>
                     <Textarea
                         id="maintenance_text"
                         rows={3}

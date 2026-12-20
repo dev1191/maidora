@@ -160,10 +160,7 @@ export default function AdminBackupsIndex({
                 </Card>
             </div>
 
-            <RunBackupDialog
-                open={dialogOpen}
-                onOpenChange={setDialogOpen}
-            />
+            <RunBackupDialog open={dialogOpen} onOpenChange={setDialogOpen} />
 
             <AppAlertDialog
                 open={deleteTarget !== null}
