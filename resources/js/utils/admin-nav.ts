@@ -81,9 +81,19 @@ type NavEntryConfig =
 export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
     {
         title: 'Dashboard',
-        href: dashboard(),
         icon: LayoutGrid,
-        permission: 'dashboard.view',
+        items: [
+            {
+                title: 'Overview',
+                href: dashboard(),
+                permission: 'dashboard.view',
+            },
+            {
+                title: 'Analytics',
+                href: '/admin/dashboard/analytics',
+                permission: 'dashboard.analytics',
+            },
+        ],
     },
     {
         title: 'Bookings',

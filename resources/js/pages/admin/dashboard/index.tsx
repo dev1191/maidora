@@ -3,19 +3,20 @@ import { useEcho } from '@laravel/echo-react';
 import {
     Activity,
     AlertTriangle,
-    Banknote,
+    BarChart3,
     CalendarCheck,
-    ChevronRight,
     CheckCircle2,
-    CreditCard,
+    ChevronRight,
     FileText,
     Mail,
+    MapPin,
+    RefreshCw,
     Settings,
-    Star,
     UserCheck,
-    Wallet,
 } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
 import { AppButton } from '@/components/app-button';
+import { AppSelect } from '@/components/app-select';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -25,16 +26,15 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { dashboard } from '@/routes/admin';
-import { refresh as refreshDashboard } from '@/routes/admin/dashboard';
 import { index as contentIndex } from '@/routes/admin/content';
-import { index as issuesIndex } from '@/routes/admin/issues';
+import { refresh as refreshDashboard } from '@/routes/admin/dashboard';
 import { edit as settingsEdit } from '@/routes/admin/settings';
-import {
-    type BookingTrendPoint,
-    BookingsTrendChart,
-} from './partials/bookings-trend-chart';
-import { WorkerAvailabilityChart } from './partials/worker-availability-chart';
-import { WorkerAvailabilityTrendChart } from './partials/worker-availability-trend-chart';
+
+type ZoneOption = {
+    id: number;
+    name: string;
+    code: string;
+};
 
 type Props = {
     metrics: {
@@ -53,13 +53,6 @@ type Props = {
         workersBusyCount: number;
         openComplaintsCount: number;
         bookingStatusDistribution: Record<string, number>;
-        revenueToday: number;
-        payoutsPaidToday: number;
-        pendingPayouts: number;
-        totalWalletBalance: number;
-        avgWorkerRating: number;
-        totalReviewsCount: number;
-        ratingDistribution: Record<string, number>;
     };
     recentContacts: Array<{
         id: number;
@@ -68,48 +61,105 @@ type Props = {
         status: string;
         created_at: string;
     }>;
-    bookingsTrend?: BookingTrendPoint[];
-    workerAvailabilityTrend?: Array<{
-        date: string;
-        online: number;
-        busy: number;
-    }>;
+    zones?: ZoneOption[];
+    selectedZoneId?: number | null;
+    lastUpdatedAt?: string | null;
 };
 
 export default function AdminDashboard({
     metrics,
     recentContacts,
-    bookingsTrend = [],
-    workerAvailabilityTrend = [],
+    zones = [],
+    selectedZoneId = null,
+    lastUpdatedAt = null,
 }: Props) {
     const { name, auth } = usePage().props;
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
     const permissions = new Set(auth.permissions ?? []);
     const isSuperAdmin = (auth.roles ?? []).includes('super_admin');
     const can = (perm: string): boolean =>
         isSuperAdmin || permissions.has(perm);
 
-    const handleRefresh = () => {
-        router.visit(refreshDashboard(), {
-            onSuccess: () => {
-                router.visit(dashboard());
-            },
+    const formattedLastUpdated = useMemo(() => {
+        if (!lastUpdatedAt) {
+            return null;
+        }
+
+        const parsed = new Date(lastUpdatedAt);
+        if (Number.isNaN(parsed.getTime())) {
+            return null;
+        }
+
+        return parsed.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
         });
+    }, [lastUpdatedAt]);
+
+    const zoneOptions = useMemo(
+        () => [
+            { value: 'all', label: 'All service areas' },
+            ...zones.map((zone) => ({
+                value: String(zone.id),
+                label: zone.name,
+            })),
+        ],
+        [zones],
+    );
+
+    const selectedZoneName = useMemo(() => {
+        if (!selectedZoneId) {
+            return null;
+        }
+
+        return zones.find((z) => z.id === selectedZoneId)?.name ?? null;
+    }, [selectedZoneId, zones]);
+
+    const handleZoneChange = (value: string) => {
+        router.get(
+            dashboard().url,
+            value === 'all' ? {} : { zone_id: Number(value) },
+            {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            },
+        );
     };
 
-    // Subscribe to Reverb private channel for real-time dashboard metric updates
+    const handleRefresh = useCallback(() => {
+        setIsRefreshing(true);
+        router.post(
+            refreshDashboard().url,
+            {
+                page: 'overview',
+                ...(selectedZoneId ? { zone_id: selectedZoneId } : {}),
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onFinish: () => setIsRefreshing(false),
+            },
+        );
+    }, [selectedZoneId]);
+
     useEcho(
         'admin.dashboard',
         '.dashboard.metrics.updated',
         () => {
             handleRefresh();
         },
-        [],
+        [handleRefresh],
     );
+
+    const analyticsHref = selectedZoneId
+        ? `/admin/dashboard/analytics?zone_id=${selectedZoneId}`
+        : '/admin/dashboard/analytics';
 
     return (
         <>
-            <Head title="Admin Dashboard" />
+            <Head title="Admin Overview" />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
@@ -118,11 +168,52 @@ export default function AdminDashboard({
                             {name} Overview
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Live operations, dispatch fulfilment, and platform
-                            activity.
+                            {selectedZoneName
+                                ? `Showing live operations for ${selectedZoneName}.`
+                                : 'Live operations, dispatch fulfilment, and platform activity.'}
+                            {formattedLastUpdated
+                                ? ` Updated ${formattedLastUpdated}.`
+                                : ''}
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                        {zones.length > 0 && (
+                            <div className="flex items-center gap-1.5">
+                                <MapPin className="h-4 w-4 text-muted-foreground" />
+                                <AppSelect
+                                    aria-label="Filter by service area"
+                                    value={
+                                        selectedZoneId
+                                            ? String(selectedZoneId)
+                                            : 'all'
+                                    }
+                                    onValueChange={handleZoneChange}
+                                    options={zoneOptions}
+                                    placeholder="All service areas"
+                                    containerClassName="w-48"
+                                    className="h-9"
+                                />
+                            </div>
+                        )}
+                        <AppButton
+                            size="sm"
+                            variant="outline"
+                            onClick={handleRefresh}
+                            disabled={isRefreshing}
+                        >
+                            <RefreshCw
+                                className={`mr-1.5 h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+                            />
+                            Refresh
+                        </AppButton>
+                        {can('dashboard.analytics') && (
+                            <AppButton asChild size="sm" variant="outline">
+                                <Link href={analyticsHref}>
+                                    <BarChart3 className="mr-1.5 h-3.5 w-3.5" />
+                                    Analytics
+                                </Link>
+                            </AppButton>
+                        )}
                         {can('content.manage') && (
                             <AppButton asChild size="sm" variant="outline">
                                 <Link href={contentIndex()}>
@@ -172,8 +263,8 @@ export default function AdminDashboard({
                                 {metrics.fulfilmentRatePercent}%
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                Median latency{' '}
-                                {metrics.assignmentLatencyMedianSeconds}s
+                                Median {metrics.assignmentLatencyMedianSeconds}s
+                                {' · '}P95 {metrics.assignmentLatencyP95Seconds}s
                             </p>
                         </CardContent>
                     </Card>
@@ -245,182 +336,29 @@ export default function AdminDashboard({
                     )}
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Revenue Today
-                            </CardTitle>
-                            <CreditCard className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {metrics.revenueToday.toLocaleString()}
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                Gross booking revenue
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Payouts Paid Today
-                            </CardTitle>
-                            <Banknote className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {(
-                                    metrics.payoutsPaidToday / 100
-                                ).toLocaleString()}
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                Paid to workers
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Pending Payouts
-                            </CardTitle>
-                            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {(
-                                    metrics.pendingPayouts / 100
-                                ).toLocaleString()}
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                Awaiting processing
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Customer Wallet Balance
-                            </CardTitle>
-                            <Wallet className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {metrics.totalWalletBalance.toLocaleString()}
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                Total customer credits
-                            </p>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Avg. Worker Rating
-                            </CardTitle>
-                            <Star className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {metrics.avgWorkerRating.toFixed(1)} / 5
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                {metrics.totalReviewsCount} reviews
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Total Reviews
-                            </CardTitle>
-                            <FileText className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {metrics.totalReviewsCount}
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                Customer reviews submitted
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                5-Star Reviews
-                            </CardTitle>
-                            <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {metrics.ratingDistribution['5'] ?? 0}
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                Top-rated feedback
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                1-2 Star Reviews
-                            </CardTitle>
-                            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {(metrics.ratingDistribution['1'] ?? 0) +
-                                    (metrics.ratingDistribution['2'] ?? 0)}
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                Needs attention
-                            </p>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                <div className="grid gap-6 lg:grid-cols-3">
-                    <BookingsTrendChart data={bookingsTrend} />
-                    <WorkerAvailabilityChart
-                        online={metrics.workersOnlineCount}
-                        idle={metrics.workersIdleCount}
-                        busy={metrics.workersBusyCount}
-                    />
-                    <WorkerAvailabilityTrendChart
-                        data={workerAvailabilityTrend}
-                    />
-                </div>
-
                 <div className="grid gap-6 lg:grid-cols-12">
                     <Card className="lg:col-span-7">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <div className="flex items-center gap-2">
-                                <Mail className="h-4 w-4 text-muted-foreground" />
-                                <CardTitle className="text-base">
-                                    Recent Contact Submissions
-                                </CardTitle>
+                        <CardHeader className="flex flex-row items-start justify-between gap-4">
+                            <div className="space-y-1">
+                                <div className="flex items-center gap-2">
+                                    <Mail className="h-4 w-4 text-muted-foreground" />
+                                    <CardTitle className="text-base">
+                                        Recent Contact Submissions
+                                    </CardTitle>
+                                </div>
+                                <CardDescription>
+                                    Latest customer and partner inquiries.
+                                </CardDescription>
                             </div>
-                            <AppButton asChild size="sm" variant="outline">
-                                <Link href={issuesIndex()}>
-                                    View all
-                                    <ChevronRight className="ml-1 h-3 w-3" />
-                                </Link>
-                            </AppButton>
+                            {can('content.manage') && (
+                                <AppButton asChild size="sm" variant="outline">
+                                    <Link href={contentIndex()}>
+                                        View all
+                                        <ChevronRight className="ml-1 h-3 w-3" />
+                                    </Link>
+                                </AppButton>
+                            )}
                         </CardHeader>
-                        <CardDescription>
-                            Latest customer and partner inquiries.
-                        </CardDescription>
                         <CardContent className="divide-y divide-border">
                             {recentContacts.length === 0 ? (
                                 <p className="py-4 text-sm text-muted-foreground">
@@ -471,6 +409,9 @@ export default function AdminDashboard({
                             <div className="flex justify-between py-2.5">
                                 <span className="text-muted-foreground">
                                     Workers
+                                    {selectedZoneName
+                                        ? ` (${selectedZoneName})`
+                                        : ''}
                                 </span>
                                 <span className="font-medium text-foreground tabular-nums">
                                     {metrics.workerCount}
@@ -504,6 +445,10 @@ AdminDashboard.layout = {
     breadcrumbs: [
         {
             title: 'Dashboard',
+            href: dashboard(),
+        },
+        {
+            title: 'Overview',
             href: dashboard(),
         },
     ],

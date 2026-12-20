@@ -161,4 +161,50 @@ class AdminCustomerController extends Controller
 
         return back()->with('success', 'Customer deleted.');
     }
+
+    public function bookings(Request $request, CustomerProfile $customer): \Inertia\Response
+    {
+        Gate::authorize('bookings.view');
+
+        $search = trim((string) $request->string('search'));
+        $status = trim((string) $request->string('status'));
+        $bookingType = trim((string) $request->string('booking_type'));
+
+        $bookings = Booking::query()
+            ->where('customer_id', $customer->user_id)
+            ->when($search !== '', fn ($q) => $q->where(function ($sub) use ($search): void {
+                $sub->where('booking_number', 'like', "%{$search}%")
+                    ->orWhereHas('customer', fn ($c) =>
+                        $c->where('phone', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%")
+                    );
+            }))
+            ->when($status !== '', fn ($q) => $q->where('status', $status))
+            ->when($bookingType !== '', fn ($q) => $q->where('booking_type', $bookingType))
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString()
+            ->through(fn (Booking $booking): array => [
+                'id' => $booking->id,
+                'booking_number' => $booking->booking_number,
+                'status' => $booking->status->value,
+                'booking_type' => $booking->booking_type->value,
+                'zone_name' => $booking->zone?->name,
+                'total_amount' => (float) $booking->total_amount,
+                'currency' => $booking->currency,
+                'created_at' => $booking->created_at?->toDateTimeString(),
+            ]);
+
+        return Inertia::render('admin/customers/bookings/index', [
+            'customer' => [
+                'id' => $customer->id,
+                'display_name' => $customer->display_name ?? $customer->user->name ?? 'Customer',
+            ],
+            'bookings' => $bookings,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+                'booking_type' => $bookingType,
+            ],
+        ]);
+    }
 }

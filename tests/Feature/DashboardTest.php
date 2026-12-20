@@ -3,9 +3,11 @@
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Compensation\Models\Payout;
 use App\Domain\Compensation\Models\PayoutPeriod;
+use App\Domain\Identity\Support\PermissionCatalog;
 use App\Domain\Payment\Models\CustomerWallet;
 use App\Domain\Support\Models\BookingWorkerReview;
 use App\Domain\Worker\Models\WorkerProfile;
+use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\BookingStatus;
 use App\Enums\PayoutStatus;
 use App\Enums\UserStatus;
@@ -265,4 +267,125 @@ test('dashboard includes customer satisfaction metrics', function () {
         ->where('metrics.ratingDistribution.4', 1)
         ->where('metrics.ratingDistribution.2', 1)
     );
+});
+
+test('dashboard filters bookings and workers by service area zone', function () {
+    $staff = createStaffUser();
+    $this->actingAs($staff);
+
+    $zoneA = ServiceZone::factory()->create(['name' => 'North Zone', 'active' => true]);
+    $zoneB = ServiceZone::factory()->create(['name' => 'South Zone', 'active' => true]);
+
+    Booking::factory()->count(2)->create([
+        'zone_id' => $zoneA->id,
+        'status' => BookingStatus::Searching,
+    ]);
+    Booking::factory()->count(3)->create([
+        'zone_id' => $zoneB->id,
+        'status' => BookingStatus::Completed,
+    ]);
+
+    WorkerProfile::factory()->create([
+        'home_zone_id' => $zoneA->id,
+        'availability_status' => WorkerAvailabilityStatus::Online,
+    ]);
+    WorkerProfile::factory()->count(2)->create([
+        'home_zone_id' => $zoneB->id,
+        'availability_status' => WorkerAvailabilityStatus::Online,
+    ]);
+
+    $response = $this->get(route('admin.dashboard', ['zone_id' => $zoneA->id]));
+    $response->assertOk();
+
+    $response->assertInertia(fn ($page) => $page
+        ->where('selectedZoneId', $zoneA->id)
+        ->where('metrics.bookingsToday', 2)
+        ->where('metrics.searchingCount', 2)
+        ->where('metrics.workersOnlineCount', 1)
+        ->where('metrics.workerCount', 1)
+        ->has('zones', 2)
+    );
+});
+
+test('dashboard ignores invalid service area zone id', function () {
+    $staff = createStaffUser();
+    $this->actingAs($staff);
+
+    Booking::factory()->count(2)->create();
+
+    $response = $this->get(route('admin.dashboard', ['zone_id' => 999999]));
+    $response->assertOk();
+
+    $response->assertInertia(fn ($page) => $page
+        ->where('selectedZoneId', null)
+        ->where('metrics.bookingsToday', 2)
+    );
+});
+
+test('only roles with dashboard analytics permission can visit analytics dashboard', function () {
+    $finance = createStaffUser(PermissionCatalog::ROLE_FINANCE);
+    $this->actingAs($finance);
+    $this->get(route('admin.dashboard.analytics'))->assertOk();
+
+    $ops = createStaffUser(PermissionCatalog::ROLE_OPERATIONS_MANAGER);
+    $this->actingAs($ops);
+    $this->get(route('admin.dashboard.analytics'))->assertOk();
+
+    $dispatcher = createStaffUser(PermissionCatalog::ROLE_DISPATCHER);
+    $this->actingAs($dispatcher);
+    $this->get(route('admin.dashboard.analytics'))->assertForbidden();
+
+    $support = createStaffUser(PermissionCatalog::ROLE_SUPPORT_AGENT);
+    $this->actingAs($support);
+    $this->get(route('admin.dashboard.analytics'))->assertForbidden();
+});
+
+test('analytics dashboard supports 7, 30, and 90 day trend filters', function () {
+    $staff = createStaffUser(PermissionCatalog::ROLE_SUPER_ADMIN);
+    $this->actingAs($staff);
+
+    $this->get(route('admin.dashboard.analytics', ['days' => 30]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('selectedDays', 30)
+            ->has('bookingsTrend', 30)
+            ->has('workerAvailabilityTrend', 30)
+        );
+
+    $this->get(route('admin.dashboard.analytics', ['days' => 999]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('selectedDays', 7)
+            ->has('bookingsTrend', 7)
+        );
+});
+
+test('dashboard refresh endpoint clears cache and preserves filters', function () {
+    $zone = ServiceZone::factory()->create(['active' => true]);
+
+    $dispatcher = createStaffUser(PermissionCatalog::ROLE_DISPATCHER);
+    $this->actingAs($dispatcher);
+
+    $this->post(route('admin.dashboard.refresh'), [
+        'page' => 'overview',
+        'zone_id' => $zone->id,
+    ])->assertRedirect(route('admin.dashboard', ['zone_id' => $zone->id]));
+
+    $this->post(route('admin.dashboard.refresh'), [
+        'page' => 'analytics',
+        'zone_id' => $zone->id,
+        'days' => 30,
+    ])->assertForbidden();
+
+    $finance = createStaffUser(PermissionCatalog::ROLE_FINANCE);
+    $this->actingAs($finance);
+
+    $this->post(route('admin.dashboard.refresh'), [
+        'page' => 'analytics',
+        'zone_id' => $zone->id,
+        'days' => 30,
+    ])->assertRedirect(route('admin.dashboard.analytics', [
+        'zone_id' => $zone->id,
+        'days' => 30,
+    ]));
 });

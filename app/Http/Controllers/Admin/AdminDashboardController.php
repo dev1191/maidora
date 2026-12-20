@@ -5,25 +5,57 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\Operations\Actions\GetAdminDashboardDataAction;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class AdminDashboardController extends Controller
 {
-    public function __invoke(GetAdminDashboardDataAction $action): Response
+    public function __invoke(Request $request, GetAdminDashboardDataAction $action): Response
     {
         Gate::authorize('dashboard.view');
 
-        return Inertia::render('admin/dashboard/index', $action->execute());
+        $zoneId = $request->integer('zone_id') ?: null;
+
+        return Inertia::render('admin/dashboard/index', $action->execute($zoneId));
     }
 
-    public function refresh(GetAdminDashboardDataAction $action): RedirectResponse
+    public function analytics(Request $request, GetAdminDashboardDataAction $action): Response
     {
-        Gate::authorize('dashboard.view');
+        Gate::authorize('dashboard.analytics');
 
-        $action->refreshCache();
+        $zoneId = $request->integer('zone_id') ?: null;
+        $days = in_array($request->integer('days'), [7, 30, 90], true)
+            ? $request->integer('days')
+            : 7;
 
-        return redirect()->route('admin.dashboard')->with('success', 'Dashboard metrics refreshed.');
+        return Inertia::render('admin/dashboard/analytics', $action->execute($zoneId, $days));
+    }
+
+    public function refresh(Request $request, GetAdminDashboardDataAction $action): RedirectResponse
+    {
+        $isAnalytics = $request->input('page') === 'analytics';
+        Gate::authorize($isAnalytics ? 'dashboard.analytics' : 'dashboard.view');
+
+        $zoneId = $request->integer('zone_id') ?: null;
+        $days = in_array($request->integer('days'), [7, 30, 90], true)
+            ? $request->integer('days')
+            : 7;
+
+        $action->refreshCache($zoneId);
+
+        $redirectRoute = $isAnalytics
+            ? 'admin.dashboard.analytics'
+            : 'admin.dashboard';
+
+        $params = array_filter([
+            'zone_id' => $zoneId,
+            'days' => $redirectRoute === 'admin.dashboard.analytics' ? $days : null,
+        ]);
+
+        return redirect()
+            ->route($redirectRoute, $params)
+            ->with('success', 'Dashboard metrics refreshed.');
     }
 }

@@ -41,7 +41,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'verified', 'demo.readonly'])->group(function () {
     Route::redirect('/', '/admin/dashboard')->name('index');
     Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
-    Route::post('/dashboard/refresh', [AdminDashboardController::class, 'refreshCache'])->name('dashboard.refresh');
+    Route::get('/dashboard/analytics', [AdminDashboardController::class, 'analytics'])->name('dashboard.analytics');
+    Route::post('/dashboard/refresh', [AdminDashboardController::class, 'refresh'])->name('dashboard.refresh');
     Route::get('/operations/queues', [AdminOperationsController::class, 'queues'])->name('operations.queues');
     Route::post('/operations/sos/{alert}/acknowledge', [AdminOperationsController::class, 'acknowledgeSos'])->name('operations.sos.acknowledge');
     Route::post('/tickets/{ticket}/claim', [AdminOperationsController::class, 'claimTicket'])->name('tickets.claim');
@@ -86,6 +87,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
     Route::get('/customers/export', [AdminExportController::class, 'customers'])->name('customers.export');
     Route::get('/customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
+    Route::get('/customers/{customer}/bookings', [AdminCustomerController::class, 'bookings'])->name('customers.bookings');
     Route::put('/customers/{customer}', [AdminCustomerController::class, 'update'])->name('customers.update');
     Route::delete('/customers/{customer}', [AdminCustomerController::class, 'destroy'])->name('customers.destroy');
     Route::patch('/customers/{customer}/status', [AdminCustomerController::class, 'updateStatus'])

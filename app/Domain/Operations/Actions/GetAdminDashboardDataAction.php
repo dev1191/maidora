@@ -12,6 +12,7 @@ use App\Domain\Payment\Models\CustomerWallet;
 use App\Domain\Support\Models\BookingIssue;
 use App\Domain\Support\Models\BookingWorkerReview;
 use App\Domain\Worker\Models\WorkerProfile;
+use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingIssueStatus;
 use App\Enums\BookingStatus;
@@ -19,6 +20,7 @@ use App\Enums\ContactSubmissionStatus;
 use App\Enums\PayoutStatus;
 use App\Enums\WorkerAvailabilityStatus;
 use App\Models\User;
+use App\Settings\GeneralSettings;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Spatie\Activitylog\Models\Activity;
@@ -28,25 +30,53 @@ class GetAdminDashboardDataAction
     /**
      * @return array<string, mixed>
      */
-    public function execute(): array
+    public function execute(?int $zoneId = null, int $days = 7): array
     {
-        $payload = Cache::remember('admin:dashboard:metrics', 60, function (): array {
+        $validDays = in_array($days, [7, 30, 90], true) ? $days : 7;
+
+        $zones = ServiceZone::query()
+            ->where('active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'code'])
+            ->map(fn (ServiceZone $zone): array => [
+                'id' => $zone->id,
+                'name' => $zone->name,
+                'code' => $zone->code,
+            ])
+            ->values()
+            ->all();
+
+        $validZoneId = $zoneId !== null && collect($zones)->contains('id', $zoneId)
+            ? $zoneId
+            : null;
+
+        $currency = app(GeneralSettings::class)->default_currency ?: 'INR';
+
+        $cacheKey = $this->cacheKey($validZoneId, $validDays);
+
+        $payload = Cache::remember($cacheKey, 60, function () use ($validZoneId, $validDays, $currency): array {
             $todayStart = now()->startOfDay()->utc();
             $todayEnd = now()->endOfDay()->utc();
 
-            $bookingsToday = Booking::query()
+            $bookingScope = fn () => Booking::query()
+                ->when($validZoneId, fn ($q) => $q->where('zone_id', $validZoneId));
+
+            $workerScope = fn () => WorkerProfile::query()
+                ->when($validZoneId, fn ($q) => $q->where('home_zone_id', $validZoneId));
+
+            $bookingsToday = $bookingScope()
                 ->whereBetween('created_at', [$todayStart, $todayEnd])
                 ->count();
 
-            $searchingCount = Booking::query()
+            $searchingCount = $bookingScope()
                 ->whereIn('status', [BookingStatus::Searching, BookingStatus::Pending])
                 ->count();
 
-            $completedCount = Booking::query()
+            $completedCount = $bookingScope()
                 ->where('status', BookingStatus::Completed)
                 ->count();
 
-            $terminalCount = Booking::query()
+            $terminalCount = $bookingScope()
                 ->whereIn('status', [BookingStatus::Completed, BookingStatus::Cancelled, BookingStatus::Failed])
                 ->count();
 
@@ -57,6 +87,7 @@ class GetAdminDashboardDataAction
             $latenciesSeconds = BookingAssignment::query()
                 ->join('bookings', 'bookings.id', '=', 'booking_assignments.booking_id')
                 ->whereNotNull('booking_assignments.assigned_at')
+                ->when($validZoneId, fn ($q) => $q->where('bookings.zone_id', $validZoneId))
                 ->orderByDesc('booking_assignments.id')
                 ->limit(200)
                 ->get(['bookings.created_at as booking_created_at', 'booking_assignments.assigned_at as assigned_at'])
@@ -72,33 +103,40 @@ class GetAdminDashboardDataAction
             $latencyMedianSeconds = $this->percentile(array_values($latenciesSeconds->all()), 50);
             $latencyP95Seconds = $this->percentile(array_values($latenciesSeconds->all()), 95);
 
-            $onlineWorkersCount = WorkerProfile::query()
+            $onlineWorkersCount = $workerScope()
                 ->where('availability_status', WorkerAvailabilityStatus::Online)
                 ->count();
 
-            $busyWorkersCount = WorkerProfile::query()
-                ->where('availability_status', WorkerAvailabilityStatus::Busy)
-                ->orWhereHas('assignments', fn ($q) => $q->whereIn('status', [
-                    BookingAssignmentStatus::Assigned,
-                    BookingAssignmentStatus::Accepted,
-                ]))
+            $busyWorkersCount = $workerScope()
+                ->where(function ($query): void {
+                    $query->where('availability_status', WorkerAvailabilityStatus::Busy)
+                        ->orWhereHas('assignments', fn ($q) => $q->whereIn('status', [
+                            BookingAssignmentStatus::Assigned,
+                            BookingAssignmentStatus::Accepted,
+                        ]));
+                })
                 ->count();
 
             $idleWorkersCount = max(0, $onlineWorkersCount - $busyWorkersCount);
 
             $openComplaintsCount = BookingIssue::query()
                 ->whereIn('status', [BookingIssueStatus::Open, BookingIssueStatus::Investigating])
+                ->when($validZoneId, fn ($q) => $q->whereHas('booking', fn ($b) => $b->where('zone_id', $validZoneId)))
                 ->count();
 
             $bookingStatusDistribution = [];
             foreach (BookingStatus::cases() as $status) {
-                $bookingStatusDistribution[$status->value] = Booking::query()
+                $bookingStatusDistribution[$status->value] = $bookingScope()
                     ->where('status', $status)
                     ->count();
             }
 
-            $workerAvailabilityTrend = collect(range(6, 0))
-                ->map(function (int $daysAgo): array {
+            $zoneWorkerIds = $validZoneId !== null
+                ? WorkerProfile::query()->where('home_zone_id', $validZoneId)->pluck('id')->all()
+                : null;
+
+            $workerAvailabilityTrend = collect(range($validDays - 1, 0))
+                ->map(function (int $daysAgo) use ($zoneWorkerIds): array {
                     $day = now()->subDays($daysAgo)->startOfDay();
                     $nextDay = $day->copy()->addDay();
 
@@ -106,6 +144,7 @@ class GetAdminDashboardDataAction
                         ->where('subject_type', WorkerProfile::class)
                         ->where('event', 'updated')
                         ->whereBetween('created_at', [$day, $nextDay])
+                        ->when($zoneWorkerIds !== null, fn ($q) => $q->whereIn('subject_id', $zoneWorkerIds))
                         ->whereJsonContains('attribute_changes->availability_status', WorkerAvailabilityStatus::Online->value)
                         ->distinct('subject_id')
                         ->count('subject_id');
@@ -114,6 +153,7 @@ class GetAdminDashboardDataAction
                         ->where('subject_type', WorkerProfile::class)
                         ->where('event', 'updated')
                         ->whereBetween('created_at', [$day, $nextDay])
+                        ->when($zoneWorkerIds !== null, fn ($q) => $q->whereIn('subject_id', $zoneWorkerIds))
                         ->whereJsonContains('attribute_changes->availability_status', WorkerAvailabilityStatus::Busy->value)
                         ->distinct('subject_id')
                         ->count('subject_id');
@@ -127,10 +167,10 @@ class GetAdminDashboardDataAction
                 ->values()
                 ->all();
 
-            $bookingsTrend = collect(range(6, 0))
-                ->map(function (int $daysAgo): array {
+            $bookingsTrend = collect(range($validDays - 1, 0))
+                ->map(function (int $daysAgo) use ($bookingScope): array {
                     $day = now()->subDays($daysAgo);
-                    $dayQuery = Booking::query()->whereDate('created_at', $day->toDateString());
+                    $dayQuery = $bookingScope()->whereDate('created_at', $day->toDateString());
 
                     return [
                         'date' => $day->format('M d'),
@@ -141,26 +181,32 @@ class GetAdminDashboardDataAction
                 ->values()
                 ->all();
 
-            $revenueToday = (float) Booking::query()
+            $revenueToday = (float) $bookingScope()
                 ->whereBetween('created_at', [$todayStart, $todayEnd])
                 ->sum('total_amount');
 
-            $payoutsPaidToday = (int) Payout::query()
+            $payoutScope = fn () => Payout::query()
+                ->when($validZoneId, fn ($q) => $q->whereHas('worker', fn ($w) => $w->where('home_zone_id', $validZoneId)));
+
+            $payoutsPaidToday = (int) $payoutScope()
                 ->whereBetween('paid_at', [$todayStart, $todayEnd])
                 ->sum('net_minor');
 
-            $pendingPayouts = (int) Payout::query()
+            $pendingPayouts = (int) $payoutScope()
                 ->where('status', PayoutStatus::Pending)
                 ->sum('net_minor');
 
             $totalWalletBalance = (float) CustomerWallet::query()->sum('balance');
 
-            $avgWorkerRating = BookingWorkerReview::query()->avg('rating');
-            $totalReviewsCount = BookingWorkerReview::query()->count();
+            $reviewScope = fn () => BookingWorkerReview::query()
+                ->when($validZoneId, fn ($q) => $q->whereHas('booking', fn ($b) => $b->where('zone_id', $validZoneId)));
+
+            $avgWorkerRating = $reviewScope()->avg('rating');
+            $totalReviewsCount = $reviewScope()->count();
 
             $ratingDistribution = [];
             for ($rating = 1; $rating <= 5; $rating++) {
-                $ratingDistribution[(string) $rating] = BookingWorkerReview::query()
+                $ratingDistribution[(string) $rating] = $reviewScope()
                     ->where('rating', $rating)
                     ->count();
             }
@@ -169,7 +215,7 @@ class GetAdminDashboardDataAction
                 'metrics' => [
                     'staffCount' => User::query()->whereHas('roles')->count(),
                     'customerCount' => CustomerProfile::query()->count(),
-                    'workerCount' => WorkerProfile::query()->count(),
+                    'workerCount' => $workerScope()->count(),
                     'openContactsCount' => ContactSubmission::query()
                         ->where('status', ContactSubmissionStatus::New)
                         ->count(),
@@ -200,15 +246,35 @@ class GetAdminDashboardDataAction
                     ->all(),
                 'bookingsTrend' => $bookingsTrend,
                 'workerAvailabilityTrend' => $workerAvailabilityTrend,
+                'currency' => $currency,
+                'lastUpdatedAt' => now()->toIso8601String(),
             ];
         });
 
-        return $payload;
+        return [
+            ...$payload,
+            'zones' => $zones,
+            'selectedZoneId' => $validZoneId,
+            'selectedDays' => $validDays,
+        ];
     }
 
-    public function refreshCache(): void
+    public function refreshCache(?int $zoneId = null): void
     {
-        Cache::forget('admin:dashboard:metrics');
+        foreach ([7, 30, 90] as $days) {
+            Cache::forget($this->cacheKey(null, $days));
+
+            if ($zoneId !== null) {
+                Cache::forget($this->cacheKey($zoneId, $days));
+            }
+        }
+    }
+
+    private function cacheKey(?int $zoneId, int $days = 7): string
+    {
+        $scope = $zoneId !== null ? "zone:{$zoneId}" : 'all';
+
+        return "admin:dashboard:metrics:{$scope}:{$days}d";
     }
 
     /**

@@ -28,7 +28,7 @@ class RegisterCustomerRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:32'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email','email:rfc', 'max:255', 'unique:users,email'],
             'referral_code' => ['nullable', 'string', 'max:32', 'exists:referral_codes,code'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ];

@@ -28,6 +28,7 @@ final class PermissionCatalog
         return [
             'admin.access',
             'dashboard.view',
+            'dashboard.analytics',
             'workers.view',
             'workers.manage',
             'workers.verify',
@@ -84,6 +85,7 @@ final class PermissionCatalog
             StaffRole::OperationsManager->value => [
                 'admin.access',
                 'dashboard.view',
+                'dashboard.analytics',
                 'workers.view',
                 'workers.manage',
                 'workers.verify',
@@ -131,6 +133,7 @@ final class PermissionCatalog
             StaffRole::Finance->value => [
                 'admin.access',
                 'dashboard.view',
+                'dashboard.analytics',
                 'payments.view',
                 'coupons.view',
                 'referrals.view',
