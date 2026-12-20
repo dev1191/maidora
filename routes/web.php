@@ -13,7 +13,6 @@ Route::redirect('/services', '/pricing');
 Route::redirect('/services/{slug}', '/pricing');
 Route::get('/pricing', [WebsiteController::class, 'pricing'])->name('website.pricing');
 Route::get('/areas', [WebsiteController::class, 'areas'])->name('website.areas');
-Route::get('/how-it-works', [WebsiteController::class, 'howItWorks'])->name('website.how-it-works');
 Route::get('/faq', [WebsiteController::class, 'faq'])->name('website.faq');
 Route::get('/contact', [WebsiteController::class, 'contact'])->name('website.contact');
 Route::post('/contact', [ContactController::class, 'store'])

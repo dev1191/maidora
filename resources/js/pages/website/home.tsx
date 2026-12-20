@@ -1,11 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import type { CSSProperties } from 'react';
+import { useState } from 'react';
 import { AppStoreButtons } from '@/components/app-store-buttons';
-import { Button } from '@/components/ui/button';
 import {
-    contact,
-    faq,
-    howItWorks,
+    areas as areasRoute,
+    contact as contactRoute,
+    faq as faqRoute,
     pricing as pricingRoute,
 } from '@/routes/website';
 
@@ -16,324 +15,237 @@ type FaqItem = {
     answer: string;
 };
 
-type ServiceSummary = {
-    id: number;
-    name: string;
-    slug: string;
-    description: string | null;
-    default_duration_minutes: number;
-    image_url?: string | null;
-};
-
-function getServiceImage(slug: string): string | null {
-    if (slug.includes('kitchen')) {
-        return '/images/kitchen-care.jpg';
-    }
-
-    if (slug.includes('bath')) {
-        return '/images/bathroom-care.jpg';
-    }
-
-    if (slug.includes('home')) {
-        return '/images/hero-home-care.jpg';
-    }
-
-    return null;
-}
-
-const standards = [
+const defaultDurationOptions = [
     {
-        code: '01',
-        title: 'Verified Professionals',
-        state: 'Vetted',
-        detail: 'Identity checks, document review, and service-level approval before onboarding.',
+        minutes: 60,
+        label: '60 min',
+        multiplier: 1,
+        note: 'Daily sweep, mop, and one sink load of dishes.',
     },
     {
-        code: '02',
-        title: 'Instant or Scheduled',
-        state: 'Live dispatch',
-        detail: 'Request immediate dispatch or reserve a future slot that fits your routine.',
+        minutes: 90,
+        label: '90 min',
+        multiplier: 1.45,
+        note: 'Full-home floor care, dishwashing, and counter prep.',
     },
     {
-        code: '03',
-        title: 'Upfront Pricing',
-        state: 'Fixed scope',
-        detail: 'See base package rates, add-ons, and exact totals before confirming.',
-    },
-    {
-        code: '04',
-        title: 'App-First Coordination',
-        state: 'OTP & tracking',
-        detail: 'OTP login, live worker arrival tracking, and support inside the mobile apps.',
+        minutes: 120,
+        label: '120 min',
+        multiplier: 1.9,
+        note: 'Extended chores including laundry folding and kitchen tidy.',
     },
 ];
 
-const steps = [
+const timeline = [
     {
-        num: '01',
-        title: 'Choose Service',
-        body: 'Pick a package and any add-ons in the mobile app.',
+        time: '00:00',
+        stage: 'Request',
+        detail: 'Pick your hours and confirm your address.',
     },
     {
-        num: '02',
-        title: 'Upfront Quote',
-        body: 'Review total duration and price before confirming.',
+        time: '00:45',
+        stage: 'Matched',
+        detail: 'A nearby verified helper accepts your booking.',
     },
     {
-        num: '03',
-        title: 'Smart Dispatch',
-        body: 'Nearby vetted professionals receive and accept your booking.',
+        time: '05:00',
+        stage: 'On the way',
+        detail: 'Track live arrival in the app with an exact ETA.',
     },
     {
-        num: '04',
-        title: 'Care & Support',
-        body: 'Checklist-backed execution and transparent payment.',
+        time: '10–15 min',
+        stage: 'Arrived',
+        detail: 'Share your 4-digit start OTP at the door.',
+    },
+];
+
+const howItWorksSteps = [
+    {
+        number: '01',
+        title: 'Pick your hours',
+        detail: 'Choose 60, 90, or 120 minutes and confirm your address for instant dispatch or a scheduled slot.',
+    },
+    {
+        number: '02',
+        title: 'Matched in under a minute',
+        detail: 'A nearby background-checked helper accepts. If they cannot make it, Maidora automatically reassigns.',
+    },
+    {
+        number: '03',
+        title: 'Share OTP & start',
+        detail: 'Track live arrival, share your 4-digit start OTP at the door, and direct your helper across chores.',
+    },
+];
+
+const chores = [
+    {
+        index: '01',
+        name: 'Cleaning',
+        detail: 'Sweeping, mopping, dusting, and surface wipe-downs.',
+    },
+    {
+        index: '02',
+        name: 'Dishwashing',
+        detail: 'Utensils, sink cleanup, and drying rack organization.',
+    },
+    {
+        index: '03',
+        name: 'Laundry',
+        detail: 'Sorting, folding, and putting away everyday clothes.',
+    },
+    {
+        index: '04',
+        name: 'Kitchen prep',
+        detail: 'Vegetable chopping, counter prep, and post-cook tidy-up.',
     },
 ];
 
 export default function Home({
     faqs = [],
-    services = [],
+    hourlyRate = 199,
+    currencySymbol = '₹',
 }: {
     faqs?: FaqItem[];
-    services?: ServiceSummary[];
+    hourlyRate?: number;
+    currencySymbol?: string;
 }) {
+    const [selectedMinutes, setSelectedMinutes] = useState<number>(60);
+    const durationOptions = defaultDurationOptions.map((tier) => ({
+        ...tier,
+        price: `${currencySymbol}${Math.round(hourlyRate * tier.multiplier)}`,
+    }));
+    const activeTier =
+        durationOptions.find((t) => t.minutes === selectedMinutes) ??
+        durationOptions[0];
+
     return (
         <>
-            <Head title="Home" />
+            <Head title="Instant Home-Help in 10–15 Minutes" />
 
-            <section className="border-b border-border bg-secondary/75 py-10 sm:py-14 lg:py-16">
-                <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-12">
-                    <div className="space-y-6 lg:col-span-5">
-                        <h1
-                            className="hm-enter text-[clamp(2.5rem,4.4vw,4.25rem)] font-bold text-foreground"
-                            style={{ '--i': 0 } as CSSProperties}
-                        >
-                            Trusted home care, ready when you are.
-                        </h1>
-                        <p
-                            className="hm-enter max-w-[50ch] text-base leading-relaxed text-muted-foreground sm:text-lg"
-                            style={{ '--i': 1 } as CSSProperties}
-                        >
-                            Vetted cleaning professionals for instant or
-                            scheduled home care with upfront pricing.
-                        </p>
-                        <div
-                            className="hm-enter flex flex-wrap items-center gap-3 pt-1"
-                            style={{ '--i': 2 } as CSSProperties}
-                        >
-                            <Button
-                                asChild
-                                className="h-11 rounded-[10px] px-6 text-sm font-semibold"
+            {/* 1. Hero: Booking starts here, with the request-to-doorbell timeline */}
+            <section className="border-b border-[var(--hm-line)]">
+                <div className="mx-auto grid max-w-[1440px] gap-12 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:py-20">
+                    <div className="flex flex-col justify-between space-y-8 lg:col-span-7">
+                        <div className="space-y-5">
+                            <h1
+                                className="min-w-0 text-[clamp(2.5rem,4.6vw,4.25rem)] font-bold leading-[1.04] tracking-tight text-[var(--hm-ink)]"
+                                style={{ overflowWrap: 'break-word' }}
                             >
-                                <Link href={pricingRoute()}>
-                                    Explore Services
-                                </Link>
-                            </Button>
-                            <Button
-                                asChild
-                                variant="outline"
-                                className="h-11 rounded-[10px] bg-background px-6 text-sm font-semibold"
-                            >
-                                <Link href={howItWorks()}>How It Works</Link>
-                            </Button>
-                        </div>
-
-                        <div id="download-app" className="space-y-2.5 pt-2">
-                            <p className="text-xs font-medium text-muted-foreground">
-                                Book instantly on our Flutter mobile apps
+                                Home help at your door in 10 to 15 minutes.
+                            </h1>
+                            <p className="max-w-[50ch] text-base leading-relaxed text-[var(--hm-muted)] sm:text-lg">
+                                Book a background-checked helper by the hour for
+                                cleaning, dishwashing, laundry, and kitchen prep.
+                                No phone calls, no negotiation.
                             </p>
-                            <AppStoreButtons />
                         </div>
-                    </div>
 
-                    <figure
-                        className="hm-enter lg:col-span-7"
-                        style={{ '--i': 2 } as CSSProperties}
-                    >
-                        <div
-                            data-photo-slot="hero"
-                            className="aspect-[16/11] w-full shadow-sm"
-                        >
-                            <img
-                                src="/images/hero-home-care.jpg"
-                                alt="Sunlit modern apartment living and dining room cared for by Maidora"
-                                fetchPriority="high"
-                            />
-                        </div>
-                    </figure>
-                </div>
-            </section>
-
-            {services.length > 0 && (
-                <section className="border-b border-border bg-background py-16 sm:py-20">
-                    <div className="mx-auto max-w-[1440px] space-y-10 px-4 sm:px-6 lg:px-12">
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                            <div className="space-y-2">
-                                <h2 className="text-[clamp(2rem,2.6vw,3rem)] font-bold text-foreground">
-                                    Home care packages
-                                </h2>
-                                <p className="max-w-[52ch] text-base text-muted-foreground">
-                                    Fixed-duration cleaning packages with clear
-                                    scope and upfront pricing.
-                                </p>
+                        <div className="space-y-4 border-t border-[var(--hm-line)] pt-6">
+                            <div className="flex flex-wrap gap-2">
+                                {durationOptions.map((tier) => {
+                                    const active =
+                                        tier.minutes === selectedMinutes;
+                                    return (
+                                        <button
+                                            key={tier.minutes}
+                                            type="button"
+                                            onClick={() =>
+                                                setSelectedMinutes(tier.minutes)
+                                            }
+                                            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)] ${
+                                                active
+                                                    ? 'bg-[var(--hm-ink)] text-[var(--hm-bg)]'
+                                                    : 'bg-[var(--hm-surface)] text-[var(--hm-ink)] hover:bg-[var(--hm-line)]'
+                                            }`}
+                                        >
+                                            {tier.label}
+                                        </button>
+                                    );
+                                })}
                             </div>
-                            <Link
-                                href={pricingRoute()}
-                                className="text-sm font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
-                            >
-                                View all services
-                            </Link>
-                        </div>
 
-                        <div className="grid gap-6 md:grid-cols-3">
-                            {services.map((service, index) => {
-                                const imageSrc =
-                                    service.image_url ??
-                                    getServiceImage(service.slug);
+                            <div className="flex flex-wrap items-baseline justify-between gap-4">
+                                <div>
+                                    <span className="text-3xl font-bold tabular-nums text-[var(--hm-ink)]">
+                                        {activeTier.price}
+                                    </span>
+                                    <p className="mt-1 text-sm text-[var(--hm-muted)]">
+                                        {activeTier.note}
+                                    </p>
+                                </div>
 
-                                return (
+                                <div className="flex flex-wrap items-center gap-3">
                                     <Link
-                                        key={service.id}
-                                        href={pricingRoute()}
-                                        data-reveal=""
-                                        style={
-                                            {
-                                                '--i': index,
-                                            } as CSSProperties
-                                        }
-                                        className="group flex flex-col justify-between overflow-hidden rounded-[12px] border border-border bg-secondary/45 transition-colors duration-150 hover:border-primary/50 hover:bg-secondary/75"
+                                        href={pricingRoute().url}
+                                        className="inline-flex items-center justify-center rounded-full bg-[var(--hm-accent)] px-6 py-3 text-sm font-semibold text-[var(--hm-accent-ink)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)]"
                                     >
-                                        <div>
-                                            {imageSrc && (
-                                                <div
-                                                    data-photo-slot={`home-service-${service.slug}`}
-                                                    className="aspect-[16/10] w-full rounded-none outline-none"
-                                                >
-                                                    <img
-                                                        src={imageSrc}
-                                                        alt={service.name}
-                                                    />
-                                                </div>
-                                            )}
-                                            <div className="space-y-3 p-6">
-                                                <span className="num inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                                                    {
-                                                        service.default_duration_minutes
-                                                    }{' '}
-                                                    mins
-                                                </span>
-                                                <h3 className="text-xl font-bold text-foreground group-hover:text-primary">
-                                                    {service.name}
-                                                </h3>
-                                                {service.description && (
-                                                    <p className="text-sm leading-relaxed text-muted-foreground">
-                                                        {service.description}
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </div>
-                                        <span className="border-t border-border px-6 py-4 text-sm font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4">
-                                            View package
-                                        </span>
+                                        Book an hour
                                     </Link>
-                                );
-                            })}
+                                </div>
+                            </div>
+
+                            <div className="pt-2">
+                                <AppStoreButtons />
+                            </div>
                         </div>
                     </div>
-                </section>
-            )}
 
-            <section className="bg-secondary/35 py-16 sm:py-24 lg:py-28">
-                <div className="mx-auto grid max-w-[1440px] items-start gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-12">
-                    <figure className="lg:col-span-5">
-                        <div
-                            data-photo-slot="standards"
-                            className="aspect-[4/5] w-full"
-                        >
-                            <img
-                                src="/images/kitchen-care.jpg"
-                                alt="Clean modern kitchen countertop and neatly folded towels"
-                            />
-                        </div>
-                    </figure>
+                    <div className="lg:col-span-5">
+                        <div className="rounded-2xl bg-[var(--hm-surface)] p-6 sm:p-8">
+                            <div className="mb-6 flex items-baseline justify-between border-b border-[var(--hm-line)] pb-4">
+                                <h2 className="text-base font-semibold text-[var(--hm-ink)]">
+                                    Request to doorbell
+                                </h2>
+                                <span className="text-sm font-semibold text-[var(--hm-accent)]">
+                                    10–15 min
+                                </span>
+                            </div>
 
-                    <div className="space-y-8 lg:col-span-7">
-                        <div className="space-y-3">
-                            <h2 className="text-[clamp(2rem,2.6vw,3rem)] font-bold text-foreground">
-                                What every visit includes
-                            </h2>
-                            <p className="max-w-[54ch] text-base leading-relaxed text-muted-foreground">
-                                Every booking runs on verified professionals,
-                                clear arrival windows, and fixed-scope pricing.
-                            </p>
-                        </div>
-
-                        <div className="ruled">
-                            {standards.map((item) => (
-                                <div
-                                    key={item.code}
-                                    className="grid gap-3 py-5 sm:grid-cols-12 sm:items-baseline"
-                                >
-                                    <span className="num text-xs font-medium text-muted-foreground sm:col-span-1">
-                                        {item.code}
-                                    </span>
-                                    <div className="space-y-1 sm:col-span-8">
-                                        <h3 className="text-lg font-semibold text-foreground">
-                                            {item.title}
-                                        </h3>
-                                        <p className="text-sm leading-relaxed text-muted-foreground">
+                            <ol className="relative space-y-6 border-l-2 border-[var(--hm-accent)] pl-6">
+                                {timeline.map((item) => (
+                                    <li key={item.stage} className="space-y-1">
+                                        <div className="flex items-baseline justify-between gap-4">
+                                            <span className="text-sm font-semibold text-[var(--hm-ink)]">
+                                                {item.stage}
+                                            </span>
+                                            <span className="text-xs font-semibold tabular-nums text-[var(--hm-muted)]">
+                                                {item.time}
+                                            </span>
+                                        </div>
+                                        <p className="text-sm leading-relaxed text-[var(--hm-muted)]">
                                             {item.detail}
                                         </p>
-                                    </div>
-                                    <div className="sm:col-span-3 sm:text-right">
-                                        <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                                            {item.state}
-                                        </span>
-                                    </div>
-                                </div>
-                            ))}
+                                    </li>
+                                ))}
+                            </ol>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section className="border-t border-border bg-background py-16 sm:py-24">
-                <div className="mx-auto max-w-[1440px] space-y-12 px-4 sm:px-6 lg:px-12">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                        <div className="space-y-2">
-                            <h2 className="text-[clamp(2rem,2.6vw,3rem)] font-bold text-foreground">
-                                Simple from booking to completion
-                            </h2>
-                            <p className="max-w-[52ch] text-base text-muted-foreground">
-                                Four structured stages from selecting a package
-                                to verified completion.
-                            </p>
-                        </div>
-                        <Link
-                            href={howItWorks()}
-                            className="text-sm font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
-                        >
-                            Full process
-                        </Link>
+            {/* 2. How it works (3 steps) */}
+            <section id="how-it-works" className="border-b border-[var(--hm-line)]">
+                <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-12 lg:py-20">
+                    <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+                        <h2 className="text-2xl font-bold text-[var(--hm-ink)] sm:text-3xl">
+                            How it works
+                        </h2>
                     </div>
 
-                    <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-                        {steps.map((item, index) => (
+                    <div className="grid gap-8 md:grid-cols-3">
+                        {howItWorksSteps.map((step) => (
                             <div
-                                key={item.num}
-                                data-reveal=""
-                                style={{ '--i': index } as CSSProperties}
-                                className="space-y-3 border-t border-foreground pt-5"
+                                key={step.number}
+                                className="space-y-2 border-t border-[var(--hm-line)] pt-5"
                             >
-                                <span className="num block text-2xl font-bold text-primary">
-                                    {item.num}
+                                <span className="text-xs font-semibold tabular-nums text-[var(--hm-accent)]">
+                                    {step.number}
                                 </span>
-                                <h3 className="text-lg font-semibold text-foreground">
-                                    {item.title}
+                                <h3 className="text-lg font-bold text-[var(--hm-ink)]">
+                                    {step.title}
                                 </h3>
-                                <p className="text-sm leading-relaxed text-muted-foreground">
-                                    {item.body}
+                                <p className="text-sm leading-relaxed text-[var(--hm-muted)]">
+                                    {step.detail}
                                 </p>
                             </div>
                         ))}
@@ -341,58 +253,164 @@ export default function Home({
                 </div>
             </section>
 
-            {faqs.length > 0 && (
-                <section className="border-t border-border bg-secondary/40 py-16 sm:py-24">
-                    <div className="mx-auto max-w-[1440px] space-y-10 px-4 sm:px-6 lg:px-12">
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                            <h2 className="text-[clamp(2rem,2.6vw,3rem)] font-bold text-foreground">
-                                Common questions
-                            </h2>
+            {/* 3. Services and flat hourly price */}
+            <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-12 lg:py-20">
+                <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+                    <div className="max-w-xl space-y-2">
+                        <h2 className="text-2xl font-bold text-[var(--hm-ink)] sm:text-3xl">
+                            Four chores, one hourly rate
+                        </h2>
+                        <p className="text-base text-[var(--hm-muted)]">
+                            Tell your helper what to prioritize when they
+                            arrive. Mix and match within your booked hour.
+                        </p>
+                    </div>
+                    <Link
+                        href={pricingRoute().url}
+                        className="text-sm font-semibold text-[var(--hm-ink)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)]"
+                    >
+                        View hourly pricing
+                    </Link>
+                </div>
+
+                <div className="divide-y divide-[var(--hm-line)] border-y border-[var(--hm-line)]">
+                    {chores.map((chore) => (
+                        <div
+                            key={chore.name}
+                            className="grid items-baseline gap-2 py-5 sm:grid-cols-12 sm:gap-6"
+                        >
+                            <div className="text-lg font-semibold text-[var(--hm-ink)] sm:col-span-3">
+                                {chore.name}
+                            </div>
+                            <p className="text-sm leading-relaxed text-[var(--hm-muted)] sm:col-span-7">
+                                {chore.detail}
+                            </p>
+                            <div className="text-sm font-semibold tabular-nums text-[var(--hm-ink)] sm:col-span-2 sm:text-right">
+                                {currencySymbol}
+                                {hourlyRate} / hr
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            {/* 4. Trust: verified helpers, auto-reassign */}
+            <section className="border-y border-[var(--hm-line)] bg-[var(--hm-surface)]">
+                <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-12 lg:py-20">
+                    <div className="space-y-3 lg:col-span-5">
+                        <h2 className="text-2xl font-bold text-[var(--hm-ink)] sm:text-3xl">
+                            Built for reliability at your doorstep
+                        </h2>
+                        <p className="max-w-[42ch] text-sm leading-relaxed text-[var(--hm-muted)] sm:text-base">
+                            Every booking is backed by verified helpers and
+                            automatic backup dispatch.
+                        </p>
+                        <div className="flex flex-wrap gap-4 pt-2 text-sm">
                             <Link
-                                href={faq()}
-                                className="text-sm font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
+                                href={areasRoute().url}
+                                className="font-semibold text-[var(--hm-ink)] underline underline-offset-4"
                             >
-                                View all questions
+                                Service areas
+                            </Link>
+                            <Link
+                                href={contactRoute().url}
+                                className="font-semibold text-[var(--hm-muted)] underline underline-offset-4 hover:text-[var(--hm-ink)]"
+                            >
+                                Contact support
                             </Link>
                         </div>
+                    </div>
 
-                        <div className="ruled">
-                            {faqs.slice(0, 4).map((item) => (
-                                <div
-                                    key={item.id}
-                                    className="grid gap-3 py-6 md:grid-cols-12"
-                                >
-                                    <h3 className="text-base font-semibold text-foreground md:col-span-5">
-                                        {item.question}
-                                    </h3>
-                                    <p className="text-sm leading-relaxed text-muted-foreground md:col-span-7">
-                                        {item.answer}
-                                    </p>
-                                </div>
-                            ))}
+                    <div className="divide-y divide-[var(--hm-line)] border-y border-[var(--hm-line)] lg:col-span-7">
+                        <div className="space-y-1.5 py-5">
+                            <h3 className="text-base font-semibold text-[var(--hm-ink)]">
+                                Background &amp; ID verified
+                            </h3>
+                            <p className="text-sm leading-relaxed text-[var(--hm-muted)]">
+                                Every helper completes identity checks and
+                                in-person onboarding before their first booking.
+                            </p>
                         </div>
+                        <div className="space-y-1.5 py-5">
+                            <h3 className="text-base font-semibold text-[var(--hm-ink)]">
+                                Auto-reassign if delayed
+                            </h3>
+                            <p className="text-sm leading-relaxed text-[var(--hm-muted)]">
+                                If your assigned helper cannot make it, Maidora
+                                automatically dispatches the next nearest
+                                helper.
+                            </p>
+                        </div>
+                        <div className="space-y-1.5 py-5">
+                            <h3 className="text-base font-semibold text-[var(--hm-ink)]">
+                                4-digit start OTP
+                            </h3>
+                            <p className="text-sm leading-relaxed text-[var(--hm-muted)]">
+                                Your session timer only starts when you share
+                                your start OTP at the door.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* 5. FAQ */}
+            {faqs.length > 0 && (
+                <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-12 lg:py-20">
+                    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                        <h2 className="text-2xl font-bold text-[var(--hm-ink)] sm:text-3xl">
+                            Common questions
+                        </h2>
+                        <Link
+                            href={faqRoute().url}
+                            className="text-sm font-semibold text-[var(--hm-ink)] underline underline-offset-4"
+                        >
+                            All FAQs
+                        </Link>
+                    </div>
+
+                    <div className="divide-y divide-[var(--hm-line)] border-y border-[var(--hm-line)]">
+                        {faqs.slice(0, 6).map((item) => (
+                            <details key={item.id} className="group py-5">
+                                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-[var(--hm-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)]">
+                                    <span>{item.question}</span>
+                                    <span className="text-sm font-normal text-[var(--hm-muted)] group-open:hidden">
+                                        +
+                                    </span>
+                                    <span className="hidden text-sm font-normal text-[var(--hm-muted)] group-open:inline">
+                                        −
+                                    </span>
+                                </summary>
+                                <p className="mt-3 max-w-[68ch] text-sm leading-relaxed text-[var(--hm-muted)]">
+                                    {item.answer}
+                                </p>
+                            </details>
+                        ))}
                     </div>
                 </section>
             )}
 
-            <section className="border-t border-border bg-background py-16 sm:py-20">
-                <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-12">
-                    <div className="space-y-2">
-                        <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
-                            Need a custom home care plan?
+            {/* 6. Closing CTA: Book an hour */}
+            <section className="border-t border-[var(--hm-line)]">
+                <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6 lg:px-12 lg:py-16">
+                    <div className="max-w-xl space-y-2">
+                        <h2 className="text-2xl font-bold text-[var(--hm-ink)] sm:text-3xl">
+                            Need help right now?
                         </h2>
-                        <p className="max-w-[54ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-                            Reach out to our operations team for service area
-                            inquiries, recurring schedules, or partnership
-                            questions.
+                        <p className="text-sm text-[var(--hm-muted)] sm:text-base">
+                            Book an hour in seconds and get a verified helper at
+                            your door in 10–15 minutes.
                         </p>
                     </div>
-                    <Button
-                        asChild
-                        className="h-11 shrink-0 rounded-[10px] px-6 text-sm font-semibold"
-                    >
-                        <Link href={contact()}>Contact Support</Link>
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Link
+                            href={pricingRoute().url}
+                            className="inline-flex items-center justify-center rounded-full bg-[var(--hm-accent)] px-6 py-3 text-sm font-semibold text-[var(--hm-accent-ink)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)]"
+                        >
+                            Book an hour
+                        </Link>
+                        <AppStoreButtons />
+                    </div>
                 </div>
             </section>
         </>

@@ -1,10 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Menu, MessageSquare, Smartphone, X } from 'lucide-react';
-import { useEffect, useState, type PropsWithChildren } from 'react';
+import { Menu, X } from 'lucide-react';
+import { useEffect, useState, type CSSProperties, type PropsWithChildren } from 'react';
 import AppLogo from '@/components/app-logo';
 import { AppStoreButtons } from '@/components/app-store-buttons';
 import { AppearanceSync } from '@/components/appearance-sync';
-import { Button } from '@/components/ui/button';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { home } from '@/routes';
 import {
@@ -13,12 +12,21 @@ import {
     cancellation,
     contact,
     faq,
-    howItWorks,
-    privacy,
     pricing,
+    privacy,
     terms,
 } from '@/routes/website';
 import { index as blogIndex } from '@/routes/website/blog';
+
+const layoutTokens = {
+    '--hm-bg': 'var(--background)',
+    '--hm-surface': 'var(--secondary)',
+    '--hm-ink': 'var(--foreground)',
+    '--hm-muted': 'var(--muted-foreground)',
+    '--hm-accent': 'var(--primary)',
+    '--hm-accent-ink': 'var(--primary-foreground)',
+    '--hm-line': 'var(--border)',
+} as CSSProperties;
 
 export default function WebsiteLayout({ children }: PropsWithChildren) {
     const { name, tagline } = usePage<{
@@ -30,129 +38,46 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
     const [mobileOpen, setMobileOpen] = useState(false);
 
     useEffect(() => {
-        const targets = Array.from(
-            document.querySelectorAll<HTMLElement>(
-                '.website-shell [data-reveal]',
-            ),
-        );
-
-        if (targets.length === 0) {
-            return;
-        }
-
-        if (typeof IntersectionObserver === 'undefined') {
-            targets.forEach((el) => el.classList.add('is-visible'));
-
-            return;
-        }
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                for (const entry of entries) {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                        observer.unobserve(entry.target);
-                    }
-                }
-            },
-            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-        );
-
-        targets.forEach((el) => observer.observe(el));
-
-        return () => observer.disconnect();
-    }, [url]);
-
-    useEffect(() => {
-        const targets = Array.from(
-            document.querySelectorAll<HTMLElement>(
-                '.website-shell [data-reveal]',
-            ),
-        );
-
-        if (targets.length === 0) {
-            return;
-        }
-
-        if (typeof IntersectionObserver === 'undefined') {
-            targets.forEach((el) => el.classList.add('is-visible'));
-
-            return;
-        }
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                for (const entry of entries) {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                        observer.unobserve(entry.target);
-                    }
-                }
-            },
-            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-        );
-
-        targets.forEach((el) => observer.observe(el));
-
-        return () => observer.disconnect();
+        setMobileOpen(false);
     }, [url]);
 
     const navLinks = [
         { label: 'Pricing', href: pricing() },
         { label: 'Areas', href: areas() },
-        { label: 'How It Works', href: howItWorks() },
+        { label: 'FAQ', href: faq() },
         { label: 'About', href: about() },
         { label: 'Blog', href: blogIndex() },
-        { label: 'FAQ', href: faq() },
+        { label: 'Contact', href: contact() },
     ];
 
     return (
-        <div className="website-shell flex min-h-screen flex-col bg-background text-foreground">
+        <div
+            style={layoutTokens}
+            className="flex min-h-screen flex-col overflow-x-clip bg-[var(--hm-bg)] text-[var(--hm-ink)]"
+        >
             <AppearanceSync />
 
-            <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
-                <div className="bg-foreground text-background">
-                    <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-2 text-xs sm:px-6 lg:px-12">
-                        <span className="truncate font-normal text-background/85">
-                            {tagline}
-                        </span>
-                        <div className="hidden items-center gap-6 sm:flex">
-                            <span className="text-background/70">
-                                Instant &amp; scheduled home care
-                            </span>
-                            <Link
-                                href={areas()}
-                                className="font-semibold text-background underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
-                            >
-                                Check service areas
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="mx-auto flex h-18 max-w-[1440px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-12">
+            {/* Header */}
+            <header className="sticky top-0 z-40 border-b border-[var(--hm-line)] bg-[var(--hm-bg)]/95 backdrop-blur-sm">
+                <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-12">
                     <Link
                         href={home()}
-                        className="flex shrink-0 items-center gap-3 text-foreground"
+                        className="flex items-center gap-2.5 text-[var(--hm-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)]"
                     >
-                        <AppLogo size="md" />
+                        <AppLogo />
                     </Link>
 
-                    <nav
-                        aria-label="Primary"
-                        className="hidden h-full items-center gap-7 lg:flex"
-                    >
+                    <nav className="hidden items-center gap-7 lg:flex">
                         {navLinks.map((item) => {
                             const active = isCurrentUrl(item.href);
-
                             return (
                                 <Link
                                     key={item.label}
                                     href={item.href}
-                                    className={`inline-flex h-full items-center border-b-2 text-sm font-normal whitespace-nowrap transition-colors duration-150 ${
+                                    className={`text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)] ${
                                         active
-                                            ? 'border-primary text-foreground'
-                                            : 'border-transparent text-muted-foreground hover:text-foreground'
+                                            ? 'text-[var(--hm-ink)] underline underline-offset-4'
+                                            : 'text-[var(--hm-muted)] hover:text-[var(--hm-ink)]'
                                     }`}
                                 >
                                     {item.label}
@@ -161,210 +86,152 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                         })}
                     </nav>
 
-                    <div className="hidden shrink-0 items-center gap-3 lg:flex">
-                        <Button
-                            asChild
-                            variant="outline"
-                            className="h-10 rounded-full px-4 text-sm font-semibold"
+                    <div className="hidden items-center gap-3 lg:flex">
+                        <Link
+                            href={pricing()}
+                            className="inline-flex items-center justify-center rounded-full bg-[var(--hm-accent)] px-5 py-2 text-sm font-semibold text-[var(--hm-accent-ink)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)]"
                         >
-                            <Link href={`${home().url}#download-app`}>
-                                <Smartphone className="size-4" />
-                                Get the App
-                            </Link>
-                        </Button>
-                        <Button
-                            asChild
-                            className="h-10 rounded-full bg-foreground px-5 text-sm font-semibold text-background hover:bg-foreground/90"
-                        >
-                            <Link href={contact()}>
-                                <MessageSquare className="size-4" />
-                                Get in Touch
-                            </Link>
-                        </Button>
+                            Book an hour
+                        </Link>
                     </div>
 
                     <button
                         type="button"
-                        onClick={() => setMobileOpen((open) => !open)}
-                        className="inline-flex size-10 items-center justify-center rounded-[10px] border border-border bg-background text-foreground active:scale-95 disabled:pointer-events-none disabled:opacity-50 lg:hidden"
-                        aria-label="Toggle navigation menu"
-                        aria-expanded={mobileOpen}
+                        onClick={() => setMobileOpen((prev) => !prev)}
+                        aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                        className="inline-flex items-center justify-center rounded-lg p-2 text-[var(--hm-ink)] hover:bg-[var(--hm-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)] lg:hidden"
                     >
-                        {mobileOpen ? (
-                            <X className="size-5" />
-                        ) : (
-                            <Menu className="size-5" />
-                        )}
+                        {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                     </button>
                 </div>
 
                 {mobileOpen && (
-                    <div className="border-t border-border bg-background px-4 py-4 sm:px-6 lg:hidden">
-                        <nav
-                            aria-label="Mobile"
-                            className="flex flex-col gap-1.5"
-                        >
+                    <div className="border-t border-[var(--hm-line)] bg-[var(--hm-bg)] px-4 py-4 sm:px-6 lg:hidden">
+                        <nav className="flex flex-col gap-3">
                             {navLinks.map((item) => (
                                 <Link
                                     key={item.label}
                                     href={item.href}
-                                    onClick={() => setMobileOpen(false)}
-                                    className={`rounded-[10px] px-3 py-2 text-sm font-normal ${
-                                        isCurrentUrl(item.href)
-                                            ? 'bg-secondary text-foreground'
-                                            : 'text-muted-foreground hover:text-foreground'
-                                    }`}
+                                    className="py-1.5 text-base font-medium text-[var(--hm-ink)]"
                                 >
                                     {item.label}
                                 </Link>
                             ))}
-                            <Button
-                                asChild
-                                className="mt-2 h-11 w-full rounded-full bg-foreground text-sm font-semibold text-background hover:bg-foreground/90"
+                            <Link
+                                href={pricing()}
+                                className="mt-2 inline-flex items-center justify-center rounded-full bg-[var(--hm-accent)] px-5 py-2.5 text-sm font-semibold text-[var(--hm-accent-ink)]"
                             >
-                                <Link
-                                    href={contact()}
-                                    onClick={() => setMobileOpen(false)}
-                                >
-                                    Get in Touch
-                                </Link>
-                            </Button>
+                                Book an hour
+                            </Link>
                         </nav>
                     </div>
                 )}
             </header>
 
+            {/* Main Content */}
             <main className="flex-1">{children}</main>
 
-            <footer className="bg-foreground text-background">
-                <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-12 lg:py-20">
-                    <div className="flex flex-col gap-8 border-b border-background/15 pb-12 lg:flex-row lg:items-end lg:justify-between">
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-3">
-                                <AppLogo tone="dark" size="lg" />
+            {/* Footer */}
+            <footer className="border-t border-[var(--hm-line)] bg-[var(--hm-surface)] text-[var(--hm-ink)]">
+                <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-12 lg:py-16">
+                    <div className="grid gap-10 md:grid-cols-12">
+                        <div className="space-y-4 md:col-span-5">
+                            <Link href={home()} className="inline-flex items-center gap-2">
+                                <AppLogo />
+                            </Link>
+                            <p className="max-w-[38ch] text-sm leading-relaxed text-[var(--hm-muted)]">
+                                {tagline || 'Instant hourly home-help at your door in 10–15 minutes.'}
+                            </p>
+                            <div className="pt-1">
+                                <AppStoreButtons />
                             </div>
-                            <p className="max-w-md text-sm leading-relaxed text-background/70 sm:text-base">
-                                {tagline}
-                            </p>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3">
-                            <AppStoreButtons variant="dark" />
-                        </div>
-                    </div>
+                        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
+                            <div className="space-y-3">
+                                <p className="text-sm font-semibold text-[var(--hm-ink)]">
+                                    Service
+                                </p>
+                                <ul className="space-y-2.5 text-sm text-[var(--hm-muted)]">
+                                    <li>
+                                        <Link href={pricing()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                            Hourly Pricing
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link href={areas()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                            Service areas
+                                        </Link>
+                                    </li>
+                                </ul>
+                            </div>
 
-                    <div className="grid gap-10 py-12 sm:grid-cols-3">
-                        <div className="space-y-3 text-sm">
-                            <p className="font-semibold text-background">
-                                Services &amp; Coverage
-                            </p>
-                            <ul className="space-y-2.5 text-background/70">
-                                <li>
-                                    <Link
-                                        href={pricing()}
-                                        className="hover:text-background hover:underline"
-                                    >
-                                        Hourly Pricing
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link
-                                        href={areas()}
-                                        className="hover:text-background hover:underline"
-                                    >
-                                        Service Areas
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link
-                                        href={howItWorks()}
-                                        className="hover:text-background hover:underline"
-                                    >
-                                        How It Works
-                                    </Link>
-                                </li>
-                            </ul>
-                        </div>
+                            <div className="space-y-3">
+                                <p className="text-sm font-semibold text-[var(--hm-ink)]">
+                                    Company
+                                </p>
+                                <ul className="space-y-2.5 text-sm text-[var(--hm-muted)]">
+                                    <li>
+                                        <Link href={about()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                            About
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link href={blogIndex()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                            Blog
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link href={faq()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                            FAQ
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link href={contact()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                            Contact
+                                        </Link>
+                                    </li>
+                                </ul>
+                            </div>
 
-                        <div className="space-y-3 text-sm">
-                            <p className="font-semibold text-background">
-                                Company
-                            </p>
-                            <ul className="space-y-2.5 text-background/70">
-                                <li>
-                                    <Link
-                                        href={about()}
-                                        className="hover:text-background hover:underline"
-                                    >
-                                        About Us
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link
-                                        href={faq()}
-                                        className="hover:text-background hover:underline"
-                                    >
-                                        FAQ
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link
-                                        href={blogIndex()}
-                                        className="hover:text-background hover:underline"
-                                    >
-                                        Blog
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link
-                                        href={contact()}
-                                        className="hover:text-background hover:underline"
-                                    >
-                                        Contact
-                                    </Link>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <div className="space-y-3 text-sm">
-                            <p className="font-semibold text-background">
-                                Policies
-                            </p>
-                            <ul className="space-y-2.5 text-background/70">
-                                <li>
-                                    <Link
-                                        href={privacy()}
-                                        className="hover:text-background hover:underline"
-                                    >
-                                        Privacy Policy
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link
-                                        href={terms()}
-                                        className="hover:text-background hover:underline"
-                                    >
-                                        Terms of Service
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link
-                                        href={cancellation()}
-                                        className="hover:text-background hover:underline"
-                                    >
-                                        Cancellation Policy
-                                    </Link>
-                                </li>
-                            </ul>
+                            <div className="space-y-3">
+                                <p className="text-sm font-semibold text-[var(--hm-ink)]">
+                                    Policies
+                                </p>
+                                <ul className="space-y-2.5 text-sm text-[var(--hm-muted)]">
+                                    <li>
+                                        <Link href={privacy()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                            Privacy
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link href={terms()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                            Terms
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link href={cancellation()} className="hover:text-[var(--hm-ink)] hover:underline">
+                                            Cancellation
+                                        </Link>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="flex flex-col gap-2 border-t border-background/15 pt-6 text-xs text-background/60 sm:flex-row sm:items-center sm:justify-between">
-                        <span>
-                            {new Date().getFullYear()} {name}
-                        </span>
-                        <span>Managed home care platform</span>
+                    <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hm-line)] pt-6 text-xs text-[var(--hm-muted)]">
+                        <span>{name}</span>
+                        <span>Hourly-only instant home-help</span>
                     </div>
+                </div>
+
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none select-none overflow-hidden px-4 py-4 sm:px-6 lg:px-12"
+                >
+                    <p className="w-full truncate text-center text-[clamp(5.5rem,24vw,22rem)] font-bold leading-[0.9] tracking-tighter text-[var(--hm-ink)] opacity-15">
+                        {name}
+                    </p>
                 </div>
             </footer>
         </div>

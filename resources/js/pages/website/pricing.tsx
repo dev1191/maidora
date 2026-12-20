@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import type { CSSProperties } from 'react';
 import { AppStoreButtons } from '@/components/app-store-buttons';
 import { Button } from '@/components/ui/button';
-import { contact, howItWorks } from '@/routes/website';
+import { contact } from '@/routes/website';
 
 const hourlyDurations = [
     {
@@ -146,7 +146,7 @@ export default function Pricing() {
                     <div className="flex flex-wrap items-center gap-3">
                         <AppStoreButtons />
                         <Button asChild variant="outline">
-                            <Link href={howItWorks().url}>How it works</Link>
+                            <Link href="/#how-it-works">How it works</Link>
                         </Button>
                         <Button asChild variant="ghost">
                             <Link href={contact().url}>Contact us</Link>

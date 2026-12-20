@@ -20,11 +20,12 @@ export default function About() {
                         className="hm-enter max-w-[58ch] text-base leading-relaxed text-muted-foreground sm:text-lg"
                         style={{ '--i': 1 } as CSSProperties}
                     >
-                        {name} is a managed home cleaning platform designed for
-                        dependable quality, safety, and transparent pricing.
-                        Rather than leaving households to negotiate in an
-                        unstructured marketplace, we manage verification,
-                        dispatch, service standards, and support end to end.
+                        {name} is an on-demand instant home-help platform
+                        built for dependable quality, safety, and transparent
+                        hourly pricing. Rather than leaving households to phone
+                        around or negotiate in an unstructured marketplace, we
+                        manage helper verification, 10–15 minute dispatch, and
+                        support end to end.
                     </p>
                 </div>
 

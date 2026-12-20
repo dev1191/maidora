@@ -1,6 +1,6 @@
 # Maidora
 
-Maidora is an on-demand home services platform built with **Laravel 13**, **Inertia.js v3 + React**, **Tailwind CSS v4**, and a **Sanctum-authenticated REST API (`/api/v1`)** for customer and worker mobile apps.
+Maidora is an on-demand **instant home-help** platform (hourly-only model, 10–15 minute dispatch for cleaning, dishwashing, laundry, and kitchen prep) built with **Laravel 13**, **Inertia.js v3 + React**, **Tailwind CSS v4**, and a **Sanctum-authenticated REST API (`/api/v1`)** for customer and worker mobile apps.
 
 ---
 
@@ -22,12 +22,13 @@ Maidora is an on-demand home services platform built with **Laravel 13**, **Iner
 ## Core Modules
 
 - **Identity & RBAC:** Staff roles (`super_admin`, `operations_manager`, `dispatcher`, `worker_verifier`, `support_agent`, `finance`, `catalog_manager`), OTP authentication, and customer/worker API registration.
-- **Service Catalog & Pricing:** Categories, services, packages, add-ons, zone service rules, and effective-dated pricing rules.
+- **Hourly Pricing & Hour Packs:** Duration-based hourly booking (`60`, `90`, `120` min), zone-level pricing rules, starter packs, and customer hour packs (no category/package/addon catalog).
 - **Coupons, Campaigns & Referrals:**
     - Normalized coupons (`coupons`, `coupon_categories`, `coupon_services`, `coupon_usages`)
     - Multi-channel promotional campaigns (`push`, `sms`, `email`, `in_app`) with fixed `1200×600` banner images and queued delivery (`SendCampaignJob`)
     - Customer referral codes and reward tracking (`referral_codes`, `referrals`)
-- **Bookings, Dispatch & Execution:** Slot generation, quotes, booking lifecycle, live worker dispatch, and service execution tracking.
+- **Bookings, Dispatch & Execution (v2):** Instant 10–15 min dispatch & scheduled slots, live worker ETA, extend/finish-early/alternative flows, and OTP-verified service execution.
+- **Worker Operations & Attendance (v2):** Working hours & lunch windows, daily attendance check-in, day start/delay, leave management, attendance appeals, day-pay statements, and compensation plans.
 - **Payments, Wallets & Payouts:** Payment gateways, refunds, customer wallets, worker compensation plans, shifts, earnings, and payout periods.
 - **Support & Verification:** Worker KYC document review, booking issues, ratings, and support tickets.
 
