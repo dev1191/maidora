@@ -5,16 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Content\Actions;
 
 use App\Domain\Content\Models\Blog;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class GetPublishedBlogsAction
 {
     /**
-     * @return array{
-     *     blogs: LengthAwarePaginator<int, array<string, mixed>>,
-     *     categories: list<string>,
-     *     filters: array{category: string, search: string}
-     * }
+     * @return array<string, mixed>
      */
     public function execute(string $category = 'all', string $search = '', int $perPage = 15): array
     {
@@ -41,7 +36,7 @@ class GetPublishedBlogsAction
                 'excerpt' => $blog->excerpt,
                 'category' => $blog->category,
                 'featured_image' => $blog->featured_image,
-                'author_name' => $blog->author?->name ?? 'Maidora Team',
+                'author_name' => $blog->author->name ?? 'Maidora Team',
                 'published_at' => format_date($blog->published_at),
             ]);
 

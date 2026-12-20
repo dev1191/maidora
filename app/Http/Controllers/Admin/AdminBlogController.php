@@ -29,7 +29,7 @@ class AdminBlogController extends Controller
                 'category' => $blog->category,
                 'status' => $blog->status,
                 'featured_image' => $blog->featured_image,
-                'author_name' => $blog->author?->name ?? 'Unknown',
+                'author_name' => $blog->author->name ?? 'Unknown',
                 'published_at' => format_date($blog->published_at),
                 'created_at' => format_date($blog->created_at),
             ]);

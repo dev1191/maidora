@@ -14,6 +14,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\LogoutResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 use LogicException;
@@ -26,8 +27,8 @@ class FortifyServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->instance(
-            \Laravel\Fortify\Contracts\LogoutResponse::class,
-            new class implements \Laravel\Fortify\Contracts\LogoutResponse
+            LogoutResponse::class,
+            new class implements LogoutResponse
             {
                 public function toResponse($request)
                 {

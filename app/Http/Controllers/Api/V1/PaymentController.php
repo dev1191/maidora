@@ -297,7 +297,7 @@ class PaymentController extends ApiController
 
             $this->capturePayment->execute(
                 $payment,
-                providerPaymentId: (string) ($session->payment_intent ?? $sessionId),
+                providerPaymentId: is_string($session->payment_intent) ? $session->payment_intent : $sessionId,
                 metadata: ['source' => 'stripe_callback_safety_net'],
             );
         } catch (\Throwable) {

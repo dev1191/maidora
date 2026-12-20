@@ -66,7 +66,7 @@ class BlogSeeder extends Seeder
 
         $referralSettings = app(ReferralSettings::class);
         $referralCode = ReferralCode::query()->where('is_active', true)->orderBy('id')->first();
-        $catalogCurrency = $services->first()?->packages->first()?->currency ?? 'INR';
+        $catalogCurrency = $services->first()?->packages->first()->currency ?? 'INR';
 
         $blogs = [
             [
@@ -174,12 +174,12 @@ class BlogSeeder extends Seeder
                 $lines[] = '<p>'.$this->escape($service->description).'</p>';
             }
 
-            if (! empty($service->included_items)) {
+            if (is_array($service->included_items) && $service->included_items !== []) {
                 $lines[] = '<h3>What is included</h3>';
                 $lines[] = $this->bulletList(array_map(fn (string $item): string => $this->escape($item), $service->included_items));
             }
 
-            if (! empty($service->excluded_items)) {
+            if (is_array($service->excluded_items) && $service->excluded_items !== []) {
                 $lines[] = '<h3>Not included</h3>';
                 $lines[] = $this->bulletList(array_map(fn (string $item): string => $this->escape($item), $service->excluded_items));
             }

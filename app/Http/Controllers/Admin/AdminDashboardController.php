@@ -22,7 +22,7 @@ class AdminDashboardController extends Controller
     {
         Gate::authorize('dashboard.view');
 
-        $action->refresh();
+        $action->refreshCache();
 
         return redirect()->route('admin.dashboard')->with('success', 'Dashboard metrics refreshed.');
     }

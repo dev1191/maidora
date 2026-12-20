@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Catalog\Models\ServicePack;
 use App\Domain\Payment\Actions\DebitCustomerWalletAction;
 use App\Enums\PaymentMethod;
 use App\Models\User;
@@ -97,14 +98,16 @@ class ServicePackController extends ApiController
 
         abort_if($row === null, 404);
 
-        $pack = ServicePack::query()->find($row->service_pack_id, ['id', 'name', 'description', 'visit_count', 'validity_days']);
+        $pack = ServicePack::query()
+            ->whereKey($row->service_pack_id)
+            ->first(['id', 'name', 'description', 'visit_count', 'validity_days']);
 
         return $this->success([
             'id' => $row->id,
             'pack' => $pack,
-            'total_credits' => (int) ($row->total_visits ?? $pack?->visit_count ?? 0),
+            'total_credits' => (int) ($row->total_visits ?? ($pack !== null ? $pack->visit_count : 0)),
             'remaining_credits' => (int) $row->remaining_visits,
-            'used_credits' => max(0, (int) ($row->total_visits ?? $pack?->visit_count ?? 0) - (int) $row->remaining_visits),
+            'used_credits' => max(0, (int) ($row->total_visits ?? ($pack !== null ? $pack->visit_count : 0)) - (int) $row->remaining_visits),
             'expires_at' => $row->expires_at,
         ]);
     }

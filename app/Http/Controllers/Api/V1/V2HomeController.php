@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Catalog\Models\ServicePack;
-use App\Domain\Customer\Models\CustomerFavoriteWorker;
 use App\Domain\Customer\Models\UserAddress;
 use App\Enums\BookingStatus;
 use Illuminate\Http\JsonResponse;
@@ -115,15 +114,15 @@ class V2HomeController extends ApiController
 
     public function favoriteWorkersNextSlots(Request $request): JsonResponse
     {
-        $favorites = CustomerFavoriteWorker::query()
-            ->where('customer_id', $request->user()->id)
-            ->with('worker:id,display_name,worker_code,rating_average,availability_status')
+        $favorites = DB::table('customer_favorite_workers as cfw')
+            ->join('worker_profiles as wp', 'wp.id', '=', 'cfw.worker_id')
+            ->where('cfw.customer_id', $request->user()->id)
             ->limit(10)
-            ->get()
+            ->get(['cfw.worker_id', 'wp.display_name', 'wp.rating_average'])
             ->map(fn ($fav): array => [
                 'worker_id' => $fav->worker_id,
-                'display_name' => $fav->worker?->display_name,
-                'rating_average' => (float) ($fav->worker?->rating_average ?? 0),
+                'display_name' => $fav->display_name,
+                'rating_average' => (float) ($fav->rating_average ?? 0),
                 'next_slot_at' => now()->addMinutes(15)->toIso8601String(),
             ])
             ->values()

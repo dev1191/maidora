@@ -4,7 +4,6 @@ namespace App\Domain\Compensation\Jobs;
 
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Compensation\Actions\CalculateBookingEarningAction;
-use App\Domain\Compensation\Models\WorkerEarningEntry;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingStatus;
 use App\Enums\WorkerEarningSourceType;

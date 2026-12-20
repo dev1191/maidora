@@ -90,15 +90,15 @@ function makePhase5BookingAndWorkers(): array
     return compact('zone', 'service', 'customer', 'booking', 'workerA', 'workerB');
 }
 
-it('allows an approved worker to pause availability', function () {
+it('allows an approved worker to go offline', function () {
     $ctx = makePhase5BookingAndWorkers();
     Sanctum::actingAs($ctx['workerA']->user);
 
-    $this->postJson('/api/v1/worker/availability/pause')
+    $this->postJson('/api/v1/worker/availability/offline')
         ->assertOk()
-        ->assertJsonPath('data.availability_status', WorkerAvailabilityStatus::Paused->value);
+        ->assertJsonPath('data.availability_status', WorkerAvailabilityStatus::Offline->value);
 
-    expect($ctx['workerA']->fresh()->availability_status)->toBe(WorkerAvailabilityStatus::Paused);
+    expect($ctx['workerA']->fresh()->availability_status)->toBe(WorkerAvailabilityStatus::Offline);
 });
 
 it('requires an audit reason to reassign a worker and logs the override', function () {

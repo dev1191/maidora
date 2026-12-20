@@ -18,21 +18,19 @@ use App\Enums\BookingStatus;
 use App\Enums\ContactSubmissionStatus;
 use App\Enums\PayoutStatus;
 use App\Enums\WorkerAvailabilityStatus;
-use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Gate;
-use Inertia\Inertia;
-use Inertia\Response;
 use Spatie\Activitylog\Models\Activity;
 
 class GetAdminDashboardDataAction
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function execute(): array
     {
-                $payload = Cache::remember('admin:dashboard:metrics', 60, function (): array {
+        $payload = Cache::remember('admin:dashboard:metrics', 60, function (): array {
             $todayStart = now()->startOfDay()->utc();
             $todayEnd = now()->endOfDay()->utc();
 
@@ -208,11 +206,9 @@ class GetAdminDashboardDataAction
         return $payload;
     }
 
-    public function refreshCache(): RedirectResponse
+    public function refreshCache(): void
     {
         Cache::forget('admin:dashboard:metrics');
-
-        
     }
 
     /**
@@ -231,4 +227,3 @@ class GetAdminDashboardDataAction
         return $sortedValues[$clamped];
     }
 }
-

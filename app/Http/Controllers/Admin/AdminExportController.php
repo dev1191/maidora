@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Facades\Excel;
 
 class AdminExportController extends Controller
@@ -67,6 +68,7 @@ class AdminExportController extends Controller
         $path = "exports/{$filename}";
         $user = $request->user();
 
+        /** @var Export $export */
         Excel::queue($export, $path, 'public')->chain([
             function () use ($user, $filename, $path): void {
                 $user?->notify(new ExportReadyNotification(

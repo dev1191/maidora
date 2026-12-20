@@ -38,10 +38,10 @@ class BookingResource extends JsonResource
             $workerUser = $workerProfile?->user;
             $worker = [
                 'id' => $workerProfile?->id,
-                'name' => $workerProfile?->display_name ?? $workerUser?->name,
+                'name' => $workerProfile->display_name ?? $workerUser?->name,
                 'photo_url' => $workerUser?->avatar,
                 'rating' => $workerProfile !== null ? (float) $workerProfile->rating_average : null,
-                'jobs_completed' => $workerProfile?->rating_count ?? 0,
+                'jobs_completed' => $workerProfile->rating_count ?? 0,
                 'languages' => [],
                 'verified' => $workerProfile?->approval_status === WorkerApprovalStatus::Approved,
             ];

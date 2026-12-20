@@ -116,7 +116,7 @@ class AdminStaffController extends Controller
         return back()->with('success', 'Staff member updated.');
     }
 
-    public function destroy(User $staff): RedirectResponse
+    public function destroy(Request $request, User $staff): RedirectResponse
     {
         Gate::authorize('staff.manage');
 

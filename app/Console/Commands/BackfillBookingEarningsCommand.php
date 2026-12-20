@@ -16,10 +16,11 @@ class BackfillBookingEarningsCommand extends Command
 
     public function handle(): int
     {
+        $workerId = $this->option('worker-id');
         $job = new BackfillMissingBookingEarningsJob(
-            workerProfileId: $this->option('worker-id') ?: null,
+            workerProfileId: $workerId !== null ? (int) $workerId : null,
             fromDate: $this->option('from-date') ?: null,
-            chunkSize: (int) $this->option('chunk-size') ?? 100,
+            chunkSize: (int) ($this->option('chunk-size') ?? 100),
         );
 
         $this->info('Starting earnings backfill job...');

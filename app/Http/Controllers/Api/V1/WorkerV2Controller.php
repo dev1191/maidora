@@ -204,10 +204,11 @@ class WorkerV2Controller extends ApiController
     public function acceptAttendanceRules(Request $request): JsonResponse
     {
         $worker = $this->resolveWorker($request);
-        $worker->update(['attendance_rules_accepted_at' => now()]);
+        $acceptedAt = now();
+        $worker->update(['attendance_rules_accepted_at' => $acceptedAt]);
 
         return $this->success([
-            'accepted_at' => $worker->attendance_rules_accepted_at?->toIso8601String(),
+            'accepted_at' => $acceptedAt->toIso8601String(),
         ]);
     }
 

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Domain\Booking\Actions\ReleaseWorkerJobAction;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\ServiceExecution\Actions\CompleteServiceAction;
 use App\Domain\ServiceExecution\Actions\MarkWorkerArrivedAction;
@@ -133,32 +132,6 @@ class WorkerJobController extends ApiController
     }
 
     /**
-     * Release (cancel) an accepted job before arrival.
-     *
-     * Body params:
-     *   reason - required, string, max:500
-     */
-    public function release(
-        Request $request,
-        Booking $booking,
-        ReleaseWorkerJobAction $action,
-    ): JsonResponse {
-        $worker = $this->requireWorkerProfile($request);
-
-        $validated = $request->validate([
-            'reason' => ['required', 'string', 'max:500'],
-        ]);
-
-        $updated = $action->execute(
-            booking: $booking,
-            worker: $worker,
-            reason: $validated['reason'],
-        );
-
-        return $this->success($this->formatBooking($updated));
-    }
-
-    /**
      * @return array<string, mixed>
      */
     private function formatBooking(Booking $booking, bool $includeSensitiveAddress = false): array
@@ -191,22 +164,22 @@ class WorkerJobController extends ApiController
                 'phone_masked' => $this->maskPhone($customer->phone),
             ] : null,
             'address' => $address !== null || $snapshot !== [] ? [
-                'line1' => $address?->address_text ?? $snapshot['address_text'] ?? $snapshot['line1'] ?? null,
-                'line2' => $address?->label ?? $snapshot['line2'] ?? null,
+                'line1' => $address->address_text ?? $snapshot['address_text'] ?? $snapshot['line1'] ?? null,
+                'line2' => $address->label ?? $snapshot['line2'] ?? null,
                 'landmark' => $snapshot['landmark'] ?? null,
-                'city' => $address?->zone?->name ?? $snapshot['city'] ?? null,
+                'city' => $address->zone->name ?? $snapshot['city'] ?? null,
                 'pincode' => $snapshot['pincode'] ?? null,
                 'lat' => $address !== null ? (float) $address->latitude : ($snapshot['latitude'] ?? null),
                 'lng' => $address !== null ? (float) $address->longitude : ($snapshot['longitude'] ?? null),
                 'access_notes' => $includeSensitiveAddress
-                    ? ($address?->instructions ?? $snapshot['access_notes'] ?? null)
+                    ? ($address->instructions ?? $snapshot['access_notes'] ?? null)
                     : null,
             ] : null,
             'items' => $booking->items->map(fn ($item): array => [
                 'name' => $item->name_snapshot,
                 'duration_minutes' => $item->duration_minutes,
             ])->values()->all(),
-            'instructions' => $address?->instructions ?? $snapshot['instructions'] ?? null,
+            'instructions' => $address->instructions ?? $snapshot['instructions'] ?? null,
             'contact_policy' => [
                 'call_allowed' => false,
                 'chat_only' => true,

@@ -80,7 +80,7 @@ class WorkerVerificationController extends ApiController
 
         $reviews = collect($paginator->items())
             ->map(function (CustomerReview $review): array {
-                $name = trim((string) ($review->customer?->name ?? ''));
+                $name = trim((string) ($review->customer->name ?? ''));
                 $parts = preg_split('/\s+/', $name) ?: [];
                 $firstName = $parts[0] ?? 'Customer';
                 $initial = count($parts) > 1 ? mb_substr($parts[count($parts) - 1], 0, 1).'.' : '';

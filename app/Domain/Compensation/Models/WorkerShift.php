@@ -22,6 +22,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon $scheduled_start_at
  * @property Carbon $scheduled_end_at
  * @property Carbon|null $check_in_at
+ * @property Carbon|null $checked_in_at
  * @property Carbon|null $check_out_at
  * @property string|null $check_in_latitude
  * @property string|null $check_in_longitude

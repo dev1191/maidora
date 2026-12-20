@@ -41,16 +41,19 @@ class BookingWorkerReview extends Model
         ];
     }
 
+    /** @return BelongsTo<Booking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
     }
 
+    /** @return BelongsTo<WorkerProfile, $this> */
     public function worker(): BelongsTo
     {
         return $this->belongsTo(WorkerProfile::class, 'worker_profile_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_id');

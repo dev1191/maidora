@@ -26,7 +26,7 @@ class GetPublishedBlogAction
             'content' => $blog->content,
             'featured_image' => $blog->featured_image,
             'category' => $blog->category,
-            'author_name' => $blog->author?->name ?? 'Maidora Team',
+            'author_name' => $blog->author->name ?? 'Maidora Team',
             'published_at' => format_date($blog->published_at),
             'created_at' => format_date($blog->created_at),
         ];

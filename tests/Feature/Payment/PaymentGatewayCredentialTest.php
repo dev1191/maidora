@@ -2,15 +2,12 @@
 
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Customer\Models\UserAddress;
-use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentGateway;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentMethod;
-use App\Enums\PaymentStatus;
 use App\Enums\UserStatus;
 use App\Models\User;
-use Illuminate\Support\Facades\Gate;
 use Laravel\Sanctum\Sanctum;
 
 function makePaymentGatewayBooking(): array

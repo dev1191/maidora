@@ -20,6 +20,10 @@ class SendBookingChatMessageAction
     /**
      * @param  array<int, UploadedFile>  $images
      */
+    /**
+     * @param  array<int, array<string, mixed>>  $attachments
+     * @param  array<int, mixed>  $images
+     */
     public function execute(
         BookingConversation $conversation,
         User $sender,

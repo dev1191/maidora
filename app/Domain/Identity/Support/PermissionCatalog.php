@@ -139,7 +139,7 @@ final class PermissionCatalog
                 'compensation.manage',
                 'payouts.manage',
                 'settings.manage',
-            'backups.manage',
+                'backups.manage',
                 'audit_logs.view',
             ],
             StaffRole::CatalogManager->value => [
