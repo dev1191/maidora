@@ -383,7 +383,10 @@ export default function AdminDashboardAnalytics({
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-3">
-                    <BookingsTrendChart data={bookingsTrend} />
+                    <BookingsTrendChart
+                        data={bookingsTrend}
+                        days={selectedDays}
+                    />
                     <WorkerAvailabilityChart
                         online={metrics.workersOnlineCount}
                         idle={metrics.workersIdleCount}
@@ -391,6 +394,7 @@ export default function AdminDashboardAnalytics({
                     />
                     <WorkerAvailabilityTrendChart
                         data={workerAvailabilityTrend}
+                        days={selectedDays}
                     />
                 </div>
             </div>

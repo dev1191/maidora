@@ -30,7 +30,13 @@ const chartConfig = {
     },
 } satisfies ChartConfig;
 
-export function BookingsTrendChart({ data }: { data: BookingTrendPoint[] }) {
+export function BookingsTrendChart({
+    data,
+    days = 7,
+}: {
+    data: BookingTrendPoint[];
+    days?: number;
+}) {
     const totalBookings = data.reduce((sum, item) => sum + item.bookings, 0);
     const totalRevenue = data.reduce((sum, item) => sum + item.revenue, 0);
 
@@ -39,16 +45,17 @@ export function BookingsTrendChart({ data }: { data: BookingTrendPoint[] }) {
             <CardHeader className="flex flex-row items-start justify-between gap-4">
                 <div className="space-y-1">
                     <CardTitle className="text-base">
-                        7-Day Bookings Trend
+                        {days}-Day Bookings Trend
                     </CardTitle>
                     <CardDescription>
-                        Daily booking volume and revenue over the past week.
+                        Daily booking volume and revenue over the past {days}{' '}
+                        days.
                     </CardDescription>
                 </div>
                 <div className="space-y-1 text-right">
                     <div>
                         <p className="text-xs text-muted-foreground">
-                            7d total
+                            {days}d total
                         </p>
                         <p className="text-lg font-semibold text-foreground tabular-nums">
                             {totalBookings}
@@ -56,7 +63,7 @@ export function BookingsTrendChart({ data }: { data: BookingTrendPoint[] }) {
                     </div>
                     <div>
                         <p className="text-xs text-muted-foreground">
-                            7d revenue
+                            {days}d revenue
                         </p>
                         <p className="text-lg font-semibold text-foreground tabular-nums">
                             {totalRevenue.toLocaleString()}

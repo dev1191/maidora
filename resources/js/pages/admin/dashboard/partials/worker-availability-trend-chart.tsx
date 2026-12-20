@@ -32,8 +32,10 @@ const chartConfig = {
 
 export function WorkerAvailabilityTrendChart({
     data,
+    days = 7,
 }: {
     data: WorkerAvailabilityTrendPoint[];
+    days?: number;
 }) {
     const totalOnline = data.reduce((sum, item) => sum + item.online, 0);
     const totalBusy = data.reduce((sum, item) => sum + item.busy, 0);
@@ -46,20 +48,22 @@ export function WorkerAvailabilityTrendChart({
                         Worker Availability Trend
                     </CardTitle>
                     <CardDescription>
-                        Workers going online or busy over the past 7 days.
+                        Workers going online or busy over the past {days} days.
                     </CardDescription>
                 </div>
                 <div className="space-y-1 text-right">
                     <div>
                         <p className="text-xs text-muted-foreground">
-                            7d online
+                            {days}d online
                         </p>
                         <p className="text-lg font-semibold text-foreground tabular-nums">
                             {totalOnline}
                         </p>
                     </div>
                     <div>
-                        <p className="text-xs text-muted-foreground">7d busy</p>
+                        <p className="text-xs text-muted-foreground">
+                            {days}d busy
+                        </p>
                         <p className="text-lg font-semibold text-foreground tabular-nums">
                             {totalBusy}
                         </p>
