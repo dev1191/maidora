@@ -2,14 +2,11 @@
 
 namespace App\Http\Controllers\Website;
 
-use App\Domain\Catalog\Models\Service;
 use App\Domain\Content\Actions\GetPublishedBlogAction;
 use App\Domain\Content\Actions\GetPublishedBlogsAction;
 use App\Domain\Content\Actions\GetWebsiteAreasAction;
 use App\Domain\Content\Actions\GetWebsiteHomeDataAction;
 use App\Domain\Content\Actions\GetWebsitePricingAction;
-use App\Domain\Content\Actions\GetWebsiteServiceDetailAction;
-use App\Domain\Content\Actions\GetWebsiteServicesAction;
 use App\Domain\Content\Models\CmsPage;
 use App\Domain\Content\Models\Faq;
 use App\Http\Controllers\Controller;
@@ -27,11 +24,10 @@ class WebsiteController extends Controller
         $staticRoutes = [
             'home',
             'website.about',
-            'website.services',
             'website.pricing',
             'website.areas',
-            'website.how-it-works',
             'website.faq',
+            'website.blog.index',
             'website.contact',
         ];
         $legalRoutes = [
@@ -53,18 +49,9 @@ class WebsiteController extends Controller
                 'loc' => $baseUrl.route($legalRoutes[$page->slug], [], false),
                 'lastmod' => $page->updated_at?->toDateString(),
             ]);
-        $serviceUrls = Service::query()
-            ->where('active', true)
-            ->whereHas('category', fn ($query) => $query->where('active', true))
-            ->orderBy('slug')
-            ->get(['slug', 'updated_at'])
-            ->map(fn (Service $service): array => [
-                'loc' => $baseUrl.route('website.services.show', ['slug' => $service->slug], false),
-                'lastmod' => $service->updated_at?->toDateString(),
-            ]);
 
         return response()->view('sitemap', [
-            'urls' => $staticUrls->concat($legalUrls)->concat($serviceUrls),
+            'urls' => $staticUrls->concat($legalUrls),
         ], 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 
@@ -89,18 +76,6 @@ class WebsiteController extends Controller
         return Inertia::render('website/about');
     }
 
-    public function services(GetWebsiteServicesAction $action): Response
-    {
-        return Inertia::render('website/services/index', $action->execute());
-    }
-
-    public function serviceDetail(string $slug, GetWebsiteServiceDetailAction $action): Response
-    {
-        return Inertia::render('website/services/show', [
-            'service' => $action->execute($slug),
-        ]);
-    }
-
     public function pricing(GetWebsitePricingAction $action): Response
     {
         return Inertia::render('website/pricing', $action->execute());
@@ -109,11 +84,6 @@ class WebsiteController extends Controller
     public function areas(GetWebsiteAreasAction $action): Response
     {
         return Inertia::render('website/areas', $action->execute());
-    }
-
-    public function howItWorks(): Response
-    {
-        return Inertia::render('website/how-it-works');
     }
 
     public function faq(): Response

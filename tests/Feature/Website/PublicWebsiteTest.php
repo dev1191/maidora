@@ -1,7 +1,5 @@
 <?php
 
-use App\Domain\Catalog\Models\Service;
-use App\Domain\Catalog\Models\ServiceCategory;
 use App\Domain\Content\Models\Blog;
 use App\Domain\Content\Models\CmsPage;
 use App\Domain\Content\Models\ContactSubmission;
@@ -23,8 +21,8 @@ test('public website informational pages render cleanly without authentication',
         );
 
     $this->get(route('website.about'))->assertOk();
-    $this->get(route('website.services'))->assertOk();
-    $this->get(route('website.how-it-works'))->assertOk();
+    $this->get(route('website.pricing'))->assertOk();
+    $this->get(route('website.areas'))->assertOk();
     $this->get(route('website.faq'))->assertOk();
     $this->get(route('website.contact'))->assertOk();
     $this->get(route('website.privacy'))->assertOk();
@@ -87,21 +85,7 @@ test('unpublished legal pages return 404', function () {
     $this->get(route('website.privacy'))->assertNotFound();
 });
 
-test('sitemap lists public pages and only published legal pages and active services', function () {
-    $activeCategory = ServiceCategory::factory()->create();
-    $inactiveCategory = ServiceCategory::factory()->create(['active' => false]);
-
-    Service::factory()->for($activeCategory, 'category')->create([
-        'slug' => 'active-service',
-        'updated_at' => '2026-06-03 12:00:00',
-    ]);
-    Service::factory()->for($activeCategory, 'category')->create([
-        'slug' => 'inactive-service',
-        'active' => false,
-    ]);
-    Service::factory()->for($inactiveCategory, 'category')->create([
-        'slug' => 'inactive-category-service',
-    ]);
+test('sitemap lists public pages and only published legal pages', function () {
     CmsPage::factory()->create([
         'slug' => 'privacy-policy',
         'is_published' => true,
@@ -119,13 +103,9 @@ test('sitemap lists public pages and only published legal pages and active servi
     $response->assertOk()
         ->assertHeader('content-type', 'application/xml; charset=UTF-8')
         ->assertSee($baseUrl.route('home', [], false), false)
-        ->assertSee($baseUrl.route('website.services', [], false), false)
+        ->assertSee($baseUrl.route('website.pricing', [], false), false)
         ->assertSee($baseUrl.route('website.privacy', [], false), false)
-        ->assertSee($baseUrl.route('website.services.show', ['slug' => 'active-service'], false), false)
-        ->assertSee('<lastmod>2026-06-03</lastmod>', false)
         ->assertSee('<lastmod>2026-05-02</lastmod>', false)
-        ->assertDontSee('inactive-service', false)
-        ->assertDontSee('inactive-category-service', false)
         ->assertDontSee($baseUrl.route('website.terms', [], false), false);
 
     expect($xml)->toBeInstanceOf(SimpleXMLElement::class);

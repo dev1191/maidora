@@ -9,50 +9,42 @@ use App\Domain\Identity\Support\PermissionCatalog;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Domain\Worker\Models\WorkerService;
 use App\Domain\Zone\Models\ServiceZone;
-use App\Enums\PricingModel;
 use App\Enums\WorkerServiceEligibilityStatus;
+use Inertia\Testing\AssertableInertia as Assert;
 
-test('public website catalog, service detail, pricing, and areas pages render live records', function () {
+test('public website pricing and areas pages render live records', function () {
     $category = ServiceCategory::factory()->create(['active' => true]);
     $service = Service::factory()->create(['category_id' => $category->id, 'slug' => 'home-clean', 'active' => true]);
-    $inactive = Service::factory()->create(['category_id' => $category->id, 'slug' => 'hidden-clean', 'active' => false]);
+    Service::factory()->create(['category_id' => $category->id, 'slug' => 'hidden-clean', 'active' => false]);
     ServicePackage::factory()->create(['service_id' => $service->id, 'active' => true]);
     ServiceZone::factory()->create(['active' => true]);
 
-    $this->get(route('website.services'))->assertOk();
-    $this->get(route('website.services.show', 'home-clean'))->assertOk();
-    $this->get(route('website.services.show', $inactive->slug))->assertNotFound();
-    $this->get(route('website.pricing'))->assertOk();
-    $this->get(route('website.areas'))->assertOk();
+    $this->get(route('website.pricing'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('website/pricing')
+            ->has('services', 1)
+            ->where('services.0.id', $service->id),
+        );
+
+    $this->get(route('website.areas'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('website/areas')
+            ->has('zones', 1),
+        );
 });
 
-test('catalog manager can create catalog entities and pricing rules while dispatcher receives 403', function () {
+test('catalog manager can manage pricing rules while dispatcher receives 403', function () {
     $catalogManager = createStaffUser(PermissionCatalog::ROLE_CATALOG_MANAGER);
     $dispatcher = createStaffUser(PermissionCatalog::ROLE_DISPATCHER);
     $zone = ServiceZone::factory()->create(['active' => true]);
+    $category = ServiceCategory::factory()->create(['active' => true]);
+    $service = Service::factory()->create(['category_id' => $category->id, 'active' => true]);
 
     $this->actingAs($dispatcher)
-        ->get(route('admin.catalog.index'))
+        ->get(route('admin.pricing.index'))
         ->assertForbidden();
-
-    $this->actingAs($catalogManager)
-        ->post(route('admin.catalog.categories.store'), [
-            'name' => 'Deep Cleaning',
-        ])
-        ->assertRedirect();
-
-    $category = ServiceCategory::query()->where('name', 'Deep Cleaning')->firstOrFail();
-
-    $this->actingAs($catalogManager)
-        ->post(route('admin.catalog.services.store'), [
-            'category_id' => $category->id,
-            'name' => 'Full Sofa Clean',
-            'default_duration_minutes' => 90,
-            'pricing_model' => PricingModel::Package->value,
-        ])
-        ->assertRedirect();
-
-    $service = Service::query()->where('name', 'Full Sofa Clean')->firstOrFail();
 
     $this->actingAs($catalogManager)
         ->post(route('admin.pricing.zone-rules.upsert'), [
