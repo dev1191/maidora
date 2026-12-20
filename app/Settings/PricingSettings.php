@@ -22,7 +22,10 @@ class PricingSettings extends Settings
 
     public string $minimum_booking_amount;
 
-    public string $base_hourly_rate = '199.00';
+    public string $base_hourly_rate = '99.00';
+
+    /** @var list<int> */
+    public array $allowed_durations = [60, 90, 120, 180];
 
     public bool $surge_pricing_enabled;
 

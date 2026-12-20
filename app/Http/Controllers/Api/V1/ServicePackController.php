@@ -93,7 +93,7 @@ class ServicePackController extends ApiController
     {
         $row = DB::table('customer_packs')
             ->where('id', $customerPack)
-            ->where('user_id', $request->user()->id)
+            ->where('customer_id', $request->user()->id)
             ->first();
 
         abort_if($row === null, 404);

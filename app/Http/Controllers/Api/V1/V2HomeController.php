@@ -8,6 +8,8 @@ use App\Domain\Booking\Models\Booking;
 use App\Domain\Catalog\Models\ServicePack;
 use App\Domain\Customer\Models\UserAddress;
 use App\Enums\BookingStatus;
+use App\Settings\GeneralSettings;
+use App\Settings\PricingSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +39,7 @@ class V2HomeController extends ApiController
             ->first();
 
         $activePacks = DB::table('customer_packs')
-            ->where('user_id', $user->id)
+            ->where('customer_id', $user->id)
             ->where('remaining_visits', '>', 0)
             ->where(function ($q): void {
                 $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
@@ -45,7 +47,7 @@ class V2HomeController extends ApiController
             ->get();
 
         $usedUpPack = DB::table('customer_packs')
-            ->where('user_id', $user->id)
+            ->where('customer_id', $user->id)
             ->where('remaining_visits', '<=', 0)
             ->latest('id')
             ->first();
@@ -72,14 +74,16 @@ class V2HomeController extends ApiController
 
     public function instantQuote(Request $request): JsonResponse
     {
-        $lengths = [60, 90, 120, 180];
-        $hourlyRate = 299.0;
+        $pricingSettings = app(PricingSettings::class);
+        $lengths = $pricingSettings->allowed_durations ?: [60, 90, 120, 180];
+        $hourlyRate = (float) ($pricingSettings->base_hourly_rate ?: 199);
+        $currency = app(GeneralSettings::class)->default_currency ?: 'INR';
         $now = now();
         $hour = (int) $now->format('H');
         $inLunch = $hour === 13;
         $pastClosing = $hour >= 20 || $hour < 7;
 
-        $options = array_map(function (int $minutes) use ($hourlyRate, $inLunch, $pastClosing): array {
+        $options = array_map(function (int $minutes) use ($hourlyRate, $currency, $inLunch, $pastClosing): array {
             $available = ! $inLunch && ! $pastClosing;
             $reason = $inLunch ? 'lunch_break' : ($pastClosing ? 'closing_time' : null);
 
@@ -87,7 +91,7 @@ class V2HomeController extends ApiController
                 'duration_minutes' => $minutes,
                 'eta_minutes' => $available ? 12 : null,
                 'price' => round(($minutes / 60) * $hourlyRate, 2),
-                'currency' => 'NPR',
+                'currency' => $currency,
                 'available' => $available,
                 'unavailable_reason' => $reason,
             ];

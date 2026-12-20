@@ -7,7 +7,7 @@ return new class extends SettingsMigration
     public function up(): void
     {
         if (! $this->migrator->exists('pricing.base_hourly_rate')) {
-            $this->migrator->add('pricing.base_hourly_rate', '199.00');
+            $this->migrator->add('pricing.base_hourly_rate', '99.00');
         }
     }
 

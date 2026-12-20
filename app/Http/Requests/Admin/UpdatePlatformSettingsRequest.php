@@ -73,6 +73,7 @@ class UpdatePlatformSettingsRequest extends FormRequest
             'rounding_mode' => ['sometimes', 'string', Rule::in(['half_up', 'floor', 'ceil'])],
             'minimum_booking_amount' => ['sometimes', 'numeric', 'min:0'],
             'base_hourly_rate' => ['sometimes', 'numeric', 'min:0'],
+            'allowed_durations' => ['sometimes', 'string', 'max:255'],
             'surge_pricing_enabled' => ['sometimes', 'boolean'],
             'max_surge_multiplier' => ['sometimes', 'numeric', 'min:1', 'max:10'],
             'allow_coupon_stacking' => ['sometimes', 'boolean'],

@@ -143,6 +143,7 @@ class AdminSettingsController extends Controller
                 'rounding_mode' => $pricing->rounding_mode,
                 'minimum_booking_amount' => $pricing->minimum_booking_amount,
                 'base_hourly_rate' => $pricing->base_hourly_rate,
+                'allowed_durations' => implode(', ', $pricing->allowed_durations ?: [60, 90, 120, 180]),
                 'surge_pricing_enabled' => $pricing->surge_pricing_enabled,
                 'max_surge_multiplier' => $pricing->max_surge_multiplier,
                 'allow_coupon_stacking' => $pricing->allow_coupon_stacking,
@@ -305,6 +306,16 @@ class AdminSettingsController extends Controller
             $pricing->rounding_mode = (string) ($validated['rounding_mode'] ?? $pricing->rounding_mode);
             $pricing->minimum_booking_amount = (string) ($validated['minimum_booking_amount'] ?? $pricing->minimum_booking_amount);
             $pricing->base_hourly_rate = (string) ($validated['base_hourly_rate'] ?? $pricing->base_hourly_rate);
+            if (array_key_exists('allowed_durations', $validated)) {
+                $parsedDurations = array_values(array_unique(array_filter(
+                    array_map('intval', explode(',', (string) $validated['allowed_durations'])),
+                    fn (int $m): bool => $m >= 15 && $m <= 720,
+                )));
+                sort($parsedDurations);
+                if ($parsedDurations !== []) {
+                    $pricing->allowed_durations = $parsedDurations;
+                }
+            }
             $pricing->surge_pricing_enabled = (bool) ($validated['surge_pricing_enabled'] ?? $pricing->surge_pricing_enabled);
             $pricing->max_surge_multiplier = (string) ($validated['max_surge_multiplier'] ?? $pricing->max_surge_multiplier);
             $pricing->allow_coupon_stacking = (bool) ($validated['allow_coupon_stacking'] ?? $pricing->allow_coupon_stacking);

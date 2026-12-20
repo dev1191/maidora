@@ -1,4 +1,5 @@
 import { AppInput } from '@/components/app-input';
+import { AppTagInput } from '@/components/app-tag-input';
 import { AppSelect } from '@/components/app-select';
 import {
     Card,
@@ -19,6 +20,7 @@ export type PricingSettingsData = {
     rounding_mode: string;
     minimum_booking_amount: string;
     base_hourly_rate: string;
+    allowed_durations: string;
     surge_pricing_enabled: boolean;
     max_surge_multiplier: string;
     allow_coupon_stacking: boolean;
@@ -161,6 +163,20 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                             onChange('base_hourly_rate', e.target.value)
                         }
                         error={errors.base_hourly_rate}
+                    />
+                    <AppTagInput
+                        label="Allowed Durations (minutes)"
+                        inputMode="numeric"
+                        placeholder="Add minutes (e.g. 60) and press Enter"
+                        helperText="Press Enter or comma to add. Backspace or × to remove."
+                        value={data.allowed_durations
+                            .split(',')
+                            .map((item) => item.trim())
+                            .filter(Boolean)}
+                        onChange={(tags) =>
+                            onChange('allowed_durations', tags.join(', '))
+                        }
+                        error={errors.allowed_durations}
                     />
                     <AppInput
                         label="Minimum Booking Amount"

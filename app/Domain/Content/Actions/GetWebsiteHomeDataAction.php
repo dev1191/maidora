@@ -51,13 +51,24 @@ class GetWebsiteHomeDataAction
             default => $currency.' ',
         };
 
-        $hourlyRate = (float) (app(PricingSettings::class)->base_hourly_rate ?: 199);
+        $pricingSettings = app(PricingSettings::class);
+        $hourlyRate = (float) ($pricingSettings->base_hourly_rate ?: 199);
+        $allowedDurations = $pricingSettings->allowed_durations ?: [60, 90, 120, 180];
+
+        $durationOptions = array_map(fn (int $minutes): array => [
+            'minutes' => $minutes,
+            'label' => "{$minutes} min",
+            'price' => $currencySymbol.round(($minutes / 60) * $hourlyRate, 2),
+            'note' => format_duration($minutes),
+        ], $allowedDurations);
+
 
         return [
             'faqs' => $faqs,
             'services' => $services,
             'hourlyRate' => $hourlyRate,
             'currencySymbol' => $currencySymbol,
+            'durationOptions' => $durationOptions,
         ];
     }
 }
