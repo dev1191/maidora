@@ -49,6 +49,8 @@ class CatalogAdminOverviewQuery
                     'name' => $service->name,
                     'slug' => $service->slug,
                     'description' => $service->description,
+                    'included_items' => $service->included_items ?? [],
+                    'excluded_items' => $service->excluded_items ?? [],
                     'active' => $service->active,
                     'requires_skill' => $service->requires_skill,
                     'default_duration_minutes' => $service->default_duration_minutes,

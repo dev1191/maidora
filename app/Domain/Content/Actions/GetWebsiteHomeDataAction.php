@@ -42,7 +42,7 @@ class GetWebsiteHomeDataAction
         return [
             'faqs' => $faqs,
             'services' => $services,
-            'hourlyRate' => 199,
+            'hourlyRate' => 99,
             'currencySymbol' => '₹',
         ];
     }

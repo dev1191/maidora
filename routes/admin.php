@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AdminBackupController;
 use App\Http\Controllers\Admin\AdminBlogController;
 use App\Http\Controllers\Admin\AdminBookingController;
 use App\Http\Controllers\Admin\AdminCampaignController;
+use App\Http\Controllers\Admin\AdminCatalogController;
 use App\Http\Controllers\Admin\AdminCompensationPlanController;
 use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminCouponController;
@@ -101,6 +102,15 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::post('/dispatch/{booking}/start', [AdminDispatchController::class, 'start'])->name('dispatch.start');
     Route::post('/dispatch/{booking}/assign', [AdminDispatchController::class, 'assign'])->name('dispatch.assign');
     Route::post('/dispatch/{booking}/reassign', [AdminDispatchController::class, 'reassign'])->name('dispatch.reassign');
+
+    Route::get('/catalog', [AdminCatalogController::class, 'index'])->name('catalog.index');
+    Route::post('/catalog/categories', [AdminCatalogController::class, 'storeCategory'])->name('catalog.categories.store');
+    Route::put('/catalog/categories/{category}', [AdminCatalogController::class, 'updateCategory'])->name('catalog.categories.update');
+    Route::patch('/catalog/categories/{category}/toggle', [AdminCatalogController::class, 'toggleCategory'])->name('catalog.categories.toggle');
+    Route::post('/catalog/services', [AdminCatalogController::class, 'storeService'])->name('catalog.services.store');
+    Route::put('/catalog/services/{service}', [AdminCatalogController::class, 'updateService'])->name('catalog.services.update');
+    Route::post('/catalog/services/{service}/image', [AdminCatalogController::class, 'uploadServiceImage'])->name('catalog.services.image');
+    Route::patch('/catalog/services/{service}/toggle', [AdminCatalogController::class, 'toggleService'])->name('catalog.services.toggle');
 
     Route::get('/pricing', [AdminPricingController::class, 'index'])->name('pricing.index');
     Route::post('/pricing/zone-rules', [AdminPricingController::class, 'upsertZoneRule'])->name('pricing.zone-rules.upsert');

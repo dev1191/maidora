@@ -19,6 +19,7 @@ import {
     Settings,
     ShieldCheck,
     SlidersHorizontal,
+    Sparkles,
     TicketPercent,
     UserCheck,
     Users,
@@ -27,6 +28,7 @@ import {
 import { dashboard } from '@/routes/admin';
 import { index as auditLogsIndex } from '@/routes/admin/audit-logs';
 import { index as bookingsIndex } from '@/routes/admin/bookings';
+import { index as catalogIndex } from '@/routes/admin/catalog';
 import { index as compensationPlansAssignmentsIndex } from '@/routes/admin/compensation-plans/assignments';
 import { index as campaignsIndex } from '@/routes/admin/campaigns';
 import { index as compensationPlansIndex } from '@/routes/admin/compensation-plans';
@@ -148,6 +150,12 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
                 permission: 'wallets.manage',
             },
         ],
+    },
+    {
+        title: 'Services',
+        href: catalogIndex(),
+        icon: Sparkles,
+        permission: 'catalog.view',
     },
     {
         title: 'Service Packs',

@@ -23,6 +23,8 @@ class SaveServiceAction
             'category_id' => (int) $data['category_id'],
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
+            'included_items' => array_values($data['included_items'] ?? []),
+            'excluded_items' => array_values($data['excluded_items'] ?? []),
             'default_duration_minutes' => (int) $data['default_duration_minutes'],
             'pricing_model' => PricingModel::from((string) $data['pricing_model']),
             'requires_skill' => (bool) ($data['requires_skill'] ?? false),
