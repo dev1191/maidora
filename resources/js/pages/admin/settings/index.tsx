@@ -14,6 +14,7 @@ import {
     Wallet,
 } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import { Badge } from '@/components/ui/badge';
@@ -178,6 +179,10 @@ export default function AdminSettings({
                     remove_dark_logo: false,
                     remove_favicon: false,
                 }));
+                toast.success('Settings saved.');
+            },
+            onError: () => {
+                toast.error('Please fix the highlighted errors and try again.');
             },
         });
     }
