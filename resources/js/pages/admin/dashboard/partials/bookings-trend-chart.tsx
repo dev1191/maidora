@@ -33,12 +33,26 @@ const chartConfig = {
 export function BookingsTrendChart({
     data,
     days = 7,
+    currency = 'INR',
 }: {
     data: BookingTrendPoint[];
     days?: number;
+    currency?: string;
 }) {
     const totalBookings = data.reduce((sum, item) => sum + item.bookings, 0);
     const totalRevenue = data.reduce((sum, item) => sum + item.revenue, 0);
+
+    const formattedRevenue = (() => {
+        try {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency,
+                maximumFractionDigits: 2,
+            }).format(totalRevenue);
+        } catch {
+            return `${currency} ${totalRevenue.toLocaleString()}`;
+        }
+    })();
 
     return (
         <Card>
@@ -66,7 +80,7 @@ export function BookingsTrendChart({
                             {days}d revenue
                         </p>
                         <p className="text-lg font-semibold text-foreground tabular-nums">
-                            {totalRevenue.toLocaleString()}
+                            {formattedRevenue}
                         </p>
                     </div>
                 </div>

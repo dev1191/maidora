@@ -386,6 +386,7 @@ export default function AdminDashboardAnalytics({
                     <BookingsTrendChart
                         data={bookingsTrend}
                         days={selectedDays}
+                        currency={currency}
                     />
                     <WorkerAvailabilityChart
                         online={metrics.workersOnlineCount}

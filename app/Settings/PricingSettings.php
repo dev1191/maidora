@@ -22,6 +22,8 @@ class PricingSettings extends Settings
 
     public string $minimum_booking_amount;
 
+    public string $base_hourly_rate = '199.00';
+
     public bool $surge_pricing_enabled;
 
     public string $max_surge_multiplier;

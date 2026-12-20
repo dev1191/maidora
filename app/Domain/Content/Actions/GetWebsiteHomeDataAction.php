@@ -6,6 +6,8 @@ namespace App\Domain\Content\Actions;
 
 use App\Domain\Catalog\Models\Service;
 use App\Domain\Content\Models\Faq;
+use App\Settings\GeneralSettings;
+use App\Settings\PricingSettings;
 
 class GetWebsiteHomeDataAction
 {
@@ -17,7 +19,7 @@ class GetWebsiteHomeDataAction
         $faqs = Faq::query()
             ->where('is_published', true)
             ->orderBy('sort_order')
-            ->limit(4)
+            ->limit(8)
             ->get(['id', 'category', 'question', 'answer']);
 
         $services = Service::query()
@@ -39,11 +41,23 @@ class GetWebsiteHomeDataAction
                     ?: (file_exists(public_path("images/{$service->slug}.jpg")) ? "/images/{$service->slug}.jpg" : null),
             ]);
 
+        $currency = strtoupper(app(GeneralSettings::class)->default_currency ?: 'INR');
+        $currencySymbol = match ($currency) {
+            'INR' => '₹',
+            'NPR' => 'Rs ',
+            'USD' => '$',
+            'EUR' => '€',
+            'GBP' => '£',
+            default => $currency.' ',
+        };
+
+        $hourlyRate = (float) (app(PricingSettings::class)->base_hourly_rate ?: 199);
+
         return [
             'faqs' => $faqs,
             'services' => $services,
-            'hourlyRate' => 99,
-            'currencySymbol' => '₹',
+            'hourlyRate' => $hourlyRate,
+            'currencySymbol' => $currencySymbol,
         ];
     }
 }
