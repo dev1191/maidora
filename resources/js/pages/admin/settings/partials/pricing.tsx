@@ -18,6 +18,7 @@ export type PricingSettingsData = {
     cancellation_fee_amount: string;
     rounding_mode: string;
     minimum_booking_amount: string;
+    base_hourly_rate: string;
     surge_pricing_enabled: boolean;
     max_surge_multiplier: string;
     allow_coupon_stacking: boolean;
@@ -149,6 +150,17 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                             { value: 'ceil', label: 'Ceiling' },
                         ]}
                         error={errors.rounding_mode}
+                    />
+                    <AppInput
+                        label="Base Hourly Rate"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={data.base_hourly_rate}
+                        onChange={(e) =>
+                            onChange('base_hourly_rate', e.target.value)
+                        }
+                        error={errors.base_hourly_rate}
                     />
                     <AppInput
                         label="Minimum Booking Amount"

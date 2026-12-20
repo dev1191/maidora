@@ -142,6 +142,7 @@ class AdminSettingsController extends Controller
                 'cancellation_fee_amount' => $pricing->cancellation_fee_amount,
                 'rounding_mode' => $pricing->rounding_mode,
                 'minimum_booking_amount' => $pricing->minimum_booking_amount,
+                'base_hourly_rate' => $pricing->base_hourly_rate,
                 'surge_pricing_enabled' => $pricing->surge_pricing_enabled,
                 'max_surge_multiplier' => $pricing->max_surge_multiplier,
                 'allow_coupon_stacking' => $pricing->allow_coupon_stacking,
@@ -303,6 +304,7 @@ class AdminSettingsController extends Controller
             $pricing->cancellation_fee_amount = (string) ($validated['cancellation_fee_amount'] ?? $pricing->cancellation_fee_amount);
             $pricing->rounding_mode = (string) ($validated['rounding_mode'] ?? $pricing->rounding_mode);
             $pricing->minimum_booking_amount = (string) ($validated['minimum_booking_amount'] ?? $pricing->minimum_booking_amount);
+            $pricing->base_hourly_rate = (string) ($validated['base_hourly_rate'] ?? $pricing->base_hourly_rate);
             $pricing->surge_pricing_enabled = (bool) ($validated['surge_pricing_enabled'] ?? $pricing->surge_pricing_enabled);
             $pricing->max_surge_multiplier = (string) ($validated['max_surge_multiplier'] ?? $pricing->max_surge_multiplier);
             $pricing->allow_coupon_stacking = (bool) ($validated['allow_coupon_stacking'] ?? $pricing->allow_coupon_stacking);
