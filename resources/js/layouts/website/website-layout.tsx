@@ -9,6 +9,7 @@ import {
 import AppLogo from '@/components/app-logo';
 import { AppStoreButtons } from '@/components/app-store-buttons';
 import { AppearanceSync } from '@/components/appearance-sync';
+import { CookieBanner } from '@/components/cookie-banner';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { home } from '@/routes';
 import {
@@ -24,13 +25,13 @@ import {
 import { index as blogIndex } from '@/routes/website/blog';
 
 const layoutTokens = {
-    '--hm-bg': 'var(--background)',
-    '--hm-surface': 'var(--secondary)',
-    '--hm-ink': 'var(--foreground)',
-    '--hm-muted': 'var(--muted-foreground)',
+    '--hm-bg': '#FAF8F5',
+    '--hm-surface': '#F3EFE8',
+    '--hm-ink': '#171614',
+    '--hm-muted': '#4A4742',
     '--hm-accent': 'var(--primary)',
     '--hm-accent-ink': 'var(--primary-foreground)',
-    '--hm-line': 'var(--border)',
+    '--hm-line': '#E3DDD2',
 } as CSSProperties;
 
 export default function WebsiteLayout({ children }: PropsWithChildren) {
@@ -176,7 +177,7 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                                 {tagline ||
                                     'Instant hourly home-help at your door in 10–15 minutes.'}
                             </p>
-                            <div className="pt-1">
+                            <div className="origin-left scale-90 pt-1">
                                 <AppStoreButtons />
                             </div>
                         </div>
@@ -280,21 +281,14 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                         </div>
                     </div>
 
-                    <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hm-line)] pt-6 text-xs text-[var(--hm-muted)]">
+                    <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hm-line)] pt-6 text-sm text-[var(--hm-muted)]">
                         <span>{name}</span>
                         <span>Hourly-only instant home-help</span>
                     </div>
                 </div>
-
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none overflow-hidden px-4 py-4 select-none sm:px-6 lg:px-12"
-                >
-                    <p className="w-full truncate text-center text-[clamp(5.5rem,24vw,22rem)] leading-[0.9] font-bold tracking-tighter text-[var(--hm-ink)] opacity-15">
-                        {name}
-                    </p>
-                </div>
             </footer>
+
+            <CookieBanner />
         </div>
     );
 }
