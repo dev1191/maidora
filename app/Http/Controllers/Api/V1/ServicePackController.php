@@ -31,7 +31,7 @@ class ServicePackController extends ApiController
         $packs = DB::table('customer_packs')
             ->join('service_packs', 'customer_packs.service_pack_id', '=', 'service_packs.id')
             ->where('customer_packs.customer_id', $user->id)
-            ->where('customer_packs.status', 'active')
+            ->whereIn('customer_packs.status', ['active', 'pending_payment'])
             ->where('customer_packs.remaining_visits', '>', 0)
             ->where('customer_packs.expires_at', '>', now())
             ->select([
@@ -40,6 +40,7 @@ class ServicePackController extends ApiController
                 'service_packs.name',
                 'service_packs.duration_minutes',
                 'customer_packs.remaining_visits',
+                'customer_packs.status',
                 'customer_packs.expires_at',
             ])
             ->orderBy('customer_packs.expires_at')

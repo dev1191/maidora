@@ -14,47 +14,13 @@ use App\Enums\WorkerServiceEligibilityStatus;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 
-test('catalog endpoints return active categories, services, packages, and hide inactive items', function () {
+test('retired v1 catalog endpoints return 404 in v2 hourly-only mode', function () {
     $category = ServiceCategory::factory()->create(['active' => true]);
     $activeService = Service::factory()->create(['category_id' => $category->id, 'active' => true]);
-    $inactiveService = Service::factory()->create(['category_id' => $category->id, 'active' => false]);
-    ServicePackage::factory()->create(['service_id' => $activeService->id, 'active' => true]);
 
-    $this->getJson('/api/v1/catalog/categories')
-        ->assertOk()
-        ->assertJsonCount(1, 'data');
-
-    $this->getJson('/api/v1/catalog/services')
-        ->assertOk()
-        ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.id', $activeService->id);
-
-    $this->getJson("/api/v1/catalog/services/{$inactiveService->id}")
-        ->assertNotFound();
-});
-
-test('catalog services support search sorting and pagination', function () {
-    $category = ServiceCategory::factory()->create([
-        'name' => 'Home Services',
-        'active' => true,
-    ]);
-    $matching = Service::factory()->create([
-        'category_id' => $category->id,
-        'name' => '2BHK Deep Clean',
-        'active' => true,
-    ]);
-    Service::factory()->create([
-        'category_id' => $category->id,
-        'name' => 'Garden Care',
-        'active' => true,
-    ]);
-
-    $this->getJson('/api/v1/catalog/services?q=deep&sort=name&per_page=1')
-        ->assertOk()
-        ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.id', $matching->id)
-        ->assertJsonPath('meta.per_page', 1)
-        ->assertJsonPath('meta.total', 1);
+    $this->getJson('/api/v1/catalog/categories')->assertNotFound();
+    $this->getJson('/api/v1/catalog/services')->assertNotFound();
+    $this->getJson("/api/v1/catalog/services/{$activeService->id}")->assertNotFound();
 });
 
 test('quote endpoint calculates package, addons, duration deltas, effective pricing rule, and idempotency', function () {

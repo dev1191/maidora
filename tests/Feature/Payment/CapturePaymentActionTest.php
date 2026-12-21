@@ -93,6 +93,15 @@ it('captures payment via razorpay callback when webhook was missed (valid signat
     $secret = 'whsec_test_123';
     $signature = hash_hmac('sha256', "{$orderId}|{$paymentId}", $secret);
 
+    $ctx['payment']->attempts()->create([
+        'attempt_number' => 1,
+        'provider' => 'razorpay',
+        'provider_order_id' => $orderId,
+        'amount' => $ctx['payment']->amount,
+        'currency' => $ctx['payment']->currency,
+        'status' => 'pending',
+    ]);
+
     $this->getJson('/api/v1/payments/'.$ctx['payment']->id.'?status=success&razorpay_order_id='.urlencode($orderId).'&razorpay_payment_id='.urlencode($paymentId).'&razorpay_signature='.urlencode($signature))
         ->assertOk();
 
@@ -121,6 +130,15 @@ it('does not capture already-paid payment via razorpay callback', function () {
     $paymentId = 'pay_'.$ctx['payment']->id;
     $secret = 'whsec_test_123';
     $signature = hash_hmac('sha256', "{$orderId}|{$paymentId}", $secret);
+
+    $ctx['payment']->attempts()->create([
+        'attempt_number' => 1,
+        'provider' => 'razorpay',
+        'provider_order_id' => $orderId,
+        'amount' => $ctx['payment']->amount,
+        'currency' => $ctx['payment']->currency,
+        'status' => 'pending',
+    ]);
 
     $this->getJson('/api/v1/payments/'.$ctx['payment']->id.'?status=success&razorpay_order_id='.urlencode($orderId).'&razorpay_payment_id='.urlencode($paymentId).'&razorpay_signature='.urlencode($signature))
         ->assertOk();

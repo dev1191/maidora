@@ -23,12 +23,35 @@ class GetPublishedBlogAction
             'title' => $blog->title,
             'slug' => $blog->slug,
             'excerpt' => $blog->excerpt,
-            'content' => $blog->content,
+            'content' => $this->sanitizeHtml((string) $blog->content),
             'featured_image' => $blog->featured_image,
             'category' => $blog->category,
             'author_name' => $blog->author->name ?? 'Maidora Team',
             'published_at' => format_date($blog->published_at),
-            'created_at' =>  ($blog->created_at),
+            'created_at' => format_date($blog->created_at),
         ];
+    }
+
+    private function sanitizeHtml(string $html): string
+    {
+        $sanitized = preg_replace(
+            '#<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select)\b[^>]*>.*?</\1>#is',
+            '',
+            $html,
+        ) ?? $html;
+
+        $sanitized = preg_replace(
+            '#<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select)\b[^>]*/?>#is',
+            '',
+            $sanitized,
+        ) ?? $sanitized;
+
+        $sanitized = preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $sanitized) ?? $sanitized;
+
+        return preg_replace(
+            '/\b(href|src|action|formaction)\s*=\s*(["\']?)\s*(?:javascript|vbscript|data):[^"\'>\s]*\2/i',
+            '$1="#"',
+            $sanitized,
+        ) ?? $sanitized;
     }
 }

@@ -271,7 +271,8 @@ class PaymentController extends ApiController
             return;
         }
 
-        if (! filled($payment->provider_order_id) || ! hash_equals((string) $payment->provider_order_id, (string) $orderId)) {
+        $expectedOrderId = (string) ($payment->attempts()->latest('id')->value('provider_order_id') ?? '');
+        if (! filled($expectedOrderId) || ! hash_equals($expectedOrderId, (string) $orderId)) {
             return;
         }
 
@@ -313,8 +314,9 @@ class PaymentController extends ApiController
                 return;
             }
 
+            $expectedOrderId = (string) ($payment->attempts()->latest('id')->value('provider_order_id') ?? '');
             $metaPaymentId = $session->metadata['payment_id'] ?? null;
-            $matchesOrder = filled($payment->provider_order_id) && hash_equals((string) $payment->provider_order_id, (string) $session->id);
+            $matchesOrder = filled($expectedOrderId) && hash_equals($expectedOrderId, (string) $session->id);
             $matchesMeta = filled($metaPaymentId) && hash_equals((string) $payment->id, (string) $metaPaymentId);
             if (! $matchesOrder && ! $matchesMeta) {
                 return;
@@ -366,8 +368,9 @@ class PaymentController extends ApiController
                 return;
             }
 
+            $expectedOrderId = (string) ($payment->attempts()->latest('id')->value('provider_order_id') ?? '');
             $orderId = (string) ($order['id'] ?? '');
-            if (! filled($payment->provider_order_id) || ! hash_equals((string) $payment->provider_order_id, $orderId)) {
+            if (! filled($expectedOrderId) || ! hash_equals($expectedOrderId, $orderId)) {
                 return;
             }
 
