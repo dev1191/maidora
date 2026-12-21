@@ -89,7 +89,7 @@ class AdminDispatchController extends Controller
             });
 
         $onlineWorkers = WorkerProfile::query()
-            ->with(['homeZone:id,name', 'user:id,status,phone'])
+            ->with(['homeZone:id,name', 'user:id,status,phone', 'user.media'])
             ->where('approval_status', WorkerApprovalStatus::Approved)
             ->whereHas('user', fn ($query) => $query->where('status', UserStatus::Active))
             ->when($zoneId > 0, fn ($query) => $query->where('home_zone_id', $zoneId))

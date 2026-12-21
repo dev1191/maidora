@@ -9,7 +9,7 @@ use App\Enums\PaymentStatus;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class BookingTipController extends ApiController
@@ -31,19 +31,29 @@ class BookingTipController extends ApiController
         $amount = (int) $validated['amount'];
         $method = PaymentMethod::from((string) $validated['payment_method']);
 
+        $idempotencyKey = (string) ($request->header('Idempotency-Key')
+            ?? "tip:{$user->id}:{$booking->id}:{$method->value}:{$amount}");
+
         $result = $checkoutAction->execute(
             booking: $booking,
             customer: $user,
             method: $method,
             amount: (float) $amount,
-            idempotencyKey: $request->header('Idempotency-Key') ?: (string) Str::uuid(),
+            idempotencyKey: $idempotencyKey,
         );
 
         if ($result['payment']->status === PaymentStatus::Paid) {
-            $booking->forceFill([
-                'tip_amount' => (int) $booking->tip_amount + $amount,
-                'tip_paid_at' => now(),
-            ])->save();
+            DB::transaction(function () use ($booking, $amount): void {
+                $locked = Booking::query()
+                    ->whereKey($booking->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $locked->forceFill([
+                    'tip_amount' => (int) $locked->tip_amount + $amount,
+                    'tip_paid_at' => now(),
+                ])->save();
+            });
         }
 
         return $this->success([
