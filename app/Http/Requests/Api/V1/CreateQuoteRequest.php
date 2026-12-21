@@ -27,6 +27,7 @@ class CreateQuoteRequest extends FormRequest
             'addon_ids' => ['sometimes', 'array'],
             'addon_ids.*' => ['integer', 'distinct'],
             'coupon_code' => ['nullable', 'string', 'max:64'],
+            'customer_pack_id' => ['nullable', 'integer', 'exists:customer_packs,id'],
             'idempotency_key' => ['nullable', 'string', 'max:128'],
         ];
     }

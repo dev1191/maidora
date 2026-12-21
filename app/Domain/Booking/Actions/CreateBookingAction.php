@@ -37,6 +37,7 @@ class CreateBookingAction
         ?int $addressId = null,
         ?string $scheduledStartAt = null,
         ?string $idempotencyKey = null,
+        ?int $customerPackId = null,
     ): Booking {
         if ($idempotencyKey !== null && $idempotencyKey !== '') {
             /** @var Booking|null $existing */
@@ -58,6 +59,7 @@ class CreateBookingAction
             $addressId,
             $scheduledStartAt,
             $idempotencyKey,
+            $customerPackId,
         ): array {
             /** @var BookingQuote|null $quote */
             $quote = BookingQuote::query()
@@ -77,6 +79,31 @@ class CreateBookingAction
                 $quote->update(['status' => BookingQuoteStatus::Expired]);
 
                 return ['ok' => false, 'field' => 'quote_id', 'message' => 'Quote has expired. Please request a fresh quote.'];
+            }
+
+            if ($customerPackId !== null) {
+                $pack = DB::table('customer_packs')
+                    ->where('id', $customerPackId)
+                    ->where('customer_id', $customer->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($pack === null || $pack->status !== 'active' || (int) $pack->remaining_visits <= 0) {
+                    return ['ok' => false, 'field' => 'customer_pack_id', 'message' => 'Selected pack is not active or has no visits remaining.'];
+                }
+
+                if ($pack->expires_at !== null && now()->greaterThan($pack->expires_at)) {
+                    return ['ok' => false, 'field' => 'customer_pack_id', 'message' => 'Selected pack has expired.'];
+                }
+
+                $newRemaining = (int) $pack->remaining_visits - 1;
+                DB::table('customer_packs')
+                    ->where('id', $customerPackId)
+                    ->update([
+                        'remaining_visits' => $newRemaining,
+                        'status' => $newRemaining === 0 ? 'exhausted' : 'active',
+                        'updated_at' => now(),
+                    ]);
             }
 
             $resolvedAddressId = $addressId ?? $quote->address_id;

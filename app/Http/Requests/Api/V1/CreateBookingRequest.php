@@ -20,6 +20,7 @@ class CreateBookingRequest extends FormRequest
             'quote_id' => ['required', 'uuid'],
             'address_id' => ['nullable', 'integer'],
             'scheduled_start_at' => ['nullable', 'date'],
+            'customer_pack_id' => ['nullable', 'integer', 'exists:customer_packs,id'],
             'idempotency_key' => ['nullable', 'string', 'max:128'],
         ];
     }
