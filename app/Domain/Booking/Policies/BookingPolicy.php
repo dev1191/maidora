@@ -12,6 +12,11 @@ class BookingPolicy
         return $booking->customer_id === $user->id;
     }
 
+    public function update(User $user, Booking $booking): bool
+    {
+        return $booking->customer_id === $user->id;
+    }
+
     public function cancel(User $user, Booking $booking): bool
     {
         return $booking->customer_id === $user->id;

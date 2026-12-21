@@ -9,7 +9,7 @@ import { Select } from "@/components/ui/select";
 import { dashboard, index } from "@/routes/admin";
 import { bookings } from "@/routes/admin/customers";
 import { getCustomerBookingColumns } from "./partials/customer-booking-columns";
-import type { CustomerRow } from "./../../../partials/types";
+import type { CustomerRow } from "../partials/types";
 
 export default function CustomerBookingsIndex({
     customer,
