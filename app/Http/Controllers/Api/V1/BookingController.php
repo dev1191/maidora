@@ -85,18 +85,8 @@ class BookingController extends ApiController
             addressId: isset($validated['address_id']) ? (int) $validated['address_id'] : null,
             scheduledStartAt: $validated['scheduled_start_at'] ?? null,
             idempotencyKey: $validated['idempotency_key'] ?? null,
+            customerPackId: isset($validated['customer_pack_id']) ? (int) $validated['customer_pack_id'] : null,
         );
-
-        $packId = $request->integer('customer_pack_id');
-        if ($packId > 0) {
-            DB::table('customer_packs')
-                ->where('id', $packId)
-                ->where('customer_id', $customer->id)
-                ->where('status', 'active')
-                ->where('remaining_visits', '>', 0)
-                ->where('expires_at', '>', now())
-                ->decrement('remaining_visits');
-        }
 
         return $this->success(BookingResource::make($booking), status: 201);
     }
