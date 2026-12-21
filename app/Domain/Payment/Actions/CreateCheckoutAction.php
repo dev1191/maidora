@@ -57,6 +57,8 @@ class CreateCheckoutAction
                 /** @var Payment|null $existing */
                 $existing = Payment::query()
                     ->with('attempts')
+                    ->where('booking_id', $booking->id)
+                    ->where('customer_id', $customer->id)
                     ->where('idempotency_key', $idempotencyKey)
                     ->first();
 
@@ -69,6 +71,19 @@ class CreateCheckoutAction
                         'attempt' => $latestAttempt,
                         'checkout_payload' => $latestAttempt->response_payload ?? [],
                     ];
+                }
+            }
+
+            if ($retryPayment === null) {
+                $alreadyPaid = Payment::query()
+                    ->where('booking_id', $booking->id)
+                    ->where('status', PaymentStatus::Paid)
+                    ->exists();
+
+                if ($alreadyPaid) {
+                    throw ValidationException::withMessages([
+                        'booking_id' => 'This booking has already been paid.',
+                    ]);
                 }
             }
 

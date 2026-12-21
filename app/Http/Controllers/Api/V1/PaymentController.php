@@ -326,6 +326,8 @@ class PaymentController extends ApiController
                 $payment,
                 providerPaymentId: is_string($session->payment_intent) ? $session->payment_intent : $sessionId,
                 metadata: ['source' => 'stripe_callback_safety_net'],
+                expectedAmount: isset($session->amount_total) ? ((float) $session->amount_total) / 100 : null,
+                expectedCurrency: isset($session->currency) ? strtoupper((string) $session->currency) : null,
             );
         } catch (\Throwable) {
             // Swallow errors - the webhook remains the source of truth.

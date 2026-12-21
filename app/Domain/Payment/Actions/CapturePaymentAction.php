@@ -8,6 +8,7 @@ use App\Enums\LedgerDirection;
 use App\Enums\PaymentStatus;
 use App\Events\DashboardMetricsUpdated;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CapturePaymentAction
 {
@@ -24,8 +25,10 @@ class CapturePaymentAction
         Payment $payment,
         ?string $providerPaymentId = null,
         array $metadata = [],
+        ?float $expectedAmount = null,
+        ?string $expectedCurrency = null,
     ): Payment {
-        return DB::transaction(function () use ($payment, $providerPaymentId, $metadata): Payment {
+        return DB::transaction(function () use ($payment, $providerPaymentId, $metadata, $expectedAmount, $expectedCurrency): Payment {
             /** @var Payment $locked */
             $locked = Payment::query()
                 ->whereKey($payment->id)
@@ -34,6 +37,18 @@ class CapturePaymentAction
 
             if ($locked->status === PaymentStatus::Paid) {
                 return $locked;
+            }
+
+            if ($expectedAmount !== null && abs((float) $locked->amount - $expectedAmount) > 0.01) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Captured amount does not match payment amount.',
+                ]);
+            }
+
+            if ($expectedCurrency !== null && strtoupper($locked->currency) !== strtoupper($expectedCurrency)) {
+                throw ValidationException::withMessages([
+                    'currency' => 'Captured currency does not match payment currency.',
+                ]);
             }
 
             $locked->update([
