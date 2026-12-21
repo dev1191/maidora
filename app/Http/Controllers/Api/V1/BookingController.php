@@ -213,13 +213,16 @@ class BookingController extends ApiController
         $inLunch = $hour === 13;
         $closing = $hour >= 20;
 
-        $options = array_map(function (int $minutes) use ($inLunch, $closing): array {
+        $hourlyRate = (float) (app(PricingSettings::class)->base_hourly_rate ?: 199);
+        $currency = app(GeneralSettings::class)->default_currency ?: 'INR';
+
+        $options = array_map(function (int $minutes) use ($hourlyRate, $currency, $inLunch, $closing): array {
             $available = ! $inLunch && ! $closing;
 
             return [
                 'extra_minutes' => $minutes,
-                'price' => round(($minutes / 60) * 299.0, 2),
-                'currency' => 'NPR',
+                'price' => round(($minutes / 60) * $hourlyRate, 2),
+                'currency' => $currency,
                 'available' => $available,
                 'unavailable_reason' => $inLunch ? 'lunch_break' : ($closing ? 'closing_time' : null),
             ];
@@ -245,6 +248,10 @@ class BookingController extends ApiController
     {
         if ($booking->customer_id !== $request->user()->id) {
             abort(403);
+        }
+
+        if (! in_array($booking->status, [BookingStatus::Pending, BookingStatus::Searching], true)) {
+            return $this->error('Alternatives can only be requested for pending or searching bookings.', status: 422);
         }
 
         $validated = $request->validate([

@@ -49,6 +49,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::post('/tickets/{ticket}/transfer', [AdminOperationsController::class, 'transferTicket'])->name('tickets.transfer');
 
     Route::get('/workers', [AdminWorkerController::class, 'index'])->name('workers.index');
+    Route::get('/exports/download/{filename}', [AdminExportController::class, 'download'])->name('exports.download');
     Route::get('/workers/export', [AdminExportController::class, 'workers'])->name('workers.export');
     Route::get('/workers/create', [AdminWorkerController::class, 'create'])->name('workers.create');
     Route::post('/workers', [AdminWorkerController::class, 'store'])->name('workers.store');

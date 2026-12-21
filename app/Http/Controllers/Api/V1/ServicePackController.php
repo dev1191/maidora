@@ -68,9 +68,9 @@ class ServicePackController extends ApiController
 
         $method = PaymentMethod::from((string) $validated['payment_method']);
 
-        $status = $method === PaymentMethod::Cash ? 'active' : 'pending_payment';
+        $status = 'pending_payment';
 
-        $customerPackId = DB::table('customer_packs')->insertGetId([
+        $customerPackId = DB::transaction(fn (): int => DB::table('customer_packs')->insertGetId([
             'customer_id' => $user->id,
             'service_pack_id' => $servicePack->id,
             'remaining_visits' => $servicePack->visit_count,
@@ -78,7 +78,7 @@ class ServicePackController extends ApiController
             'status' => $status,
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ]));
 
         return $this->success([
             'customer_pack_id' => $customerPackId,

@@ -279,6 +279,11 @@ class WorkerV2Controller extends ApiController
 
     public function bookingEta(Request $request, Booking $booking): JsonResponse
     {
+        $worker = $this->resolveWorker($request);
+        if ($booking->activeAssignment?->worker_profile_id !== $worker->id) {
+            abort(403, 'You are not assigned to this booking.');
+        }
+
         $validated = $request->validate([
             'eta_minutes' => ['required', 'integer', 'min:1', 'max:120'],
         ]);
@@ -291,6 +296,15 @@ class WorkerV2Controller extends ApiController
 
     public function bookingRelease(Request $request, Booking $booking): JsonResponse
     {
+        $worker = $this->resolveWorker($request);
+        if ($booking->activeAssignment?->worker_profile_id !== $worker->id) {
+            abort(403, 'You are not assigned to this booking.');
+        }
+
+        if (! in_array($booking->status, [BookingStatus::Assigned, BookingStatus::Arrived], true)) {
+            return $this->error('This booking cannot be released in its current state.', status: 422);
+        }
+
         $booking->update(['status' => BookingStatus::Searching]);
 
         return $this->success([
@@ -301,6 +315,11 @@ class WorkerV2Controller extends ApiController
 
     public function bookingNoShow(Request $request, Booking $booking): JsonResponse
     {
+        $worker = $this->resolveWorker($request);
+        if ($booking->activeAssignment?->worker_profile_id !== $worker->id) {
+            abort(403, 'You are not assigned to this booking.');
+        }
+
         return $this->success([
             'booking_id' => $booking->id,
             'reported_at' => now()->toIso8601String(),
@@ -364,7 +383,7 @@ class WorkerV2Controller extends ApiController
         $worker = $this->resolveWorker($request);
 
         $reviews = BookingWorkerReview::query()
-            ->where('worker_id', $worker->id)
+            ->where('worker_profile_id', $worker->id)
             ->latest('id')
             ->limit(30)
             ->get(['id', 'booking_id', 'rating', 'comment', 'created_at']);
@@ -380,7 +399,7 @@ class WorkerV2Controller extends ApiController
         $worker = $this->resolveWorker($request);
 
         $regulars = Booking::query()
-            ->whereHas('activeAssignment', fn ($q) => $q->where('worker_id', $worker->id))
+            ->whereHas('activeAssignment', fn ($q) => $q->where('worker_profile_id', $worker->id))
             ->selectRaw('customer_id, COUNT(*) as visits_count')
             ->groupBy('customer_id')
             ->havingRaw('COUNT(*) >= 2')
@@ -393,11 +412,21 @@ class WorkerV2Controller extends ApiController
 
     public function issueShow(Request $request, BookingIssue $issue): JsonResponse
     {
+        $worker = $this->resolveWorker($request);
+        if ($issue->worker_profile_id !== $worker->id) {
+            abort(403, 'You do not have access to this issue.');
+        }
+
         return $this->success(['issue' => $issue]);
     }
 
     public function issueReply(Request $request, BookingIssue $issue): JsonResponse
     {
+        $worker = $this->resolveWorker($request);
+        if ($issue->worker_profile_id !== $worker->id) {
+            abort(403, 'You do not have access to this issue.');
+        }
+
         $validated = $request->validate([
             'reply' => ['required', 'string', 'max:1000'],
         ]);

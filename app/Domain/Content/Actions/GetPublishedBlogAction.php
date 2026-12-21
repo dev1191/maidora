@@ -28,7 +28,7 @@ class GetPublishedBlogAction
             'category' => $blog->category,
             'author_name' => $blog->author->name ?? 'Maidora Team',
             'published_at' => format_date($blog->published_at),
-            'created_at' => format_date($blog->created_at),
+            'created_at' =>  ($blog->created_at),
         ];
     }
 }

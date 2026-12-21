@@ -14,8 +14,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminExportController extends Controller
 {
@@ -62,6 +64,18 @@ class AdminExportController extends Controller
         return $this->queueExport($request, new CustomersExport, 'customers');
     }
 
+    public function download(Request $request, string $filename): StreamedResponse
+    {
+        abort_unless($request->hasValidSignature(), 403);
+
+        $safeName = basename($filename);
+        $path = "exports/{$safeName}";
+
+        abort_unless(Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->download($path, $safeName);
+    }
+
     private function queueExport(Request $request, object $export, string $prefix): RedirectResponse
     {
         $filename = "{$prefix}-".now()->format('Ymd-His').'.xlsx';
@@ -69,11 +83,17 @@ class AdminExportController extends Controller
         $user = $request->user();
 
         /** @var Export $export */
-        Excel::queue($export, $path, 'public')->chain([
-            function () use ($user, $filename, $path): void {
+        Excel::queue($export, $path, 'local')->chain([
+            function () use ($user, $filename): void {
+                $downloadUrl = URL::temporarySignedRoute(
+                    'admin.exports.download',
+                    now()->addHours(24),
+                    ['filename' => $filename],
+                );
+
                 $user?->notify(new ExportReadyNotification(
                     filename: $filename,
-                    downloadUrl: Storage::disk('public')->url($path),
+                    downloadUrl: $downloadUrl,
                 ));
             },
         ]);

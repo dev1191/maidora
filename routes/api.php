@@ -13,7 +13,6 @@ use App\Http\Controllers\Api\V1\BookingSlotController;
 use App\Http\Controllers\Api\V1\BookingTipController;
 use App\Http\Controllers\Api\V1\BookingTrackingController;
 use App\Http\Controllers\Api\V1\CampaignController;
-use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ContentController;
 use App\Http\Controllers\Api\V1\CouponController;
 use App\Http\Controllers\Api\V1\DeviceController;
@@ -68,9 +67,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('zones/check', [ZoneController::class, 'check'])->name('zones.check');
     Route::get('zones', [ZoneController::class, 'index'])->name('zones.index');
 
-    Route::get('catalog/categories', [CatalogController::class, 'categories'])->name('catalog.categories');
-    Route::get('catalog/services', [CatalogController::class, 'services'])->name('catalog.services');
-    Route::get('catalog/services/{service}', [CatalogController::class, 'show'])->name('catalog.services.show');
 
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
@@ -219,7 +215,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('bookings/{booking}/arrived', [WorkerJobController::class, 'arrived'])->name('bookings.arrived');
             Route::post('bookings/{booking}/start', [WorkerJobController::class, 'start'])->name('bookings.start');
             Route::post('bookings/{booking}/complete', [WorkerJobController::class, 'complete'])->name('bookings.complete');
-            Route::post('bookings/{booking}/release', [WorkerJobController::class, 'release'])->name('bookings.release');
             Route::post('bookings/{booking}/rating', [BookingReviewController::class, 'storeByWorker'])->name('bookings.rating');
             Route::post('bookings/{booking}/call', [BookingCallController::class, 'call'])->name('bookings.call');
 

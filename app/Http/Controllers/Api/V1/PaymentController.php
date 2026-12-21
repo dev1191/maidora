@@ -173,12 +173,16 @@ class PaymentController extends ApiController
         /** @var Booking $booking */
         $booking = Booking::query()->findOrFail((int) $validated['booking_id']);
 
+        $idempotencyKey = (string) ($request->header('Idempotency-Key')
+            ?? $request->input('idempotency_key')
+            ?? "checkout:{$customer->id}:{$booking->id}:{$validated['payment_method']}");
+
         $result = $action->execute(
             booking: $booking,
             customer: $customer,
             method: PaymentMethod::from((string) $validated['payment_method']),
             amount: null,
-            idempotencyKey: Str::uuid()->toString(),
+            idempotencyKey: $idempotencyKey,
         );
 
         return $this->success([
@@ -205,11 +209,21 @@ class PaymentController extends ApiController
         // job failed and the payment is still pending, we verify the callback
         // against the provider and capture directly so the payment is never
         // stuck at Pending.
-        if ($user === null && $request->query('status') === 'success') {
-            $this->reconcileCallbackSafetyNet($request, $payment);
+        if ($user === null) {
+            if ($request->query('status') === 'success') {
+                $this->reconcileCallbackSafetyNet($request, $payment);
+                $payment->refresh();
+            }
+
+            return $this->success([
+                'id' => $payment->id,
+                'payment_reference' => $payment->payment_reference,
+                'status' => $payment->status->value,
+                'booking_id' => $payment->booking_id,
+            ]);
         }
 
-        if ($user !== null && $payment->customer_id !== $user->id && ! $user->can('payments.view')) {
+        if ($payment->customer_id !== $user->id && ! $user->can('payments.view')) {
             abort(403, 'Unauthorized to view this payment.');
         }
 
@@ -257,6 +271,10 @@ class PaymentController extends ApiController
             return;
         }
 
+        if (! filled($payment->provider_order_id) || ! hash_equals((string) $payment->provider_order_id, (string) $orderId)) {
+            return;
+        }
+
         $expected = hash_hmac('sha256', "{$orderId}|{$paymentId}", $secret);
         if (! hash_equals($expected, $signature)) {
             return;
@@ -292,6 +310,13 @@ class PaymentController extends ApiController
             $session = $client->checkout->sessions->retrieve($sessionId);
 
             if ((string) $session->payment_status !== 'paid') {
+                return;
+            }
+
+            $metaPaymentId = $session->metadata['payment_id'] ?? null;
+            $matchesOrder = filled($payment->provider_order_id) && hash_equals((string) $payment->provider_order_id, (string) $session->id);
+            $matchesMeta = filled($metaPaymentId) && hash_equals((string) $payment->id, (string) $metaPaymentId);
+            if (! $matchesOrder && ! $matchesMeta) {
                 return;
             }
 
@@ -338,6 +363,11 @@ class PaymentController extends ApiController
 
             $order = $provider->showOrderDetails($token);
             if (! is_array($order) || (string) ($order['status'] ?? '') !== 'COMPLETED') {
+                return;
+            }
+
+            $orderId = (string) ($order['id'] ?? '');
+            if (! filled($payment->provider_order_id) || ! hash_equals((string) $payment->provider_order_id, $orderId)) {
                 return;
             }
 

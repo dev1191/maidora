@@ -65,7 +65,7 @@ class AdminBlogController extends Controller
             'title' => $validated['title'],
             'slug' => $validated['slug'],
             'excerpt' => $validated['excerpt'],
-            'content' => $validated['content'],
+            'content' => $this->sanitizeHtml($validated['content']),
             'featured_image' => $validated['featured_image'] ?? null,
             'category' => $validated['category'] ?? null,
             'status' => $validated['status'],
@@ -123,7 +123,7 @@ class AdminBlogController extends Controller
             'title' => $validated['title'],
             'slug' => $validated['slug'],
             'excerpt' => $validated['excerpt'],
-            'content' => $validated['content'],
+            'content' => $this->sanitizeHtml($validated['content']),
             'featured_image' => $validated['featured_image'] ?? null,
             'category' => $validated['category'] ?? null,
             'status' => $validated['status'],
@@ -140,5 +140,28 @@ class AdminBlogController extends Controller
         $blog->delete();
 
         return back()->with('success', "Blog post [{$blog->title}] deleted.");
+    }
+
+    private function sanitizeHtml(string $html): string
+    {
+        $sanitized = preg_replace(
+            '#<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select)\b[^>]*>.*?</\1>#is',
+            '',
+            $html,
+        ) ?? $html;
+
+        $sanitized = preg_replace(
+            '#<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select)\b[^>]*/?>#is',
+            '',
+            $sanitized,
+        ) ?? $sanitized;
+
+        $sanitized = preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $sanitized) ?? $sanitized;
+
+        return preg_replace(
+            '/\b(href|src|action|formaction)\s*=\s*(["\']?)\s*(?:javascript|vbscript|data):[^"\'>\s]*\2/i',
+            '$1="#"',
+            $sanitized,
+        ) ?? $sanitized;
     }
 }
