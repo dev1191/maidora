@@ -54,7 +54,7 @@ class GetAdminDashboardDataAction
 
         $cacheKey = $this->cacheKey($validZoneId, $validDays);
 
-        $payload = Cache::remember($cacheKey, 60, function () use ($validZoneId, $validDays, $currency): array {
+        $payload = Cache::remember($cacheKey, 300, function () use ($validZoneId, $validDays, $currency): array {
             $todayStart = now()->startOfDay()->utc();
             $todayEnd = now()->endOfDay()->utc();
 
@@ -124,11 +124,14 @@ class GetAdminDashboardDataAction
                 ->when($validZoneId, fn ($q) => $q->whereHas('booking', fn ($b) => $b->where('zone_id', $validZoneId)))
                 ->count();
 
+            $statusCounts = $bookingScope()
+                ->selectRaw('status, COUNT(*) as aggregate')
+                ->groupBy('status')
+                ->pluck('aggregate', 'status');
+
             $bookingStatusDistribution = [];
             foreach (BookingStatus::cases() as $status) {
-                $bookingStatusDistribution[$status->value] = $bookingScope()
-                    ->where('status', $status)
-                    ->count();
+                $bookingStatusDistribution[$status->value] = (int) ($statusCounts[$status->value] ?? 0);
             }
 
             $zoneWorkerIds = $validZoneId !== null
@@ -167,15 +170,25 @@ class GetAdminDashboardDataAction
                 ->values()
                 ->all();
 
+            $trendStart = now()->subDays($validDays - 1)->startOfDay();
+            $trendEnd = now()->endOfDay();
+
+            $trendRows = $bookingScope()
+                ->whereBetween('created_at', [$trendStart, $trendEnd])
+                ->selectRaw('DATE(created_at) as day, COUNT(*) as bookings_count, COALESCE(SUM(total_amount), 0) as revenue_sum')
+                ->groupByRaw('DATE(created_at)')
+                ->get()
+                ->keyBy('day');
+
             $bookingsTrend = collect(range($validDays - 1, 0))
-                ->map(function (int $daysAgo) use ($bookingScope): array {
+                ->map(function (int $daysAgo) use ($trendRows): array {
                     $day = now()->subDays($daysAgo);
-                    $dayQuery = $bookingScope()->whereDate('created_at', $day->toDateString());
+                    $row = $trendRows->get($day->toDateString());
 
                     return [
                         'date' => $day->format('M d'),
-                        'bookings' => (clone $dayQuery)->count(),
-                        'revenue' => round((float) (clone $dayQuery)->sum('total_amount'), 2),
+                        'bookings' => (int) ($row->bookings_count ?? 0),
+                        'revenue' => round((float) ($row->revenue_sum ?? 0), 2),
                     ];
                 })
                 ->values()
@@ -204,11 +217,14 @@ class GetAdminDashboardDataAction
             $avgWorkerRating = $reviewScope()->avg('rating');
             $totalReviewsCount = $reviewScope()->count();
 
+            $ratingCounts = $reviewScope()
+                ->selectRaw('rating, COUNT(*) as aggregate')
+                ->groupBy('rating')
+                ->pluck('aggregate', 'rating');
+
             $ratingDistribution = [];
             for ($rating = 1; $rating <= 5; $rating++) {
-                $ratingDistribution[(string) $rating] = $reviewScope()
-                    ->where('rating', $rating)
-                    ->count();
+                $ratingDistribution[(string) $rating] = (int) ($ratingCounts[$rating] ?? 0);
             }
 
             return [
