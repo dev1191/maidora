@@ -215,10 +215,21 @@ class WorkerV2Controller extends ApiController
     public function dayStart(Request $request): JsonResponse
     {
         $worker = $this->resolveWorker($request);
+        $now = now();
+
+        $shift = WorkerShift::query()
+            ->where('worker_profile_id', $worker->id)
+            ->whereDate('shift_date', $now->toDateString())
+            ->first();
+
+        if ($shift && $shift->check_in_at === null) {
+            $shift->update(['check_in_at' => $now]);
+        }
 
         return $this->success([
             'worker_id' => $worker->id,
-            'started_at' => now()->toIso8601String(),
+            'shift_id' => $shift?->id,
+            'started_at' => ($shift?->check_in_at ?? $now)->toIso8601String(),
         ]);
     }
 
@@ -431,10 +442,18 @@ class WorkerV2Controller extends ApiController
             'reply' => ['required', 'string', 'max:1000'],
         ]);
 
+        $repliedAt = now();
+        $entry = "[Worker #{$worker->id} @ {$repliedAt->toIso8601String()}]: {$validated['reply']}";
+        $notes = filled($issue->resolution_notes)
+            ? $issue->resolution_notes."\n".$entry
+            : $entry;
+
+        $issue->update(['resolution_notes' => $notes]);
+
         return $this->success([
             'issue_id' => $issue->id,
             'reply' => $validated['reply'],
-            'replied_at' => now()->toIso8601String(),
+            'replied_at' => $repliedAt->toIso8601String(),
         ]);
     }
 
