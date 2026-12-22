@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { CheckCircle2, CreditCard, KeyRound, Save } from 'lucide-react';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
+import { AppTagInput } from '@/components/app-tag-input';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Badge } from '@/components/ui/badge';
@@ -38,6 +39,7 @@ export type PaymentGatewayItem = {
     is_active: boolean;
     is_test_mode: boolean;
     sort_order: number;
+    supported_currencies?: string[];
     credential_fields: PaymentGatewayCredentialField[];
     credentials: Record<string, PaymentGatewayCredentialState>;
 };
@@ -55,6 +57,7 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
             is_active: gateway.is_active,
             is_test_mode: gateway.is_test_mode,
             sort_order: gateway.sort_order,
+            supported_currencies: (gateway.supported_currencies ?? []).join(', '),
             credentials: initialCredentials,
         });
 
@@ -241,6 +244,26 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
                             </div>
                         );
                     })}
+                </div>
+
+                <div className="space-y-2 border-t border-border pt-4">
+                    <AppTagInput
+                        id={`${gateway.code}_supported_currencies`}
+                        label="Supported Currencies"
+                        placeholder="Add 3-letter code (e.g. INR, USD) and press Enter"
+                        helperText="Leave empty to allow all currencies. Used to filter gateways per country/currency."
+                        value={data.supported_currencies
+                            .split(',')
+                            .map((item) => item.trim().toUpperCase())
+                            .filter(Boolean)}
+                        onChange={(tags) =>
+                            setData(
+                                'supported_currencies',
+                                tags.map((t) => t.toUpperCase()).join(', '),
+                            )
+                        }
+                        error={errors.supported_currencies}
+                    />
                 </div>
             </div>
 

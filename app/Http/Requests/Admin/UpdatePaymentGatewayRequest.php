@@ -20,6 +20,7 @@ class UpdatePaymentGatewayRequest extends FormRequest
             'is_active' => ['required', 'boolean'],
             'is_test_mode' => ['required', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:100'],
+            'supported_currencies' => ['sometimes', 'nullable', 'string', 'max:512'],
             'credentials' => ['nullable', 'array'],
             'credentials.*' => ['nullable', 'string', 'max:512'],
         ];

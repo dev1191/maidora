@@ -302,6 +302,19 @@ if (! function_exists('format_datetime')) {
     }
 }
 
+if (! function_exists('convert_currency')) {
+    /**
+     * Convert an amount between currencies using the synced exchange_rates table.
+     * Falls back to the original amount if no rate is available yet.
+     */
+    function convert_currency(float $amount, string $from, string $to): float
+    {
+        $converted = \App\Domain\Payment\Models\ExchangeRate::convert($amount, $from, $to);
+
+        return $converted ?? round($amount, 2);
+    }
+}
+
 if (! function_exists('format_date')) {
     /**
      * Format a date/timestamp using platform GeneralSettings date_format and default_timezone.
@@ -370,5 +383,18 @@ if (! function_exists('format_datetime')) {
         }
 
         return "{$date} {$time}";
+    }
+}
+
+if (! function_exists('convert_currency')) {
+    /**
+     * Convert an amount between currencies using the synced exchange_rates table.
+     * Falls back to the original amount if no rate is available yet.
+     */
+    function convert_currency(float $amount, string $from, string $to): float
+    {
+        $converted = \App\Domain\Payment\Models\ExchangeRate::convert($amount, $from, $to);
+
+        return $converted ?? round($amount, 2);
     }
 }

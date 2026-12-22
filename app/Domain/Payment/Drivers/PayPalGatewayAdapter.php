@@ -22,8 +22,20 @@ class PayPalGatewayAdapter implements PaymentGatewayAdapter
     public function createCheckout(Payment $payment): array
     {
         $provider = $this->makeClient();
-        $currency = strtoupper((string) ($payment->currency ?: 'USD'));
-        $amountValue = number_format((float) $payment->amount, 2, '.', '');
+        $gateway = PaymentGateway::query()->where('code', 'paypal')->first();
+        $supportedCurrencies = array_map('strtoupper', $gateway?->config['supported_currencies'] ?? ['USD', 'EUR', 'GBP']);
+
+        $originalCurrency = strtoupper((string) ($payment->currency ?: 'USD'));
+        $originalAmount = (float) $payment->amount;
+        $currency = $originalCurrency;
+        $amount = $originalAmount;
+
+        if (! in_array($currency, $supportedCurrencies, true)) {
+            $currency = $supportedCurrencies[0] ?? 'USD';
+            $amount = max(0.01, convert_currency($originalAmount, $originalCurrency, $currency));
+        }
+
+        $amountValue = number_format($amount, 2, '.', '');
 
         $returnUrl = url("/api/v1/payments/{$payment->id}?status=success");
         $cancelUrl = url("/api/v1/payments/{$payment->id}?status=cancelled");
@@ -136,6 +148,7 @@ class PayPalGatewayAdapter implements PaymentGatewayAdapter
         $mode = ($gateway === null || $gateway->is_test_mode) ? 'sandbox' : 'live';
         $clientId = (string) ($gateway?->credential('client_id') ?? config("paypal.{$mode}.client_id", ''));
         $clientSecret = (string) ($gateway?->credential('client_secret') ?? config("paypal.{$mode}.client_secret", ''));
+        $appId = (string) ($gateway?->credential('app_id') ?? config("paypal.{$mode}.app_id", ''));
 
         $provider = new PayPalClient;
         $provider->setApiCredentials([
@@ -143,7 +156,7 @@ class PayPalGatewayAdapter implements PaymentGatewayAdapter
             $mode => [
                 'client_id' => $clientId,
                 'client_secret' => $clientSecret,
-                'app_id' => '',
+                'app_id' => $appId,
             ],
             'payment_action' => 'Sale',
             'currency' => 'USD',

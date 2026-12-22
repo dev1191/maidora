@@ -187,6 +187,7 @@ class AdminSettingsController extends Controller
                     'is_active' => $gateway->is_active,
                     'is_test_mode' => $gateway->is_test_mode,
                     'sort_order' => $gateway->sort_order,
+                    'supported_currencies' => $gateway->config['supported_currencies'] ?? [],
                     'credential_fields' => $gateway->credentialFields(),
                     'credentials' => $gateway->safeCredentialsForAdmin(),
                 ])
@@ -202,6 +203,7 @@ class AdminSettingsController extends Controller
     {
         $firebase = ApiCredential::forProvider('firebase');
         $twilio = ApiCredential::forProvider('twilio');
+        $openExchangeRates = ApiCredential::forProvider('openexchangerates');
 
         return [
             $firebase?->safeSummary() ?? [
@@ -219,6 +221,16 @@ class AdminSettingsController extends Controller
                 'provider' => 'twilio',
                 'name' => 'Twilio SMS & OTP',
                 'description' => 'Configure Twilio Account SID, Auth Token, and From Number for production SMS and OTP delivery.',
+                'is_active' => false,
+                'has_credentials' => false,
+                'meta' => [],
+                'updated_at_formatted' => null,
+            ],
+            $openExchangeRates?->safeSummary() ?? [
+                'id' => null,
+                'provider' => 'openexchangerates',
+                'name' => 'OpenExchangeRates',
+                'description' => 'Configure your OpenExchangeRates App ID to sync daily USD exchange rates for multi-currency payment gateways.',
                 'is_active' => false,
                 'has_credentials' => false,
                 'meta' => [],

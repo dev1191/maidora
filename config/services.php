@@ -18,6 +18,10 @@ return [
         'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
     ],
 
+    'openexchangerates' => [
+        'app_id' => env('OPENEXCHANGERATES_APP_ID'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

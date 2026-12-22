@@ -37,3 +37,4 @@ Schedule::call(function (): void {
 
 Schedule::command('backup:clean')->daily()->at('01:00');
 Schedule::command('backup:run')->daily()->at('01:30');
+Schedule::command('exchange-rates:sync')->daily()->at('03:00');

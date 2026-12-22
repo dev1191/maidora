@@ -45,6 +45,7 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
             account_sid: string;
             auth_token: string;
             from_number: string;
+            app_id: string;
         };
     }>({
         _method: 'PUT',
@@ -56,6 +57,7 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
             account_sid: '',
             auth_token: '',
             from_number: '',
+            app_id: '',
         },
     });
 
@@ -109,7 +111,7 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
             </CardHeader>
             <CardContent>
                 <form onSubmit={submit} className="space-y-4">
-                    {item.has_credentials && (
+                    {item.has_credentials && item.provider === 'firebase' && (
                         <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
                             <p className="font-medium">
                                 Active Service Account
@@ -198,6 +200,27 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                                     }
                                 />
                             </>
+                        ) : item.provider === 'openexchangerates' ? (
+                            <div className="grid gap-2 sm:col-span-2">
+                                <Label htmlFor={`cred-app-id-${item.provider}`}>
+                                    App ID
+                                </Label>
+                                <PasswordInput
+                                    id={`cred-app-id-${item.provider}`}
+                                    placeholder={
+                                        item.has_credentials
+                                            ? 'Leave blank to keep existing'
+                                            : 'Enter OpenExchangeRates App ID'
+                                    }
+                                    value={form.data.credentials.app_id}
+                                    onChange={(e) =>
+                                        form.setData('credentials', {
+                                            ...form.data.credentials,
+                                            app_id: e.target.value,
+                                        })
+                                    }
+                                />
+                            </div>
                         ) : (
                             <div className="grid gap-2">
                                 <Label htmlFor={`cred-file-${item.provider}`}>

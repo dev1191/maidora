@@ -46,11 +46,24 @@ class AdminPaymentGatewayController extends Controller
             'sort_order' => $paymentGateway->sort_order,
         ];
 
+        $config = $paymentGateway->config ?? [];
+        if (array_key_exists('supported_currencies', $validated)) {
+            $currencies = array_values(array_unique(array_filter(
+                array_map(
+                    fn (string $code): string => strtoupper(trim($code)),
+                    explode(',', (string) ($validated['supported_currencies'] ?? '')),
+                ),
+                fn (string $code): bool => strlen($code) === 3,
+            )));
+            $config['supported_currencies'] = $currencies;
+        }
+
         $paymentGateway->update([
             'is_active' => (bool) $validated['is_active'],
             'is_test_mode' => (bool) $validated['is_test_mode'],
             'sort_order' => (int) $validated['sort_order'],
             'credentials' => $updatedCredentials,
+            'config' => $config,
         ]);
 
         activity('settings')
