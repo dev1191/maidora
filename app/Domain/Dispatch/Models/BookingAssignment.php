@@ -23,6 +23,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $responded_at
  * @property Carbon|null $assigned_at
  * @property string|null $rejection_reason
+ * @property int|null $eta_minutes
+ * @property Carbon|null $eta_updated_at
  * @property int|null $distance_meters
  * @property string|null $ranking_score
  * @property AssignmentType $assignment_type
@@ -44,6 +46,8 @@ class BookingAssignment extends Model
         'responded_at',
         'assigned_at',
         'rejection_reason',
+        'eta_minutes',
+        'eta_updated_at',
         'distance_meters',
         'ranking_score',
         'assignment_type',
@@ -63,6 +67,8 @@ class BookingAssignment extends Model
             'expires_at' => 'datetime',
             'responded_at' => 'datetime',
             'assigned_at' => 'datetime',
+            'eta_minutes' => 'integer',
+            'eta_updated_at' => 'datetime',
             'distance_meters' => 'integer',
             'ranking_score' => 'decimal:4',
             'assignment_type' => AssignmentType::class,

@@ -281,6 +281,35 @@ it('runs sequential dispatch, expires timed-out offers, retries next worker, and
     expect($booking->fresh()->status)->toBe(BookingStatus::Failed);
 });
 
+it('offers the booking to a customer-preferred worker when eligible', function () {
+    Queue::fake();
+    Event::fake([WorkerOfferCreated::class]);
+
+    $ctx = seedDispatchContext();
+    $booking = createInstantBooking($ctx, BookingStatus::Searching);
+
+    // Top-ranked by proximity/rating, but not preferred.
+    $topRanked = createWorkerWithService($ctx['zone'], $ctx['service'], 27.7173, 85.3241, rating: 4.9);
+    // Preferred worker: farther and lower-rated, so ranking alone would not pick them.
+    $preferred = createWorkerWithService($ctx['zone'], $ctx['service'], 27.7290, 85.3330, rating: 4.0);
+
+    $booking->update(['preferred_worker_id' => $preferred->id]);
+
+    app(DispatchBookingJob::class, ['bookingId' => $booking->id, 'round' => 1])->handle(
+        app(FindEligibleWorkersAction::class),
+        app(RankCandidatesAction::class),
+        app(CreateWorkerOfferAction::class),
+        app(TransitionBookingStatusAction::class),
+    );
+
+    /** @var BookingAssignment $offer */
+    $offer = BookingAssignment::query()->where('booking_id', $booking->id)->firstOrFail();
+
+    expect($offer->worker_id)->toBe($preferred->id)
+        ->and($offer->status)->toBe(BookingAssignmentStatus::Offered)
+        ->and($topRanked->id)->not->toBe($offer->worker_id);
+});
+
 it('prevents double accept, overlapping booking assignment, and cancel-vs-accept races', function () {
     Event::fake([WorkerAssigned::class]);
     Queue::fake();

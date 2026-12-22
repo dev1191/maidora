@@ -81,6 +81,8 @@ class CreateBookingAction
                 return ['ok' => false, 'field' => 'quote_id', 'message' => 'Quote has expired. Please request a fresh quote.'];
             }
 
+            $packApplied = false;
+
             if ($customerPackId !== null) {
                 $pack = DB::table('customer_packs')
                     ->where('id', $customerPackId)
@@ -104,6 +106,8 @@ class CreateBookingAction
                         'status' => $newRemaining === 0 ? 'exhausted' : 'active',
                         'updated_at' => now(),
                     ]);
+
+                $packApplied = true;
             }
 
             $resolvedAddressId = $addressId ?? $quote->address_id;
@@ -157,6 +161,12 @@ class CreateBookingAction
                 'consumed_at' => now(),
             ]);
 
+            // A redeemed pack covers the package subtotal; only the remaining
+            // charges (addons, platform fee, discount, tax) stay payable.
+            $payableTotal = $packApplied
+                ? max(0.0, round((float) $quote->total_amount - (float) $quote->subtotal, 2))
+                : (float) $quote->total_amount;
+
             $booking = Booking::query()->create([
                 'booking_number' => $this->generateBookingNumber(),
                 'customer_id' => $customer->id,
@@ -169,12 +179,15 @@ class CreateBookingAction
                 'duration_minutes' => $quote->duration_minutes,
                 'status' => BookingStatus::Pending,
                 'currency' => $quote->currency,
-                'subtotal' => $quote->subtotal,
+                'subtotal' => $packApplied ? '0.00' : $quote->subtotal,
                 'addon_total' => $quote->addons_total,
                 'discount_total' => $quote->discount_total,
                 'tax_total' => $quote->tax_total,
-                'total_amount' => $quote->total_amount,
-                'pricing_snapshot' => $quote->pricing_snapshot,
+                'total_amount' => number_format($payableTotal, 2, '.', ''),
+                'pricing_snapshot' => array_merge($quote->pricing_snapshot ?? [], $packApplied ? [
+                    'pack_customer_pack_id' => $customerPackId,
+                    'pack_subtotal_covered' => number_format((float) $quote->subtotal, 2, '.', ''),
+                ] : []),
                 'address_snapshot' => [
                     'label' => $address->label,
                     'address_text' => $address->address_text,
@@ -182,7 +195,9 @@ class CreateBookingAction
                     'longitude' => (float) $address->longitude,
                     'instructions' => $address->instructions,
                 ],
-                'payment_status' => PaymentStatus::Unpaid,
+                'payment_status' => $packApplied && $payableTotal <= 0.0
+                    ? PaymentStatus::Paid
+                    : PaymentStatus::Unpaid,
                 'idempotency_key' => $idempotencyKey ?: null,
                 'version' => 1,
             ]);

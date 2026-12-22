@@ -67,7 +67,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('zones/check', [ZoneController::class, 'check'])->name('zones.check');
     Route::get('zones', [ZoneController::class, 'index'])->name('zones.index');
 
-
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
 

@@ -13,6 +13,11 @@ class SendNotificationChunkJob implements ShouldQueue
     use Batchable;
     use Queueable;
 
+    public int $tries = 3;
+
+    /** @var array<int, int> */
+    public array $backoff = [10, 60, 300];
+
     /**
      * @param  list<int>  $userIds
      * @param  array<string, scalar|null>  $data

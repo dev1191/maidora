@@ -45,6 +45,10 @@ use Illuminate\Support\Carbon;
  * @property string $cancellation_fee_amount
  * @property int|null $cancelled_by
  * @property Carbon|null $cancelled_at
+ * @property int|null $preferred_worker_id
+ * @property Carbon|null $no_show_reported_at
+ * @property int|null $no_show_reported_by
+ * @property Carbon|null $customer_coming_acknowledged_at
  * @property PaymentStatus $payment_status
  * @property string|null $idempotency_key
  * @property string|null $start_code_hash
@@ -71,6 +75,7 @@ class Booking extends Model
         'customer_id',
         'address_id',
         'zone_id',
+        'preferred_worker_id',
         'quote_id',
         'booking_type',
         'scheduled_start_at',
@@ -91,6 +96,9 @@ class Booking extends Model
         'cancellation_fee_amount',
         'cancelled_by',
         'cancelled_at',
+        'no_show_reported_at',
+        'no_show_reported_by',
+        'customer_coming_acknowledged_at',
         'payment_status',
         'idempotency_key',
         'start_code_hash',
@@ -128,6 +136,8 @@ class Booking extends Model
             'address_snapshot' => 'array',
             'cancellation_fee_amount' => 'decimal:2',
             'cancelled_at' => 'datetime',
+            'no_show_reported_at' => 'datetime',
+            'customer_coming_acknowledged_at' => 'datetime',
             'payment_status' => PaymentStatus::class,
             'start_code_expires_at' => 'datetime',
             'start_code_attempts' => 'integer',

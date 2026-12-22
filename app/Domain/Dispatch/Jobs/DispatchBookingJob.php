@@ -56,6 +56,18 @@ class DispatchBookingJob implements ShouldQueue
 
         /** @var array{worker: WorkerProfile, distance_meters: int, score: float}|null $topCandidate */
         $topCandidate = $ranked->first();
+
+        // A customer-preferred worker (when eligible in this round) is
+        // offered the booking before the top-ranked candidate.
+        if ($booking->preferred_worker_id !== null) {
+            $preferred = $ranked->first(
+                fn (array $candidate): bool => $candidate['worker']->id === $booking->preferred_worker_id,
+            );
+
+            if ($preferred !== null) {
+                $topCandidate = $preferred;
+            }
+        }
         if ($topCandidate !== null) {
             $createWorkerOffer->execute(
                 booking: $booking,

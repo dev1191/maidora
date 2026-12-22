@@ -22,6 +22,7 @@ class CreateCheckoutAction
     /**
      * Initiate a payment checkout (or retry) for a booking.
      *
+     * @param  array<string, mixed>  $metadata
      * @return array{payment: Payment, attempt: PaymentAttempt, checkout_payload: array<string, mixed>}
      */
     public function execute(
@@ -31,6 +32,7 @@ class CreateCheckoutAction
         ?float $amount = null,
         ?string $idempotencyKey = null,
         ?Payment $retryPayment = null,
+        array $metadata = [],
     ): array {
         if ($booking->customer_id !== $customer->id) {
             throw ValidationException::withMessages([
@@ -49,9 +51,11 @@ class CreateCheckoutAction
             $booking,
             $customer,
             $method,
+            $amount,
             $resolvedAmount,
             $idempotencyKey,
             $retryPayment,
+            $metadata,
         ): array {
             if ($idempotencyKey !== null && $retryPayment === null) {
                 /** @var Payment|null $existing */
@@ -75,15 +79,51 @@ class CreateCheckoutAction
             }
 
             if ($retryPayment === null) {
-                $alreadyPaid = Payment::query()
-                    ->where('booking_id', $booking->id)
-                    ->where('status', PaymentStatus::Paid)
-                    ->exists();
+                // The already-paid guard applies to main booking checkouts
+                // only; explicit-amount payments (tips, extensions) may be
+                // created for an already-paid booking.
+                if ($amount === null) {
+                    $alreadyPaid = Payment::query()
+                        ->where('booking_id', $booking->id)
+                        ->where('status', PaymentStatus::Paid)
+                        ->exists();
 
-                if ($alreadyPaid) {
-                    throw ValidationException::withMessages([
-                        'booking_id' => 'This booking has already been paid.',
-                    ]);
+                    if ($alreadyPaid) {
+                        throw ValidationException::withMessages([
+                            'booking_id' => 'This booking has already been paid.',
+                        ]);
+                    }
+                }
+
+                // Main booking checkouts (no explicit amount; tips pass an explicit
+                // amount and are allowed alongside) reuse an existing pending
+                // full-amount payment instead of creating a duplicate.
+                if ($amount === null) {
+                    /** @var Payment|null $pending */
+                    $pending = Payment::query()
+                        ->with('attempts')
+                        ->where('booking_id', $booking->id)
+                        ->where('status', PaymentStatus::Pending)
+                        ->where('amount', number_format($resolvedAmount, 2, '.', ''))
+                        ->latest('id')
+                        ->first();
+
+                    if ($pending !== null) {
+                        /** @var PaymentAttempt|null $latestAttempt */
+                        $latestAttempt = $pending->attempts->sortByDesc('attempt_number')->first();
+
+                        if ($latestAttempt === null) {
+                            throw ValidationException::withMessages([
+                                'booking_id' => ['This booking already has a pending payment. Complete or retry it instead.'],
+                            ]);
+                        }
+
+                        return [
+                            'payment' => $pending,
+                            'attempt' => $latestAttempt,
+                            'checkout_payload' => $latestAttempt->response_payload ?? [],
+                        ];
+                    }
                 }
             }
 
@@ -109,6 +149,7 @@ class CreateCheckoutAction
                     'provider' => $provider,
                     'status' => PaymentStatus::Pending,
                     'failed_at' => null,
+                    'metadata' => array_merge($payment->metadata ?? [], $metadata),
                 ]);
             } else {
                 $payment = Payment::query()->create([
@@ -122,6 +163,7 @@ class CreateCheckoutAction
                     'currency' => $booking->currency,
                     'status' => PaymentStatus::Pending,
                     'idempotency_key' => $idempotencyKey,
+                    'metadata' => $metadata !== [] ? $metadata : null,
                 ]);
             }
 

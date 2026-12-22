@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Booking\Actions\CancelBookingAction;
 use App\Domain\Booking\Actions\CreateBookingAction;
+use App\Domain\Booking\Actions\TransitionBookingStatusAction;
 use App\Domain\Booking\Models\Booking;
 use App\Enums\BookingStatus;
 use App\Http\Requests\Api\V1\CancelBookingRequest;
@@ -234,7 +235,7 @@ class BookingController extends ApiController
         ]);
     }
 
-    public function alternative(Request $request, Booking $booking): JsonResponse
+    public function alternative(Request $request, Booking $booking, TransitionBookingStatusAction $transitionBookingStatus): JsonResponse
     {
         if ($booking->customer_id !== $request->user()->id) {
             abort(403);
@@ -249,21 +250,44 @@ class BookingController extends ApiController
             'scheduled_start_at' => ['nullable', 'date', 'after:now'],
         ]);
 
-        if (isset($validated['scheduled_start_at'])) {
-            $start = Carbon::parse($validated['scheduled_start_at'])->utc();
-            $duration = $booking->scheduled_start_at && $booking->scheduled_end_at
-                ? $booking->scheduled_start_at->diffInMinutes($booking->scheduled_end_at)
-                : 60;
-            $booking->update([
-                'scheduled_start_at' => $start,
-                'scheduled_end_at' => $start->copy()->addMinutes($duration),
-                'status' => BookingStatus::Searching,
-            ]);
-        }
+        $preferredWorkerId = array_key_exists('preferred_worker_id', $validated)
+            ? $validated['preferred_worker_id']
+            : $booking->preferred_worker_id;
+
+        $booking = DB::transaction(function () use ($booking, $validated, $preferredWorkerId, $transitionBookingStatus, $request): Booking {
+            $updates = ['preferred_worker_id' => $preferredWorkerId];
+
+            if (isset($validated['scheduled_start_at'])) {
+                $start = Carbon::parse($validated['scheduled_start_at'])->utc();
+                $duration = $booking->scheduled_start_at && $booking->scheduled_end_at
+                    ? $booking->scheduled_start_at->diffInMinutes($booking->scheduled_end_at)
+                    : 60;
+                $updates['scheduled_start_at'] = $start;
+                $updates['scheduled_end_at'] = $start->copy()->addMinutes($duration);
+            }
+
+            $booking->update($updates);
+
+            if ($booking->status === BookingStatus::Pending) {
+                $booking = $transitionBookingStatus->execute(
+                    booking: $booking,
+                    toStatus: BookingStatus::Searching,
+                    actorType: 'customer',
+                    actorId: $request->user()->id,
+                    reasonCode: 'alternative_requested',
+                    metadata: ['preferred_worker_id' => $preferredWorkerId],
+                );
+            }
+
+            return $booking->fresh();
+        });
 
         return $this->success([
             'booking_id' => $booking->id,
             'status' => $booking->status->value,
+            'preferred_worker_id' => $booking->preferred_worker_id,
+            'scheduled_start_at' => $booking->scheduled_start_at?->toIso8601String(),
+            'scheduled_end_at' => $booking->scheduled_end_at?->toIso8601String(),
         ]);
     }
 
@@ -273,9 +297,16 @@ class BookingController extends ApiController
             abort(403);
         }
 
+        if (! in_array($booking->status, [BookingStatus::Assigned, BookingStatus::Accepted, BookingStatus::Arriving, BookingStatus::Arrived], true)) {
+            return $this->error('This booking cannot be acknowledged in its current state.', status: 422);
+        }
+
+        $acknowledgedAt = now();
+        $booking->update(['customer_coming_acknowledged_at' => $acknowledgedAt]);
+
         return $this->success([
             'booking_id' => $booking->id,
-            'acknowledged_at' => now()->toIso8601String(),
+            'acknowledged_at' => $acknowledgedAt->toIso8601String(),
         ]);
     }
 }

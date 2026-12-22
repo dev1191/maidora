@@ -112,5 +112,5 @@ test('authorized admins can queue customer exports', function () {
         ->get(route('admin.customers.export'))
         ->assertRedirect(route('admin.customers.index'));
 
-    Excel::assertQueued('exports/customers-'.$exportTime->format('Ymd-His').'.xlsx', 'public');
+    Excel::assertQueued('exports/customers-'.$exportTime->format('Ymd-His').'.xlsx', 'local');
 });

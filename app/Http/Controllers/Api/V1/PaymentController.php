@@ -14,9 +14,10 @@ use App\Models\User;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Razorpay\Api\Api;
+use Razorpay\Api\Payment as RazorpayPayment;
 use Srmklive\PayPal\Services\PayPal as PayPalClient;
 use Stripe\StripeClient;
 
@@ -217,9 +218,7 @@ class PaymentController extends ApiController
 
             return $this->success([
                 'id' => $payment->id,
-                'payment_reference' => $payment->payment_reference,
                 'status' => $payment->status->value,
-                'booking_id' => $payment->booking_id,
             ]);
         }
 
@@ -281,10 +280,14 @@ class PaymentController extends ApiController
             return;
         }
 
+        $providerAmount = $this->fetchRazorpayCapturedAmount($gateway, (string) $paymentId);
+
         $this->capturePayment->execute(
             $payment,
             providerPaymentId: $paymentId,
             metadata: ['source' => 'razorpay_callback_safety_net'],
+            expectedAmount: $providerAmount['amount'],
+            expectedCurrency: $providerAmount['currency'],
         );
     }
 
@@ -377,13 +380,46 @@ class PaymentController extends ApiController
             }
 
             $captureId = $order['purchase_units'][0]['payments']['captures'][0]['id'] ?? null;
+            $captureAmount = $order['purchase_units'][0]['payments']['captures'][0]['amount'] ?? $order['purchase_units'][0]['amount'] ?? [];
+
             $this->capturePayment->execute(
                 $payment,
                 providerPaymentId: $captureId ?? $token,
                 metadata: ['source' => 'paypal_callback_safety_net'],
+                expectedAmount: isset($captureAmount['value']) ? (float) $captureAmount['value'] : null,
+                expectedCurrency: isset($captureAmount['currency_code']) ? strtoupper((string) $captureAmount['currency_code']) : null,
             );
         } catch (\Throwable) {
             // Swallow errors - the webhook remains the source of truth.
+        }
+    }
+
+    /**
+     * Fetch the captured amount/currency from Razorpay when credentials are
+     * configured. Returns nulls when unavailable (testing/unconfigured), in
+     * which case capture proceeds on signature + order binding alone.
+     *
+     * @return array{amount: float|null, currency: string|null}
+     */
+    private function fetchRazorpayCapturedAmount(?PaymentGateway $gateway, string $paymentId): array
+    {
+        $keyId = (string) ($gateway?->credential('key_id') ?? config('services.razorpay.key', ''));
+        $keySecret = (string) ($gateway?->credential('key_secret') ?? config('services.razorpay.secret', ''));
+
+        if ($keyId === '' || $keySecret === '' || $paymentId === '') {
+            return ['amount' => null, 'currency' => null];
+        }
+
+        try {
+            new Api($keyId, $keySecret);
+            $providerPayment = (new RazorpayPayment)->fetch($paymentId);
+
+            return [
+                'amount' => isset($providerPayment['amount']) ? ((float) $providerPayment['amount']) / 100 : null,
+                'currency' => isset($providerPayment['currency']) ? strtoupper((string) $providerPayment['currency']) : null,
+            ];
+        } catch (\Throwable) {
+            return ['amount' => null, 'currency' => null];
         }
     }
 

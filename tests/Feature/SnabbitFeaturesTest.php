@@ -1,7 +1,10 @@
 <?php
 
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Payment\Actions\CapturePaymentAction;
+use App\Domain\Payment\Models\Payment;
 use App\Domain\Worker\Models\WorkerProfile;
+use App\Enums\BookingStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -55,6 +58,7 @@ it('allows customers to tip and extend a booking', function () {
     $booking = Booking::factory()->create([
         'customer_id' => $customer->id,
         'duration_minutes' => 60,
+        'status' => BookingStatus::InProgress,
     ]);
 
     Sanctum::actingAs($customer);
@@ -67,10 +71,24 @@ it('allows customers to tip and extend a booking', function () {
         ->assertJsonPath('data.tip_amount', 50)
         ->assertJsonStructure(['data' => ['payment_id', 'payment_status', 'checkout_payload']]);
 
-    $this->postJson("/api/v1/bookings/{$booking->id}/extend", ['minutes' => 30])
-        ->assertOk()
-        ->assertJsonPath('data.duration_minutes', 90)
-        ->assertJsonPath('data.extended_minutes', 30);
+    $extendResponse = $this->postJson("/api/v1/bookings/{$booking->id}/extend", [
+        'minutes' => 30,
+        'payment_method' => 'razorpay',
+    ])
+        ->assertCreated()
+        ->assertJsonPath('data.minutes', 30)
+        ->assertJsonPath('data.payment_status', 'pending')
+        ->assertJsonStructure(['data' => ['payment_id', 'payment_status', 'checkout_payload', 'price']]);
+
+    // Minutes are applied only once the extension payment is captured.
+    expect($booking->fresh()->duration_minutes)->toBe(60);
+
+    app(CapturePaymentAction::class)->execute(
+        Payment::query()->findOrFail($extendResponse->json('data.payment_id'))
+    );
+
+    expect($booking->fresh()->duration_minutes)->toBe(90)
+        ->and((int) $booking->fresh()->extended_minutes)->toBe(30);
 });
 
 it('returns worker verification certificate', function () {

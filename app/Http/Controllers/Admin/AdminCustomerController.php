@@ -110,7 +110,7 @@ class AdminCustomerController extends Controller
 
         if ($user !== null) {
             $before = $user->status->value;
-            $user->update(['status' => $targetStatus]);
+            $user->forceFill(['status' => $targetStatus])->save();
 
             if ($targetStatus === UserStatus::Blocked) {
                 $user->tokens()->delete();
@@ -162,7 +162,7 @@ class AdminCustomerController extends Controller
         return back()->with('success', 'Customer deleted.');
     }
 
-    public function bookings(Request $request, CustomerProfile $customer): \Inertia\Response
+    public function bookings(Request $request, CustomerProfile $customer): Response
     {
         Gate::authorize('bookings.view');
 
@@ -174,8 +174,7 @@ class AdminCustomerController extends Controller
             ->where('customer_id', $customer->user_id)
             ->when($search !== '', fn ($q) => $q->where(function ($sub) use ($search): void {
                 $sub->where('booking_number', 'like', "%{$search}%")
-                    ->orWhereHas('customer', fn ($c) =>
-                        $c->where('phone', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%")
+                    ->orWhereHas('customer', fn ($c) => $c->where('phone', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%")
                     );
             }))
             ->when($status !== '', fn ($q) => $q->where('status', $status))

@@ -61,11 +61,16 @@ class CapturePaymentAction
                     : $locked->metadata,
             ]);
 
-            Booking::query()
-                ->whereKey($locked->booking_id)
-                ->update([
-                    'payment_status' => PaymentStatus::Paid,
-                ]);
+            if ($locked->booking_id !== null) {
+                Booking::query()
+                    ->whereKey($locked->booking_id)
+                    ->update([
+                        'payment_status' => PaymentStatus::Paid,
+                    ]);
+            }
+
+            $this->activateServicePack($locked);
+            $this->applyBookingExtension($locked);
 
             event(new DashboardMetricsUpdated);
 
@@ -90,5 +95,74 @@ class CapturePaymentAction
 
             return $locked->fresh();
         });
+    }
+
+    /**
+     * Activate a prepaid service pack once its purchase payment is captured.
+     * Runs inside the capture transaction; only pending packs transition.
+     */
+    private function activateServicePack(Payment $payment): void
+    {
+        $customerPackId = $payment->metadata['customer_pack_id'] ?? null;
+
+        if (! is_numeric($customerPackId)) {
+            return;
+        }
+
+        $pack = DB::table('customer_packs')
+            ->join('service_packs', 'service_packs.id', '=', 'customer_packs.service_pack_id')
+            ->where('customer_packs.id', (int) $customerPackId)
+            ->lockForUpdate()
+            ->first(['customer_packs.id', 'customer_packs.status', 'service_packs.validity_days']);
+
+        if ($pack === null || $pack->status !== 'pending_payment') {
+            return;
+        }
+
+        DB::table('customer_packs')
+            ->where('id', (int) $customerPackId)
+            ->where('status', 'pending_payment')
+            ->update([
+                'status' => 'active',
+                'expires_at' => now()->addDays((int) $pack->validity_days),
+                'updated_at' => now(),
+            ]);
+    }
+
+    /**
+     * Apply a paid booking extension once its payment is captured, respecting
+     * the 120-minute total extension cap re-checked under lock.
+     */
+    private function applyBookingExtension(Payment $payment): void
+    {
+        if (($payment->metadata['purpose'] ?? null) !== 'booking_extension' || $payment->booking_id === null) {
+            return;
+        }
+
+        $minutes = (int) ($payment->metadata['minutes'] ?? 0);
+
+        if ($minutes <= 0) {
+            return;
+        }
+
+        $booking = DB::table('bookings')
+            ->where('id', $payment->booking_id)
+            ->lockForUpdate()
+            ->first(['id', 'duration_minutes', 'extended_minutes', 'scheduled_end_at']);
+
+        if ($booking === null || (int) $booking->extended_minutes + $minutes > 120) {
+            return;
+        }
+
+        DB::table('bookings')
+            ->where('id', $payment->booking_id)
+            ->update([
+                'duration_minutes' => (int) $booking->duration_minutes + $minutes,
+                'extended_minutes' => (int) $booking->extended_minutes + $minutes,
+                'scheduled_end_at' => $booking->scheduled_end_at !== null
+                    ? now()->parse($booking->scheduled_end_at)->addMinutes($minutes)
+                    : null,
+                'updated_at' => now(),
+            ]);
     }
 }

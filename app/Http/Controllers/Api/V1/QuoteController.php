@@ -33,7 +33,7 @@ class QuoteController extends ApiController
         );
 
         $packApplied = false;
-        $packId = $request->integer('customer_pack_id');
+        $packId = isset($validated['customer_pack_id']) ? (int) $validated['customer_pack_id'] : 0;
         if ($packId > 0) {
             $packApplied = DB::table('customer_packs')
                 ->where('id', $packId)
@@ -55,7 +55,11 @@ class QuoteController extends ApiController
             'addons_total' => (float) $quote->addons_total,
             'discount_total' => (float) $quote->discount_total,
             'tax_total' => (float) $quote->tax_total,
-            'total' => (float) $quote->total_amount,
+            // A redeemed pack covers the package subtotal; only the remaining
+            // charges (addons, platform fee, discount, tax) stay payable.
+            'total' => $packApplied
+                ? max(0.0, round((float) $quote->total_amount - (float) $quote->subtotal, 2))
+                : (float) $quote->total_amount,
             'expires_at' => $quote->expires_at->toIso8601String(),
             'policy_version' => $quote->pricing_snapshot['policy_version'] ?? 'v1',
             'items' => $quote->items_snapshot,

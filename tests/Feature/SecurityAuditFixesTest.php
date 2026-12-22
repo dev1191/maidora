@@ -30,14 +30,16 @@ it('does not expose sensitive payment fields to unauthenticated requests', funct
     $response = $this->getJson("/api/v1/payments/{$payment->id}")
         ->assertOk()
         ->assertJsonStructure([
-            'data' => ['id', 'payment_reference', 'status', 'booking_id'],
+            'data' => ['id', 'status'],
         ]);
 
     expect($response->json('data'))
         ->not->toHaveKey('attempts')
         ->not->toHaveKey('refunds')
         ->not->toHaveKey('amount')
-        ->not->toHaveKey('provider_order_id');
+        ->not->toHaveKey('provider_order_id')
+        ->not->toHaveKey('payment_reference')
+        ->not->toHaveKey('booking_id');
 });
 
 it('forbids unassigned workers from releasing or updating someone else booking', function (): void {

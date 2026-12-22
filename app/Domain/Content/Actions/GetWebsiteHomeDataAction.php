@@ -62,7 +62,6 @@ class GetWebsiteHomeDataAction
             'note' => format_duration($minutes),
         ], $allowedDurations);
 
-
         return [
             'faqs' => $faqs,
             'services' => $services,

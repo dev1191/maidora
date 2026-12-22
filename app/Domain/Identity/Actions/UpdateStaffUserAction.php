@@ -45,10 +45,10 @@ class UpdateStaffUserAction
                 'roles' => $staff->getRoleNames()->values()->all(),
             ];
 
-            $staff->update([
+            $staff->forceFill([
                 'name' => $data['name'],
                 'status' => $data['status'],
-            ]);
+            ])->save();
 
             $staff->syncRoles([$data['role']]);
 

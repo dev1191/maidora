@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Compensation\Models\WorkerCompensationPlan;
 use App\Domain\Compensation\Models\WorkerCompensationPlanAssignment;
 use App\Domain\Compensation\Models\WorkerEarningEntry;
@@ -228,8 +229,8 @@ class WorkerV2Controller extends ApiController
 
         return $this->success([
             'worker_id' => $worker->id,
-            'shift_id' => $shift?->id,
-            'started_at' => ($shift?->check_in_at ?? $now)->toIso8601String(),
+            'shift_id' => $shift !== null ? $shift->id : null,
+            'started_at' => ($shift !== null && $shift->check_in_at !== null ? $shift->check_in_at : $now)->toIso8601String(),
         ]);
     }
 
@@ -291,7 +292,8 @@ class WorkerV2Controller extends ApiController
     public function bookingEta(Request $request, Booking $booking): JsonResponse
     {
         $worker = $this->resolveWorker($request);
-        if ($booking->activeAssignment?->worker_profile_id !== $worker->id) {
+        $assignment = $booking->activeAssignment;
+        if ($assignment === null || $assignment->worker_id !== $worker->id) {
             abort(403, 'You are not assigned to this booking.');
         }
 
@@ -299,16 +301,24 @@ class WorkerV2Controller extends ApiController
             'eta_minutes' => ['required', 'integer', 'min:1', 'max:120'],
         ]);
 
+        $updatedAt = now();
+        $assignment->update([
+            'eta_minutes' => (int) $validated['eta_minutes'],
+            'eta_updated_at' => $updatedAt,
+        ]);
+
         return $this->success([
             'booking_id' => $booking->id,
-            'eta_minutes' => $validated['eta_minutes'],
+            'eta_minutes' => (int) $validated['eta_minutes'],
+            'eta_at' => $updatedAt->copy()->addMinutes((int) $validated['eta_minutes'])->toIso8601String(),
+            'updated_at' => $updatedAt->toIso8601String(),
         ]);
     }
 
     public function bookingRelease(Request $request, Booking $booking): JsonResponse
     {
         $worker = $this->resolveWorker($request);
-        if ($booking->activeAssignment?->worker_profile_id !== $worker->id) {
+        if ($booking->activeAssignment?->worker_id !== $worker->id) {
             abort(403, 'You are not assigned to this booking.');
         }
 
@@ -327,13 +337,38 @@ class WorkerV2Controller extends ApiController
     public function bookingNoShow(Request $request, Booking $booking): JsonResponse
     {
         $worker = $this->resolveWorker($request);
-        if ($booking->activeAssignment?->worker_profile_id !== $worker->id) {
+        if ($booking->activeAssignment?->worker_id !== $worker->id) {
             abort(403, 'You are not assigned to this booking.');
         }
 
+        if (! in_array($booking->status, [BookingStatus::Assigned, BookingStatus::Accepted, BookingStatus::Arriving, BookingStatus::Arrived], true)) {
+            return $this->error('A no-show can only be reported before the service starts.', status: 422);
+        }
+
+        $reportedAt = now();
+
+        DB::transaction(function () use ($booking, $worker, $reportedAt): void {
+            $booking->update([
+                'no_show_reported_at' => $reportedAt,
+                'no_show_reported_by' => $worker->id,
+            ]);
+
+            BookingStatusHistory::query()->create([
+                'booking_id' => $booking->id,
+                'from_status' => $booking->status->value,
+                'to_status' => $booking->status->value,
+                'actor_type' => 'worker',
+                'actor_id' => $worker->user_id,
+                'reason_code' => 'no_show_reported',
+                'metadata' => ['worker_profile_id' => $worker->id],
+                'created_at' => $reportedAt,
+            ]);
+        });
+
         return $this->success([
             'booking_id' => $booking->id,
-            'reported_at' => now()->toIso8601String(),
+            'reported_at' => $reportedAt->toIso8601String(),
+            'reported_by_worker_id' => $worker->id,
         ]);
     }
 

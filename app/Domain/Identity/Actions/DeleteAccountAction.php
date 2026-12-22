@@ -58,7 +58,7 @@ class DeleteAccountAction
                 ->whereNull('revoked_at')
                 ->update(['revoked_at' => now()]);
 
-            $user->update([
+            $user->forceFill([
                 'status' => UserStatus::Deleted,
                 'name' => 'Deleted User',
                 'phone' => null,
@@ -67,7 +67,7 @@ class DeleteAccountAction
                 'email_verified_at' => null,
                 'password' => null,
                 'remember_token' => null,
-            ]);
+            ])->save();
 
             if ($workerProfile !== null) {
                 $workerProfile->update([

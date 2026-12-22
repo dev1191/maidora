@@ -3,13 +3,19 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Catalog\Models\ServicePack;
-use App\Domain\Payment\Actions\DebitCustomerWalletAction;
+use App\Domain\Payment\Models\Payment;
+use App\Domain\Payment\Models\PaymentAttempt;
+use App\Domain\Payment\Services\GatewayAdapterResolver;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Models\User;
+use App\Settings\GeneralSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ServicePackController extends ApiController
 {
@@ -49,44 +55,130 @@ class ServicePackController extends ApiController
         return $this->success($packs);
     }
 
-    public function purchase(Request $request, int $pack, DebitCustomerWalletAction $debitWallet): JsonResponse
+    public function purchase(Request $request, int $pack, GatewayAdapterResolver $adapterResolver): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
 
         $validated = $request->validate([
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+            'idempotency_key' => ['sometimes', 'nullable', 'string', 'max:120'],
         ]);
 
-        $servicePack = DB::table('service_packs')
-            ->where('id', $pack)
-            ->where('is_active', true)
-            ->first();
-
-        if (! $servicePack) {
-            return $this->error('Service pack not found.', status: 404);
-        }
-
         $method = PaymentMethod::from((string) $validated['payment_method']);
+        $idempotencyKey = (string) ($request->header('Idempotency-Key') ?? $validated['idempotency_key'] ?? '');
 
-        $status = 'pending_payment';
+        /** @var array{customer_pack_id: int, payment: Payment, checkout_payload: array<string, mixed>} $result */
+        $result = DB::transaction(function () use ($user, $pack, $method, $idempotencyKey, $adapterResolver): array {
+            $servicePack = DB::table('service_packs')
+                ->where('id', $pack)
+                ->where('is_active', true)
+                ->lockForUpdate()
+                ->first();
 
-        $customerPackId = DB::transaction(fn (): int => DB::table('customer_packs')->insertGetId([
-            'customer_id' => $user->id,
-            'service_pack_id' => $servicePack->id,
-            'remaining_visits' => $servicePack->visit_count,
-            'expires_at' => now()->addDays((int) $servicePack->validity_days),
-            'status' => $status,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]));
+            if ($servicePack === null) {
+                abort(404, 'Service pack not found.');
+            }
+
+            if ($idempotencyKey !== '') {
+                /** @var Payment|null $existingPayment */
+                $existingPayment = Payment::query()
+                    ->where('customer_id', $user->id)
+                    ->where('idempotency_key', $idempotencyKey)
+                    ->whereNotNull('metadata->customer_pack_id')
+                    ->first();
+
+                if ($existingPayment !== null) {
+                    /** @var PaymentAttempt|null $latestAttempt */
+                    $latestAttempt = $existingPayment->attempts()->latest('attempt_number')->first();
+
+                    return [
+                        'customer_pack_id' => (int) $existingPayment->metadata['customer_pack_id'],
+                        'payment' => $existingPayment,
+                        'checkout_payload' => $latestAttempt !== null ? ($latestAttempt->response_payload ?? []) : [],
+                    ];
+                }
+            }
+
+            $customerPackId = DB::table('customer_packs')->insertGetId([
+                'customer_id' => $user->id,
+                'service_pack_id' => $servicePack->id,
+                'remaining_visits' => $servicePack->visit_count,
+                'expires_at' => now()->addDays((int) $servicePack->validity_days),
+                'status' => 'pending_payment',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $currency = strtoupper((string) (app(GeneralSettings::class)->default_currency ?: 'NPR'));
+            $amount = number_format((float) $servicePack->price, 2, '.', '');
+
+            $payment = Payment::query()->create([
+                'booking_id' => null,
+                'customer_id' => $user->id,
+                'payment_reference' => 'PAY-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
+                'payment_method' => $method,
+                'provider' => $method->value,
+                'amount' => $amount,
+                'refunded_amount' => '0.00',
+                'currency' => $currency,
+                'status' => PaymentStatus::Pending,
+                'idempotency_key' => $idempotencyKey !== '' ? $idempotencyKey : null,
+                'metadata' => [
+                    'customer_pack_id' => $customerPackId,
+                    'service_pack_id' => (int) $servicePack->id,
+                    'purpose' => 'service_pack_purchase',
+                ],
+            ]);
+
+            $checkoutPayload = ['provider' => $method->value];
+
+            if ($method !== PaymentMethod::Cash) {
+                try {
+                    $checkout = $adapterResolver->resolve($method->value)->createCheckout($payment);
+                } catch (\Throwable $e) {
+                    throw ValidationException::withMessages([
+                        'payment_method' => ['Payment provider error: '.$e->getMessage()],
+                    ]);
+                }
+
+                $checkoutPayload = $checkout['checkout_payload'];
+                $checkoutPayload['expires_at'] = now()->addMinutes(30)->toIso8601String();
+
+                PaymentAttempt::query()->create([
+                    'payment_id' => $payment->id,
+                    'attempt_number' => 1,
+                    'provider' => $method->value,
+                    'provider_order_id' => $checkout['provider_order_id'],
+                    'status' => 'initiated',
+                    'request_payload' => [
+                        'amount' => (float) $amount,
+                        'currency' => $currency,
+                    ],
+                    'response_payload' => $checkoutPayload,
+                ]);
+            }
+
+            return [
+                'customer_pack_id' => $customerPackId,
+                'payment' => $payment,
+                'checkout_payload' => $checkoutPayload,
+            ];
+        });
+
+        $payment = $result['payment'];
+        $packRow = DB::table('customer_packs')->where('id', $result['customer_pack_id'])->first();
 
         return $this->success([
-            'customer_pack_id' => $customerPackId,
-            'status' => $status,
+            'customer_pack_id' => $result['customer_pack_id'],
+            'status' => $packRow !== null ? $packRow->status : 'pending_payment',
+            'payment_id' => $payment->id,
+            'payment_reference' => $payment->payment_reference,
+            'payment_status' => $payment->status->value,
             'payment_method' => $method->value,
-            'amount' => (int) $servicePack->price,
-            'remaining_visits' => (int) $servicePack->visit_count,
+            'amount' => (int) $payment->amount,
+            'remaining_visits' => (int) ($packRow !== null ? $packRow->remaining_visits : 0),
+            'checkout_payload' => $result['checkout_payload'],
         ], status: 201);
     }
 
