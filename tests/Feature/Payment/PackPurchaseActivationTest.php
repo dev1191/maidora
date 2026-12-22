@@ -8,9 +8,12 @@ use App\Domain\Catalog\Models\ServicePackage;
 use App\Domain\Catalog\Models\ZoneServiceRule;
 use App\Domain\Customer\Models\UserAddress;
 use App\Domain\Payment\Actions\CapturePaymentAction;
+use App\Domain\Payment\Contracts\PaymentGatewayAdapter;
+use App\Domain\Payment\Drivers\PayPalGatewayAdapter;
 use App\Domain\Payment\Jobs\ReconcilePaymentJob;
 use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\WebhookEvent;
+use App\Domain\Payment\Services\GatewayAdapterResolver;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\PaymentStatus;
 use App\Enums\WebhookEventStatus;
@@ -59,6 +62,58 @@ it('creates a pending payment for a gateway pack purchase and activates the pack
     expect($pack->status)->toBe('active')
         ->and(now()->lt($pack->expires_at))
         ->and(now()->addDays(29)->lt($pack->expires_at))->toBeTrue();
+});
+
+it('creates a pending paypal payment for a pack purchase and activates the pack on capture', function (): void {
+    app()->bind(GatewayAdapterResolver::class, function (): GatewayAdapterResolver {
+        return new class extends GatewayAdapterResolver
+        {
+            public function resolve(string $provider): PaymentGatewayAdapter
+            {
+                if (strtolower($provider) === 'paypal') {
+                    return new class extends PayPalGatewayAdapter
+                    {
+                        public function createCheckout(Payment $payment): array
+                        {
+                            return [
+                                'provider_order_id' => 'ORDER-PAYPAL-PACK-1',
+                                'checkout_payload' => [
+                                    'provider' => 'paypal',
+                                    'order_id' => 'ORDER-PAYPAL-PACK-1',
+                                    'checkout_url' => 'https://paypal.example/approve/ORDER-PAYPAL-PACK-1',
+                                ],
+                            ];
+                        }
+                    };
+                }
+
+                return parent::resolve($provider);
+            }
+        };
+    });
+
+    $customer = User::factory()->create();
+    $packId = packPurchaseServicePackId();
+    Sanctum::actingAs($customer);
+
+    $response = $this->postJson("/api/v1/packs/{$packId}/purchase", [
+        'payment_method' => 'paypal',
+    ])->assertCreated()
+        ->assertJsonPath('data.status', 'pending_payment')
+        ->assertJsonPath('data.payment_method', 'paypal')
+        ->assertJsonPath('data.payment_status', 'pending')
+        ->assertJsonPath('data.checkout_payload.order_id', 'ORDER-PAYPAL-PACK-1');
+
+    $payment = Payment::query()->findOrFail($response->json('data.payment_id'));
+
+    expect($payment->booking_id)->toBeNull()
+        ->and($payment->provider)->toBe('paypal')
+        ->and($payment->payment_method->value)->toBe('paypal')
+        ->and($payment->attempts()->where('provider_order_id', 'ORDER-PAYPAL-PACK-1')->exists())->toBeTrue();
+
+    app(CapturePaymentAction::class)->execute($payment);
+
+    expect(DB::table('customer_packs')->where('id', $response->json('data.customer_pack_id'))->value('status'))->toBe('active');
 });
 
 it('creates a pending cash payment for a pack purchase that stays inactive until captured', function (): void {

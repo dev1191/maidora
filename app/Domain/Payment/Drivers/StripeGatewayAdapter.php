@@ -38,14 +38,16 @@ class StripeGatewayAdapter implements PaymentGatewayAdapter
                     'currency' => $currency,
                     'unit_amount' => $amountMinor,
                     'product_data' => [
-                        'name' => "Maidora Booking #{$payment->booking_id}",
+                        'name' => $payment->booking_id !== null
+                            ? "Maidora Booking #{$payment->booking_id}"
+                            : "Maidora Service Pack Purchase #{$payment->id}",
                     ],
                 ],
                 'quantity' => 1,
             ]],
             'metadata' => [
                 'payment_id' => (string) $payment->id,
-                'booking_id' => (string) $payment->booking_id,
+                'booking_id' => (string) ($payment->booking_id ?? ''),
             ],
             'success_url' => $successUrl,
             'cancel_url' => $cancelUrl,

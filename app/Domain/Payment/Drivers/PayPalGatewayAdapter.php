@@ -48,7 +48,9 @@ class PayPalGatewayAdapter implements PaymentGatewayAdapter
             ],
             'purchase_units' => [[
                 'reference_id' => "pay_{$payment->id}",
-                'description' => "Maidora Booking #{$payment->booking_id}",
+                'description' => $payment->booking_id !== null
+                    ? "Maidora Booking #{$payment->booking_id}"
+                    : "Maidora Service Pack Purchase #{$payment->id}",
                 'amount' => [
                     'currency_code' => $currency,
                     'value' => $amountValue,
