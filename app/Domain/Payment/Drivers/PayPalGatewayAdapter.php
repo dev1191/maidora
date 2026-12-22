@@ -152,8 +152,11 @@ class PayPalGatewayAdapter implements PaymentGatewayAdapter
         $clientSecret = (string) ($gateway?->credential('client_secret') ?? config("paypal.{$mode}.client_secret", ''));
         $appId = (string) ($gateway?->credential('app_id') ?? config("paypal.{$mode}.app_id", ''));
 
-        $provider = new PayPalClient;
-        $provider->setApiCredentials([
+        // Pass credentials directly to the constructor. The SDK's empty
+        // constructor falls back to config('paypal'), which its service
+        // provider seeds with empty client_id/client_secret and would throw
+        // "client_id missing" before the DB credentials are applied.
+        $provider = new PayPalClient([
             'mode' => $mode,
             $mode => [
                 'client_id' => $clientId,

@@ -358,8 +358,10 @@ class PaymentController extends ApiController
         }
 
         try {
-            $provider = new PayPalClient;
-            $provider->setApiCredentials([
+            // Pass credentials directly to the constructor; the SDK's empty
+            // constructor falls back to config('paypal'), which is seeded with
+            // empty credentials by its service provider.
+            $provider = new PayPalClient([
                 'mode' => $mode,
                 $mode => ['client_id' => $clientId, 'client_secret' => $clientSecret],
                 'payment_action' => 'Sale',
