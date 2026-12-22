@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'paypal' => [
+        'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

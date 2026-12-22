@@ -99,4 +99,11 @@ class RazorpayGatewayAdapter implements PaymentGatewayAdapter
 
         return hash_equals($expected, (string) $signature);
     }
+
+    public function verifyWebhookRequest(string $rawPayload, array $headers, ?string $secret = null): bool
+    {
+        $signature = $headers['x-razorpay-signature'] ?? $headers['x-webhook-signature'] ?? null;
+
+        return $this->verifyWebhookSignature($rawPayload, is_string($signature) ? $signature : null, $secret);
+    }
 }

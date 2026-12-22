@@ -27,4 +27,12 @@ interface PaymentGatewayAdapter
      * Verify a webhook signature using the configured gateway secret.
      */
     public function verifyWebhookSignature(string $rawPayload, ?string $signature, ?string $secret = null): bool;
+
+    /**
+     * Verify a webhook request using its headers (PayPal transmission headers).
+     * Must fail closed when required configuration is missing.
+     *
+     * @param  array<string, string>  $headers
+     */
+    public function verifyWebhookRequest(string $rawPayload, array $headers, ?string $secret = null): bool;
 }

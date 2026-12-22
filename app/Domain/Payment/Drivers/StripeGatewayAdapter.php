@@ -97,4 +97,11 @@ class StripeGatewayAdapter implements PaymentGatewayAdapter
             return false;
         }
     }
+
+    public function verifyWebhookRequest(string $rawPayload, array $headers, ?string $secret = null): bool
+    {
+        $signature = $headers['stripe-signature'] ?? null;
+
+        return $this->verifyWebhookSignature($rawPayload, is_string($signature) ? $signature : null, $secret);
+    }
 }

@@ -95,7 +95,39 @@ class PayPalGatewayAdapter implements PaymentGatewayAdapter
 
     public function verifyWebhookSignature(string $rawPayload, ?string $signature, ?string $secret = null): bool
     {
-        return filled($rawPayload) && filled($signature);
+        // PayPal signs with RSA over transmission headers, not an HMAC secret.
+        // A bare signature value can never be verified here; fail closed and
+        // route through verifyWebhookRequest() instead.
+        return false;
+    }
+
+    public function verifyWebhookRequest(string $rawPayload, array $headers, ?string $secret = null): bool
+    {
+        $webhookId = $this->resolveWebhookId($secret);
+
+        if ($webhookId === '') {
+            return false;
+        }
+
+        try {
+            return $this->makeClient()->verifyWebHookLocally($headers, $webhookId, $rawPayload);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private function resolveWebhookId(?string $secret): string
+    {
+        $gateway = PaymentGateway::query()->where('code', 'paypal')->first();
+
+        $webhookId = $gateway?->credential('webhook_id')
+            ?? config('services.paypal.webhook_id');
+
+        if (is_string($webhookId) && trim($webhookId) !== '') {
+            return trim($webhookId);
+        }
+
+        return is_string($secret) ? trim($secret) : '';
     }
 
     private function makeClient(): PayPalClient

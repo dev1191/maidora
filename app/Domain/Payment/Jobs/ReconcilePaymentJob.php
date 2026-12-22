@@ -49,17 +49,55 @@ class ReconcilePaymentJob implements ShouldQueue
             }
 
             $payload = $event->payload;
-            $paymentReference = $payload['payment_reference'] ?? null;
-            $providerPaymentId = $payload['provider_payment_id'] ?? null;
+            $paymentReference = $this->extractPaymentReference($payload, $event->provider);
+            $providerPaymentId = $this->extractProviderPaymentId($payload, $event->provider);
+            $providerOrderId = $this->extractProviderOrderId($payload, $event->provider);
+            $paymentId = $this->extractPaymentId($payload, $event->provider);
 
+            if ($paymentReference === null && $providerPaymentId === null && $providerOrderId === null && $paymentId === null) {
+                $event->update([
+                    'status' => WebhookEventStatus::Ignored,
+                    'processed_at' => now(),
+                    'error_message' => 'No payment identifier found in webhook payload.',
+                ]);
+
+                return;
+            }
+
+            // Matching precedence: explicit reference, then provider order ID
+            // bound to a payment attempt, then internal payment ID from
+            // provider metadata, then provider payment ID. Order-first matters
+            // because real payloads carry a capture ID that is not yet stored
+            // on the payment before capture.
             /** @var Payment|null $payment */
             $payment = Payment::query()
-                ->when(is_string($paymentReference) && $paymentReference !== '', fn ($q) => $q->where('payment_reference', $paymentReference))
+                ->when($paymentReference !== null, fn ($q) => $q->where('payment_reference', $paymentReference))
                 ->when(
-                    ($paymentReference === null || $paymentReference === '') && is_string($providerPaymentId) && $providerPaymentId !== '',
+                    $paymentReference === null && $providerOrderId !== null,
+                    fn ($q) => $q->whereHas('attempts', fn ($a) => $a->where('provider_order_id', $providerOrderId)),
+                )
+                ->when(
+                    $paymentReference === null && $providerOrderId === null && $paymentId !== null,
+                    fn ($q) => $q->whereKey($paymentId),
+                )
+                ->when(
+                    $paymentReference === null && $providerOrderId === null && $paymentId === null && $providerPaymentId !== null,
                     fn ($q) => $q->where('provider_payment_id', $providerPaymentId),
                 )
                 ->first();
+
+            // When an order ID is present it must also bind to this payment's
+            // attempt, so a stray provider_payment_id cannot capture another
+            // customer's payment.
+            if ($payment !== null && $providerOrderId !== null) {
+                $bound = $payment->attempts()
+                    ->where('provider_order_id', $providerOrderId)
+                    ->exists();
+
+                if (! $bound) {
+                    $payment = null;
+                }
+            }
 
             if ($payment === null) {
                 $event->update([
@@ -71,7 +109,7 @@ class ReconcilePaymentJob implements ShouldQueue
                 return;
             }
 
-            if (in_array($event->event_type, ['payment.captured', 'payment_intent.succeeded'], true)) {
+            if (in_array($event->event_type, ['payment.captured', 'payment_intent.succeeded', 'PAYMENT.CAPTURE.COMPLETED', 'PAYMENT.SALE.COMPLETED', 'CHECKOUT.ORDER.APPROVED'], true)) {
                 $capturePayment->execute(
                     payment: $payment,
                     providerPaymentId: is_string($providerPaymentId) ? $providerPaymentId : null,
@@ -79,7 +117,7 @@ class ReconcilePaymentJob implements ShouldQueue
                     expectedAmount: $this->extractExpectedAmount($payload),
                     expectedCurrency: $this->extractExpectedCurrency($payload),
                 );
-            } elseif (in_array($event->event_type, ['payment.failed', 'payment_intent.payment_failed'], true)) {
+            } elseif (in_array($event->event_type, ['payment.failed', 'payment_intent.payment_failed', 'PAYMENT.CAPTURE.DENIED', 'PAYMENT.CAPTURE.DECLINED'], true)) {
                 if ($payment->status !== PaymentStatus::Paid) {
                     $payment->update([
                         'status' => PaymentStatus::Failed,
@@ -93,6 +131,87 @@ class ReconcilePaymentJob implements ShouldQueue
                 'processed_at' => now(),
             ]);
         });
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function extractPaymentReference(array $payload, string $provider): ?string
+    {
+        $reference = $payload['payment_reference'] ?? null;
+
+        return is_string($reference) && $reference !== '' ? $reference : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function extractProviderPaymentId(array $payload, string $provider): ?string
+    {
+        $candidates = [
+            $payload['provider_payment_id'] ?? null,
+            $payload['payload']['payment']['entity']['id'] ?? null,
+            $payload['data']['object']['payment_intent'] ?? null,
+            $provider === 'paypal'
+                ? ($payload['resource']['purchase_units'][0]['payments']['captures'][0]['id'] ?? null)
+                : null,
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (is_string($candidate) && $candidate !== '') {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function extractProviderOrderId(array $payload, string $provider): ?string
+    {
+        $candidates = [
+            $payload['provider_order_id'] ?? null,
+            $payload['payload']['order']['entity']['id'] ?? null,
+            $payload['data']['object']['id'] ?? null,
+            $provider === 'paypal' ? ($payload['resource']['supplementary_data']['related_ids']['order_id'] ?? null) : null,
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (is_string($candidate) && $candidate !== '') {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Internal payment ID from provider metadata (Stripe session metadata,
+     * PayPal purchase-unit reference_id built by our checkout adapters).
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function extractPaymentId(array $payload, string $provider): ?int
+    {
+        $candidates = [
+            $payload['data']['object']['metadata']['payment_id'] ?? null,
+            $payload['payload']['payment']['entity']['notes']['payment_id'] ?? null,
+            $payload['resource']['purchase_units'][0]['reference_id'] ?? null,
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (is_numeric($candidate)) {
+                return (int) $candidate;
+            }
+
+            if (is_string($candidate) && preg_match('/^pay_(\d+)$/', $candidate, $matches) === 1) {
+                return (int) $matches[1];
+            }
+        }
+
+        return null;
     }
 
     /**

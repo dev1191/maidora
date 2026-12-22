@@ -39,14 +39,10 @@ class PaymentWebhookController extends ApiController
         $secret = $gateway?->credentials['webhook_secret']
             ?? config("services.{$normalizedProvider}.webhook_secret");
 
-        $signature = $request->header('X-Webhook-Signature')
-            ?? $request->header('X-Razorpay-Signature')
-            ?? $request->header('Stripe-Signature');
-
         $adapter = $adapterResolver->resolve($normalizedProvider);
-        $signatureValid = $adapter->verifyWebhookSignature(
+        $signatureValid = $adapter->verifyWebhookRequest(
             rawPayload: $rawPayload,
-            signature: is_string($signature) ? $signature : null,
+            headers: $this->flattenHeaders($request),
             secret: is_string($secret) ? $secret : null,
         );
 
@@ -85,5 +81,19 @@ class PaymentWebhookController extends ApiController
             'deduplicated' => false,
             'status' => $webhookEvent->status->value,
         ], status: 202);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function flattenHeaders(Request $request): array
+    {
+        $flattened = [];
+
+        foreach ($request->headers->all() as $name => $values) {
+            $flattened[strtolower($name)] = is_array($values) ? (string) ($values[0] ?? '') : (string) $values;
+        }
+
+        return $flattened;
     }
 }
