@@ -2,7 +2,6 @@
 
 namespace App\Domain\Booking\Actions;
 
-use App\Domain\Booking\Events\BookingCancelled;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Booking\States\BookingStateMachine;
@@ -74,8 +73,6 @@ class CancelBookingAction
 
             return $locked->refresh();
         });
-
-        BookingCancelled::dispatch($cancelled);
 
         if ($cancelled->customer_id) {
             $cancelled->loadMissing('customer');

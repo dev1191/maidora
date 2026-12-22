@@ -57,7 +57,9 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
             is_active: gateway.is_active,
             is_test_mode: gateway.is_test_mode,
             sort_order: gateway.sort_order,
-            supported_currencies: (gateway.supported_currencies ?? []).join(', '),
+            supported_currencies: (gateway.supported_currencies ?? []).join(
+                ', ',
+            ),
             credentials: initialCredentials,
         });
 

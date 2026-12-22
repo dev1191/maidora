@@ -2,7 +2,6 @@
 
 namespace App\Domain\Booking\Actions;
 
-use App\Domain\Booking\Events\BookingCreated;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingItem;
 use App\Domain\Booking\Models\BookingQuote;
@@ -289,8 +288,6 @@ class CreateBookingAction
             DispatchUpdated::dispatch();
         } catch (\Throwable) {
         }
-
-        BookingCreated::dispatch($booking);
 
         return $booking;
     }

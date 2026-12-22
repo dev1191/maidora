@@ -1,8 +1,6 @@
 <?php
 
 use App\Domain\Booking\Actions\TransitionBookingStatusAction;
-use App\Domain\Booking\Events\BookingCancelled;
-use App\Domain\Booking\Events\BookingCreated;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingQuote;
 use App\Domain\Catalog\Models\Addon;
@@ -17,7 +15,6 @@ use App\Enums\BookingQuoteStatus;
 use App\Enums\BookingStatus;
 use App\Models\User;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 
@@ -71,8 +68,6 @@ function seedBookingCatalogFixture(int $capacityLimit = 5): array
 }
 
 test('customer can create instant booking from quote idempotently with immutable snapshot', function () {
-    Event::fake([BookingCreated::class]);
-
     [$zone, $service, $package, $addon] = seedBookingCatalogFixture();
     $customer = User::factory()->phoneOnly()->create();
     $address = UserAddress::factory()->create([
@@ -100,8 +95,6 @@ test('customer can create instant booking from quote idempotently with immutable
         ->assertJsonPath('data.status', BookingStatus::Pending->value)
         ->assertJsonPath('data.duration_minutes', 90)
         ->assertJsonPath('data.total_amount', 600);
-
-    Event::assertDispatched(BookingCreated::class);
 
     // Replay with same idempotency_key returns existing booking.
     $replay = $this->postJson('/api/v1/bookings', [
@@ -239,8 +232,6 @@ test('scheduled slots and booking creation enforce zone capacity', function () {
 });
 
 test('customer can cancel own booking, cannot access others booking, and invalid transitions fail', function () {
-    Event::fake([BookingCancelled::class]);
-
     $owner = User::factory()->phoneOnly()->create();
     $other = User::factory()->phoneOnly()->create();
     $booking = Booking::factory()->create(['customer_id' => $owner->id, 'status' => BookingStatus::Pending]);
@@ -262,6 +253,4 @@ test('customer can cancel own booking, cannot access others booking, and invalid
     ])
         ->assertOk()
         ->assertJsonPath('data.status', BookingStatus::Cancelled->value);
-
-    Event::assertDispatched(BookingCancelled::class);
 });

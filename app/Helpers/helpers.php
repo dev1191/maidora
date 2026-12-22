@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Identity\Support\PermissionCatalog;
+use App\Domain\Payment\Models\ExchangeRate;
 use App\Enums\DateFormat;
 use App\Enums\TimeFormat;
 use App\Settings\GeneralSettings;
@@ -309,91 +310,7 @@ if (! function_exists('convert_currency')) {
      */
     function convert_currency(float $amount, string $from, string $to): float
     {
-        $converted = \App\Domain\Payment\Models\ExchangeRate::convert($amount, $from, $to);
-
-        return $converted ?? round($amount, 2);
-    }
-}
-
-if (! function_exists('format_date')) {
-    /**
-     * Format a date/timestamp using platform GeneralSettings date_format and default_timezone.
-     */
-    function format_date(CarbonInterface|string|null $value, ?string $format = null, ?string $timezone = null): ?string
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        try {
-            $settings = app(GeneralSettings::class);
-            $resolvedFormat = $format ?: ($settings->date_format ?: DateFormat::Iso->value);
-            $resolvedTimezone = $timezone ?: ($settings->default_timezone ?: config('app.timezone', 'UTC'));
-        } catch (Throwable) {
-            $resolvedFormat = $format ?: DateFormat::Iso->value;
-            $resolvedTimezone = $timezone ?: config('app.timezone', 'UTC');
-        }
-
-        $carbon = $value instanceof CarbonInterface ? $value->copy() : Carbon::parse($value);
-
-        return $carbon->setTimezone($resolvedTimezone)->format($resolvedFormat);
-    }
-}
-
-if (! function_exists('format_time')) {
-    /**
-     * Format a time/timestamp using platform GeneralSettings time_format and default_timezone.
-     */
-    function format_time(CarbonInterface|string|null $value, ?string $format = null, ?string $timezone = null): ?string
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        try {
-            $settings = app(GeneralSettings::class);
-            $resolvedFormat = $format ?: ($settings->time_format ?: TimeFormat::Hour12->value);
-            $resolvedTimezone = $timezone ?: ($settings->default_timezone ?: config('app.timezone', 'UTC'));
-        } catch (Throwable) {
-            $resolvedFormat = $format ?: TimeFormat::Hour12->value;
-            $resolvedTimezone = $timezone ?: config('app.timezone', 'UTC');
-        }
-
-        $carbon = $value instanceof CarbonInterface ? $value->copy() : Carbon::parse($value);
-
-        return $carbon->setTimezone($resolvedTimezone)->format($resolvedFormat);
-    }
-}
-
-if (! function_exists('format_datetime')) {
-    /**
-     * Format a date & time using platform GeneralSettings date_format, time_format, and default_timezone.
-     */
-    function format_datetime(
-        CarbonInterface|string|null $value,
-        ?string $dateFormat = null,
-        ?string $timeFormat = null,
-        ?string $timezone = null,
-    ): ?string {
-        $date = format_date($value, $dateFormat, $timezone);
-        $time = format_time($value, $timeFormat, $timezone);
-
-        if ($date === null || $time === null) {
-            return $date ?? $time;
-        }
-
-        return "{$date} {$time}";
-    }
-}
-
-if (! function_exists('convert_currency')) {
-    /**
-     * Convert an amount between currencies using the synced exchange_rates table.
-     * Falls back to the original amount if no rate is available yet.
-     */
-    function convert_currency(float $amount, string $from, string $to): float
-    {
-        $converted = \App\Domain\Payment\Models\ExchangeRate::convert($amount, $from, $to);
+        $converted = ExchangeRate::convert($amount, $from, $to);
 
         return $converted ?? round($amount, 2);
     }
