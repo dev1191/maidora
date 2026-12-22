@@ -10,6 +10,7 @@ use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -207,6 +208,58 @@ class AdminCustomerController extends Controller
                 'search' => $search,
                 'status' => $status,
                 'booking_type' => $bookingType,
+            ],
+        ]);
+    }
+
+    public function servicePacks(Request $request, CustomerProfile $customer): Response
+    {
+        Gate::authorize('customers.view');
+
+        $search = trim((string) $request->string('search'));
+        $status = trim((string) $request->string('status'));
+
+        $packs = DB::table('customer_packs')
+            ->join('service_packs', 'service_packs.id', '=', 'customer_packs.service_pack_id')
+            ->select([
+                'customer_packs.id',
+                'customer_packs.remaining_visits',
+                'customer_packs.expires_at',
+                'customer_packs.status',
+                'customer_packs.created_at',
+                'service_packs.name',
+                'service_packs.visit_count',
+                'service_packs.duration_minutes',
+                'service_packs.price',
+            ])
+            ->where('customer_packs.customer_id', $customer->user_id)
+            ->when($search !== '', fn ($q) => $q->where('service_packs.name', 'like', "%{$search}%"))
+            ->when($status !== '', fn ($q) => $q->where('customer_packs.status', $status))
+            ->latest('customer_packs.id')
+            ->paginate(15)
+            ->withQueryString()
+            ->through(fn (\stdClass $pack): array => [
+                'id' => (int) $pack->id,
+                'pack_name' => (string) $pack->name,
+                'visit_count' => (int) $pack->visit_count,
+                'remaining_visits' => (int) $pack->remaining_visits,
+                'used_visits' => max(0, (int) $pack->visit_count - (int) $pack->remaining_visits),
+                'duration_minutes' => (int) $pack->duration_minutes,
+                'price' => (float) $pack->price,
+                'status' => (string) $pack->status,
+                'expires_at_formatted' => format_date($pack->expires_at),
+                'created_at_formatted' => format_date($pack->created_at),
+            ]);
+
+        return Inertia::render('admin/customers/servicepacks/index', [
+            'customer' => [
+                'id' => $customer->id,
+                'display_name' => $customer->display_name ?? $customer->user->name ?? 'Customer',
+            ],
+            'packs' => $packs,
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
             ],
         ]);
     }

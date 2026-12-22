@@ -13,6 +13,7 @@ const styleMap: Record<string, string> = {
     arrived: 'border-violet-200 bg-violet-50 text-violet-800',
     in_progress: 'border-blue-200 bg-blue-50 text-blue-800',
     pending: 'border-amber-200 bg-amber-50 text-amber-800',
+    pending_payment: 'border-amber-200 bg-amber-50 text-amber-800',
     paused: 'border-amber-200 bg-amber-50 text-amber-800',
     rejected: 'border-red-200 bg-red-50 text-red-800',
     blocked: 'border-red-200 bg-red-50 text-red-800',
@@ -21,6 +22,7 @@ const styleMap: Record<string, string> = {
     failed: 'border-red-200 bg-red-50 text-red-800',
     disputed: 'border-orange-200 bg-orange-50 text-orange-800',
     expired: 'border-slate-200 bg-slate-100 text-slate-700',
+    exhausted: 'border-slate-200 bg-slate-100 text-slate-700',
     offline: 'border-slate-200 bg-slate-100 text-slate-700',
 };
 

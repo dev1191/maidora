@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { Eye, MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import {
     type AppDataTableColumnDef,
@@ -14,7 +14,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { show } from '@/routes/admin/customers';
+import { bookings, servicepacks, show } from '@/routes/admin/customers';
 import type { CustomerRow } from './types';
 
 export function getCustomerColumns({
@@ -101,11 +101,15 @@ export function getCustomerColumns({
                             <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuItem asChild>
-                                    <Link
-                                        href={`/admin/customers/${customer.id}/bookings`}
-                                    >
+                                    <Link href={bookings(customer.id).url}>
                                         <Eye className="mr-2 size-4" />
                                         Bookings
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                    <Link href={servicepacks(customer.id).url}>
+                                        <Package className="mr-2 size-4" />
+                                        Service Packs
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild>

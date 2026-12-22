@@ -89,6 +89,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/customers/export', [AdminExportController::class, 'customers'])->name('customers.export');
     Route::get('/customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
     Route::get('/customers/{customer}/bookings', [AdminCustomerController::class, 'bookings'])->name('customers.bookings');
+    Route::get('/customers/{customer}/servicepacks', [AdminCustomerController::class, 'servicePacks'])->name('customers.servicepacks');
     Route::put('/customers/{customer}', [AdminCustomerController::class, 'update'])->name('customers.update');
     Route::delete('/customers/{customer}', [AdminCustomerController::class, 'destroy'])->name('customers.destroy');
     Route::patch('/customers/{customer}/status', [AdminCustomerController::class, 'updateStatus'])
