@@ -75,6 +75,18 @@ class PaymentGateway extends Model
                     'secret' => true,
                     'placeholder' => 'Enter PayPal Client Secret',
                 ],
+                [
+                    'key' => 'app_id',
+                    'label' => 'App ID',
+                    'secret' => false,
+                    'placeholder' => 'APP-80W284485P519543T',
+                ],
+                [
+                    'key' => 'webhook_id',
+                    'label' => 'Webhook ID',
+                    'secret' => true,
+                    'placeholder' => 'WH-XXXXXXXXXXXXXX',
+                ],
             ],
             'razorpay' => [
                 [
