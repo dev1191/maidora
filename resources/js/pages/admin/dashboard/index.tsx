@@ -264,7 +264,8 @@ export default function AdminDashboard({
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 Median {metrics.assignmentLatencyMedianSeconds}s
-                                {' · '}P95 {metrics.assignmentLatencyP95Seconds}s
+                                {' · '}P95 {metrics.assignmentLatencyP95Seconds}
+                                s
                             </p>
                         </CardContent>
                     </Card>

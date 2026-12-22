@@ -188,9 +188,13 @@ class AdminCustomerController extends Controller
                 'status' => $booking->status->value,
                 'booking_type' => $booking->booking_type->value,
                 'zone_name' => $booking->zone?->name,
+                'customer_name' => $booking->customer?->name,
+                'customer_phone' => $booking->customer?->phone,
                 'total_amount' => (float) $booking->total_amount,
                 'currency' => $booking->currency,
                 'created_at' => $booking->created_at?->toDateTimeString(),
+                'created_at_formatted' => format_date($booking->created_at),
+                'scheduled_start_at' => $booking->scheduled_start_at?->toDateTimeString(),
             ]);
 
         return Inertia::render('admin/customers/bookings/index', [

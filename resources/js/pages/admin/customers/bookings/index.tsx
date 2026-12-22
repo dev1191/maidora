@@ -1,15 +1,24 @@
-import { Head, router } from "@inertiajs/react";
-import { useMemo, useState } from "react";
-import { AppDataTable } from "@/components/app-datatable";
-import type { PaginatedResponse } from "@/components/tables/data-table-pagination";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { dashboard, index } from "@/routes/admin";
-import { bookings } from "@/routes/admin/customers";
-import { getCustomerBookingColumns } from "./partials/customer-booking-columns";
-import type { CustomerRow } from "../partials/types";
+import { Head, router } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import { AppDataTable } from '@/components/app-datatable';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { dashboard, index } from '@/routes/admin';
+import { bookings as customerBookingsRoute } from '@/routes/admin/customers';
+import {
+    getCustomerBookingColumns,
+    type CustomerBookingRow,
+} from './partials/customer-booking-columns';
+import type { CustomerRow } from '../partials/types';
 
 export default function CustomerBookingsIndex({
     customer,
@@ -17,60 +26,23 @@ export default function CustomerBookingsIndex({
     filters,
 }: {
     customer: CustomerRow;
-    bookings: PaginatedResponse<{
-        id: number;
-        booking_number: string;
-        status: string;
-        booking_type: string;
-        zone_name: string | null;
-        customer_name: string;
-        customer_phone: string | null;
-        total_amount: number;
-        currency: string;
-        created_at: string | null;
-        scheduled_start_at: string | null;
-    }>;
+    bookings: PaginatedResponse<CustomerBookingRow>;
     filters: { search: string; status: string; booking_type: string };
 }) {
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [bookingType, setBookingType] = useState(filters.booking_type);
-    const [editingBooking, setEditingBooking] = useState<{
-        id: number;
-        booking_number: string;
-    } | null>(null);
-    const [deletingBooking, setDeletingBooking] = useState<{
-        id: number;
-        booking_number: string;
-    } | null>(null);
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         router.get(
-            bookings(customer.id).url,
+            customerBookingsRoute(customer.id).url,
             { search, status, booking_type: bookingType },
             { preserveState: true, replace: true },
         );
     }
 
-    const columns = useMemo(
-        () =>
-            getCustomerBookingColumns({
-                onEdit: (booking) => {
-                    setEditingBooking({
-                        id: booking.id,
-                        booking_number: booking.booking_number,
-                    });
-                },
-                onDelete: (booking) => {
-                    setDeletingBooking({
-                        id: booking.id,
-                        booking_number: booking.booking_number,
-                    });
-                },
-            }),
-        [],
-    );
+    const columns = useMemo(() => getCustomerBookingColumns(), []);
 
     return (
         <>
@@ -83,7 +55,7 @@ export default function CustomerBookingsIndex({
                             {customer.display_name}'s Bookings
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Bookings for {customer.email ?? "No email"}
+                            Bookings for {customer.email ?? 'No email'}
                         </p>
                     </div>
                     <Button variant="outline" asChild>
@@ -116,54 +88,63 @@ export default function CustomerBookingsIndex({
                                         className="h-9 w-64"
                                     />
                                     <Select
-                                        value={status}
-                                        onValueChange={setStatus}
-                                        options={[
-                                            {
-                                                value: "",
-                                                label: "All statuses",
-                                            },
-                                            {
-                                                value: "pending",
-                                                label: "Pending",
-                                            },
-                                            {
-                                                value: "confirmed",
-                                                label: "Confirmed",
-                                            },
-                                            {
-                                                value: "assigned",
-                                                label: "Assigned",
-                                            },
-                                            {
-                                                value: "in_progress",
-                                                label: "In Progress",
-                                            },
-                                            {
-                                                value: "completed",
-                                                label: "Completed",
-                                            },
-                                            {
-                                                value: "cancelled",
-                                                label: "Cancelled",
-                                            },
-                                        ]}
-                                    />
+                                        value={status || '__all'}
+                                        onValueChange={(value) =>
+                                            setStatus(
+                                                value === '__all' ? '' : value,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger className="h-9 w-48">
+                                            <SelectValue placeholder="All statuses" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="__all">
+                                                All statuses
+                                            </SelectItem>
+                                            <SelectItem value="pending">
+                                                Pending
+                                            </SelectItem>
+                                            <SelectItem value="confirmed">
+                                                Confirmed
+                                            </SelectItem>
+                                            <SelectItem value="assigned">
+                                                Assigned
+                                            </SelectItem>
+                                            <SelectItem value="in_progress">
+                                                In Progress
+                                            </SelectItem>
+                                            <SelectItem value="completed">
+                                                Completed
+                                            </SelectItem>
+                                            <SelectItem value="cancelled">
+                                                Cancelled
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                     <Select
-                                        value={bookingType}
-                                        onValueChange={setBookingType}
-                                        options={[
-                                            { value: "", label: "All types" },
-                                            {
-                                                value: "instant",
-                                                label: "Instant",
-                                            },
-                                            {
-                                                value: "scheduled",
-                                                label: "Scheduled",
-                                            },
-                                        ]}
-                                    />
+                                        value={bookingType || '__all'}
+                                        onValueChange={(value) =>
+                                            setBookingType(
+                                                value === '__all' ? '' : value,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger className="h-9 w-40">
+                                            <SelectValue placeholder="All types" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="__all">
+                                                All types
+                                            </SelectItem>
+                                            <SelectItem value="instant">
+                                                Instant
+                                            </SelectItem>
+                                            <SelectItem value="scheduled">
+                                                Scheduled
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                     <Button
                                         type="submit"
                                         size="sm"
@@ -181,13 +162,13 @@ export default function CustomerBookingsIndex({
     );
 }
 
-CustomerBookingsIndex.layout = (props) => {
+CustomerBookingsIndex.layout = (props: { customer?: CustomerRow | null }) => {
     const customer = props.customer;
     return {
         breadcrumbs: [
-            { title: "Dashboard", href: dashboard() },
-            { title: "Customers", href: index() },
-            { title: `Bookings - ${customer?.display_name}` },
+            { title: 'Dashboard', href: dashboard() },
+            { title: 'Customers', href: index() },
+            { title: `Bookings - ${customer?.display_name ?? 'Customer'}` },
         ],
     };
 };

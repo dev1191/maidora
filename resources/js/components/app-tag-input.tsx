@@ -77,7 +77,8 @@ export function AppTagInput({
             <div
                 className={cn(
                     'flex min-h-10 flex-wrap items-center gap-1.5 rounded-[10px] border border-input bg-background px-2.5 py-1.5 text-sm shadow-xs transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25',
-                    error && 'border-destructive focus-within:border-destructive',
+                    error &&
+                        'border-destructive focus-within:border-destructive',
                     disabled && 'cursor-not-allowed opacity-50',
                 )}
             >

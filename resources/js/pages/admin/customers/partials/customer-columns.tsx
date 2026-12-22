@@ -101,7 +101,9 @@ export function getCustomerColumns({
                             <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuItem asChild>
-                                    <Link href={`/admin/customers/${customer.id}/bookings`}>
+                                    <Link
+                                        href={`/admin/customers/${customer.id}/bookings`}
+                                    >
                                         <Eye className="mr-2 size-4" />
                                         Bookings
                                     </Link>

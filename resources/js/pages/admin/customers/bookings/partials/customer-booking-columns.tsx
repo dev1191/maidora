@@ -1,20 +1,19 @@
-import { Link } from "@inertiajs/react";
-import { Eye, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import { StatusBadge } from "@/components/admin/status-badge";
-import { show } from "@/routes/admin/customers";
+import { Link } from '@inertiajs/react';
+import { Eye, MoreHorizontal } from 'lucide-react';
+import { StatusBadge } from '@/components/admin/status-badge';
+import { show } from '@/routes/admin/customers';
 import {
     type AppDataTableColumnDef,
     DataTableColumnHeader,
-} from "@/components/app-datatable";
-import { Button } from "@/components/ui/button";
+} from '@/components/app-datatable';
+import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuLabel,
-    DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 
 export type CustomerBookingRow = {
     id: number;
@@ -31,16 +30,10 @@ export type CustomerBookingRow = {
     scheduled_start_at: string | null;
 };
 
-export function getCustomerBookingColumns({
-    onEdit,
-    onDelete,
-}: {
-    onEdit: (booking: CustomerBookingRow) => void;
-    onDelete: (booking: CustomerBookingRow) => void;
-}): AppDataTableColumnDef<CustomerBookingRow>[] {
+export function getCustomerBookingColumns(): AppDataTableColumnDef<CustomerBookingRow>[] {
     return [
         {
-            accessorKey: "booking_number",
+            accessorKey: 'booking_number',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Booking #" />
             ),
@@ -58,7 +51,7 @@ export function getCustomerBookingColumns({
             ),
         },
         {
-            accessorKey: "customer_name",
+            accessorKey: 'customer_name',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Customer" />
             ),
@@ -66,65 +59,65 @@ export function getCustomerBookingColumns({
                 <div>
                     <p className="font-medium">{row.original.customer_name}</p>
                     <p className="text-xs text-muted-foreground">
-                        {row.original.customer_phone ?? "No phone"}
+                        {row.original.customer_phone ?? 'No phone'}
                     </p>
                 </div>
             ),
         },
         {
-            accessorKey: "zone_name",
+            accessorKey: 'zone_name',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Zone" />
             ),
             cell: ({ row }) => (
                 <span className="tabular-nums">
-                    {row.original.zone_name ?? "—"}
+                    {row.original.zone_name ?? '—'}
                 </span>
             ),
         },
         {
-            accessorKey: "booking_type",
+            accessorKey: 'booking_type',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Type" />
             ),
             cell: ({ row }) => (
-                <span className="capitalize text-sm">
+                <span className="text-sm capitalize">
                     {row.original.booking_type}
                 </span>
             ),
         },
         {
-            accessorKey: "status",
+            accessorKey: 'status',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Status" />
             ),
             cell: ({ row }) => <StatusBadge status={row.original.status} />,
         },
         {
-            accessorKey: "total_amount",
+            accessorKey: 'total_amount',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Total" />
             ),
             cell: ({ row }) => (
                 <span className="font-medium tabular-nums">
-                    {row.original.currency}{" "}
+                    {row.original.currency}{' '}
                     {row.original.total_amount.toFixed(2)}
                 </span>
             ),
         },
         {
-            accessorKey: "created_at",
+            accessorKey: 'created_at',
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Created" />
             ),
             cell: ({ row }) => (
                 <span className="text-xs text-muted-foreground tabular-nums">
-                    {row.original.created_at_formatted ?? "—"}
+                    {row.original.created_at_formatted ?? '—'}
                 </span>
             ),
         },
         {
-            id: "actions",
+            id: 'actions',
             enableSorting: false,
             enableHiding: false,
             header: () => <div className="text-right">Actions</div>,
