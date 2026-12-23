@@ -1,6 +1,6 @@
 FROM dunglas/frankenphp:1-php8.4-alpine
 
-RUN apk add --no-cache mariadb-client mariadb-connector-c
+RUN apk add --no-cache mariadb-client mariadb-connector-c nodejs npm
 
 RUN install-php-extensions \
     bcmath \
@@ -26,7 +26,20 @@ COPY . /var/www/html
 COPY storage/app/public/branding /opt/maidora/default-branding
 COPY docker/frankenphp/Caddyfile /etc/caddy/Caddyfile
 
+ARG VITE_REVERB_APP_KEY=""
+ARG VITE_REVERB_HOST=""
+ARG VITE_REVERB_PORT="443"
+ARG VITE_REVERB_SCHEME="https"
+
+ENV VITE_REVERB_APP_KEY="${VITE_REVERB_APP_KEY}" \
+    VITE_REVERB_HOST="${VITE_REVERB_HOST}" \
+    VITE_REVERB_PORT="${VITE_REVERB_PORT}" \
+    VITE_REVERB_SCHEME="${VITE_REVERB_SCHEME}"
+
 RUN composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress --no-scripts \
+    && npm ci --no-audit --no-fund \
+    && npm run build \
+    && rm -rf node_modules \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 

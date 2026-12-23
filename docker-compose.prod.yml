@@ -3,6 +3,11 @@ services:
         build:
             context: .
             dockerfile: docker/php/Dockerfile
+            args:
+                VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
+                VITE_REVERB_HOST: ${REVERB_HOST}
+                VITE_REVERB_PORT: ${REVERB_PORT:-443}
+                VITE_REVERB_SCHEME: ${REVERB_SCHEME:-https}
         command: frankenphp run --config /etc/caddy/Caddyfile
         ports:
             - '127.0.0.1:${APP_PORT:-8088}:8000'
