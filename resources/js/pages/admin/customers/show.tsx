@@ -39,7 +39,7 @@ export default function CustomerShow({
     return (
         <>
             <Head title={`Customer ${customer.display_name}`} />
-            {customer}
+
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
