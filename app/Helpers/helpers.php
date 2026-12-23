@@ -125,15 +125,64 @@ if (! function_exists('default_currency')) {
     }
 }
 
+if (! function_exists('currency_symbol')) {
+    /**
+     * Resolve the display symbol for an ISO 4217 currency code.
+     * Falls back to the uppercase code for unmapped currencies.
+     */
+    function currency_symbol(string $code): string
+    {
+        $normalized = strtoupper(trim($code));
+
+        return match ($normalized) {
+            'INR' => '₹',
+            'NPR' => 'Rs',
+            'USD' => '$',
+            'EUR' => '€',
+            'GBP' => '£',
+            'AUD' => 'A$',
+            'CAD' => 'C$',
+            default => $normalized,
+        };
+    }
+}
+
 if (! function_exists('format_money')) {
     /**
-     * Format a monetary amount with its currency code.
+     * Format a monetary amount using the platform currency symbol, position,
+     * and decimal separator configured in GeneralSettings.
+     *
+     * Glyph symbols (₹ $ € £) hug the amount; textual symbols and raw codes
+     * (Rs, AED) are separated by a space.
      */
-    function format_money(int|float|string $amount, string $currency = 'NPR'): string
+    function format_money(int|float|string $amount, ?string $currency = null): string
     {
         $numericAmount = is_numeric($amount) ? (float) $amount : 0.0;
 
-        return sprintf('%s %s', strtoupper(trim($currency)), number_format($numericAmount, 2, '.', ','));
+        $code = strtoupper(trim((string) $currency));
+        $code = $code !== '' ? $code : default_currency();
+        $symbol = currency_symbol($code);
+
+        $position = 'left';
+        $useComma = false;
+
+        try {
+            $settings = app(GeneralSettings::class);
+            $position = $settings->currency_position === 'right' ? 'right' : 'left';
+            $useComma = $settings->currency_decimal_separator === 'comma';
+        } catch (Throwable) {
+            // Fall back to left / dot when settings are unavailable.
+        }
+
+        $decimalSeparator = $useComma ? ',' : '.';
+        $thousandsSeparator = $useComma ? '.' : ',';
+        $formatted = number_format($numericAmount, 2, $decimalSeparator, $thousandsSeparator);
+
+        $spacer = preg_match('/[a-zA-Z]/', $symbol) === 1 ? ' ' : '';
+
+        return $position === 'right'
+            ? $formatted.$spacer.$symbol
+            : $symbol.$spacer.$formatted;
     }
 }
 

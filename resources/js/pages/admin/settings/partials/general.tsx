@@ -22,6 +22,8 @@ export type GeneralSettingsData = {
     support_phone: string;
     default_timezone: string;
     default_currency: string;
+    currency_position: string;
+    currency_decimal_separator: string;
     date_format: string;
     time_format: string;
     maintenance_mode: boolean;
@@ -49,6 +51,16 @@ export type FormatOption = {
     label: string;
     value: string;
 };
+
+const CURRENCY_POSITION_OPTIONS: FormatOption[] = [
+    { label: 'Left — $199.00', value: 'left' },
+    { label: 'Right — 199.00$', value: 'right' },
+];
+
+const CURRENCY_DECIMAL_SEPARATOR_OPTIONS: FormatOption[] = [
+    { label: 'Dot — 199.00', value: 'dot' },
+    { label: 'Comma — 199,00', value: 'comma' },
+];
 
 type Props<T extends GeneralSettingsData> = {
     data: T;
@@ -174,6 +186,30 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
                     options={currencyOptions}
                     error={errors.default_currency}
                     required
+                />
+
+                <AppSelect
+                    id="currency_position"
+                    label="Currency Position"
+                    placeholder="Select position..."
+                    value={data.currency_position}
+                    onValueChange={(value) =>
+                        setData('currency_position', value)
+                    }
+                    options={CURRENCY_POSITION_OPTIONS}
+                    error={errors.currency_position}
+                />
+
+                <AppSelect
+                    id="currency_decimal_separator"
+                    label="Decimal Separator"
+                    placeholder="Select separator..."
+                    value={data.currency_decimal_separator}
+                    onValueChange={(value) =>
+                        setData('currency_decimal_separator', value)
+                    }
+                    options={CURRENCY_DECIMAL_SEPARATOR_OPTIONS}
+                    error={errors.currency_decimal_separator}
                 />
 
                 <AppSelect

@@ -18,6 +18,8 @@ class SettingsSeeder extends Seeder
             'support_phone' => '8887888988',
             'default_timezone' => 'Asia/Kolkata',
             'default_currency' => 'INR',
+            'currency_position' => 'left',
+            'currency_decimal_separator' => 'dot',
             'date_format' => DateFormat::Iso->value,
             'time_format' => TimeFormat::Hour12->value,
             'maintenance_mode' => false,

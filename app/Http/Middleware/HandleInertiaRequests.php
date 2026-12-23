@@ -59,6 +59,13 @@ class HandleInertiaRequests extends Middleware
             'theme' => 'system',
         ];
 
+        $currency = [
+            'code' => 'INR',
+            'symbol' => '₹',
+            'position' => 'left',
+            'decimalSeparator' => 'dot',
+        ];
+
         try {
             $settings = app(GeneralSettings::class);
             $platformName = $settings->platform_name ?: $platformName;
@@ -80,6 +87,14 @@ class HandleInertiaRequests extends Middleware
                 'radius' => $appearanceSettings->radius,
                 'theme' => $appearanceSettings->theme,
             ];
+
+            $currencyCode = strtoupper(trim($settings->default_currency)) ?: 'INR';
+            $currency = [
+                'code' => $currencyCode,
+                'symbol' => currency_symbol($currencyCode),
+                'position' => $settings->currency_position === 'right' ? 'right' : 'left',
+                'decimalSeparator' => $settings->currency_decimal_separator === 'comma' ? 'comma' : 'dot',
+            ];
         } catch (Throwable) {
             // Fall back to config defaults before settings table is migrated.
         }
@@ -93,6 +108,7 @@ class HandleInertiaRequests extends Middleware
             'appLinks' => $appLinks,
             'branding' => $branding,
             'appearance' => $appearance,
+            'currency' => $currency,
             'isDemo' => is_demo(),
             'auth' => [
                 'user' => $user,

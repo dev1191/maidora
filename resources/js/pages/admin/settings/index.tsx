@@ -198,6 +198,8 @@ export default function AdminSettings({
         'support_phone',
         'default_timezone',
         'default_currency',
+        'currency_position',
+        'currency_decimal_separator',
         'date_format',
         'time_format',
         'android_app_url',

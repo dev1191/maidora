@@ -12,6 +12,7 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from '@/components/ui/chart';
+import { useCurrencyFormat } from '@/lib/currency';
 
 export type BookingTrendPoint = {
     date: string;
@@ -33,26 +34,15 @@ const chartConfig = {
 export function BookingsTrendChart({
     data,
     days = 7,
-    currency = 'INR',
 }: {
     data: BookingTrendPoint[];
     days?: number;
-    currency?: string;
 }) {
     const totalBookings = data.reduce((sum, item) => sum + item.bookings, 0);
     const totalRevenue = data.reduce((sum, item) => sum + item.revenue, 0);
 
-    const formattedRevenue = (() => {
-        try {
-            return new Intl.NumberFormat('en-IN', {
-                style: 'currency',
-                currency,
-                maximumFractionDigits: 2,
-            }).format(totalRevenue);
-        } catch {
-            return `${currency} ${totalRevenue.toLocaleString()}`;
-        }
-    })();
+    const formatMoney = useCurrencyFormat();
+    const formattedRevenue = formatMoney(totalRevenue);
 
     return (
         <Card>

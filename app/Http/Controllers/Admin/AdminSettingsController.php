@@ -95,6 +95,8 @@ class AdminSettingsController extends Controller
                 'support_phone' => demo_mask_phone($general->support_phone),
                 'default_timezone' => $general->default_timezone,
                 'default_currency' => $general->default_currency,
+                'currency_position' => $general->currency_position,
+                'currency_decimal_separator' => $general->currency_decimal_separator,
                 'date_format' => $general->date_format,
                 'time_format' => $general->time_format,
                 'maintenance_mode' => $general->maintenance_mode,
@@ -265,6 +267,8 @@ class AdminSettingsController extends Controller
         $general->support_phone = (string) $validated['support_phone'];
         $general->default_timezone = (string) $validated['default_timezone'];
         $general->default_currency = strtoupper((string) $validated['default_currency']);
+        $general->currency_position = (string) ($validated['currency_position'] ?? $general->currency_position);
+        $general->currency_decimal_separator = (string) ($validated['currency_decimal_separator'] ?? $general->currency_decimal_separator);
         $general->date_format = (string) $validated['date_format'];
         $general->time_format = (string) $validated['time_format'];
         $general->maintenance_mode = (bool) $validated['maintenance_mode'];

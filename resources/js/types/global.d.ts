@@ -21,6 +21,12 @@ declare module '@inertiajs/core' {
                 radius: string;
                 theme: 'light' | 'dark' | 'system';
             };
+            currency?: {
+                code: string;
+                symbol: string;
+                position: 'left' | 'right';
+                decimalSeparator: 'dot' | 'comma';
+            };
             auth: Auth;
             flash: {
                 success?: string | null;

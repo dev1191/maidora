@@ -7,6 +7,7 @@ namespace App\Domain\Content\Actions;
 use App\Domain\Catalog\Models\Addon;
 use App\Domain\Catalog\Models\Service;
 use App\Domain\Catalog\Models\ServicePackage;
+use App\Settings\PricingSettings;
 
 class GetWebsitePricingAction
 {
@@ -15,6 +16,7 @@ class GetWebsitePricingAction
      */
     public function execute(): array
     {
+        $hourlyRate = (float) (app(PricingSettings::class)->base_hourly_rate ?: 199);
         $services = Service::query()
             ->where('active', true)
             ->with(['packages' => fn ($q) => $q->where('active', true)->orderBy('sort_order')])
@@ -41,6 +43,7 @@ class GetWebsitePricingAction
         return [
             'services' => $services,
             'addons' => $addons,
+            'hourlyRate' => $hourlyRate,
         ];
     }
 }

@@ -130,7 +130,7 @@
                     <td><strong>{{ $item->name_snapshot }}</strong></td>
                     <td>{{ ucfirst($item->item_type->value) }}</td>
                     <td class="right">{{ $item->quantity }}</td>
-                    <td class="right">{{ $booking->currency }} {{ number_format((float) $item->total_price, 2) }}</td>
+                    <td class="right">{{ format_money($item->total_price, $booking->currency) }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -140,27 +140,27 @@
         <table class="totals-table">
             <tr>
                 <td>Subtotal</td>
-                <td class="right">{{ $booking->currency }} {{ number_format((float) $booking->subtotal, 2) }}</td>
+                <td class="right">{{ format_money($booking->subtotal, $booking->currency) }}</td>
             </tr>
             @if((float) $booking->addons_total > 0)
                 <tr>
                     <td>Add-ons</td>
-                    <td class="right">{{ $booking->currency }} {{ number_format((float) $booking->addons_total, 2) }}</td>
+                    <td class="right">{{ format_money($booking->addons_total, $booking->currency) }}</td>
                 </tr>
             @endif
             @if((float) $booking->discount_total > 0)
                 <tr>
                     <td>Discount</td>
-                    <td class="right">-{{ $booking->currency }} {{ number_format((float) $booking->discount_total, 2) }}</td>
+                    <td class="right">-{{ format_money($booking->discount_total, $booking->currency) }}</td>
                 </tr>
             @endif
             <tr>
                 <td>{{ $taxLabel }}</td>
-                <td class="right">{{ $booking->currency }} {{ number_format((float) $booking->tax_total, 2) }}</td>
+                <td class="right">{{ format_money($booking->tax_total, $booking->currency) }}</td>
             </tr>
             <tr class="grand">
                 <td>Total</td>
-                <td class="right">{{ $booking->currency }} {{ number_format((float) $booking->total_amount, 2) }}</td>
+                <td class="right">{{ format_money($booking->total_amount, $booking->currency) }}</td>
             </tr>
         </table>
     </div>

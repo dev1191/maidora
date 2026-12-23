@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useCurrencyFormat } from '@/lib/currency';
 import { pricing as pricingRoute } from '@/routes/website';
 import type { DurationOption } from './hero-section';
 
@@ -23,13 +24,13 @@ const chores = [
 
 export function PricingSection({
     hourlyRate,
-    currencySymbol,
     durationOptions,
 }: {
     hourlyRate: number;
-    currencySymbol: string;
     durationOptions: DurationOption[];
 }) {
+    const formatCurrency = useCurrencyFormat();
+
     return (
         <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-12 lg:py-20">
             <div className="grid items-center gap-10 lg:grid-cols-12">
@@ -51,8 +52,8 @@ export function PricingSection({
                     <div className="space-y-2">
                         <div className="flex flex-wrap items-end justify-between gap-4">
                             <h2 className="text-2xl font-bold text-[var(--hm-ink)] sm:text-3xl">
-                                {currencySymbol}
-                                {hourlyRate}/hr — four chores covered
+                                {formatCurrency(hourlyRate)}/hr — four chores
+                                covered
                             </h2>
                             <Link
                                 href={pricingRoute().url}

@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\BookingSlotController;
 use App\Http\Controllers\Api\V1\BookingTipController;
 use App\Http\Controllers\Api\V1\BookingTrackingController;
 use App\Http\Controllers\Api\V1\CampaignController;
+use App\Http\Controllers\Api\V1\ConfigController;
 use App\Http\Controllers\Api\V1\ContentController;
 use App\Http\Controllers\Api\V1\CouponController;
 use App\Http\Controllers\Api\V1\DeviceController;
@@ -47,6 +48,7 @@ Broadcast::routes(['middleware' => ['auth:sanctum', 'throttle:api']]);
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('health', HealthController::class)->name('health');
+    Route::get('config', [ConfigController::class, 'show'])->name('config');
 
     Route::post('auth/otp/request', [AuthOtpController::class, 'requestOtp'])
         ->middleware('throttle:otp-request')

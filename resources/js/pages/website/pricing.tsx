@@ -2,25 +2,26 @@ import { Head, Link } from '@inertiajs/react';
 import type { CSSProperties } from 'react';
 import { AppStoreButtons } from '@/components/app-store-buttons';
 import { Button } from '@/components/ui/button';
+import { useCurrencyFormat } from '@/lib/currency';
 import { contact } from '@/routes/website';
 
 const hourlyDurations = [
     {
+        minutes: 60,
         duration: '60 min',
         label: 'Quick Reset',
-        rate: '₹199',
         detail: 'Ideal for daily sweeping, mopping, and one sink load of dishes.',
     },
     {
+        minutes: 90,
         duration: '90 min',
         label: 'Standard Visit',
-        rate: '₹289',
         detail: 'Covers full-home floor care, dishwashing, and kitchen counter prep.',
     },
     {
+        minutes: 120,
         duration: '120 min',
         label: 'Extended Help',
-        rate: '₹379',
         detail: 'Full chore coverage including laundry folding and deep kitchen tidy-up.',
     },
 ];
@@ -44,7 +45,9 @@ const includedChores = [
     },
 ];
 
-export default function Pricing() {
+export default function Pricing({ hourlyRate }: { hourlyRate: number }) {
+    const formatCurrency = useCurrencyFormat();
+
     return (
         <>
             <Head title="Hourly Pricing" />
@@ -92,7 +95,9 @@ export default function Pricing() {
                                     </span>
                                 </div>
                                 <div className="text-4xl font-bold tracking-tight text-foreground">
-                                    {tier.rate}
+                                    {formatCurrency(
+                                        (tier.minutes / 60) * hourlyRate,
+                                    )}
                                 </div>
                                 <p className="text-sm leading-relaxed text-muted-foreground">
                                     {tier.detail}

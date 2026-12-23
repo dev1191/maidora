@@ -8,11 +8,9 @@ import { TrustSection } from './home/partials/trust-section';
 
 export default function Home({
     hourlyRate,
-    currencySymbol,
     durationOptions = [],
 }: {
     hourlyRate: number;
-    currencySymbol: string;
     durationOptions?: DurationOption[];
 }) {
     return (
@@ -22,7 +20,6 @@ export default function Home({
             <HowItWorksSection />
             <PricingSection
                 hourlyRate={hourlyRate}
-                currencySymbol={currencySymbol}
                 durationOptions={durationOptions}
             />
             <TrustSection />

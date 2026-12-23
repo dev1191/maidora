@@ -20,6 +20,16 @@ class GeneralSettings extends Settings
 
     public string $default_currency;
 
+    /**
+     * Where the currency symbol is rendered relative to the amount.
+     */
+    public string $currency_position = 'left';
+
+    /**
+     * Decimal separator used when formatting currency amounts.
+     */
+    public string $currency_decimal_separator = 'dot';
+
     public string $date_format = DateFormat::Iso->value;
 
     public string $time_format = TimeFormat::Hour12->value;

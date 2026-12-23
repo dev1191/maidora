@@ -6,7 +6,6 @@ namespace App\Domain\Content\Actions;
 
 use App\Domain\Catalog\Models\Service;
 use App\Domain\Content\Models\Faq;
-use App\Settings\GeneralSettings;
 use App\Settings\PricingSettings;
 
 class GetWebsiteHomeDataAction
@@ -41,15 +40,8 @@ class GetWebsiteHomeDataAction
                     ?: (file_exists(public_path("images/{$service->slug}.jpg")) ? "/images/{$service->slug}.jpg" : null),
             ]);
 
-        $currency = strtoupper(app(GeneralSettings::class)->default_currency ?: 'INR');
-        $currencySymbol = match ($currency) {
-            'INR' => '₹',
-            'NPR' => 'Rs ',
-            'USD' => '$',
-            'EUR' => '€',
-            'GBP' => '£',
-            default => $currency.' ',
-        };
+        $currency = default_currency('INR');
+        $currencySymbol = currency_symbol($currency);
 
         $pricingSettings = app(PricingSettings::class);
         $hourlyRate = (float) ($pricingSettings->base_hourly_rate ?: 199);
@@ -58,7 +50,7 @@ class GetWebsiteHomeDataAction
         $durationOptions = array_map(fn (int $minutes): array => [
             'minutes' => $minutes,
             'label' => "{$minutes} min",
-            'price' => $currencySymbol.round(($minutes / 60) * $hourlyRate, 2),
+            'price' => format_money(($minutes / 60) * $hourlyRate, $currency),
             'note' => format_duration($minutes),
         ], $allowedDurations);
 

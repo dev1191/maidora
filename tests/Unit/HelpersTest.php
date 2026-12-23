@@ -1,8 +1,19 @@
 <?php
 
-it('formats monetary amounts with currency code', function () {
-    expect(format_money(1250.5))->toBe('NPR 1,250.50')
-        ->and(format_money('99', 'usd'))->toBe('USD 99.00');
+it('maps currency codes to display symbols', function () {
+    expect(currency_symbol('inr'))->toBe('₹')
+        ->and(currency_symbol('NPR'))->toBe('Rs')
+        ->and(currency_symbol('usd'))->toBe('$')
+        ->and(currency_symbol('eur'))->toBe('€')
+        ->and(currency_symbol('XYZ'))->toBe('XYZ');
+});
+
+it('formats monetary amounts with currency symbol', function () {
+    // Unit context has no settings table, so position/separator fall back to
+    // left / dot. Glyph symbols hug the amount; textual symbols get a space.
+    expect(format_money(1250.5, 'inr'))->toBe('₹1,250.50')
+        ->and(format_money('99', 'usd'))->toBe('$99.00')
+        ->and(format_money(1250.5, 'npr'))->toBe('Rs 1,250.50');
 });
 
 it('calculates haversine distance in meters', function () {

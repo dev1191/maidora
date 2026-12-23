@@ -116,9 +116,9 @@
         @foreach($statements as $statement)
             <tr>
                 <td>{{ $statement->earning_date->format('M d, Y') }}</td>
-                <td class="right">{{ $currency }} {{ number_format((float) $statement->gross_minor / 100, 2) }}</td>
-                <td class="right">{{ $currency }} {{ number_format((float) $statement->net_minor / 100, 2) }}</td>
-                <td class="right">{{ $currency }} {{ number_format((float) $statement->paid_minor / 100, 2) }}</td>
+                <td class="right">{{ format_money($statement->gross_minor / 100, $currency) }}</td>
+                <td class="right">{{ format_money($statement->net_minor / 100, $currency) }}</td>
+                <td class="right">{{ format_money($statement->paid_minor / 100, $currency) }}</td>
             </tr>
         @endforeach
         </tbody>
@@ -128,15 +128,15 @@
         <table class="totals-table">
             <tr>
                 <td>Total Gross Earnings</td>
-                <td class="right">{{ $currency }} {{ number_format((float) $summary['gross_minor'] / 100, 2) }}</td>
+                <td class="right">{{ format_money($summary['gross_minor'] / 100, $currency) }}</td>
             </tr>
             <tr>
                 <td>Total Net Earnings</td>
-                <td class="right">{{ $currency }} {{ number_format((float) $summary['net_minor'] / 100, 2) }}</td>
+                <td class="right">{{ format_money($summary['net_minor'] / 100, $currency) }}</td>
             </tr>
             <tr class="grand">
                 <td>Total Amount Paid</td>
-                <td class="right">{{ $currency }} {{ number_format((float) $summary['paid_minor'] / 100, 2) }}</td>
+                <td class="right">{{ format_money($summary['paid_minor'] / 100, $currency) }}</td>
             </tr>
         </table>
     </div>

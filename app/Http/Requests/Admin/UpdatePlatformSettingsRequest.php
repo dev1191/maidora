@@ -29,6 +29,8 @@ class UpdatePlatformSettingsRequest extends FormRequest
             'support_phone' => ['required', 'string', 'max:32'],
             'default_timezone' => ['required', 'timezone:all'],
             'default_currency' => ['required', 'string', 'size:3'],
+            'currency_position' => ['sometimes', 'string', Rule::in(['left', 'right'])],
+            'currency_decimal_separator' => ['sometimes', 'string', Rule::in(['dot', 'comma'])],
             'date_format' => ['required', 'string', Rule::enum(DateFormat::class)],
             'time_format' => ['required', 'string', Rule::enum(TimeFormat::class)],
             'maintenance_mode' => ['required', 'boolean'],

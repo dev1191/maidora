@@ -15,6 +15,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { AppButton } from '@/components/app-button';
 import { AppSelect } from '@/components/app-select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useCurrencyFormat } from '@/lib/currency';
 import { dashboard } from '@/routes/admin';
 import { refresh as refreshDashboard } from '@/routes/admin/dashboard';
 import {
@@ -52,7 +53,6 @@ type Props = {
     zones?: ZoneOption[];
     selectedZoneId?: number | null;
     selectedDays?: number;
-    currency?: string;
     lastUpdatedAt?: string | null;
 };
 
@@ -69,31 +69,12 @@ export default function AdminDashboardAnalytics({
     zones = [],
     selectedZoneId = null,
     selectedDays = 7,
-    currency = 'INR',
     lastUpdatedAt = null,
 }: Props) {
     const { name } = usePage().props;
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    const formatCurrency = useMemo(() => {
-        try {
-            return new Intl.NumberFormat('en-IN', {
-                style: 'currency',
-                currency,
-                maximumFractionDigits: 2,
-            });
-        } catch {
-            return null;
-        }
-    }, [currency]);
-
-    const formatMoney = (amount: number): string => {
-        if (formatCurrency) {
-            return formatCurrency.format(amount);
-        }
-
-        return `${currency} ${amount.toLocaleString()}`;
-    };
+    const formatMoney = useCurrencyFormat();
 
     const formattedLastUpdated = useMemo(() => {
         if (!lastUpdatedAt) {
@@ -386,7 +367,6 @@ export default function AdminDashboardAnalytics({
                     <BookingsTrendChart
                         data={bookingsTrend}
                         days={selectedDays}
-                        currency={currency}
                     />
                     <WorkerAvailabilityChart
                         online={metrics.workersOnlineCount}
