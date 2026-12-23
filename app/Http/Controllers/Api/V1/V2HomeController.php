@@ -7,11 +7,19 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Catalog\Models\ServicePack;
 use App\Domain\Customer\Models\UserAddress;
+use App\Domain\Worker\Models\WorkerProfile;
+use App\Domain\Zone\Actions\ResolveServiceZoneAction;
+use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\BookingStatus;
+use App\Enums\UserStatus;
+use App\Enums\WorkerApprovalStatus;
+use App\Enums\WorkerAvailabilityStatus;
 use App\Settings\GeneralSettings;
 use App\Settings\PricingSettings;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class V2HomeController extends ApiController
@@ -21,6 +29,7 @@ class V2HomeController extends ApiController
         $user = $request->user();
 
         $activeBooking = Booking::query()
+            ->with(['activeAssignment.worker'])
             ->where('customer_id', $user->id)
             ->whereIn('status', [
                 BookingStatus::Searching,
@@ -39,12 +48,24 @@ class V2HomeController extends ApiController
             ->first();
 
         $activePacks = DB::table('customer_packs')
-            ->where('customer_id', $user->id)
-            ->where('remaining_visits', '>', 0)
+            ->join('service_packs', 'customer_packs.service_pack_id', '=', 'service_packs.id')
+            ->where('customer_packs.customer_id', $user->id)
+            ->where('customer_packs.status', 'active')
+            ->where('customer_packs.remaining_visits', '>', 0)
             ->where(function ($q): void {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                $q->whereNull('customer_packs.expires_at')->orWhere('customer_packs.expires_at', '>', now());
             })
+            ->orderBy('customer_packs.expires_at')
+            ->select([
+                'customer_packs.id',
+                'service_packs.name',
+                'customer_packs.remaining_visits',
+                'service_packs.visit_count',
+                'customer_packs.expires_at',
+            ])
             ->get();
+
+        $primaryPack = $activePacks->first();
 
         $usedUpPack = DB::table('customer_packs')
             ->where('customer_id', $user->id)
@@ -52,13 +73,70 @@ class V2HomeController extends ApiController
             ->latest('id')
             ->first();
 
+        [$latitude, $longitude, $zoneId] = $this->customerLocation($user->id);
+
+        $nearbyWorkersQuery = WorkerProfile::query()
+            ->where('approval_status', WorkerApprovalStatus::Approved)
+            ->where('availability_status', WorkerAvailabilityStatus::Online)
+            ->whereHas('user', fn ($query) => $query->where('status', UserStatus::Active))
+            ->when($zoneId !== null, fn ($query) => $query->where('home_zone_id', $zoneId));
+
+        $nearbyWorkersCount = (clone $nearbyWorkersQuery)->count();
+        $nearbyWorkersAvatars = (clone $nearbyWorkersQuery)
+            ->with('user')
+            ->get()
+            ->map(fn ($worker) => $worker->user->avatar)
+            ->filter()
+            ->take(4)
+            ->values()
+            ->all();
+
+        $activeWorker = $activeBooking?->activeAssignment?->worker;
+
+        $favoriteWorkerIds = DB::table('customer_favorite_workers')
+            ->where('customer_id', $user->id)
+            ->limit(10)
+            ->pluck('worker_id')
+            ->all();
+
+        $favoriteWorkers = WorkerProfile::query()
+            ->whereIn('id', $favoriteWorkerIds)
+            ->with('user')
+            ->get()
+            ->map(fn ($fav): array => [
+                'worker_id' => $fav->id,
+                'display_name' => $fav->display_name,
+                'photo' => $fav->user->avatar,
+                'rating_average' => (float) ($fav->rating_average ?? 0),
+                'next_slot_at' => now()->addMinutes(15)->toIso8601String(),
+            ])
+            ->values()
+            ->all();
+
+        $starterOffer = ServicePack::query()
+            ->where('is_active', true)
+            ->orderBy('price')
+            ->first(['id', 'name', 'description', 'price', 'visit_count', 'validity_days']);
+
+        $visitsBookedWithPack = (int) $activePacks->sum(
+            fn ($pack): int => max(0, (int) $pack->visit_count - (int) $pack->remaining_visits),
+        );
+
         return $this->success([
             'active_visit' => $activeBooking ? [
                 'id' => $activeBooking->id,
                 'booking_number' => $activeBooking->booking_number,
                 'status' => $activeBooking->status->value,
+                'duration_minutes' => $activeBooking->duration_minutes,
                 'scheduled_start_at' => $activeBooking->scheduled_start_at?->toIso8601String(),
                 'scheduled_end_at' => $activeBooking->scheduled_end_at?->toIso8601String(),
+                'ends_at' => $activeBooking->scheduled_end_at?->toIso8601String(),
+                'worker' => $activeWorker ? [
+                    'id' => $activeWorker->id,
+                    'name' => $activeWorker->display_name,
+                    'photo' => $activeWorker->user->avatar ?? null,
+                    'rating' => (float) ($activeWorker->rating_average ?? 0),
+                ] : null,
             ] : null,
             'upcoming_visit' => $upcomingBooking ? [
                 'id' => $upcomingBooking->id,
@@ -66,47 +144,188 @@ class V2HomeController extends ApiController
                 'status' => $upcomingBooking->status->value,
                 'scheduled_start_at' => $upcomingBooking->scheduled_start_at?->toIso8601String(),
             ] : null,
+            'active_pack' => $primaryPack ? [
+                'id' => $primaryPack->id,
+                'name' => $primaryPack->name,
+                'visits_left' => (int) $primaryPack->remaining_visits,
+                'total_visits' => (int) $primaryPack->visit_count,
+                'expires_at' => $primaryPack->expires_at !== null
+                    ? Carbon::parse((string) $primaryPack->expires_at)->toIso8601String()
+                    : null,
+            ] : null,
             'pack_visits_left' => (int) $activePacks->sum('remaining_visits'),
+            'visits_booked' => $visitsBookedWithPack,
+            'saved_so_far' => 0.0,
             'used_up_pack' => $usedUpPack !== null,
-            'help_now_eta_minutes' => 12,
+            'favorite_workers' => $favoriteWorkers,
+            'nearby_workers_count' => $nearbyWorkersCount,
+            'nearby_workers_avatars' => $nearbyWorkersAvatars,
+            'starter_offer' => $starterOffer ? [
+                'id' => $starterOffer->id,
+                'name' => $starterOffer->name,
+                'description' => $starterOffer->description,
+                'price' => (float) $starterOffer->price,
+                'visit_count' => (int) $starterOffer->visit_count,
+                'validity_days' => (int) $starterOffer->validity_days,
+                'ends_at' => null,
+            ] : null,
+            'help_now_eta_minutes' => $this->nearestWorkerEtaMinutes($latitude, $longitude, $zoneId),
         ]);
     }
 
-    public function instantQuote(Request $request): JsonResponse
+    public function instantQuote(Request $request, ResolveServiceZoneAction $resolveZone): JsonResponse
     {
+        $validated = $request->validate([
+            'zone_id' => ['nullable', 'integer', 'exists:service_zones,id'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
+        ]);
+
         $pricingSettings = app(PricingSettings::class);
         $lengths = $pricingSettings->allowed_durations ?: [60, 90, 120, 180];
         $hourlyRate = (float) ($pricingSettings->base_hourly_rate ?: 199);
         $currency = app(GeneralSettings::class)->default_currency ?: 'INR';
         $now = now();
-        $hour = (int) $now->format('H');
-        $inLunch = $hour === 13;
-        $pastClosing = $hour >= 20 || $hour < 7;
 
-        $options = array_map(function (int $minutes) use ($hourlyRate, $currency, $inLunch, $pastClosing): array {
-            $available = ! $inLunch && ! $pastClosing;
-            $reason = $inLunch ? 'lunch_break' : ($pastClosing ? 'closing_time' : null);
+        [$addressLat, $addressLng, $addressZoneId] = $this->customerLocation($request->user()?->id);
+        $latitude = isset($validated['latitude']) ? (float) $validated['latitude'] : $addressLat;
+        $longitude = isset($validated['longitude']) ? (float) $validated['longitude'] : $addressLng;
+
+        $zone = null;
+        if (! empty($validated['zone_id'])) {
+            $zone = ServiceZone::query()->with('operatingHours')->find((int) $validated['zone_id']);
+        } elseif ($latitude !== null && $longitude !== null) {
+            $resolved = $resolveZone->execute($latitude, $longitude);
+            $zone = $resolved['zone'];
+        } elseif ($addressZoneId !== null) {
+            $zone = ServiceZone::query()->with('operatingHours')->find($addressZoneId);
+        }
+
+        $isOpen = $zone === null || $resolveZone->isZoneOpenAt($zone, $now);
+        $closesAt = $zone !== null ? $this->zoneClosesAtToday($zone, $now) : null;
+        $etaMinutes = $this->nearestWorkerEtaMinutes($latitude, $longitude, $zone?->id);
+
+        $activePackDurations = [];
+        if ($request->user() !== null) {
+            $activePackDurations = DB::table('customer_packs')
+                ->join('service_packs', 'customer_packs.service_pack_id', '=', 'service_packs.id')
+                ->where('customer_packs.customer_id', $request->user()->id)
+                ->where('customer_packs.status', 'active')
+                ->where('customer_packs.remaining_visits', '>', 0)
+                ->where(function ($q): void {
+                    $q->whereNull('customer_packs.expires_at')->orWhere('customer_packs.expires_at', '>', now());
+                })
+                ->pluck('service_packs.duration_minutes')
+                ->map(fn ($value): int => (int) $value)
+                ->all();
+        }
+
+        $options = array_map(function (int $minutes) use ($hourlyRate, $currency, $isOpen, $closesAt, $now, $etaMinutes, $activePackDurations): array {
+            $available = $isOpen && ($closesAt === null || $now->copy()->addMinutes($minutes)->lessThanOrEqualTo($closesAt));
+            $coveredByPack = in_array($minutes, $activePackDurations, true);
 
             return [
                 'duration_minutes' => $minutes,
-                'eta_minutes' => $available ? 12 : null,
-                'price' => round(($minutes / 60) * $hourlyRate, 2),
+                'eta_minutes' => $available ? $etaMinutes : null,
+                'price' => $coveredByPack ? 0.0 : round(($minutes / 60) * $hourlyRate, 2),
                 'currency' => $currency,
                 'available' => $available,
-                'unavailable_reason' => $reason,
+                'unavailable_reason' => $available ? null : 'closing_time',
+                'covered_by_pack' => $coveredByPack,
             ];
         }, $lengths);
 
+        $localNow = $zone !== null ? $now->copy()->setTimezone($zone->timezone) : $now;
+        $lunchCapNote = ((int) $localNow->format('H') === 12 && (int) $localNow->format('i') >= 30)
+            ? 'Break starts at 1:30 PM; visits are capped accordingly.'
+            : null;
+
         return $this->success([
-            'eta_minutes' => (! $inLunch && ! $pastClosing) ? 12 : null,
+            'eta_minutes' => $isOpen ? $etaMinutes : null,
+            'lunch_cap_note' => $lunchCapNote,
             'options' => $options,
         ]);
+    }
+
+    /**
+     * @return array{0: float|null, 1: float|null, 2: int|null}
+     */
+    private function customerLocation(?int $userId): array
+    {
+        if ($userId === null) {
+            return [null, null, null];
+        }
+
+        $address = UserAddress::query()
+            ->where('user_id', $userId)
+            ->orderByDesc('is_default')
+            ->latest('id')
+            ->first();
+
+        if ($address === null) {
+            return [null, null, null];
+        }
+
+        return [
+            $address->latitude !== null ? (float) $address->latitude : null,
+            $address->longitude !== null ? (float) $address->longitude : null,
+            $address->zone_id !== null ? (int) $address->zone_id : null,
+        ];
+    }
+
+    private function nearestWorkerEtaMinutes(?float $latitude, ?float $longitude, ?int $zoneId): ?int
+    {
+        if ($latitude === null || $longitude === null) {
+            return null;
+        }
+
+        $workers = WorkerProfile::query()
+            ->where('approval_status', WorkerApprovalStatus::Approved)
+            ->where('availability_status', WorkerAvailabilityStatus::Online)
+            ->whereNotNull('current_latitude')
+            ->whereNotNull('current_longitude')
+            ->whereHas('user', fn ($query) => $query->where('status', UserStatus::Active))
+            ->when($zoneId !== null, fn ($query) => $query->where('home_zone_id', $zoneId))
+            ->get(['id', 'current_latitude', 'current_longitude']);
+
+        $nearestKm = null;
+        foreach ($workers as $worker) {
+            $distanceKm = haversine_distance_meters(
+                $latitude,
+                $longitude,
+                (float) $worker->current_latitude,
+                (float) $worker->current_longitude,
+            ) / 1000.0;
+            $nearestKm = $nearestKm === null ? $distanceKm : min($nearestKm, $distanceKm);
+        }
+
+        if ($nearestKm === null) {
+            return null;
+        }
+
+        // Estimate at 30 km/h travel speed, with a 5-minute floor.
+        return max(5, (int) ceil($nearestKm / 30.0 * 60));
+    }
+
+    private function zoneClosesAtToday(ServiceZone $zone, CarbonImmutable $now): ?Carbon
+    {
+        if ($zone->operatingHours->isEmpty()) {
+            return null;
+        }
+
+        $local = $now->copy()->setTimezone($zone->timezone);
+        $schedule = $zone->operatingHours->firstWhere('weekday', $local->dayOfWeekIso);
+        if ($schedule === null || $schedule->is_closed) {
+            return null;
+        }
+
+        return Carbon::parse($local->toDateString().' '.$schedule->closes_at, $zone->timezone);
     }
 
     public function starterPack(Request $request): JsonResponse
     {
         $pack = ServicePack::query()
-            ->where('active', true)
+            ->where('is_active', true)
             ->orderBy('price')
             ->first(['id', 'name', 'description', 'price', 'visit_count', 'validity_days']);
 
@@ -142,7 +361,11 @@ class V2HomeController extends ApiController
         }
 
         $validated = $request->validate([
+            'home_size' => ['nullable', 'string', 'in:1rk,1bhk,2bhk,3bhk,4bhk+,villa'],
             'rooms' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'people' => ['nullable', 'integer', 'min:1', 'max:30'],
+            'bathrooms' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'balconies' => ['nullable', 'integer', 'min:0', 'max:20'],
             'pets' => ['nullable', 'boolean'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);

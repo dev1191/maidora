@@ -38,10 +38,14 @@ class BookingResource extends JsonResource
             $workerUser = $workerProfile?->user;
             $worker = [
                 'id' => $workerProfile?->id,
+                'staff_id' => $workerProfile?->worker_code,
                 'name' => $workerProfile->display_name ?? $workerUser?->name,
                 'photo_url' => $workerUser?->avatar,
                 'rating' => $workerProfile !== null ? (float) $workerProfile->rating_average : null,
                 'jobs_completed' => $workerProfile->rating_count ?? 0,
+                'on_time_percent' => null,
+                'training_status' => $workerProfile?->approval_status?->value,
+                'recheck_date' => null,
                 'languages' => [],
                 'verified' => $workerProfile?->approval_status === WorkerApprovalStatus::Approved,
             ];
@@ -96,6 +100,14 @@ class BookingResource extends JsonResource
             'scheduled_end_at' => $this->scheduled_end_at?->toIso8601String(),
             'service_start_at' => $this->service_start_at?->toIso8601String(),
             'service_end_at' => $this->service_end_at?->toIso8601String(),
+            'wait_ends_at' => $this->status === BookingStatus::Arrived
+                ? $this->updated_at?->copy()->addMinutes(10)->toIso8601String()
+                : null,
+            'respond_by' => $this->pricing_snapshot['respond_by'] ?? null,
+            'earliest_free_time' => $this->pricing_snapshot['earliest_free_time'] ?? null,
+            'ended_by' => $this->pricing_snapshot['ended_by'] ?? null,
+            'pack_visit' => ! empty($this->pricing_snapshot['customer_pack_id']),
+            'saved_amount' => (float) $this->discount_total,
             'currency' => $this->currency,
             'subtotal' => (float) $this->subtotal,
             'addon_total' => (float) $this->addon_total,

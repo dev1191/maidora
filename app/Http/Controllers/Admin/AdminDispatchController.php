@@ -130,6 +130,7 @@ class AdminDispatchController extends Controller
                 .'SUM(CASE WHEN status IN ('.implode(',', array_fill(0, count($inFlightStatuses), '?')).') THEN 1 ELSE 0 END) as in_flight',
                 [BookingStatus::Searching->value, BookingStatus::Failed->value, ...$inFlightStatuses],
             )
+            ->toBase()
             ->first();
 
         return Inertia::render('admin/dispatch/index', [
@@ -141,9 +142,9 @@ class AdminDispatchController extends Controller
                 'status' => $status,
             ],
             'stats' => [
-                'searching' => (int) ($bookingStats?->searching ?? 0),
-                'failed' => (int) ($bookingStats?->failed ?? 0),
-                'in_flight' => (int) ($bookingStats?->in_flight ?? 0),
+                'searching' => (int) ($bookingStats->searching ?? 0),
+                'failed' => (int) ($bookingStats->failed ?? 0),
+                'in_flight' => (int) ($bookingStats->in_flight ?? 0),
                 'online_workers' => WorkerProfile::query()
                     ->where('approval_status', WorkerApprovalStatus::Approved)
                     ->where('availability_status', WorkerAvailabilityStatus::Online)

@@ -1,12 +1,22 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Award, Power } from 'lucide-react';
+import { Power } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { reward as markRewarded } from '@/routes/admin/referrals';
+import { index } from '@/routes/admin/referrals';
 import { toggle as toggleCode } from '@/routes/admin/referrals/codes';
+import {
+    createReferralColumns,
+    type ReferralItem,
+} from './partials/referral-columns';
 
 type ReferralCodeItem = {
     id: number;
@@ -18,31 +28,50 @@ type ReferralCodeItem = {
     is_active: boolean;
 };
 
-type ReferralItem = {
-    id: number;
-    code: string;
-    referrer_name: string;
-    referrer_email: string | null;
-    referred_name: string;
-    referred_email: string | null;
-    booking_number: string | null;
-    status: string;
-    referrer_reward_amount: number;
-    referred_reward_amount: number;
-    qualified_at: string | null;
-    rewarded_at: string | null;
-};
-
 type Props = {
     referralCodes: ReferralCodeItem[];
-    referrals: ReferralItem[];
+    referrals: PaginatedResponse<ReferralItem>;
+    filters: { search: string; status: string };
+    statuses: string[];
 };
 
-export default function ReferralsIndex({ referralCodes, referrals }: Props) {
+export default function ReferralsIndex({
+    referralCodes,
+    referrals,
+    filters,
+    statuses,
+}: Props) {
     const { auth } = usePage().props;
     const permissions = new Set(auth.permissions ?? []);
     const isSuperAdmin = (auth.roles ?? []).includes('super_admin');
     const canManage = isSuperAdmin || permissions.has('referrals.manage');
+
+    const [search, setSearch] = useState(filters.search);
+    const [status, setStatus] = useState(filters.status);
+    const hasFilters = search !== '' || status !== '';
+
+    function applyFilters(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        const params = new URLSearchParams();
+        if (search !== '') params.set('filter[search]', search);
+        if (status !== '') params.set('filter[status]', status);
+        router.get(
+            params.size ? `${index().url}?${params}` : index().url,
+            {},
+            { preserveState: true, replace: true },
+        );
+    }
+
+    function resetFilters() {
+        setSearch('');
+        setStatus('');
+        router.get(index().url, {}, { preserveState: true, replace: true });
+    }
+
+    const columns = useMemo(
+        () => createReferralColumns({ canManage }),
+        [canManage],
+    );
 
     return (
         <>
@@ -61,7 +90,7 @@ export default function ReferralsIndex({ referralCodes, referrals }: Props) {
                     </div>
                     <div className="flex items-center gap-2">
                         <Badge variant="secondary">
-                            {referrals.length} Referrals
+                            {referrals.total} Referrals
                         </Badge>
                         <Badge variant="outline">
                             {referralCodes.length} Codes
@@ -81,91 +110,65 @@ export default function ReferralsIndex({ referralCodes, referrals }: Props) {
                                 <CardTitle>Referral Activity</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                {referrals.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">
-                                        No referrals recorded yet.
-                                    </p>
-                                ) : (
-                                    <div className="space-y-3">
-                                        {referrals.map((referral) => (
-                                            <div
-                                                key={referral.id}
-                                                className="flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4"
+                                <AppDataTable
+                                    columns={columns}
+                                    data={referrals.data}
+                                    paginated={referrals}
+                                    emptyMessage="No referrals found."
+                                    showColumnToggle
+                                    toolbar={
+                                        <form
+                                            onSubmit={applyFilters}
+                                            className="flex flex-wrap items-center gap-2"
+                                        >
+                                            <Input
+                                                placeholder="Search code, referrer, referred, or booking..."
+                                                value={search}
+                                                onChange={(e) =>
+                                                    setSearch(e.target.value)
+                                                }
+                                                className="w-72"
+                                            />
+                                            <AppSelect
+                                                containerClassName="w-44"
+                                                value={status || 'all'}
+                                                onValueChange={(value) =>
+                                                    setStatus(
+                                                        value === 'all' ? '' : value,
+                                                    )
+                                                }
+                                                placeholder="All statuses"
+                                                options={[
+                                                    {
+                                                        value: 'all',
+                                                        label: 'All statuses',
+                                                    },
+                                                    ...statuses.map((s) => ({
+                                                        value: s,
+                                                        label: s,
+                                                    })),
+                                                ]}
+                                            />
+                                            <Button
+                                                type="submit"
+                                                size="sm"
+                                                variant="secondary"
                                             >
-                                                <div className="space-y-1">
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <span className="font-mono text-sm font-semibold">
-                                                            {referral.code}
-                                                        </span>
-                                                        <StatusBadge
-                                                            status={
-                                                                referral.status
-                                                            }
-                                                        />
-                                                        {referral.booking_number && (
-                                                            <Badge variant="outline">
-                                                                Booking{' '}
-                                                                {
-                                                                    referral.booking_number
-                                                                }
-                                                            </Badge>
-                                                        )}
-                                                    </div>
-                                                    <p className="text-sm text-muted-foreground">
-                                                        Referrer:{' '}
-                                                        <span className="font-medium text-foreground">
-                                                            {
-                                                                referral.referrer_name
-                                                            }
-                                                        </span>{' '}
-                                                        → Referred:{' '}
-                                                        <span className="font-medium text-foreground">
-                                                            {
-                                                                referral.referred_name
-                                                            }
-                                                        </span>
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Referrer reward:{' '}
-                                                        {
-                                                            referral.referrer_reward_amount
-                                                        }{' '}
-                                                        · Referred reward:{' '}
-                                                        {
-                                                            referral.referred_reward_amount
-                                                        }
-                                                    </p>
-                                                </div>
-
-                                                {canManage &&
-                                                    referral.status !==
-                                                        'rewarded' && (
-                                                        <AppButton
-                                                            type="button"
-                                                            size="sm"
-                                                            variant="outline"
-                                                            icon={
-                                                                <Award className="h-3.5 w-3.5" />
-                                                            }
-                                                            onClick={() =>
-                                                                router.post(
-                                                                    markRewarded(
-                                                                        referral.id,
-                                                                    ).url,
-                                                                    {},
-                                                                    {
-                                                                        preserveScroll: true,
-                                                                    },
-                                                                )
-                                                            }
-                                                        >
-                                                            Mark Rewarded
-                                                        </AppButton>
-                                                    )}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
+                                                Filter
+                                            </Button>
+                                            {hasFilters && (
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    onClick={resetFilters}
+                                                >
+                                                    Reset
+                                                </Button>
+                                            )}
+                                        </form>
+                                    }
+                                />
                             </CardContent>
                         </Card>
                     </TabsContent>

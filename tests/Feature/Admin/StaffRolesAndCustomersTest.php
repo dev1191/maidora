@@ -176,7 +176,7 @@ test('authorized admins can view a customer service pack list with filters while
 
     // Status filter narrows the list to pending_payment packs only.
     $this->actingAs($ops)
-        ->get(route('admin.customers.servicepacks', $customer).'?status=pending_payment')
+        ->get(route('admin.customers.servicepacks', $customer).'?filter[status]=pending_payment')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/customers/servicepacks/index')

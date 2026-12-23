@@ -34,7 +34,9 @@ class BookingExtendController extends ApiController
 
         $validated = $request->validate([
             'minutes' => ['required', 'integer', 'in:15,30,45,60,90,120'],
-            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class), 'required_without:pay_with'],
+            'pay_with' => ['nullable', 'string', 'in:pack,card,wallet,cash', 'required_without:payment_method'],
+            'customer_pack_id' => ['nullable', 'integer', 'exists:customer_packs,id'],
         ]);
 
         $minutes = (int) $validated['minutes'];
@@ -43,7 +45,62 @@ class BookingExtendController extends ApiController
             return $this->error('Bookings can only be extended by up to 120 minutes total.', status: 422);
         }
 
-        $method = PaymentMethod::from((string) $validated['payment_method']);
+        if (($validated['pay_with'] ?? null) === 'pack') {
+            $extended = DB::transaction(function () use ($booking, $user, $validated, $minutes, $currentExtended): ?Booking {
+                $packQuery = DB::table('customer_packs')
+                    ->where('customer_id', $user->id)
+                    ->where('status', 'active')
+                    ->where('remaining_visits', '>', 0)
+                    ->where(function ($q): void {
+                        $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                    });
+
+                if (! empty($validated['customer_pack_id'])) {
+                    $packQuery->where('id', (int) $validated['customer_pack_id']);
+                }
+
+                $pack = $packQuery->lockForUpdate()->orderBy('expires_at')->first();
+                if ($pack === null) {
+                    return null;
+                }
+
+                $updatedRows = DB::table('customer_packs')
+                    ->where('id', $pack->id)
+                    ->where('remaining_visits', '>', 0)
+                    ->decrement('remaining_visits');
+
+                if ($updatedRows === 0) {
+                    return null;
+                }
+
+                $booking->update([
+                    'duration_minutes' => (int) $booking->duration_minutes + $minutes,
+                    'extended_minutes' => $currentExtended + $minutes,
+                    'scheduled_end_at' => $booking->scheduled_end_at?->copy()->addMinutes($minutes),
+                ]);
+
+                return $booking->fresh();
+            });
+
+            if ($extended === null) {
+                return $this->error('No active service pack with remaining visits found.', status: 422);
+            }
+
+            return $this->success([
+                'booking_id' => $extended->id,
+                'minutes' => $minutes,
+                'price' => 0.0,
+                'currency' => strtoupper((string) (app(GeneralSettings::class)->default_currency ?: 'INR')),
+                'duration_minutes' => (int) $extended->duration_minutes,
+                'extended_minutes' => (int) $extended->extended_minutes,
+                'pay_with' => 'pack',
+                'payment_id' => null,
+                'payment_status' => PaymentStatus::Paid->value,
+                'checkout_payload' => ['provider' => 'pack'],
+            ], status: 201);
+        }
+
+        $method = PaymentMethod::from((string) ($validated['payment_method'] ?? $validated['pay_with']));
         $hourlyRate = (float) (app(PricingSettings::class)->base_hourly_rate ?: 199);
         $currency = strtoupper((string) (app(GeneralSettings::class)->default_currency ?: 'NPR'));
         $price = round(($minutes / 60) * $hourlyRate, 2);

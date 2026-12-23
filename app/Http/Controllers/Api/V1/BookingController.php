@@ -87,6 +87,7 @@ class BookingController extends ApiController
             scheduledStartAt: $validated['scheduled_start_at'] ?? null,
             idempotencyKey: $validated['idempotency_key'] ?? null,
             customerPackId: isset($validated['customer_pack_id']) ? (int) $validated['customer_pack_id'] : null,
+            preferredWorkerId: isset($validated['preferred_worker_id']) ? (int) $validated['preferred_worker_id'] : null,
         );
 
         return $this->success(BookingResource::make($booking), status: 201);
@@ -211,11 +212,13 @@ class BookingController extends ApiController
             $available = ! $inLunch && ! $closing;
 
             return [
+                'minutes' => $minutes,
                 'extra_minutes' => $minutes,
                 'price' => round(($minutes / 60) * $hourlyRate, 2),
                 'currency' => $currency,
                 'available' => $available,
                 'unavailable_reason' => $inLunch ? 'lunch_break' : ($closing ? 'closing_time' : null),
+                'covered_by_pack' => false,
             ];
         }, [30, 60]);
 
@@ -246,9 +249,25 @@ class BookingController extends ApiController
         }
 
         $validated = $request->validate([
+            'action' => ['nullable', 'string', 'in:accept,cancel'],
             'preferred_worker_id' => ['nullable', 'integer', 'exists:worker_profiles,id'],
             'scheduled_start_at' => ['nullable', 'date', 'after:now'],
         ]);
+
+        if (($validated['action'] ?? null) === 'cancel') {
+            $booking = $transitionBookingStatus->execute(
+                booking: $booking,
+                toStatus: BookingStatus::Cancelled,
+                actorType: 'customer',
+                actorId: $request->user()->id,
+                reasonCode: 'alternative_cancelled',
+            );
+
+            return $this->success([
+                'booking_id' => $booking->id,
+                'status' => $booking->status->value,
+            ]);
+        }
 
         $preferredWorkerId = array_key_exists('preferred_worker_id', $validated)
             ? $validated['preferred_worker_id']
@@ -301,12 +320,17 @@ class BookingController extends ApiController
             return $this->error('This booking cannot be acknowledged in its current state.', status: 422);
         }
 
+        $validated = $request->validate([
+            'message' => ['nullable', 'string', 'max:200'],
+        ]);
+
         $acknowledgedAt = now();
         $booking->update(['customer_coming_acknowledged_at' => $acknowledgedAt]);
 
         return $this->success([
             'booking_id' => $booking->id,
             'acknowledged_at' => $acknowledgedAt->toIso8601String(),
+            'message' => $validated['message'] ?? null,
         ]);
     }
 }

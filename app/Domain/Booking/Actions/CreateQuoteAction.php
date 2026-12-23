@@ -39,6 +39,7 @@ class CreateQuoteAction
         ?float $longitude = null,
         ?string $couponCode = null,
         ?string $idempotencyKey = null,
+        ?int $preferredWorkerId = null,
     ): BookingQuote {
         if ($idempotencyKey !== null && $idempotencyKey !== '') {
             /** @var BookingQuote|null $existing */
@@ -209,6 +210,7 @@ class CreateQuoteAction
             'tax_label' => $pricingSettings->tax_label,
             'tax_rate_percent' => number_format($taxRatePercent, 2, '.', ''),
             'tax_mode' => $pricingSettings->default_tax_mode,
+            'preferred_worker_id' => $preferredWorkerId,
         ];
 
         return DB::transaction(fn (): BookingQuote => BookingQuote::query()->create([

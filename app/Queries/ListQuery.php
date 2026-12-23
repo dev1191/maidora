@@ -9,10 +9,13 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
+/**
+ * @template TModel of Model
+ */
 abstract class ListQuery
 {
     /**
-     * @return Builder<covariant Model>
+     * @return Builder<TModel>
      */
     abstract protected function baseQuery(Request $request): Builder;
 

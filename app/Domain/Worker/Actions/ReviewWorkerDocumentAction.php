@@ -57,7 +57,7 @@ class ReviewWorkerDocumentAction
                     ? 'worker.document_approved_push'
                     : 'worker.document_rejected_push',
                 data: [
-                    'document_type_name' => $document->documentType?->name ?? 'KYC',
+                    'document_type_name' => $document->documentType->name,
                     'rejection_reason' => $status === WorkerDocumentStatus::Rejected ? trim((string) $rejectionReason) : null,
                 ],
                 pushData: [

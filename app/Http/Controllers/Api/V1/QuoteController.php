@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Booking\Actions\CreateQuoteAction;
+use App\Domain\Catalog\Models\ServicePackage;
 use App\Enums\BookingType;
 use App\Http\Requests\Api\V1\CreateQuoteRequest;
 use App\Models\User;
@@ -20,9 +21,16 @@ class QuoteController extends ApiController
         /** @var list<int> $addonIds */
         $addonIds = $validated['addon_ids'] ?? [];
 
+        $packageId = ! empty($validated['service_package_id'])
+            ? (int) $validated['service_package_id']
+            : (int) (ServicePackage::query()
+                ->where('duration_minutes', (int) $validated['duration_minutes'])
+                ->value('id')
+                ?? ServicePackage::query()->value('id'));
+
         $quote = $action->execute(
             customer: $customer,
-            packageId: (int) $validated['service_package_id'],
+            packageId: $packageId,
             bookingType: BookingType::from((string) $validated['booking_type']),
             addonIds: $addonIds,
             addressId: isset($validated['address_id']) ? (int) $validated['address_id'] : null,
@@ -30,6 +38,7 @@ class QuoteController extends ApiController
             longitude: isset($validated['longitude']) ? (float) $validated['longitude'] : null,
             couponCode: $validated['coupon_code'] ?? null,
             idempotencyKey: $validated['idempotency_key'] ?? null,
+            preferredWorkerId: isset($validated['preferred_worker_id']) ? (int) $validated['preferred_worker_id'] : null,
         );
 
         $packApplied = false;
@@ -46,6 +55,7 @@ class QuoteController extends ApiController
 
         return $this->success([
             'quote_id' => $quote->id,
+            'preferred_worker_id' => $quote->pricing_snapshot['preferred_worker_id'] ?? null,
             'zone_id' => $quote->zone_id,
             'booking_type' => $quote->booking_type->value,
             'currency' => $quote->currency,

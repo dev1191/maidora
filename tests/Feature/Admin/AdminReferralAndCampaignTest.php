@@ -22,6 +22,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('campaign permissions enforce view and manage boundaries', function () {
     $dispatcher = createStaffUser(PermissionCatalog::ROLE_DISPATCHER);
@@ -163,6 +164,32 @@ test('referral permissions and admin referral actions work as expected', functio
     $this->actingAs($finance)
         ->get(route('admin.referrals.index'))
         ->assertOk();
+
+    // Search and status filters run through ReferralListQuery (filter[...] params).
+    $this->actingAs($finance)
+        ->get(route('admin.referrals.index').'?filter[search]=REF100&filter[status]=qualified')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/referrals/index')
+            ->where('referrals.total', 1)
+            ->where('referrals.data.0.code', 'REF100')
+            ->where('filters.search', 'REF100')
+            ->where('filters.status', 'qualified'),
+        );
+
+    $this->actingAs($finance)
+        ->get(route('admin.referrals.index').'?filter[status]=rewarded')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('referrals.total', 0),
+        );
+
+    $this->actingAs($finance)
+        ->get(route('admin.referrals.index').'?filter[search]=no-such-referral')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('referrals.total', 0),
+        );
 
     $this->actingAs($finance)
         ->post(route('admin.referrals.reward', $referral))

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Spatie\QueryBuilder\AllowedFilter;
 
+/** @extends ListQuery<CustomerProfile> */
 class CustomerListQuery extends ListQuery
 {
     /**

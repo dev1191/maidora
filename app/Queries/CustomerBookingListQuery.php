@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Spatie\QueryBuilder\AllowedFilter;
 
+/** @extends ListQuery<Booking> */
 class CustomerBookingListQuery extends ListQuery
 {
     public function __construct(

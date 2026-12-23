@@ -37,6 +37,7 @@ class CreateBookingAction
         ?string $scheduledStartAt = null,
         ?string $idempotencyKey = null,
         ?int $customerPackId = null,
+        ?int $preferredWorkerId = null,
     ): Booking {
         if ($idempotencyKey !== null && $idempotencyKey !== '') {
             /** @var Booking|null $existing */
@@ -59,6 +60,7 @@ class CreateBookingAction
             $scheduledStartAt,
             $idempotencyKey,
             $customerPackId,
+            $preferredWorkerId,
         ): array {
             /** @var BookingQuote|null $quote */
             $quote = BookingQuote::query()
@@ -168,6 +170,7 @@ class CreateBookingAction
 
             $booking = Booking::query()->create([
                 'booking_number' => $this->generateBookingNumber(),
+                'preferred_worker_id' => $preferredWorkerId ?? (isset($quote->pricing_snapshot['preferred_worker_id']) ? (int) $quote->pricing_snapshot['preferred_worker_id'] : null),
                 'customer_id' => $customer->id,
                 'address_id' => $address->id,
                 'zone_id' => $zone->id,

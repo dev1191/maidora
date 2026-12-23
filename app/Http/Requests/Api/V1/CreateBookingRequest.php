@@ -21,6 +21,7 @@ class CreateBookingRequest extends FormRequest
             'address_id' => ['nullable', 'integer'],
             'scheduled_start_at' => ['nullable', 'date'],
             'customer_pack_id' => ['nullable', 'integer', 'exists:customer_packs,id'],
+            'preferred_worker_id' => ['nullable', 'integer', 'exists:worker_profiles,id'],
             'idempotency_key' => ['nullable', 'string', 'max:128'],
         ];
     }

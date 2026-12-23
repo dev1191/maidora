@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Spatie\QueryBuilder\AllowedFilter;
 
+/** @extends ListQuery<CustomerPack> */
 class CustomerPackListQuery extends ListQuery
 {
     public function __construct(
@@ -56,17 +57,17 @@ class CustomerPackListQuery extends ListQuery
      */
     protected function transform(Model $model): array
     {
-        $visitCount = (int) ($model->servicePack?->visit_count ?? 0);
+        $visitCount = (int) $model->servicePack->visit_count;
         $remainingVisits = (int) $model->remaining_visits;
 
         return [
             'id' => $model->id,
-            'pack_name' => (string) ($model->servicePack?->name ?? ''),
+            'pack_name' => (string) $model->servicePack->name,
             'visit_count' => $visitCount,
             'remaining_visits' => $remainingVisits,
             'used_visits' => max(0, $visitCount - $remainingVisits),
-            'duration_minutes' => (int) ($model->servicePack?->duration_minutes ?? 0),
-            'price' => (float) ($model->servicePack?->price ?? 0),
+            'duration_minutes' => (int) $model->servicePack->duration_minutes,
+            'price' => (float) $model->servicePack->price,
             'status' => $model->status,
             'expires_at_formatted' => format_date($model->expires_at),
             'created_at_formatted' => format_date($model->created_at),

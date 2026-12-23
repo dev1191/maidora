@@ -11,6 +11,7 @@ use App\Domain\Payment\Models\PaymentGateway;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\User;
+use App\Settings\GeneralSettings;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -124,7 +125,7 @@ class PaymentController extends ApiController
         if ($wallet === null) {
             return $this->success([
                 'balance' => 0.0,
-                'currency' => 'NPR',
+                'currency' => strtoupper((string) (app(GeneralSettings::class)->default_currency ?: 'INR')),
                 'is_frozen' => false,
                 'transactions' => [],
             ]);

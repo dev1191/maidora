@@ -6,7 +6,9 @@ use App\Domain\Customer\Models\Referral;
 use App\Domain\Customer\Models\ReferralCode;
 use App\Enums\ReferralStatus;
 use App\Http\Controllers\Controller;
+use App\Queries\ReferralListQuery;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -14,7 +16,7 @@ use Inertia\Response;
 
 class AdminReferralController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request, ReferralListQuery $query): Response
     {
         Gate::authorize('referrals.view');
 
@@ -32,33 +34,11 @@ class AdminReferralController extends Controller
                 'is_active' => $code->is_active,
             ]);
 
-        $referrals = Referral::query()
-            ->with([
-                'referrer:id,name,email',
-                'referred:id,name,email',
-                'referralCode:id,code',
-                'qualifyingBooking:id,booking_number',
-            ])
-            ->latest('id')
-            ->get()
-            ->map(fn (Referral $referral): array => [
-                'id' => $referral->id,
-                'code' => $referral->referralCode->code ?? '',
-                'referrer_name' => $referral->referrer->name ?? 'Unknown',
-                'referrer_email' => demo_mask_email($referral->referrer?->email),
-                'referred_name' => $referral->referred->name ?? 'Unknown',
-                'referred_email' => demo_mask_email($referral->referred?->email),
-                'booking_number' => $referral->qualifyingBooking?->booking_number,
-                'status' => $referral->status->value,
-                'referrer_reward_amount' => (float) $referral->referrer_reward_amount,
-                'referred_reward_amount' => (float) $referral->referred_reward_amount,
-                'qualified_at' => $referral->qualified_at?->toDateTimeString(),
-                'rewarded_at' => $referral->rewarded_at?->toDateTimeString(),
-            ]);
-
         return Inertia::render('admin/referrals/index', [
             'referralCodes' => $referralCodes,
-            'referrals' => $referrals,
+            'referrals' => $query->paginate($request, 20),
+            'filters' => $query->filters($request, ['search', 'status']),
+            'statuses' => array_map(fn (ReferralStatus $s): string => $s->value, ReferralStatus::cases()),
         ]);
     }
 

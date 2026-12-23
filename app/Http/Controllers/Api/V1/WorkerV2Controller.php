@@ -13,12 +13,15 @@ use App\Domain\Compensation\Models\WorkerShift;
 use App\Domain\Support\Models\BookingIssue;
 use App\Domain\Support\Models\BookingWorkerReview;
 use App\Domain\Worker\Models\WorkerProfile;
+use App\Domain\Zone\Actions\ResolveServiceZoneAction;
 use App\Enums\BookingStatus;
+use App\Enums\WorkerAvailabilityStatus;
 use App\Settings\GeneralSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class WorkerV2Controller extends ApiController
 {
@@ -38,6 +41,7 @@ class WorkerV2Controller extends ApiController
             ],
             'lunch_start' => $worker->lunch_start ?? '13:00',
             'lunch_end' => $worker->lunch_end ?? '14:00',
+            'instant_enabled' => (bool) ($worker->instant_enabled ?? false),
         ]);
     }
 
@@ -51,6 +55,30 @@ class WorkerV2Controller extends ApiController
             ->whereDate('shift_date', $today)
             ->first();
 
+        $onLeaveToday = DB::table('worker_leaves')
+            ->where('worker_profile_id', $worker->id)
+            ->whereDate('leave_date', $today)
+            ->where('status', 'approved')
+            ->exists();
+
+        $visitsToday = Booking::query()
+            ->whereHas('activeAssignment', fn ($q) => $q->where('worker_id', $worker->id))
+            ->whereDate('scheduled_start_at', $today)
+            ->count();
+
+        $attendanceMonthCount = WorkerShift::query()
+            ->where('worker_profile_id', $worker->id)
+            ->whereNotNull('checked_in_at')
+            ->whereYear('shift_date', now()->year)
+            ->whereMonth('shift_date', now()->month)
+            ->count();
+
+        $status = $onLeaveToday
+            ? 'on_leave'
+            : ($shift?->checked_in_at !== null
+                ? 'present'
+                : ($shift?->status === 'absent' ? 'absent' : 'not_started'));
+
         $firstJob = Booking::query()
             ->whereHas('activeAssignment', fn ($q) => $q->where('worker_id', $worker->id))
             ->whereDate('scheduled_start_at', $today)
@@ -59,13 +87,22 @@ class WorkerV2Controller extends ApiController
 
         return $this->success([
             'date' => $today,
+            'status' => $status,
             'working_hours' => $worker->working_hours,
+            'start_time' => $shift?->scheduled_start_at?->toIso8601String(),
+            'cutoff_time' => $shift?->scheduled_start_at?->copy()->addMinutes((int) $settings->grace_time_minutes)->toIso8601String(),
             'lunch_start' => $worker->lunch_start ?? '13:00',
             'lunch_end' => $worker->lunch_end ?? '14:00',
             'in_lunch' => now()->format('H:i') >= ($worker->lunch_start ?? '13:00') && now()->format('H:i') < ($worker->lunch_end ?? '14:00'),
             'grace_time_minutes' => $settings->grace_time_minutes,
             'checked_in' => $shift?->checked_in_at !== null,
             'checked_in_at' => $shift?->checked_in_at?->toIso8601String(),
+            'visits_today' => $visitsToday,
+            'attendance_month_count' => $attendanceMonthCount,
+            'work_area' => $worker->homeZone ? [
+                'id' => $worker->homeZone->id,
+                'name' => $worker->homeZone->name,
+            ] : null,
             'first_job' => $firstJob ? [
                 'id' => $firstJob->id,
                 'booking_number' => $firstJob->booking_number,
@@ -74,15 +111,25 @@ class WorkerV2Controller extends ApiController
         ]);
     }
 
-    public function attendanceCheckIn(Request $request): JsonResponse
+    public function attendanceCheckIn(Request $request, ResolveServiceZoneAction $resolveZone): JsonResponse
     {
         $worker = $this->resolveWorker($request);
+        $validated = $request->validate([
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
+        ]);
+        $this->assertWithinWorkArea($worker, $validated, $resolveZone);
         $today = now()->toDateString();
 
         $shift = WorkerShift::query()
             ->where('worker_profile_id', $worker->id)
             ->whereDate('shift_date', $today)
             ->first();
+
+        $location = [
+            'check_in_latitude' => $validated['latitude'] ?? null,
+            'check_in_longitude' => $validated['longitude'] ?? null,
+        ];
 
         if (! $shift) {
             $shift = WorkerShift::query()->create([
@@ -92,18 +139,23 @@ class WorkerV2Controller extends ApiController
                 'scheduled_end_at' => now()->startOfDay()->addHours(20),
                 'checked_in_at' => now(),
                 'status' => 'checked_in',
+                ...$location,
             ]);
         } else {
             $shift->update([
                 'checked_in_at' => $shift->checked_in_at ?? now(),
                 'status' => 'checked_in',
+                ...$location,
             ]);
         }
+
+        $worker->update(['availability_status' => WorkerAvailabilityStatus::Online]);
 
         return $this->success([
             'shift_id' => $shift->id,
             'checked_in_at' => $shift->checked_in_at?->toIso8601String(),
             'status' => $shift->status,
+            'online' => true,
         ]);
     }
 
@@ -146,6 +198,7 @@ class WorkerV2Controller extends ApiController
 
         return $this->success([
             'leave_balance' => 12,
+            'earliest_date' => now()->addDay()->toDateString(),
             'upcoming_leaves' => $leaves,
         ]);
     }
@@ -187,13 +240,18 @@ class WorkerV2Controller extends ApiController
         return $this->success(['plans' => $plans]);
     }
 
-    public function attendanceRules(GeneralSettings $settings): JsonResponse
+    public function attendanceRules(Request $request, GeneralSettings $settings): JsonResponse
     {
+        $worker = $request->user()?->workerProfile;
+
         return $this->success([
-            'grace_time_minutes' => $settings->grace_time_minutes,
-            'on_time_bonus_minor' => $settings->on_time_bonus_minor,
-            'late_penalty_minor' => $settings->late_penalty_minor,
-            'absent_penalty_minor' => $settings->absent_penalty_minor,
+            'accepted_at' => $worker?->attendance_rules_accepted_at,
+            'grace_time_minutes' => (int) $settings->grace_time_minutes,
+            'on_time_bonus_minor' => (int) $settings->on_time_bonus_minor,
+            'late_penalty_minor' => (int) $settings->late_penalty_minor,
+            'absent_penalty_minor' => (int) $settings->absent_penalty_minor,
+            'leave_notice_days' => 1,
+            'leave_days_per_month' => 12,
             'rules' => [
                 'Check in inside your assigned work area before shift start.',
                 'Breaks are taken during the admin-set 1-hour lunch window.',
@@ -213,9 +271,14 @@ class WorkerV2Controller extends ApiController
         ]);
     }
 
-    public function dayStart(Request $request): JsonResponse
+    public function dayStart(Request $request, ResolveServiceZoneAction $resolveZone): JsonResponse
     {
         $worker = $this->resolveWorker($request);
+        $validated = $request->validate([
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
+        ]);
+        $this->assertWithinWorkArea($worker, $validated, $resolveZone);
         $now = now();
 
         $shift = WorkerShift::query()
@@ -224,8 +287,14 @@ class WorkerV2Controller extends ApiController
             ->first();
 
         if ($shift && $shift->check_in_at === null) {
-            $shift->update(['check_in_at' => $now]);
+            $shift->update([
+                'check_in_at' => $now,
+                'check_in_latitude' => $validated['latitude'] ?? null,
+                'check_in_longitude' => $validated['longitude'] ?? null,
+            ]);
         }
+
+        $worker->update(['availability_status' => WorkerAvailabilityStatus::Online]);
 
         return $this->success([
             'worker_id' => $worker->id,
@@ -263,13 +332,25 @@ class WorkerV2Controller extends ApiController
     public function attendanceHistory(Request $request): JsonResponse
     {
         $worker = $this->resolveWorker($request);
-        $shifts = WorkerShift::query()
-            ->where('worker_profile_id', $worker->id)
+        $query = WorkerShift::query()
+            ->where('worker_profile_id', $worker->id);
+
+        $month = (string) $request->query('month', '');
+        if ($month !== '' && preg_match('/^\d{4}-\d{2}$/', $month) === 1) {
+            $parsed = Carbon::createFromFormat('Y-m', $month);
+            $query->whereYear('shift_date', $parsed->year)
+                ->whereMonth('shift_date', $parsed->month);
+        }
+
+        $shifts = $query
             ->latest('shift_date')
             ->limit(31)
             ->get(['id', 'shift_date', 'status', 'checked_in_at', 'checked_out_at', 'delay_minutes', 'appeal_status']);
 
-        return $this->success(['attendance' => $shifts]);
+        return $this->success([
+            'month' => $month !== '' ? $month : null,
+            'attendance' => $shifts,
+        ]);
     }
 
     public function leaveDestroy(Request $request, int $leave): JsonResponse
@@ -326,11 +407,16 @@ class WorkerV2Controller extends ApiController
             return $this->error('This booking cannot be released in its current state.', status: 422);
         }
 
+        $validated = $request->validate([
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
         $booking->update(['status' => BookingStatus::Searching]);
 
         return $this->success([
             'booking_id' => $booking->id,
             'status' => $booking->status->value,
+            'reason' => $validated['reason'] ?? null,
         ]);
     }
 
@@ -382,9 +468,32 @@ class WorkerV2Controller extends ApiController
             ->whereDate('earned_on', $targetDate)
             ->get(['id', 'source_type', 'amount_minor', 'currency', 'notes']);
 
+        $shift = WorkerShift::query()
+            ->where('worker_profile_id', $worker->id)
+            ->whereDate('shift_date', $targetDate)
+            ->first(['status', 'checked_in_at']);
+
+        $attendanceBadge = $shift?->checked_in_at !== null
+            ? 'present'
+            : ($shift?->status === 'absent' ? 'absent' : null);
+
+        $planName = WorkerCompensationPlanAssignment::query()
+            ->where('worker_profile_id', $worker->id)
+            ->whereDate('effective_from', '<=', $targetDate)
+            ->where(function ($q) use ($targetDate): void {
+                $q->whereNull('effective_to')->orWhereDate('effective_to', '>=', $targetDate);
+            })
+            ->with('plan:id,name')
+            ->latest('effective_from')
+            ->first()
+            ?->plan?->name;
+
         return $this->success([
             'date' => $targetDate,
             'total_minor' => (int) $entries->sum('amount_minor'),
+            'attendance_badge' => $attendanceBadge,
+            'payout_date' => Carbon::parse($targetDate)->addDay()->toDateString(),
+            'plan' => $planName,
             'entries' => $entries,
         ]);
     }
@@ -434,8 +543,18 @@ class WorkerV2Controller extends ApiController
             ->limit(30)
             ->get(['id', 'booking_id', 'rating', 'comment', 'created_at']);
 
+        $monthlyBreakdown = $reviews
+            ->groupBy(fn (BookingWorkerReview $review): string => $review->created_at?->format('Y-m') ?? 'unknown')
+            ->map(fn ($group, string $month): array => [
+                'month' => $month,
+                'count' => $group->count(),
+                'average_rating' => round((float) $group->avg('rating'), 2),
+            ])
+            ->values();
+
         return $this->success([
             'rating_average' => (float) $worker->rating_average,
+            'monthly_breakdown' => $monthlyBreakdown,
             'reviews' => $reviews,
         ]);
     }
@@ -445,13 +564,21 @@ class WorkerV2Controller extends ApiController
         $worker = $this->resolveWorker($request);
 
         $regulars = Booking::query()
-            ->whereHas('activeAssignment', fn ($q) => $q->where('worker_profile_id', $worker->id))
-            ->selectRaw('customer_id, COUNT(*) as visits_count')
+            ->whereHas('activeAssignment', fn ($q) => $q->where('worker_id', $worker->id))
+            ->selectRaw('customer_id, COUNT(*) as visits_count, MAX(scheduled_start_at) as last_visit_at')
             ->groupBy('customer_id')
             ->havingRaw('COUNT(*) >= 2')
             ->orderByDesc('visits_count')
             ->limit(20)
-            ->get();
+            ->with('customer:id,name')
+            ->get()
+            ->map(fn (Booking $booking): array => [
+                'customer_id' => $booking->customer_id,
+                'customer_name' => $booking->customer->name ?? 'Customer',
+                'visits_count' => (int) $booking->getAttribute('visits_count'),
+                'last_visit_at' => $booking->getAttribute('last_visit_at') !== null ? Carbon::parse((string) $booking->getAttribute('last_visit_at'))->toIso8601String() : null,
+            ])
+            ->values();
 
         return $this->success(['regulars' => $regulars]);
     }
@@ -463,7 +590,15 @@ class WorkerV2Controller extends ApiController
             abort(403, 'You do not have access to this issue.');
         }
 
-        return $this->success(['issue' => $issue]);
+        $issue->loadMissing(['booking.customer:id,name']);
+
+        return $this->success([
+            'issue' => $issue,
+            'customer_name' => $issue->booking?->customer?->name,
+            'visit_time' => $issue->booking?->scheduled_start_at?->toIso8601String(),
+            'respond_by' => $issue->created_at?->copy()->addHours(24)->toIso8601String(),
+            'affects_rating' => false,
+        ]);
     }
 
     public function issueReply(Request $request, BookingIssue $issue): JsonResponse
@@ -490,6 +625,27 @@ class WorkerV2Controller extends ApiController
             'reply' => $validated['reply'],
             'replied_at' => $repliedAt->toIso8601String(),
         ]);
+    }
+
+    /**
+     * When the app sends coordinates, the worker must be inside her home
+     * zone's work area (geofence polygon or dispatch radius).
+     *
+     * @param  array{latitude?: mixed, longitude?: mixed}  $validated
+     */
+    private function assertWithinWorkArea(WorkerProfile $worker, array $validated, ResolveServiceZoneAction $resolveZone): void
+    {
+        if (! isset($validated['latitude'], $validated['longitude']) || $worker->home_zone_id === null) {
+            return;
+        }
+
+        $resolved = $resolveZone->execute((float) $validated['latitude'], (float) $validated['longitude']);
+
+        if (! $resolved['covered'] || $resolved['zone'] === null || $resolved['zone']->id !== $worker->home_zone_id) {
+            throw ValidationException::withMessages([
+                'latitude' => ['You are outside your work area.'],
+            ]);
+        }
     }
 
     private function resolveWorker(Request $request): WorkerProfile

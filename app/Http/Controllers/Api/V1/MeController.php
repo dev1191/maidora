@@ -76,11 +76,18 @@ class MeController extends ApiController
         /** @var User $user */
         $user = $request->user();
 
+        $validated = $request->validate([
+            'reasons' => ['nullable', 'array'],
+            'reasons.*' => ['string', 'max:100'],
+            'reason_note' => ['nullable', 'string', 'max:500'],
+        ]);
+
         $action->execute($user);
 
         return $this->success([
             'deleted' => true,
             'status' => UserStatus::Deleted->value,
+            'reasons' => $validated['reasons'] ?? [],
         ]);
     }
 
