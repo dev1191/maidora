@@ -40,7 +40,7 @@ RUN composer install --no-dev --prefer-dist --optimize-autoloader --no-interacti
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
-RUN npm ci --no-audit --no-fund --legacy-peer-deps \
+RUN npm install --no-audit --no-fund --legacy-peer-deps \
     && npm run build \
     && rm -rf node_modules
 
