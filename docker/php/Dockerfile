@@ -37,11 +37,12 @@ ENV VITE_REVERB_APP_KEY="${VITE_REVERB_APP_KEY}" \
     VITE_REVERB_SCHEME="${VITE_REVERB_SCHEME}"
 
 RUN composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress --no-scripts \
-    && npm ci --no-audit --no-fund \
-    && npm run build \
-    && rm -rf node_modules \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
+
+RUN npm ci --no-audit --no-fund --legacy-peer-deps \
+    && npm run build \
+    && rm -rf node_modules
 
 EXPOSE 8000
 
