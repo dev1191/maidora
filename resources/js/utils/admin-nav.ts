@@ -50,6 +50,7 @@ import { index as refundsIndex } from '@/routes/admin/refunds';
 import { index as rolesIndex } from '@/routes/admin/roles';
 import { edit as settingsEdit } from '@/routes/admin/settings';
 import { index as shiftsIndex } from '@/routes/admin/shifts';
+import { index as shiftLeavesIndex } from '@/routes/admin/shifts/leaves';
 import { index as staffIndex } from '@/routes/admin/staff';
 import { index as walletsIndex } from '@/routes/admin/wallets';
 import { index as workerDocumentTypesIndex } from '@/routes/admin/worker-document-types';
@@ -125,6 +126,11 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
             {
                 title: 'Shifts & Attendance',
                 href: shiftsIndex(),
+                permission: 'compensation.manage',
+            },
+            {
+                title: 'Leave Requests',
+                href: shiftLeavesIndex(),
                 permission: 'compensation.manage',
             },
         ],

@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 type Props = {
     stats: {
@@ -10,48 +10,36 @@ type Props = {
 };
 
 export function DispatchStats({ stats }: Props) {
+    const figures = [
+        { label: 'Searching', value: stats.searching },
+        { label: 'Failed Dispatch', value: stats.failed },
+        { label: 'In Flight', value: stats.in_flight },
+        { label: 'Online Workers', value: stats.online_workers },
+    ];
+
     return (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-                <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-muted-foreground">
-                        Searching
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="text-2xl font-semibold tabular-nums">
-                    {stats.searching}
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-muted-foreground">
-                        Failed Dispatch
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="text-2xl font-semibold tabular-nums">
-                    {stats.failed}
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-muted-foreground">
-                        In Flight
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="text-2xl font-semibold tabular-nums">
-                    {stats.in_flight}
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-muted-foreground">
-                        Online Workers
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="text-2xl font-semibold tabular-nums">
-                    {stats.online_workers}
-                </CardContent>
-            </Card>
-        </div>
+        <Card>
+            <CardContent className="grid grid-cols-2 gap-0 px-0 py-0 lg:grid-cols-4">
+                {figures.map((figure, index) => (
+                    <div
+                        key={figure.label}
+                        className={[
+                            'border-border px-5 py-4',
+                            index > 0 ? 'border-l' : '',
+                            index >= 2 ? 'border-t lg:border-t-0' : '',
+                        ]
+                            .filter(Boolean)
+                            .join(' ')}
+                    >
+                        <p className="text-sm text-muted-foreground">
+                            {figure.label}
+                        </p>
+                        <p className="mt-1 text-2xl font-semibold tabular-nums">
+                            {figure.value}
+                        </p>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
     );
 }

@@ -4,6 +4,7 @@ namespace App\Domain\Worker\Actions;
 
 use App\Domain\Worker\Models\WorkerDocument;
 use App\Enums\WorkerDocumentStatus;
+use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
@@ -47,6 +48,25 @@ class ReviewWorkerDocumentAction
                 'reason' => $rejectionReason,
             ])
             ->log("Reviewed worker document ({$status->value})");
+
+        $workerUserId = $document->worker?->user_id;
+        if ($workerUserId) {
+            SendTemplatedNotificationJob::dispatch(
+                userId: $workerUserId,
+                templateKey: $status === WorkerDocumentStatus::Approved
+                    ? 'worker.document_approved_push'
+                    : 'worker.document_rejected_push',
+                data: [
+                    'document_type_name' => $document->documentType?->name ?? 'KYC',
+                    'rejection_reason' => $status === WorkerDocumentStatus::Rejected ? trim((string) $rejectionReason) : null,
+                ],
+                pushData: [
+                    'document_id' => (string) $document->id,
+                    'document_type_id' => (string) $document->document_type_id,
+                    'status' => $status->value,
+                ],
+            );
+        }
 
         return $document->refresh();
     }

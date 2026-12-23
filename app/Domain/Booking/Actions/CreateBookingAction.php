@@ -285,7 +285,7 @@ class CreateBookingAction
         }
 
         try {
-            DispatchUpdated::dispatch();
+            DispatchUpdated::dispatch($booking->id, $booking->status->value);
         } catch (\Throwable) {
         }
 

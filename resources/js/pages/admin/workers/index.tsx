@@ -1,28 +1,17 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { useState } from 'react';
-import { StatusBadge } from '@/components/admin/status-badge';
-import {
-    DataTablePagination,
-    type PaginatedResponse,
-} from '@/components/tables/data-table-pagination';
+import { useMemo, useState } from 'react';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { dashboard } from '@/routes/admin';
-import { index, show } from '@/routes/admin/workers';
-
-type WorkerRow = {
-    id: number;
-    worker_code: string;
-    display_name: string;
-    phone: string | null;
-    approval_status: string;
-    availability_status: string;
-    home_zone: string | null;
-    documents_count: number;
-    approved_at: string | null;
-    created_at: string | null;
-};
+import { index } from '@/routes/admin/workers';
+import {
+    createWorkerColumns,
+    type WorkerRow,
+} from './partials/worker-columns';
 
 type Props = {
     workers: PaginatedResponse<WorkerRow>;
@@ -40,12 +29,18 @@ export default function WorkersIndex({ workers, zones, filters }: Props) {
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        const params = new URLSearchParams();
+        if (search !== '') params.set('filter[search]', search);
+        if (status !== '') params.set('filter[status]', status);
+        if (zoneId !== '') params.set('filter[zone_id]', zoneId);
         router.get(
-            index().url,
-            { search, status, zone_id: zoneId },
+            params.size ? `${index().url}?${params}` : index().url,
+            {},
             { preserveState: true, replace: true },
         );
     }
+
+    const columns = useMemo(() => createWorkerColumns(), []);
 
     return (
         <>
@@ -75,89 +70,88 @@ export default function WorkersIndex({ workers, zones, filters }: Props) {
                 <Card>
                     <CardHeader>
                         <CardTitle>Worker Directory</CardTitle>
-                        <form
-                            onSubmit={applyFilters}
-                            className="mt-2 flex flex-wrap gap-2"
-                        >
-                            <Input
-                                placeholder="Search code, name, or phone..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                className="max-w-xs"
-                            />
-                            <select
-                                value={status}
-                                onChange={(e) => setStatus(e.target.value)}
-                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                            >
-                                <option value="">All approval statuses</option>
-                                <option value="pending">pending</option>
-                                <option value="approved">approved</option>
-                                <option value="rejected">rejected</option>
-                                <option value="suspended">suspended</option>
-                            </select>
-                            <select
-                                value={zoneId}
-                                onChange={(e) => setZoneId(e.target.value)}
-                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                            >
-                                <option value="">All zones</option>
-                                {zones.map((z) => (
-                                    <option key={z.id} value={String(z.id)}>
-                                        {z.name}
-                                    </option>
-                                ))}
-                            </select>
-                            <Button type="submit" size="sm" variant="secondary">
-                                Filter
-                            </Button>
-                        </form>
                     </CardHeader>
-                    <CardContent className="divide-y">
-                        {workers.data.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                No workers found.
-                            </p>
-                        ) : (
-                            workers.data.map((worker) => (
-                                <div
-                                    key={worker.id}
-                                    className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+                    <CardContent>
+                        <AppDataTable
+                            columns={columns}
+                            data={workers.data}
+                            paginated={workers}
+                            emptyMessage="No workers found."
+                            toolbar={
+                                <form
+                                    onSubmit={applyFilters}
+                                    className="flex flex-wrap items-center gap-2"
                                 >
-                                    <div>
-                                        <p className="font-medium">
-                                            {worker.display_name}{' '}
-                                            <span className="text-xs text-muted-foreground">
-                                                ({worker.worker_code})
-                                            </span>
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {worker.phone ?? 'No phone'} ·{' '}
-                                            {worker.home_zone ?? 'Unassigned'} ·{' '}
-                                            {worker.documents_count} docs
-                                        </p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <StatusBadge
-                                            status={worker.approval_status}
-                                        />
-                                        <StatusBadge
-                                            status={worker.availability_status}
-                                        />
-                                        <Button
-                                            asChild
-                                            size="sm"
-                                            variant="outline"
-                                        >
-                                            <Link href={show(worker.id)}>
-                                                View
-                                            </Link>
-                                        </Button>
-                                    </div>
-                                </div>
-                            ))
-                        )}
-                        <DataTablePagination paginated={workers} />
+                                    <Input
+                                        placeholder="Search code, name, or phone..."
+                                        value={search}
+                                        onChange={(e) =>
+                                            setSearch(e.target.value)
+                                        }
+                                        className="w-60"
+                                    />
+                                    <AppSelect
+                                        containerClassName="w-48"
+                                        value={status || 'all'}
+                                        onValueChange={(value) =>
+                                            setStatus(
+                                                value === 'all' ? '' : value,
+                                            )
+                                        }
+                                        placeholder="All approval statuses"
+                                        options={[
+                                            {
+                                                value: 'all',
+                                                label: 'All approval statuses',
+                                            },
+                                            {
+                                                value: 'pending',
+                                                label: 'Pending',
+                                            },
+                                            {
+                                                value: 'approved',
+                                                label: 'Approved',
+                                            },
+                                            {
+                                                value: 'rejected',
+                                                label: 'Rejected',
+                                            },
+                                            {
+                                                value: 'suspended',
+                                                label: 'Suspended',
+                                            },
+                                        ]}
+                                    />
+                                    <AppSelect
+                                        containerClassName="w-44"
+                                        value={zoneId || 'all'}
+                                        onValueChange={(value) =>
+                                            setZoneId(
+                                                value === 'all' ? '' : value,
+                                            )
+                                        }
+                                        placeholder="All zones"
+                                        options={[
+                                            {
+                                                value: 'all',
+                                                label: 'All zones',
+                                            },
+                                            ...zones.map((z) => ({
+                                                value: String(z.id),
+                                                label: z.name,
+                                            })),
+                                        ]}
+                                    />
+                                    <Button
+                                        type="submit"
+                                        size="sm"
+                                        variant="secondary"
+                                    >
+                                        Filter
+                                    </Button>
+                                </form>
+                            }
+                        />
                     </CardContent>
                 </Card>
             </div>

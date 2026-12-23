@@ -8,6 +8,7 @@ use App\Domain\Worker\Models\WorkerDocumentType;
 use App\Enums\WorkerDocumentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Queries\WorkerDocumentListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,42 +21,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminWorkerDocumentController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, WorkerDocumentListQuery $query): Response
     {
         Gate::authorize('worker_documents.review');
 
-        $status = trim((string) $request->string('status', 'pending'));
-
-        $documents = WorkerDocument::query()
-            ->with([
-                'worker:id,worker_code,display_name',
-                'documentType:id,name,slug,requires_expiry',
-                'reviewer:id,name',
-            ])
-            ->when($status !== '' && $status !== 'all', fn ($query) => $query->where('status', $status))
-            ->latest('id')
-            ->paginate(15)
-            ->withQueryString()
-            ->through(fn (WorkerDocument $doc): array => [
-                'id' => $doc->id,
-                'worker_id' => $doc->worker_id,
-                'worker_code' => $doc->worker?->worker_code,
-                'worker_name' => $doc->worker?->display_name,
-                'document_type_name' => $doc->documentType?->name,
-                'original_filename' => $doc->original_filename,
-                'document_number' => $doc->document_number,
-                'expires_at' => $doc->expires_at?->toDateString(),
-                'status' => $doc->status->value,
-                'rejection_reason' => $doc->rejection_reason,
-                'reviewed_by' => $doc->reviewer?->name,
-                'created_at' => $doc->created_at?->toDateString(),
-            ]);
-
         return Inertia::render('admin/workers/documents', [
-            'documents' => $documents,
-            'filters' => [
-                'status' => $status,
-            ],
+            'documents' => $query->paginate($request, 15),
+            'filters' => $query->filters($request, ['status']),
         ]);
     }
 

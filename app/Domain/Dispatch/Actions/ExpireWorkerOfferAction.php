@@ -5,6 +5,7 @@ namespace App\Domain\Dispatch\Actions;
 use App\Domain\Dispatch\Events\WorkerOfferExpired;
 use App\Domain\Dispatch\Models\BookingAssignment;
 use App\Enums\BookingAssignmentStatus;
+use App\Events\DispatchUpdated;
 use Illuminate\Support\Facades\DB;
 
 class ExpireWorkerOfferAction
@@ -36,6 +37,11 @@ class ExpireWorkerOfferAction
         }
 
         WorkerOfferExpired::dispatch($expiredAssignment, $expiredAssignment->booking->zone_id);
+
+        try {
+            DispatchUpdated::dispatch($expiredAssignment->booking_id, $expiredAssignment->booking->status->value);
+        } catch (\Throwable) {
+        }
 
         return true;
     }

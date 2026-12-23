@@ -6,6 +6,7 @@ use App\Domain\Booking\Actions\TransitionBookingStatusAction;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Dispatch\Jobs\DispatchBookingJob;
 use App\Enums\BookingStatus;
+use App\Events\DispatchUpdated;
 use Illuminate\Validation\ValidationException;
 
 class StartDispatchAction
@@ -34,6 +35,11 @@ class StartDispatchAction
         }
 
         DispatchBookingJob::dispatch($booking->id, 1)->onQueue('dispatch');
+
+        try {
+            DispatchUpdated::dispatch($booking->id, $booking->status->value);
+        } catch (\Throwable) {
+        }
 
         return $booking;
     }

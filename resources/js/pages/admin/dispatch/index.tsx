@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { Pause, Play } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useEcho } from '@laravel/echo-react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
@@ -67,6 +68,28 @@ export default function AdminDispatchIndex({
         );
     }
 
+    async function fetchCandidates(
+        bookingId: number,
+    ): Promise<RankedCandidate[]> {
+        try {
+            const response = await fetch(
+                candidates.url({ query: { booking_id: bookingId } }),
+                {
+                    headers: { Accept: 'application/json' },
+                },
+            );
+            if (!response.ok) {
+                return [];
+            }
+            const payload = (await response.json()) as {
+                candidates?: RankedCandidate[];
+            };
+            return payload.candidates ?? [];
+        } catch {
+            return [];
+        }
+    }
+
     async function openAssignPanel(booking: DispatchBooking) {
         setSelectedBooking(booking);
         assignForm.setData({
@@ -77,22 +100,7 @@ export default function AdminDispatchIndex({
         });
         setLoadingCandidates(true);
         try {
-            const response = await fetch(
-                candidates.url({ query: { booking_id: booking.id } }),
-                {
-                    headers: { Accept: 'application/json' },
-                },
-            );
-            if (response.ok) {
-                const payload = (await response.json()) as {
-                    candidates?: RankedCandidate[];
-                };
-                setCandidateList(payload.candidates ?? []);
-            } else {
-                setCandidateList([]);
-            }
-        } catch {
-            setCandidateList([]);
+            setCandidateList(await fetchCandidates(booking.id));
         } finally {
             setLoadingCandidates(false);
         }
@@ -115,11 +123,82 @@ export default function AdminDispatchIndex({
     const [confirmDispatchBooking, setConfirmDispatchBooking] =
         useState<DispatchBooking | null>(null);
 
-    useEcho('admin.dispatch', '.dispatch.updated', () => {
+    // Realtime writes can arrive in bursts (50K events). Coalesce them into
+    // at most one partial reload every 800ms, never overlap reloads, and
+    // pause while the tab is hidden or the operator paused live updates.
+    const [livePaused, setLivePaused] = useState(false);
+    const [isUpdating, setIsUpdating] = useState(false);
+    const reloadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const reloadInFlight = useRef(false);
+    const reloadPending = useRef(false);
+    const pausedRef = useRef(false);
+
+    function isPaused() {
+        return pausedRef.current || document.hidden;
+    }
+
+    function scheduleReload() {
+        if (isPaused()) {
+            reloadPending.current = true;
+            return;
+        }
+        if (reloadTimer.current) {
+            clearTimeout(reloadTimer.current);
+        }
+        reloadTimer.current = setTimeout(runReload, 800);
+    }
+
+    function runReload() {
+        reloadTimer.current = null;
+        if (isPaused()) {
+            reloadPending.current = true;
+            return;
+        }
+        if (reloadInFlight.current) {
+            reloadPending.current = true;
+            return;
+        }
+        reloadInFlight.current = true;
+        reloadPending.current = false;
+        setIsUpdating(true);
         router.reload({
             only: ['stats', 'activeBookings', 'onlineWorkers'],
+            onFinish: () => {
+                reloadInFlight.current = false;
+                setIsUpdating(false);
+                if (reloadPending.current) {
+                    reloadPending.current = false;
+                    scheduleReload();
+                }
+            },
         });
-    });
+    }
+
+    useEffect(() => {
+        pausedRef.current = livePaused;
+        if (!livePaused && reloadPending.current && !document.hidden) {
+            scheduleReload();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [livePaused]);
+
+    useEffect(() => {
+        function onVisibilityChange() {
+            if (!document.hidden && reloadPending.current && !pausedRef.current) {
+                scheduleReload();
+            }
+        }
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        return () => {
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+            if (reloadTimer.current) {
+                clearTimeout(reloadTimer.current);
+            }
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEcho('admin.dispatch', '.dispatch.updated', scheduleReload);
 
     return (
         <>
@@ -138,6 +217,33 @@ export default function AdminDispatchIndex({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-2">
+                            <AppButton
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                aria-pressed={livePaused}
+                                onClick={() => setLivePaused((v) => !v)}
+                            >
+                                {livePaused ? (
+                                    <>
+                                        <Play className="mr-1.5 h-3.5 w-3.5" />
+                                        Paused
+                                    </>
+                                ) : (
+                                    <>
+                                        <Pause className="mr-1.5 h-3.5 w-3.5" />
+                                        Live
+                                    </>
+                                )}
+                            </AppButton>
+                            <span
+                                aria-live="polite"
+                                className="text-xs text-muted-foreground"
+                            >
+                                {isUpdating ? 'Updating…' : ''}
+                            </span>
+                        </div>
                         <div className="w-44">
                             <AppSelect
                                 value={filters.zone_id}
@@ -188,7 +294,7 @@ export default function AdminDispatchIndex({
                                 Active Dispatch Queue ({activeBookings.total})
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-3">
+                        <CardContent className="divide-y divide-border">
                             {activeBookings.data.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
                                     No active or pending bookings match the
@@ -199,7 +305,7 @@ export default function AdminDispatchIndex({
                                     {activeBookings.data.map((booking) => (
                                         <div
                                             key={booking.id}
-                                            className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+                                            className="flex flex-col gap-3 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
                                         >
                                             <div className="space-y-1">
                                                 <div className="flex flex-wrap items-center gap-2">
@@ -224,7 +330,7 @@ export default function AdminDispatchIndex({
                                                     )}
                                                 </div>
                                                 <p className="text-sm text-muted-foreground">
-                                                    {booking.customer_name} •{' '}
+                                                    {booking.customer_name},{' '}
                                                     {booking.items_summary ||
                                                         'Service'}{' '}
                                                     ({booking.duration_minutes}
@@ -273,35 +379,11 @@ export default function AdminDispatchIndex({
                                                                     true,
                                                                 );
                                                                 try {
-                                                                    const res =
-                                                                        await fetch(
-                                                                            candidates.url(
-                                                                                {
-                                                                                    query: {
-                                                                                        booking_id:
-                                                                                            booking.id,
-                                                                                    },
-                                                                                },
-                                                                            ),
-                                                                            {
-                                                                                headers:
-                                                                                    {
-                                                                                        Accept: 'application/json',
-                                                                                    },
-                                                                            },
-                                                                        );
-                                                                    if (
-                                                                        res.ok
-                                                                    ) {
-                                                                        const payload =
-                                                                            (await res.json()) as {
-                                                                                candidates?: RankedCandidate[];
-                                                                            };
-                                                                        setCandidateList(
-                                                                            payload.candidates ??
-                                                                                [],
-                                                                        );
-                                                                    }
+                                                                    setCandidateList(
+                                                                        await fetchCandidates(
+                                                                            booking.id,
+                                                                        ),
+                                                                    );
                                                                 } finally {
                                                                     setLoadingCandidates(
                                                                         false,
@@ -361,7 +443,7 @@ export default function AdminDispatchIndex({
                                             <Label>Ranked Candidates</Label>
                                             {loadingCandidates ? (
                                                 <p className="text-xs text-muted-foreground">
-                                                    Loading eligible workers...
+                                                    Loading eligible workers…
                                                 </p>
                                             ) : candidateList.length > 0 ? (
                                                 <div className="max-h-40 space-y-1.5 overflow-y-auto rounded-md border p-2">
@@ -432,20 +514,9 @@ export default function AdminDispatchIndex({
                     }
                     setLoadingCandidates(true);
                     try {
-                        const res = await fetch(
-                            candidates.url({
-                                query: {
-                                    booking_id: confirmDispatchBooking.id,
-                                },
-                            }),
-                            { headers: { Accept: 'application/json' } },
+                        setCandidateList(
+                            await fetchCandidates(confirmDispatchBooking.id),
                         );
-                        if (res.ok) {
-                            const payload = (await res.json()) as {
-                                candidates?: RankedCandidate[];
-                            };
-                            setCandidateList(payload.candidates ?? []);
-                        }
                     } finally {
                         setLoadingCandidates(false);
                     }

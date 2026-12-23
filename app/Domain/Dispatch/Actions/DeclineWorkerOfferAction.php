@@ -8,6 +8,7 @@ use App\Domain\Dispatch\Models\BookingAssignment;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingStatus;
+use App\Events\DispatchUpdated;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -50,6 +51,11 @@ class DeclineWorkerOfferAction
         $booking = Booking::query()->find($declined->booking_id);
         if ($booking !== null && $booking->status === BookingStatus::Searching) {
             DispatchBookingJob::dispatch($booking->id, max(1, $declined->offer_round))->onQueue('dispatch');
+
+            try {
+                DispatchUpdated::dispatch($booking->id, $booking->status->value);
+            } catch (\Throwable) {
+            }
         }
 
         return $declined;

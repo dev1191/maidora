@@ -18,7 +18,9 @@ use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerOnboardingStage;
 use App\Enums\WorkerServiceEligibilityStatus;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
+use App\Queries\WorkerListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,54 +31,17 @@ use Inertia\Response;
 
 class AdminWorkerController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, WorkerListQuery $query): Response
     {
         Gate::authorize('workers.view');
 
-        $search = trim((string) $request->string('search'));
-        $status = trim((string) $request->string('status'));
-        $zoneId = $request->integer('zone_id');
-
-        $workers = WorkerProfile::query()
-            ->with(['user:id,phone,email,status', 'homeZone:id,name,code'])
-            ->withCount('documents')
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($sub) use ($search): void {
-                    $sub->where('display_name', 'like', "%{$search}%")
-                        ->orWhere('worker_code', 'like', "%{$search}%")
-                        ->orWhereHas('user', fn ($u) => $u->where('phone', 'like', "%{$search}%"));
-                });
-            })
-            ->when($status !== '', fn ($query) => $query->where('approval_status', $status))
-            ->when($zoneId > 0, fn ($query) => $query->where('home_zone_id', $zoneId))
-            ->latest('id')
-            ->paginate(15)
-            ->withQueryString()
-            ->through(fn (WorkerProfile $worker): array => [
-                'id' => $worker->id,
-                'worker_code' => $worker->worker_code,
-                'display_name' => $worker->display_name,
-                'phone' => demo_mask_phone($worker->user?->phone),
-                'approval_status' => $worker->approval_status->value,
-                'onboarding_stage' => $worker->onboarding_stage ?? WorkerOnboardingStage::Applied->value,
-                'availability_status' => $worker->availability_status->value,
-                'home_zone' => $worker->homeZone?->name,
-                'documents_count' => $worker->documents_count,
-                'approved_at' => $worker->approved_at?->toDateString(),
-                'created_at' => $worker->created_at?->toDateString(),
-            ]);
-
         return Inertia::render('admin/workers/index', [
-            'workers' => $workers,
+            'workers' => $query->paginate($request, 15),
             'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
             'services' => Service::query()->orderBy('name')->get(['id', 'name']),
             'compensationPlans' => WorkerCompensationPlan::query()->orderBy('id')->get(['id', 'name']),
             'documentTypes' => WorkerDocumentType::query()->orderBy('name')->get(['id', 'name']),
-            'filters' => [
-                'search' => $search,
-                'status' => $status,
-                'zone_id' => $zoneId > 0 ? (string) $zoneId : '',
-            ],
+            'filters' => $query->filters($request, ['search', 'status', 'zone_id']),
         ]);
     }
 
@@ -353,6 +318,15 @@ class AdminWorkerController extends Controller
                 'reviewed_by' => $actor->id,
                 'reviewed_at' => now(),
             ]);
+
+        if ($updated > 0 && $worker->user_id) {
+            SendTemplatedNotificationJob::dispatch(
+                userId: $worker->user_id,
+                templateKey: 'worker.documents_approved_push',
+                data: ['documents_count' => $updated],
+                pushData: ['status' => 'approved'],
+            );
+        }
 
         return back()->with('success', "{$updated} KYC document(s) approved.");
     }

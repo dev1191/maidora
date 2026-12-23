@@ -113,6 +113,25 @@ class AdminDispatchController extends Controller
             ->values()
             ->all();
 
+        $inFlightStatuses = [
+            BookingStatus::Assigned->value,
+            BookingStatus::Accepted->value,
+            BookingStatus::Arriving->value,
+            BookingStatus::Arrived->value,
+            BookingStatus::InProgress->value,
+        ];
+
+        // One aggregate pass for the booking figures: this endpoint is hit by
+        // every coalesced realtime reload, so keep it to a single scan.
+        $bookingStats = Booking::query()
+            ->selectRaw(
+                'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as searching, '
+                .'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as failed, '
+                .'SUM(CASE WHEN status IN ('.implode(',', array_fill(0, count($inFlightStatuses), '?')).') THEN 1 ELSE 0 END) as in_flight',
+                [BookingStatus::Searching->value, BookingStatus::Failed->value, ...$inFlightStatuses],
+            )
+            ->first();
+
         return Inertia::render('admin/dispatch/index', [
             'activeBookings' => $activeBookings,
             'onlineWorkers' => $onlineWorkers,
@@ -122,15 +141,9 @@ class AdminDispatchController extends Controller
                 'status' => $status,
             ],
             'stats' => [
-                'searching' => Booking::query()->where('status', BookingStatus::Searching)->count(),
-                'failed' => Booking::query()->where('status', BookingStatus::Failed)->count(),
-                'in_flight' => Booking::query()->whereIn('status', [
-                    BookingStatus::Assigned->value,
-                    BookingStatus::Accepted->value,
-                    BookingStatus::Arriving->value,
-                    BookingStatus::Arrived->value,
-                    BookingStatus::InProgress->value,
-                ])->count(),
+                'searching' => (int) ($bookingStats?->searching ?? 0),
+                'failed' => (int) ($bookingStats?->failed ?? 0),
+                'in_flight' => (int) ($bookingStats?->in_flight ?? 0),
                 'online_workers' => WorkerProfile::query()
                     ->where('approval_status', WorkerApprovalStatus::Approved)
                     ->where('availability_status', WorkerAvailabilityStatus::Online)

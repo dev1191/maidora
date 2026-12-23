@@ -12,6 +12,7 @@ use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingStatus;
 use App\Enums\BookingType;
 use App\Enums\WorkerAvailabilityStatus;
+use App\Events\DispatchUpdated;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -162,6 +163,11 @@ class AcceptWorkerOfferAction
         $acceptedAssignment = $result['assignment'];
 
         WorkerAssigned::dispatch($acceptedBooking, $acceptedAssignment);
+
+        try {
+            DispatchUpdated::dispatch($acceptedBooking->id, $acceptedBooking->status->value);
+        } catch (\Throwable) {
+        }
 
         return $acceptedBooking;
     }

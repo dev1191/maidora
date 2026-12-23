@@ -168,6 +168,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::delete('/shifts/{shift}', [AdminShiftController::class, 'destroy'])->name('shifts.destroy');
     Route::post('/shifts/{shift}/approve', [AdminShiftController::class, 'approve'])->name('shifts.approve');
     Route::post('/shifts/{shift}/reject', [AdminShiftController::class, 'reject'])->name('shifts.reject');
+    Route::get('/shifts/leaves', [AdminShiftController::class, 'leaves'])->name('shifts.leaves.index');
     Route::post('/shifts/leaves/{leave}/approve', [AdminShiftController::class, 'approveLeave'])->name('shifts.leaves.approve');
     Route::post('/shifts/leaves/{leave}/reject', [AdminShiftController::class, 'rejectLeave'])->name('shifts.leaves.reject');
     Route::post('/shifts/{shift}/appeal/approve', [AdminShiftController::class, 'approveAppeal'])->name('shifts.appeal.approve');

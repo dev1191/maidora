@@ -15,6 +15,7 @@ use App\Enums\BookingType;
 use App\Enums\UserStatus;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
+use App\Events\DispatchUpdated;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -207,6 +208,11 @@ class ReassignWorkerAction
             });
 
         WorkerAssigned::dispatch($result['booking'], $result['assignment']);
+
+        try {
+            DispatchUpdated::dispatch($result['booking']->id, $result['booking']->status->value);
+        } catch (\Throwable) {
+        }
 
         return $result['booking'];
     }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppInput } from '@/components/app-input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -12,19 +12,20 @@ type Props = {
 export function OnlineWorkersCard({ workers }: Props) {
     const [search, setSearch] = useState('');
 
-    const filtered = workers.filter((worker) => {
+    const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
         if (!q) {
-            return true;
+            return workers;
         }
 
-        return (
-            worker.display_name.toLowerCase().includes(q) ||
-            worker.worker_code.toLowerCase().includes(q) ||
-            (worker.phone ?? '').toLowerCase().includes(q) ||
-            (worker.home_zone_name ?? '').toLowerCase().includes(q)
+        return workers.filter(
+            (worker) =>
+                worker.display_name.toLowerCase().includes(q) ||
+                worker.worker_code.toLowerCase().includes(q) ||
+                (worker.phone ?? '').toLowerCase().includes(q) ||
+                (worker.home_zone_name ?? '').toLowerCase().includes(q),
         );
-    });
+    }, [workers, search]);
 
     return (
         <Card>
@@ -47,7 +48,7 @@ export function OnlineWorkersCard({ workers }: Props) {
                     filtered.map((worker) => (
                         <div
                             key={worker.id}
-                            className="flex items-center justify-between gap-3 rounded-lg border border-border p-3"
+                            className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 [content-visibility:auto]"
                         >
                             <div className="flex min-w-0 items-center gap-3">
                                 <Avatar className="h-9 w-9 shrink-0">
@@ -68,11 +69,11 @@ export function OnlineWorkersCard({ workers }: Props) {
                                     </p>
                                     <p className="truncate text-xs text-muted-foreground tabular-nums">
                                         {worker.phone
-                                            ? `${worker.phone} — `
+                                            ? `${worker.phone}, `
                                             : ''}
                                         {worker.home_zone_name ??
-                                            'No home zone'}{' '}
-                                        — Rating{' '}
+                                            'No home zone'}
+                                        {', Rating '}
                                         {worker.rating_average.toFixed(1)}
                                     </p>
                                 </div>

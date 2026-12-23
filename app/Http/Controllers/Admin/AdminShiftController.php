@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Compensation\Actions\ApproveShiftAttendanceAction;
+use App\Domain\Compensation\Models\WorkerLeave;
 use App\Domain\Compensation\Models\WorkerShift;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\ShiftStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Queries\LeaveListQuery;
+use App\Queries\ShiftListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -20,54 +23,27 @@ use Inertia\Response;
 
 class AdminShiftController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, ShiftListQuery $query): Response
     {
         Gate::authorize('compensation.manage');
 
-        $status = trim((string) $request->string('status', 'all'));
-
-        $shifts = WorkerShift::query()
-            ->with(['worker:id,display_name,worker_code', 'zone:id,name,timezone'])
-            ->when($status !== '' && $status !== 'all', fn ($query) => $query->where('status', $status))
-            ->latest('shift_date')
-            ->latest('id')
-            ->paginate(20)
-            ->withQueryString()
-            ->through(fn (WorkerShift $shift): array => [
-                'id' => $shift->id,
-                'worker_name' => $shift->worker->display_name ?? 'Worker',
-                'worker_code' => $shift->worker?->worker_code,
-                'zone_name' => $shift->zone?->name,
-                'shift_date' => $shift->shift_date->toDateString(),
-                'scheduled_start_at' => $shift->scheduled_start_at->toIso8601String(),
-                'scheduled_end_at' => $shift->scheduled_end_at->toIso8601String(),
-                'check_in_at' => $shift->check_in_at?->toIso8601String(),
-                'check_out_at' => $shift->check_out_at?->toIso8601String(),
-                'eligible_minutes' => $shift->eligible_minutes,
-                'status' => $shift->status->value,
-                'rejection_reason' => $shift->rejection_reason,
-            ]);
-
-        $leaves = DB::table('worker_leaves')
-            ->join('worker_profiles', 'worker_profiles.id', '=', 'worker_leaves.worker_profile_id')
-            ->orderByDesc('worker_leaves.leave_date')
-            ->limit(30)
-            ->get([
-                'worker_leaves.id',
-                'worker_leaves.leave_date',
-                'worker_leaves.reason',
-                'worker_leaves.status',
-                'worker_profiles.display_name as worker_name',
-                'worker_profiles.worker_code',
-            ]);
-
         return Inertia::render('admin/shifts/index', [
-            'shifts' => $shifts,
-            'leaves' => $leaves,
-            'statusFilter' => $status,
+            'shifts' => $query->paginate($request, 20),
+            'filters' => $query->filters($request, ['search', 'status', 'zone_id', 'date_from', 'date_to']),
             'statuses' => array_map(fn (ShiftStatus $s): string => $s->value, ShiftStatus::cases()),
             'workers' => WorkerProfile::query()->orderBy('display_name')->get(['id', 'display_name', 'worker_code']),
             'zones' => ServiceZone::query()->where('active', true)->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function leaves(Request $request, LeaveListQuery $query): Response
+    {
+        Gate::authorize('compensation.manage');
+
+        return Inertia::render('admin/shifts/leaves', [
+            'leaves' => $query->paginate($request, 20),
+            'filters' => $query->filters($request, ['search', 'status']),
+            'statuses' => WorkerLeave::query()->distinct()->orderBy('status')->pluck('status')->all(),
         ]);
     }
 

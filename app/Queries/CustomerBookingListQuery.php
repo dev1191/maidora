@@ -72,9 +72,9 @@ class CustomerBookingListQuery extends ListQuery
             'customer_phone' => $model->customer?->phone,
             'total_amount' => (float) $model->total_amount,
             'currency' => $model->currency,
-            'created_at' => $model->created_at?->toDateTimeString(),
+            'created_at' => format_datetime($model->created_at),
             'created_at_formatted' => format_date($model->created_at),
-            'scheduled_start_at' => $model->scheduled_start_at?->toDateTimeString(),
+            'scheduled_start_at' => format_datetime($model->scheduled_start_at),
         ];
     }
 }

@@ -11,9 +11,13 @@ use App\Domain\Dispatch\Models\BookingAssignment;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingStatus;
+use App\Events\DispatchUpdated;
+use App\Models\User;
+use App\Notifications\DispatchFailedAdminNotification;
 use App\Settings\BookingSettings;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Notification;
 
 class DispatchBookingJob implements ShouldQueue
 {
@@ -86,13 +90,26 @@ class DispatchBookingJob implements ShouldQueue
             return;
         }
 
-        $transitionBookingStatus->execute(
+        $failedBooking = $transitionBookingStatus->execute(
             booking: $booking,
             toStatus: BookingStatus::Failed,
             actorType: 'system',
             reasonCode: 'no_eligible_workers',
             metadata: ['rounds_attempted' => $this->round],
         );
+
+        try {
+            DispatchUpdated::dispatch($failedBooking->id, $failedBooking->status->value);
+        } catch (\Throwable) {
+        }
+
+        try {
+            $admins = User::permission('dispatch.manage')->get();
+            if ($admins->isNotEmpty()) {
+                Notification::send($admins, new DispatchFailedAdminNotification($failedBooking));
+            }
+        } catch (\Throwable) {
+        }
     }
 
     private function radiusForRound(int $round): float

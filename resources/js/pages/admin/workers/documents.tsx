@@ -68,8 +68,8 @@ export default function WorkerDocumentsIndex({
                                 }
                                 onClick={() =>
                                     router.get(
-                                        index().url,
-                                        { status: st },
+                                        `${index().url}?filter[status]=${st}`,
+                                        {},
                                         { preserveState: true },
                                     )
                                 }

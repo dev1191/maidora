@@ -183,7 +183,7 @@ class AssignWorkerAction
 
         WorkerAssigned::dispatch($result['booking'], $result['assignment']);
         try {
-            DispatchUpdated::dispatch();
+            DispatchUpdated::dispatch($result['booking']->id, $result['booking']->status->value);
         } catch (\Throwable) {
         }
 

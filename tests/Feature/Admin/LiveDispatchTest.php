@@ -1,9 +1,13 @@
 <?php
 
+use App\Domain\Booking\Actions\TransitionBookingStatusAction;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Catalog\Models\Service;
 use App\Domain\Catalog\Models\ServiceCategory;
 use App\Domain\Customer\Models\UserAddress;
+use App\Domain\Dispatch\Actions\CreateWorkerOfferAction;
+use App\Domain\Dispatch\Actions\FindEligibleWorkersAction;
+use App\Domain\Dispatch\Actions\RankCandidatesAction;
 use App\Domain\Dispatch\Events\WorkerAssigned;
 use App\Domain\Dispatch\Jobs\DispatchBookingJob;
 use App\Domain\Dispatch\Models\BookingAssignment;
@@ -18,8 +22,12 @@ use App\Enums\UserStatus;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
 use App\Enums\WorkerServiceEligibilityStatus;
+use App\Events\DispatchUpdated;
 use App\Models\User;
+use App\Notifications\DispatchFailedAdminNotification;
+use App\Settings\BookingSettings;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
@@ -189,4 +197,51 @@ it('starts auto-dispatch and performs audited manual worker override from admin 
     expect($assignment->assigned_by)->toBe($admin->id);
     expect($assignment->override_reason)->toBe('VIP priority request');
     Event::assertDispatched(WorkerAssigned::class);
+});
+
+it('notifies dispatch admins and broadcasts when dispatch rounds are exhausted', function () {
+    Event::fake([DispatchUpdated::class]);
+    Notification::fake();
+
+    $admin = makeDispatcherAdmin();
+    $zone = ServiceZone::factory()->create();
+    $customer = User::factory()->create();
+    $address = UserAddress::factory()->create([
+        'user_id' => $customer->id,
+        'zone_id' => $zone->id,
+    ]);
+
+    $booking = Booking::factory()->create([
+        'customer_id' => $customer->id,
+        'address_id' => $address->id,
+        'zone_id' => $zone->id,
+        'booking_type' => BookingType::Instant,
+        'status' => BookingStatus::Searching,
+        'scheduled_start_at' => now()->addMinutes(30),
+        'scheduled_end_at' => now()->addMinutes(90),
+        'duration_minutes' => 60,
+    ]);
+
+    $maxRounds = max(1, app(BookingSettings::class)->max_dispatch_rounds);
+    (new DispatchBookingJob($booking->id, $maxRounds))->handle(
+        app(FindEligibleWorkersAction::class),
+        app(RankCandidatesAction::class),
+        app(CreateWorkerOfferAction::class),
+        app(TransitionBookingStatusAction::class),
+    );
+
+    expect($booking->fresh()->status)->toBe(BookingStatus::Failed);
+
+    Event::assertDispatched(DispatchUpdated::class, function (DispatchUpdated $event) use ($booking): bool {
+        return $event->bookingId === $booking->id
+            && $event->status === BookingStatus::Failed->value;
+    });
+
+    Notification::assertSentTo($admin, DispatchFailedAdminNotification::class, function ($notification) use ($booking): bool {
+        $payload = $notification->toArray($notification);
+
+        return $payload['booking_id'] === $booking->id
+            && $payload['booking_number'] === $booking->booking_number
+            && $payload['title'] === "Dispatch failed #{$booking->booking_number}";
+    });
 });

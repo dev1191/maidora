@@ -1,11 +1,11 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { StatusBadge } from '@/components/admin/status-badge';
+import { useMemo, useState } from 'react';
 import { AppButton } from '@/components/app-button';
+import { AppDataTable } from '@/components/app-datatable';
 import { AppDatePicker } from '@/components/app-date-picker';
-import {
-    DataTablePagination,
-    type PaginatedResponse,
-} from '@/components/tables/data-table-pagination';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
@@ -13,48 +13,70 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { approve, index, reject, store } from '@/routes/admin/shifts';
-
-type ShiftRow = {
-    id: number;
-    worker_name: string;
-    worker_code: string | null;
-    zone_name: string | null;
-    shift_date: string;
-    scheduled_start_at: string;
-    scheduled_end_at: string;
-    check_in_at: string | null;
-    check_out_at: string | null;
-    eligible_minutes: number;
-    status: string;
-    rejection_reason: string | null;
-};
-
-type LeaveRow = {
-    id: number;
-    leave_date: string;
-    reason: string | null;
-    status: string;
-    worker_name: string;
-    worker_code: string | null;
-};
+import { index, store } from '@/routes/admin/shifts';
+import { createShiftColumns, type ShiftRow } from './partials/shift-columns';
 
 export default function AdminShiftsIndex({
     shifts,
-    leaves = [],
-    statusFilter,
+    filters,
     statuses,
     workers,
     zones,
 }: {
     shifts: PaginatedResponse<ShiftRow>;
-    leaves?: LeaveRow[];
-    statusFilter: string;
+    filters: {
+        search: string;
+        status: string;
+        zone_id: string;
+        date_from: string;
+        date_to: string;
+    };
     statuses: string[];
     workers: { id: number; display_name: string; worker_code: string }[];
     zones: { id: number; name: string }[];
 }) {
+    const [search, setSearch] = useState(filters.search);
+    const [status, setStatus] = useState(filters.status);
+    const [zoneId, setZoneId] = useState(filters.zone_id);
+    const [dateFrom, setDateFrom] = useState(filters.date_from);
+    const [dateTo, setDateTo] = useState(filters.date_to);
+    const hasFilters =
+        search !== '' ||
+        status !== '' ||
+        zoneId !== '' ||
+        dateFrom !== '' ||
+        dateTo !== '';
+
+    function applyFilters(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        const params = new URLSearchParams(filterParams());
+        router.get(
+            params.size ? `${index().url}?${params}` : index().url,
+            {},
+            { preserveState: true, replace: true },
+        );
+    }
+
+    function filterParams(): [string, string][] {
+        const entries: [string, string][] = [];
+        if (search !== '') entries.push(['filter[search]', search]);
+        if (status !== '') entries.push(['filter[status]', status]);
+        if (zoneId !== '') entries.push(['filter[zone_id]', zoneId]);
+        if (dateFrom !== '') entries.push(['filter[date_from]', dateFrom]);
+        if (dateTo !== '') entries.push(['filter[date_to]', dateTo]);
+        return entries;
+    }
+
+    function resetFilters() {
+        setSearch('');
+        setStatus('');
+        setZoneId('');
+        setDateFrom('');
+        setDateTo('');
+        router.get(index().url, {}, { preserveState: true, replace: true });
+    }
     const form = useForm({
         worker_profile_id: workers[0]?.id ? String(workers[0].id) : '',
         zone_id: zones[0]?.id ? String(zones[0].id) : '',
@@ -63,39 +85,24 @@ export default function AdminShiftsIndex({
         scheduled_end_at: `${new Date().toISOString().slice(0, 10)}T17:00`,
     });
 
+    const columns = useMemo(
+        () => createShiftColumns({ statuses }),
+        [statuses],
+    );
+
     return (
         <>
             <Head title="Worker Shifts" />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
-                    <div className="space-y-1">
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Worker Shifts & Attendance
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Schedule shifts, review check-in/check-out
-                            attendance, and trigger shift earning calculations.
-                        </p>
-                    </div>
-                    <select
-                        className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-                        value={statusFilter}
-                        onChange={(e) =>
-                            router.get(
-                                index.url({
-                                    query: { status: e.target.value },
-                                }),
-                            )
-                        }
-                    >
-                        <option value="all">All statuses</option>
-                        {statuses.map((status) => (
-                            <option key={status} value={status}>
-                                {status}
-                            </option>
-                        ))}
-                    </select>
+                <div className="space-y-1 border-b border-border pb-5">
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        Worker Shifts & Attendance
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Schedule shifts, review check-in/check-out attendance,
+                        and trigger shift earning calculations.
+                    </p>
                 </div>
 
                 <Card>
@@ -204,223 +211,103 @@ export default function AdminShiftsIndex({
                     <CardHeader>
                         <CardTitle>Shift Roster</CardTitle>
                     </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-b border-border text-xs text-muted-foreground uppercase">
-                                <tr>
-                                    <th className="py-2 pr-4">Date</th>
-                                    <th className="py-2 pr-4">Worker</th>
-                                    <th className="py-2 pr-4">Zone</th>
-                                    <th className="py-2 pr-4">Eligible Mins</th>
-                                    <th className="py-2 pr-4">Status</th>
-                                    <th className="py-2 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {shifts.data.map((shift) => (
-                                    <tr key={shift.id}>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {shift.shift_date}
-                                        </td>
-                                        <td className="py-2.5 pr-4 font-medium">
-                                            {shift.worker_name} (
-                                            {shift.worker_code ?? '—'})
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            {shift.zone_name ?? '—'}
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {shift.eligible_minutes} min
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            <StatusBadge
-                                                status={shift.status}
-                                            />
-                                        </td>
-                                        <td className="py-2.5 text-right">
-                                            <div className="inline-flex items-center justify-end gap-2">
-                                                <select
-                                                    aria-label="Change shift status"
-                                                    value={shift.status}
-                                                    onChange={(e) =>
-                                                        router.put(
-                                                            `/admin/shifts/${shift.id}`,
-                                                            {
-                                                                status: e.target
-                                                                    .value,
-                                                            },
-                                                            {
-                                                                preserveScroll: true,
-                                                            },
-                                                        )
-                                                    }
-                                                    className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-                                                >
-                                                    {statuses.map((status) => (
-                                                        <option
-                                                            key={status}
-                                                            value={status}
-                                                        >
-                                                            {status}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                                {(shift.status ===
-                                                    'checked_out' ||
-                                                    shift.status ===
-                                                        'checked_in') && (
-                                                    <>
-                                                        <AppButton
-                                                            size="sm"
-                                                            onClick={() =>
-                                                                router.post(
-                                                                    approve.url(
-                                                                        shift.id,
-                                                                    ),
-                                                                    {},
-                                                                    {
-                                                                        preserveScroll: true,
-                                                                    },
-                                                                )
-                                                            }
-                                                        >
-                                                            Approve
-                                                        </AppButton>
-                                                        <AppButton
-                                                            size="sm"
-                                                            variant="outline"
-                                                            onClick={() =>
-                                                                router.post(
-                                                                    reject.url(
-                                                                        shift.id,
-                                                                    ),
-                                                                    {
-                                                                        rejection_reason:
-                                                                            'Attendance exception rejected',
-                                                                    },
-                                                                    {
-                                                                        preserveScroll: true,
-                                                                    },
-                                                                )
-                                                            }
-                                                        >
-                                                            Reject
-                                                        </AppButton>
-                                                    </>
-                                                )}
-                                                <AppButton
-                                                    size="sm"
-                                                    variant="destructive"
-                                                    onClick={() => {
-                                                        if (
-                                                            confirm(
-                                                                'Delete this shift?',
-                                                            )
-                                                        ) {
-                                                            router.delete(
-                                                                `/admin/shifts/${shift.id}`,
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            );
-                                                        }
-                                                    }}
-                                                >
-                                                    Delete
-                                                </AppButton>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-
-                        <div className="mt-4">
-                            <DataTablePagination paginated={shifts} />
-                        </div>
+                    <CardContent>
+                        <AppDataTable
+                            columns={columns}
+                            data={shifts.data}
+                            paginated={shifts}
+                            emptyMessage="No shifts found."
+                            showColumnToggle
+                            toolbar={
+                                <form
+                                    onSubmit={applyFilters}
+                                    className="flex flex-wrap items-center gap-2"
+                                >
+                                    <Input
+                                        placeholder="Search name, code, or zone..."
+                                        value={search}
+                                        onChange={(e) =>
+                                            setSearch(e.target.value)
+                                        }
+                                        className="w-56"
+                                    />
+                                    <AppSelect
+                                        containerClassName="w-44"
+                                        value={status || 'all'}
+                                        onValueChange={(value) =>
+                                            setStatus(
+                                                value === 'all' ? '' : value,
+                                            )
+                                        }
+                                        placeholder="All statuses"
+                                        options={[
+                                            {
+                                                value: 'all',
+                                                label: 'All statuses',
+                                            },
+                                            ...statuses.map((s) => ({
+                                                value: s,
+                                                label: s,
+                                            })),
+                                        ]}
+                                    />
+                                    <AppSelect
+                                        containerClassName="w-40"
+                                        value={zoneId || 'all'}
+                                        onValueChange={(value) =>
+                                            setZoneId(
+                                                value === 'all' ? '' : value,
+                                            )
+                                        }
+                                        placeholder="All zones"
+                                        options={[
+                                            {
+                                                value: 'all',
+                                                label: 'All zones',
+                                            },
+                                            ...zones.map((z) => ({
+                                                value: String(z.id),
+                                                label: z.name,
+                                            })),
+                                        ]}
+                                    />
+                                    <AppDatePicker
+                                        placeholder="From date"
+                                        clearable
+                                        value={dateFrom}
+                                        onChange={setDateFrom}
+                                        containerClassName="w-40"
+                                    />
+                                    <AppDatePicker
+                                        placeholder="To date"
+                                        clearable
+                                        value={dateTo}
+                                        onChange={setDateTo}
+                                        containerClassName="w-40"
+                                    />
+                                    <Button
+                                        type="submit"
+                                        size="sm"
+                                        variant="secondary"
+                                    >
+                                        Filter
+                                    </Button>
+                                    {hasFilters && (
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={resetFilters}
+                                        >
+                                            Reset
+                                        </Button>
+                                    )}
+                                </form>
+                            }
+                        />
                     </CardContent>
                 </Card>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Worker Leave Requests</CardTitle>
-                    </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        {leaves.length === 0 ? (
-                            <p className="py-4 text-sm text-muted-foreground">
-                                No leave requests yet.
-                            </p>
-                        ) : (
-                            <table className="w-full text-left text-sm">
-                                <thead className="border-b border-border text-xs text-muted-foreground uppercase">
-                                    <tr>
-                                        <th className="py-2 pr-4">Worker</th>
-                                        <th className="py-2 pr-4">Date</th>
-                                        <th className="py-2 pr-4">Reason</th>
-                                        <th className="py-2 pr-4">Status</th>
-                                        <th className="py-2 text-right">
-                                            Actions
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border">
-                                    {leaves.map((leave) => (
-                                        <tr key={leave.id}>
-                                            <td className="py-2.5 pr-4 font-medium">
-                                                {leave.worker_name} (
-                                                {leave.worker_code ?? '—'})
-                                            </td>
-                                            <td className="py-2.5 pr-4 tabular-nums">
-                                                {leave.leave_date}
-                                            </td>
-                                            <td className="py-2.5 pr-4 text-muted-foreground">
-                                                {leave.reason ?? '—'}
-                                            </td>
-                                            <td className="py-2.5 pr-4">
-                                                <StatusBadge
-                                                    status={leave.status}
-                                                />
-                                            </td>
-                                            <td className="py-2.5 text-right">
-                                                <div className="inline-flex gap-2">
-                                                    <AppButton
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            router.post(
-                                                                `/admin/shifts/leaves/${leave.id}/approve`,
-                                                                {},
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Approve
-                                                    </AppButton>
-                                                    <AppButton
-                                                        size="sm"
-                                                        variant="outline"
-                                                        onClick={() =>
-                                                            router.post(
-                                                                `/admin/shifts/leaves/${leave.id}/reject`,
-                                                                {},
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Reject
-                                                    </AppButton>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        )}
-                    </CardContent>
-                </Card>
             </div>
         </>
     );

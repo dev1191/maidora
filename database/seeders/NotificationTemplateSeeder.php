@@ -181,6 +181,33 @@ class NotificationTemplateSeeder extends Seeder
                 'variables' => ['amount', 'reference'],
                 'is_active' => true,
             ],
+            [
+                'key' => 'worker.document_approved_push',
+                'name' => 'Worker Document Approved (Push)',
+                'channel' => 'push',
+                'subject' => 'Document approved',
+                'body' => 'Your {{document_type_name}} document has been approved.',
+                'variables' => ['document_type_name'],
+                'is_active' => true,
+            ],
+            [
+                'key' => 'worker.document_rejected_push',
+                'name' => 'Worker Document Rejected (Push)',
+                'channel' => 'push',
+                'subject' => 'Document rejected',
+                'body' => 'Your {{document_type_name}} document was rejected. Reason: {{rejection_reason}}',
+                'variables' => ['document_type_name', 'rejection_reason'],
+                'is_active' => true,
+            ],
+            [
+                'key' => 'worker.documents_approved_push',
+                'name' => 'Worker Documents Approved (Push)',
+                'channel' => 'push',
+                'subject' => 'Documents approved',
+                'body' => 'Your {{documents_count}} submitted document(s) have been approved.',
+                'variables' => ['documents_count'],
+                'is_active' => true,
+            ],
         ];
 
         foreach ($templates as $template) {
