@@ -1,12 +1,12 @@
-import { Head, router } from '@inertiajs/react';
-import { useState } from 'react';
-import { StatusBadge } from '@/components/admin/status-badge';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { dashboard } from '@/routes/admin';
-import { index, show, status as updateStatus } from '@/routes/admin/customers';
+import { Head, router } from "@inertiajs/react";
+import { useState } from "react";
+import { StatusBadge } from "@/components/admin/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { dashboard } from "@/routes/admin";
+import { index, show, status as updateStatus } from "@/routes/admin/customers";
 
 type CustomerDetail = {
     id: number;
@@ -32,14 +32,14 @@ export default function CustomerShow({
 }: {
     customer: CustomerDetail;
 }) {
-    const [reason, setReason] = useState('');
+    const [reason, setReason] = useState("");
 
-    const nextStatus = customer.status === 'active' ? 'blocked' : 'active';
+    const nextStatus = customer.status === "active" ? "blocked" : "active";
 
     return (
         <>
             <Head title={`Customer ${customer.display_name}`} />
-
+            {customer}
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
@@ -47,8 +47,8 @@ export default function CustomerShow({
                             {customer.display_name}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            {customer.phone ?? 'No phone'}
-                            {customer.email ? ` · ${customer.email}` : ''}
+                            {customer.phone ?? "No phone"}
+                            {customer.email ? ` · ${customer.email}` : ""}
                         </p>
                     </div>
                     <StatusBadge status={customer.status} />
@@ -68,9 +68,9 @@ export default function CustomerShow({
                         <Button
                             type="button"
                             variant={
-                                nextStatus === 'blocked'
-                                    ? 'destructive'
-                                    : 'default'
+                                nextStatus === "blocked"
+                                    ? "destructive"
+                                    : "default"
                             }
                             onClick={() =>
                                 router.patch(
@@ -80,9 +80,9 @@ export default function CustomerShow({
                                 )
                             }
                         >
-                            {nextStatus === 'blocked'
-                                ? 'Block Customer'
-                                : 'Reactivate Customer'}
+                            {nextStatus === "blocked"
+                                ? "Block Customer"
+                                : "Reactivate Customer"}
                         </Button>
                     </CardContent>
                 </Card>
@@ -104,7 +104,7 @@ export default function CustomerShow({
                                 >
                                     <div>
                                         <p className="font-medium">
-                                            {addr.label}{' '}
+                                            {addr.label}{" "}
                                             {addr.is_default && (
                                                 <Badge variant="secondary">
                                                     Default
@@ -117,7 +117,7 @@ export default function CustomerShow({
                                         </p>
                                     </div>
                                     <Badge variant="outline">
-                                        {addr.zone_name ?? 'Out of zone'}
+                                        {addr.zone_name ?? "Out of zone"}
                                     </Badge>
                                 </div>
                             ))
@@ -131,8 +131,8 @@ export default function CustomerShow({
 
 CustomerShow.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Customers', href: index() },
-        { title: 'Customer Details', href: show(1) },
+        { title: "Dashboard", href: dashboard() },
+        { title: "Customers", href: index() },
+        { title: "Customer Details", href: show(1) },
     ],
 };

@@ -56,6 +56,8 @@ class AdminCustomerController extends Controller
                     'latitude' => (float) $addr->latitude,
                     'longitude' => (float) $addr->longitude,
                     'zone_name' => $addr->zone?->name,
+                    'instructions' => $addr->instructions,
+                    'home_preferences' => $addr->home_preferences,
                     'is_default' => $addr->is_default,
                 ])->values()->all() ?? [],
             ],

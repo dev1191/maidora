@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { useEchoNotification } from '@laravel/echo-react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { DemoModeBanner } from '@/components/admin/demo-mode-banner';
@@ -13,9 +14,20 @@ export default function AdminLayout({
     breadcrumbs?: BreadcrumbItem[];
     children: React.ReactNode;
 }) {
-    const { flash } = usePage<{
+    const { auth, flash } = usePage<{
+        auth?: { user?: { id: number } | null };
         flash?: { success?: string | null; error?: string | null };
     }>().props;
+
+    useEchoNotification<{ message?: string; title?: string }>(
+        auth?.user?.id ? `App.Models.User.${auth.user.id}` : '',
+        (notification) => {
+            const text = notification.message ?? notification.title;
+            if (text) {
+                toast.info(text);
+            }
+        },
+    );
 
     useEffect(() => {
         if (flash?.success) {
