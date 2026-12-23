@@ -66,6 +66,7 @@ class AdminWorkerController extends Controller
             'phone' => ['required', 'string', 'max:20', 'unique:users,phone'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
             'password' => ['nullable', 'string', 'min:8', 'max:100'],
+            'avatar' => ['nullable', 'file', 'mimes:jpeg,jpg,png,webp,svg', 'max:2048'],
             'home_zone_id' => ['nullable', 'integer', 'exists:service_zones,id'],
             'approval_status' => ['sometimes', Rule::enum(WorkerApprovalStatus::class)],
             'availability_status' => ['sometimes', 'string', 'in:online,offline'],
@@ -80,6 +81,11 @@ class AdminWorkerController extends Controller
         $documentFiles = [];
         foreach ($validated['documents'] ?? [] as $idx => $doc) {
             $documentFiles[$idx] = $request->file("documents.{$idx}.document_file");
+        }
+
+        // Handle profile avatar upload
+        if ($request->hasFile('avatar')) {
+            $validated['avatar_file'] = $request->file('avatar');
         }
 
         $action->execute($validated, $documentFiles);
@@ -115,6 +121,7 @@ class AdminWorkerController extends Controller
                 'display_name' => $worker->display_name,
                 'phone' => $worker->user->phone ?? '',
                 'email' => $worker->user->email ?? '',
+                'avatar' => $worker->user->avatar ?? null,
                 'home_zone_id' => $worker->home_zone_id ? (string) $worker->home_zone_id : '',
                 'approval_status' => $worker->approval_status->value,
                 'onboarding_stage' => $worker->onboarding_stage ?? WorkerOnboardingStage::Applied->value,
@@ -150,6 +157,13 @@ class AdminWorkerController extends Controller
         $documentFiles = [];
         foreach ($validated['documents'] ?? [] as $idx => $doc) {
             $documentFiles[$idx] = $request->file("documents.{$idx}.document_file");
+        }
+
+        // Handle profile avatar upload / removal
+        if ($request->hasFile('avatar')) {
+            $worker->user->addMediaFromRequest('avatar')->toMediaCollection('avatar');
+        } elseif ($request->input('avatar') === null && $worker->user?->getMedia('avatar')->count() > 0) {
+            $worker->user->clearMediaCollection('avatar');
         }
 
         $action->execute($worker, $validated, $documentFiles);

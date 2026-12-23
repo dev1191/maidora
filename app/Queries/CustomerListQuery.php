@@ -72,6 +72,7 @@ class CustomerListQuery extends ListQuery
             'id' => $model->id,
             'user_id' => $model->user_id,
             'display_name' => $model->display_name ?? $model->user->name ?? 'Customer',
+            'avatar' => $model->user->avatar ?? null,
             'phone' => demo_mask_phone($model->user?->phone),
             'email' => demo_mask_email($model->user?->email),
             'status' => $model->user?->status->value ?? UserStatus::Active->value,

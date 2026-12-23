@@ -6,6 +6,8 @@ import {
     DataTableColumnHeader,
 } from '@/components/app-datatable';
 import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useInitials } from '@/hooks/use-initials';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -30,14 +32,30 @@ export function getCustomerColumns({
             header: ({ column }) => (
                 <DataTableColumnHeader column={column} title="Customer" />
             ),
-            cell: ({ row }) => (
-                <div>
-                    <p className="font-medium">{row.original.display_name}</p>
-                    <p className="text-xs text-muted-foreground">
-                        {row.original.email ?? 'No email'}
-                    </p>
-                </div>
-            ),
+            cell: ({ row }) => {
+                const getInitials = useInitials();
+                return (
+                    <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8 shrink-0">
+                            <AvatarImage
+                                src={row.original.avatar ?? undefined}
+                                alt={row.original.display_name}
+                            />
+                            <AvatarFallback
+                                className="bg-primary/15 font-medium text-primary"
+                            >
+                                {getInitials(row.original.display_name)}
+                            </AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <p className="font-medium">{row.original.display_name}</p>
+                            <p className="text-xs text-muted-foreground">
+                                {row.original.email ?? 'No email'}
+                            </p>
+                        </div>
+                    </div>
+                );
+            },
         },
         {
             accessorKey: 'phone',

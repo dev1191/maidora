@@ -3,6 +3,8 @@ import { Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import type { AppDataTableColumnDef } from '@/components/app-datatable';
 import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useInitials } from '@/hooks/use-initials';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -17,6 +19,7 @@ export type WorkerRow = {
     id: number;
     worker_code: string;
     display_name: string;
+    avatar: string | null;
     phone: string | null;
     approval_status: string;
     availability_status: string;
@@ -31,16 +34,32 @@ export function createWorkerColumns(): AppDataTableColumnDef<WorkerRow>[] {
         {
             accessorKey: 'display_name',
             header: 'Worker',
-            cell: ({ row }) => (
-                <div>
-                    <p className="font-medium text-foreground">
-                        {row.original.display_name}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                        {row.original.worker_code}
-                    </p>
-                </div>
-            ),
+            cell: ({ row }) => {
+                const getInitials = useInitials();
+                return (
+                    <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8 shrink-0">
+                            <AvatarImage
+                                src={row.original.avatar ?? undefined}
+                                alt={row.original.display_name}
+                            />
+                            <AvatarFallback
+                                className="bg-primary/15 font-medium text-primary"
+                            >
+                                {getInitials(row.original.display_name)}
+                            </AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <p className="font-medium text-foreground">
+                                {row.original.display_name}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                {row.original.worker_code}
+                            </p>
+                        </div>
+                    </div>
+                );
+            },
         },
         {
             accessorKey: 'phone',

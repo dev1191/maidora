@@ -28,6 +28,7 @@ export default function WorkersCreate({
         phone: '',
         email: '',
         password: '',
+        avatar: null as File | null,
         home_zone_id: '',
         approval_status: 'approved',
         availability_status: 'offline',
@@ -125,6 +126,9 @@ export default function WorkersCreate({
                             onChange={(field, value) =>
                                 form.setData(field, value)
                             }
+                            onAvatarChange={(file) =>
+                                form.setData('avatar', file)
+                            }
                         />
                         <WorkerOperationsSection
                             data={form.data}
@@ -150,6 +154,7 @@ export default function WorkersCreate({
                     </div>
 
                     <WorkerSummarySidebar
+                        mode="create"
                         displayName={form.data.display_name}
                         phone={form.data.phone}
                         zoneName={selectedZoneName}

@@ -97,6 +97,7 @@ class WorkerListQuery extends ListQuery
             'id' => $model->id,
             'worker_code' => $model->worker_code,
             'display_name' => $model->display_name,
+            'avatar' => $model->user->avatar ?? null,
             'phone' => demo_mask_phone($model->user?->phone),
             'approval_status' => $model->approval_status->value,
             'onboarding_stage' => $model->onboarding_stage ?? WorkerOnboardingStage::Applied->value,

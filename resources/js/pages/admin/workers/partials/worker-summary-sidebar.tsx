@@ -4,6 +4,7 @@ import { AppButton } from '@/components/app-button';
 import { index } from '@/routes/admin/workers';
 
 type Props = {
+    mode: 'create' | 'edit';
     displayName: string;
     phone: string;
     zoneName: string;
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function WorkerSummarySidebar({
+    mode,
     displayName,
     phone,
     zoneName,
@@ -73,9 +75,9 @@ export function WorkerSummarySidebar({
                     type="submit"
                     className="w-full"
                     loading={processing}
-                    loadingText="Creating worker..."
+                    loadingText={mode === 'create' ? 'Creating worker...' : 'Updating worker...'}
                 >
-                    Create worker
+                    {mode === 'create' ? 'Create worker' : 'Update worker'}
                 </AppButton>
                 <AppButton variant="outline" className="w-full" asChild>
                     <Link href={index().url}>Cancel</Link>

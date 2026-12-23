@@ -31,6 +31,10 @@ class CreateWorkerAction
                 'status' => 'active',
             ]);
 
+            if ($data['avatar_file'] instanceof UploadedFile) {
+                $user->addMedia($data['avatar_file'])->toMediaCollection('avatar');
+            }
+
             $approvalStatus = $data['approval_status'] ?? WorkerApprovalStatus::Pending->value;
 
             $worker = WorkerProfile::query()->create([

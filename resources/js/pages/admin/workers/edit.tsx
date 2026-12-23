@@ -17,6 +17,7 @@ type Props = {
         display_name: string;
         phone: string;
         email: string;
+        avatar: string | null;
         home_zone_id: string;
         approval_status: string;
         availability_status: string;
@@ -45,7 +46,7 @@ export default function WorkersEdit({
         phone: worker.phone,
         email: worker.email,
         password: '',
-        avatar: null as File | null,
+        avatar: (worker.avatar ?? null) as File | string | null,
         home_zone_id: worker.home_zone_id,
         approval_status: worker.approval_status,
         availability_status: worker.availability_status,
@@ -182,6 +183,7 @@ export default function WorkersEdit({
                     </div>
 
                     <WorkerSummarySidebar
+                        mode="edit"
                         displayName={form.data.display_name}
                         phone={form.data.phone}
                         zoneName={selectedZoneName}

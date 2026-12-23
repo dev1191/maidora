@@ -2,6 +2,7 @@ export type CustomerRow = {
     id: number;
     user_id: number;
     display_name: string;
+    avatar: string | null;
     phone: string | null;
     email: string | null;
     status: string;
