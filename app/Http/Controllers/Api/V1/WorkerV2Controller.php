@@ -68,14 +68,14 @@ class WorkerV2Controller extends ApiController
 
         $attendanceMonthCount = WorkerShift::query()
             ->where('worker_profile_id', $worker->id)
-            ->whereNotNull('checked_in_at')
+            ->whereNotNull('check_in_at')
             ->whereYear('shift_date', now()->year)
             ->whereMonth('shift_date', now()->month)
             ->count();
 
         $status = $onLeaveToday
             ? 'on_leave'
-            : ($shift?->checked_in_at !== null
+            : ($shift?->check_in_at !== null
                 ? 'present'
                 : ($shift?->status === 'absent' ? 'absent' : 'not_started'));
 
@@ -95,8 +95,8 @@ class WorkerV2Controller extends ApiController
             'lunch_end' => $worker->lunch_end ?? '14:00',
             'in_lunch' => now()->format('H:i') >= ($worker->lunch_start ?? '13:00') && now()->format('H:i') < ($worker->lunch_end ?? '14:00'),
             'grace_time_minutes' => $settings->grace_time_minutes,
-            'checked_in' => $shift?->checked_in_at !== null,
-            'checked_in_at' => $shift?->checked_in_at?->toIso8601String(),
+            'checked_in' => $shift?->check_in_at !== null,
+            'checked_in_at' => $shift?->check_in_at?->toIso8601String(),
             'visits_today' => $visitsToday,
             'attendance_month_count' => $attendanceMonthCount,
             'work_area' => $worker->homeZone ? [
@@ -137,13 +137,13 @@ class WorkerV2Controller extends ApiController
                 'shift_date' => $today,
                 'scheduled_start_at' => now()->startOfDay()->addHours(8),
                 'scheduled_end_at' => now()->startOfDay()->addHours(20),
-                'checked_in_at' => now(),
+                'check_in_at' => now(),
                 'status' => 'checked_in',
                 ...$location,
             ]);
         } else {
             $shift->update([
-                'checked_in_at' => $shift->checked_in_at ?? now(),
+                'check_in_at' => $shift->check_in_at ?? now(),
                 'status' => 'checked_in',
                 ...$location,
             ]);
@@ -153,7 +153,7 @@ class WorkerV2Controller extends ApiController
 
         return $this->success([
             'shift_id' => $shift->id,
-            'checked_in_at' => $shift->checked_in_at?->toIso8601String(),
+            'checked_in_at' => $shift->check_in_at?->toIso8601String(),
             'status' => $shift->status,
             'online' => true,
         ]);
@@ -345,7 +345,7 @@ class WorkerV2Controller extends ApiController
         $shifts = $query
             ->latest('shift_date')
             ->limit(31)
-            ->get(['id', 'shift_date', 'status', 'checked_in_at', 'checked_out_at', 'delay_minutes', 'appeal_status']);
+            ->get(['id', 'shift_date', 'status', 'check_in_at', 'check_out_at', 'delay_minutes', 'appeal_status']);
 
         return $this->success([
             'month' => $month !== '' ? $month : null,
@@ -471,9 +471,9 @@ class WorkerV2Controller extends ApiController
         $shift = WorkerShift::query()
             ->where('worker_profile_id', $worker->id)
             ->whereDate('shift_date', $targetDate)
-            ->first(['status', 'checked_in_at']);
+            ->first(['status', 'check_in_at']);
 
-        $attendanceBadge = $shift?->checked_in_at !== null
+        $attendanceBadge = $shift?->check_in_at !== null
             ? 'present'
             : ($shift?->status === 'absent' ? 'absent' : null);
 
