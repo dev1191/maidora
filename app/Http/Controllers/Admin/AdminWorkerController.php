@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Booking\Models\Booking;
 use App\Domain\Catalog\Models\Service;
 use App\Domain\Compensation\Models\WorkerCompensationPlan;
 use App\Domain\Compensation\Models\WorkerShift;
@@ -262,6 +263,19 @@ class AdminWorkerController extends Controller
                 ])->values()->all(),
             ],
         ]);
+    }
+
+    public function destroy(WorkerProfile $worker): RedirectResponse
+    {
+        Gate::authorize('workers.manage');
+
+        if (Booking::query()->where('customer_id', $worker->user_id)->exists()) {
+            return back()->with('error', 'Cannot delete worker with existing bookings.');
+        }
+
+        $worker->user?->delete();
+
+        return back()->with('success', 'Worker deleted.');
     }
 
     public function reviewService(

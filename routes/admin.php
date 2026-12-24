@@ -56,6 +56,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/workers/{worker}/edit', [AdminWorkerController::class, 'edit'])->name('workers.edit');
     Route::patch('/workers/{worker}', [AdminWorkerController::class, 'update'])->name('workers.update');
     Route::get('/workers/{worker}', [AdminWorkerController::class, 'show'])->name('workers.show');
+    Route::delete('/workers/{worker}', [AdminWorkerController::class, 'destroy'])->name('workers.destroy');
     Route::patch('/workers/{worker}/approval', [AdminWorkerController::class, 'updateApproval'])
         ->name('workers.approval');
     Route::patch('/workers/{worker}/onboarding-stage', [AdminWorkerController::class, 'updateOnboardingStage'])
