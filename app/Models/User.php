@@ -40,6 +40,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int $id
  * @property string|null $name
  * @property string|null $phone
+ * @property string|null $app_type
  * @property Carbon|null $phone_verified_at
  * @property string|null $email
  * @property string|null $locale
@@ -56,7 +57,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $updated_at
  */
 #[Appends(['avatar'])]
-#[Fillable(['name', 'phone', 'email', 'locale', 'password', 'marketing_consent', 'marketing_consent_at'])]
+#[Fillable(['name', 'phone', 'app_type', 'email', 'locale', 'password', 'marketing_consent', 'marketing_consent_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements HasMedia, MustVerifyEmail, PasskeyUser
 {

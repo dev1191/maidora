@@ -45,6 +45,7 @@ class RegisterWorkerAction
             $user = User::query()->create([
                 'name' => $name,
                 'phone' => $phone,
+                'app_type' => 'worker',
                 'email' => $data['email'] ?? null,
                 'password' => ! empty($data['password']) ? Hash::make((string) $data['password']) : null,
                 'status' => UserStatus::Active,

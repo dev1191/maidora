@@ -99,6 +99,12 @@ class VerifyOtpAction
                     'phone_verified_at' => now(),
                     'status' => UserStatus::Active,
                 ]);
+
+                CustomerProfile::query()->create([
+                    'user_id' => $user->id,
+                    'display_name' => $user->name,
+                    'preferences' => [],
+                ]);
             } else {
                 if (! $user->isActive()) {
                     return [
@@ -111,14 +117,24 @@ class VerifyOtpAction
                 if ($user->phone_verified_at === null) {
                     $user->forceFill(['phone_verified_at' => now()])->save();
                 }
-            }
 
-            if ($user->customerProfile === null) {
-                CustomerProfile::query()->create([
-                    'user_id' => $user->id,
-                    'display_name' => $user->name,
-                    'preferences' => [],
-                ]);
+                // Backend separation: a worker account (app_type = 'worker')
+                // cannot log into the customer app.
+                if ($user->app_type === 'worker') {
+                    return [
+                        'ok' => false,
+                        'field' => 'phone',
+                        'message' => 'This account is registered as a worker. Please use the worker app.',
+                    ];
+                }
+
+                if ($user->customerProfile === null) {
+                    CustomerProfile::query()->create([
+                        'user_id' => $user->id,
+                        'display_name' => $user->name,
+                        'preferences' => [],
+                    ]);
+                }
             }
 
             $challenge->update([

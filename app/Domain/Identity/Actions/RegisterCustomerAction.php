@@ -41,6 +41,7 @@ class RegisterCustomerAction
             $user = User::query()->create([
                 'name' => (string) $data['name'],
                 'phone' => $phone,
+                'app_type' => 'customer',
                 'email' => $data['email'] ?? null,
                 'password' => ! empty($data['password']) ? Hash::make((string) $data['password']) : null,
                 'status' => UserStatus::Active,
