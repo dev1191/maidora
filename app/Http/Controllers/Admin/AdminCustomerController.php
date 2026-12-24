@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Customer\Actions\CreateAddressAction;
+use App\Domain\Customer\Actions\UpdateAddressAction;
 use App\Domain\Customer\Actions\UpdateCustomerAction;
 use App\Domain\Customer\Models\CustomerProfile;
 use App\Domain\Customer\Models\UserAddress;
@@ -64,6 +66,49 @@ class AdminCustomerController extends Controller
         ]);
     }
 
+    public function edit(Request $request, CustomerProfile $customer): Response
+    {
+        Gate::authorize('customers.manage');
+
+        $customer->load('user');
+        $user = $customer->user;
+
+        $addresses = $user
+            ? $user->addresses()
+                ->with('zone:id,name,code')
+                ->orderByDesc('is_default')
+                ->latest('id')
+                ->get()
+            : collect();
+
+        $tab = $request->string('tab')->toString();
+        if (! in_array($tab, ['profile', 'addresses'], true)) {
+            $tab = 'profile';
+        }
+
+        return Inertia::render('admin/customers/edit', [
+            'customer' => [
+                'id' => $customer->id,
+                'user_id' => $customer->user_id,
+                'display_name' => $customer->display_name ?? $user?->name ?? 'Customer',
+                'phone' => $user?->phone ?? '',
+                'email' => $user?->email ?? '',
+                'status' => $user?->status->value ?? UserStatus::Active->value,
+                'addresses' => $addresses->map(fn (UserAddress $address): array => [
+                    'id' => $address->id,
+                    'label' => $address->label,
+                    'address_text' => $address->address_text,
+                    'latitude' => (float) $address->latitude,
+                    'longitude' => (float) $address->longitude,
+                    'zone_name' => $address->zone?->name,
+                    'instructions' => $address->instructions,
+                    'is_default' => $address->is_default,
+                ])->values()->all(),
+            ],
+            'tab' => $tab,
+        ]);
+    }
+
     public function updateStatus(Request $request, CustomerProfile $customer): RedirectResponse
     {
         Gate::authorize('customers.manage');
@@ -115,6 +160,54 @@ class AdminCustomerController extends Controller
         $action->execute($customer, $validated);
 
         return back()->with('success', 'Customer updated.');
+    }
+
+    public function storeAddress(
+        Request $request,
+        CustomerProfile $customer,
+        CreateAddressAction $action,
+    ): RedirectResponse {
+        Gate::authorize('customers.manage');
+
+        $user = $customer->user;
+        abort_if($user === null, 404);
+
+        $validated = $request->validate([
+            'label' => ['required', 'string', 'max:64'],
+            'address_text' => ['required', 'string', 'max:500'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'instructions' => ['nullable', 'string', 'max:500'],
+            'is_default' => ['sometimes', 'boolean'],
+        ]);
+
+        $action->execute($user, $validated);
+
+        return back()->with('success', 'Customer address added.');
+    }
+
+    public function updateAddress(
+        Request $request,
+        CustomerProfile $customer,
+        UserAddress $address,
+        UpdateAddressAction $action,
+    ): RedirectResponse {
+        Gate::authorize('customers.manage');
+
+        abort_unless($address->user_id === $customer->user_id, 404);
+
+        $validated = $request->validate([
+            'label' => ['required', 'string', 'max:64'],
+            'address_text' => ['required', 'string', 'max:500'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'instructions' => ['nullable', 'string', 'max:500'],
+            'is_default' => ['sometimes', 'boolean'],
+        ]);
+
+        $action->execute($address, $validated);
+
+        return back()->with('success', 'Customer address updated.');
     }
 
     public function destroy(CustomerProfile $customer): RedirectResponse

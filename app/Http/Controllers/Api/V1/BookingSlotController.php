@@ -13,6 +13,11 @@ use Illuminate\Support\Carbon;
 
 class BookingSlotController extends ApiController
 {
+    /**
+     * List available scheduled booking slots.
+     *
+     * @response array{message: string, data: array<int, array{start_at: string, end_at: string, max_duration_minutes: int, ends_by: string|null, limit_reason: string|null}>, meta: array{zone_id: int, timezone: string, date: string, visits_with_pro: int}, errors: array<never>}
+     */
     public function index(Request $request, GenerateScheduledSlotsAction $action): JsonResponse
     {
         $validated = $request->validate([

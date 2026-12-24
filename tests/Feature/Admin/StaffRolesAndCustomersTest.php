@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Customer\Models\CustomerProfile;
+use App\Domain\Customer\Models\UserAddress;
 use App\Domain\Identity\Support\PermissionCatalog;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\UserStatus;
@@ -183,4 +184,143 @@ test('authorized admins can view a customer service pack list with filters while
             ->has('packs.data', 1)
             ->where('packs.data.0.status', 'pending_payment')
         );
+});
+
+test('authorized admins can open the customer edit page with profile and address tabs', function () {
+    $ops = createStaffUser(PermissionCatalog::ROLE_OPERATIONS_MANAGER);
+    $verifier = createStaffUser(PermissionCatalog::ROLE_WORKER_VERIFIER);
+
+    $customerUser = User::factory()->phoneOnly()->create();
+    $customer = CustomerProfile::factory()->create(['user_id' => $customerUser->id]);
+    UserAddress::factory()->create([
+        'user_id' => $customerUser->id,
+        'label' => 'Home',
+        'is_default' => true,
+    ]);
+
+    $this->actingAs($verifier)
+        ->get(route('admin.customers.edit', $customer))
+        ->assertForbidden();
+
+    $this->actingAs($ops)
+        ->get(route('admin.customers.edit', ['customer' => $customer, 'tab' => 'addresses']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/customers/edit')
+            ->where('customer.id', $customer->id)
+            ->where('customer.phone', $customerUser->phone)
+            ->where('tab', 'addresses')
+            ->has('customer.addresses', 1)
+            ->where('customer.addresses.0.label', 'Home')
+        );
+
+    $this->actingAs($ops)
+        ->get(route('admin.customers.edit', ['customer' => $customer, 'tab' => 'bogus']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('tab', 'profile'));
+});
+
+test('authorized admins can add a customer address while unauthorized roles receive 403', function () {
+    $ops = createStaffUser(PermissionCatalog::ROLE_OPERATIONS_MANAGER);
+    $verifier = createStaffUser(PermissionCatalog::ROLE_WORKER_VERIFIER);
+
+    $customerUser = User::factory()->phoneOnly()->create();
+    $customer = CustomerProfile::factory()->create(['user_id' => $customerUser->id]);
+
+    $payload = [
+        'label' => 'Home',
+        'address_text' => 'Lazimpat, Kathmandu',
+        'latitude' => 27.7225,
+        'longitude' => 85.3219,
+        'instructions' => 'Use the side gate',
+        'is_default' => true,
+    ];
+
+    $this->actingAs($verifier)
+        ->post(route('admin.customers.addresses.store', $customer), $payload)
+        ->assertForbidden();
+
+    $this->actingAs($ops)
+        ->post(route('admin.customers.addresses.store', $customer), [])
+        ->assertSessionHasErrors(['label', 'address_text', 'latitude', 'longitude']);
+
+    $this->actingAs($ops)
+        ->from(route('admin.customers.edit', ['customer' => $customer, 'tab' => 'addresses']))
+        ->post(route('admin.customers.addresses.store', $customer), $payload)
+        ->assertRedirect(route('admin.customers.edit', ['customer' => $customer, 'tab' => 'addresses']))
+        ->assertSessionHasNoErrors();
+
+    $address = $customerUser->addresses()->firstOrFail();
+    expect($address->label)->toBe('Home');
+    expect($address->address_text)->toBe('Lazimpat, Kathmandu');
+    expect($address->instructions)->toBe('Use the side gate');
+    expect($address->is_default)->toBeTrue();
+    expect((float) $address->latitude)->toBe(27.7225);
+    expect((float) $address->longitude)->toBe(85.3219);
+});
+
+test('authorized admins can update a customer address while other customers addresses are protected', function () {
+    $ops = createStaffUser(PermissionCatalog::ROLE_OPERATIONS_MANAGER);
+    $verifier = createStaffUser(PermissionCatalog::ROLE_WORKER_VERIFIER);
+
+    $customerUser = User::factory()->phoneOnly()->create();
+    $customer = CustomerProfile::factory()->create(['user_id' => $customerUser->id]);
+
+    $otherUser = User::factory()->phoneOnly()->create();
+    CustomerProfile::factory()->create(['user_id' => $otherUser->id]);
+
+    $existingDefault = UserAddress::factory()->create([
+        'user_id' => $customerUser->id,
+        'label' => 'Old Home',
+        'is_default' => true,
+    ]);
+    $address = UserAddress::factory()->create([
+        'user_id' => $customerUser->id,
+        'label' => 'Office',
+        'is_default' => false,
+    ]);
+    $foreignAddress = UserAddress::factory()->create([
+        'user_id' => $otherUser->id,
+    ]);
+
+    $this->actingAs($verifier)
+        ->patch(route('admin.customers.addresses.update', [$customer, $address]), [
+            'label' => 'New Office',
+            'address_text' => 'Baneshwor, Kathmandu',
+            'latitude' => 27.6866,
+            'longitude' => 85.3366,
+            'instructions' => 'Ring the bell twice',
+            'is_default' => true,
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($ops)
+        ->patch(route('admin.customers.addresses.update', [$customer, $foreignAddress]), [
+            'label' => 'Hijacked',
+            'address_text' => 'Somewhere',
+            'latitude' => 27.7,
+            'longitude' => 85.3,
+        ])
+        ->assertNotFound();
+
+    $this->actingAs($ops)
+        ->patch(route('admin.customers.addresses.update', [$customer, $address]), [
+            'label' => 'New Office',
+            'address_text' => 'Baneshwor, Kathmandu',
+            'latitude' => 27.6866,
+            'longitude' => 85.3366,
+            'instructions' => 'Ring the bell twice',
+            'is_default' => true,
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $fresh = $address->fresh();
+    expect($fresh->label)->toBe('New Office');
+    expect($fresh->address_text)->toBe('Baneshwor, Kathmandu');
+    expect($fresh->instructions)->toBe('Ring the bell twice');
+    expect($fresh->is_default)->toBeTrue();
+    expect((float) $fresh->latitude)->toBe(27.6866);
+    expect($existingDefault->fresh()->is_default)->toBeFalse();
+    expect($foreignAddress->fresh()->label)->not->toBe('Hijacked');
 });

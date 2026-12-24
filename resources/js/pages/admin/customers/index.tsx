@@ -6,10 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { dashboard } from '@/routes/admin';
-import { index } from '@/routes/admin/customers';
+import { edit, index } from '@/routes/admin/customers';
 import { getCustomerColumns } from './partials/customer-columns';
 import { DeleteCustomerDialog } from './partials/delete-customer-dialog';
-import { EditCustomerDrawer } from './partials/edit-customer-drawer';
 import type { CustomerRow } from './partials/types';
 
 export default function CustomersIndex({
@@ -21,9 +20,6 @@ export default function CustomersIndex({
 }) {
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
-    const [editingCustomer, setEditingCustomer] = useState<CustomerRow | null>(
-        null,
-    );
     const [deletingCustomer, setDeletingCustomer] =
         useState<CustomerRow | null>(null);
 
@@ -39,7 +35,7 @@ export default function CustomersIndex({
     const columns = useMemo(
         () =>
             getCustomerColumns({
-                onEdit: setEditingCustomer,
+                onEdit: (customer) => router.visit(edit.url(customer.id)),
                 onDelete: setDeletingCustomer,
             }),
         [],
@@ -113,11 +109,6 @@ export default function CustomersIndex({
                     </CardContent>
                 </Card>
             </div>
-
-            <EditCustomerDrawer
-                customer={editingCustomer}
-                onClose={() => setEditingCustomer(null)}
-            />
 
             <DeleteCustomerDialog
                 customer={deletingCustomer}

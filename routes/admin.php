@@ -87,6 +87,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
 
     Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
     Route::get('/customers/export', [AdminExportController::class, 'customers'])->name('customers.export');
+    Route::get('/customers/{customer}/edit', [AdminCustomerController::class, 'edit'])->name('customers.edit');
     Route::get('/customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
     Route::get('/customers/{customer}/bookings', [AdminCustomerController::class, 'bookings'])->name('customers.bookings');
     Route::get('/customers/{customer}/servicepacks', [AdminCustomerController::class, 'servicePacks'])->name('customers.servicepacks');
@@ -94,6 +95,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::delete('/customers/{customer}', [AdminCustomerController::class, 'destroy'])->name('customers.destroy');
     Route::patch('/customers/{customer}/status', [AdminCustomerController::class, 'updateStatus'])
         ->name('customers.status');
+    Route::post('/customers/{customer}/addresses', [AdminCustomerController::class, 'storeAddress'])
+        ->name('customers.addresses.store');
+    Route::patch('/customers/{customer}/addresses/{address}', [AdminCustomerController::class, 'updateAddress'])
+        ->name('customers.addresses.update');
 
     Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/scheduled', [AdminBookingController::class, 'scheduled'])->name('bookings.scheduled');

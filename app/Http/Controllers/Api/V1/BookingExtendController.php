@@ -19,6 +19,11 @@ use Illuminate\Validation\Rule;
 
 class BookingExtendController extends ApiController
 {
+    /**
+     * Extend an active booking (supports pay_with: pack, card, wallet, cash).
+     *
+     * @response array{message: string, data: array{booking_id: int, minutes: int, price: float, currency: string, duration_minutes: int, extended_minutes: int, pay_with?: string, payment_id: int|null, payment_status: string, checkout_payload: array<string, mixed>}, meta: object, errors: array<never>}
+     */
     public function store(Request $request, Booking $booking, CreateCheckoutAction $checkoutAction): JsonResponse
     {
         /** @var User $user */

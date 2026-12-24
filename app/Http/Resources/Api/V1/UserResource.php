@@ -5,6 +5,7 @@ namespace App\Http\Resources\Api\V1;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 
 /**
  * @mixin User
@@ -22,10 +23,13 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'phone_verified_at' => $this->phone_verified_at?->toIso8601String(),
             'email' => $this->email,
+            'avatar' => $this->avatar,
             'locale' => $this->locale
                 ?? ($request->getPreferredLanguage(['en', 'hi']) ?: 'en'),
             'marketing_consent' => (bool) $this->marketing_consent,
-            'marketing_consent_at' => $this->marketing_consent_at?->toIso8601String(),
+            'marketing_consent_at' => $this->marketing_consent_at !== null
+                ? Carbon::parse($this->marketing_consent_at)->toIso8601String()
+                : null,
             'status' => $this->status->value,
             'customer_profile' => $this->whenLoaded('customerProfile', fn (): ?array => $this->customerProfile ? [
                 'id' => $this->customerProfile->id,
