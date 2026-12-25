@@ -52,11 +52,12 @@ COPY resources ./resources
 # Overwrite with Wayfinder-generated files from composer stage
 COPY --from=composer /var/www/html/resources/js/actions ./resources/js/actions
 COPY --from=composer /var/www/html/resources/js/routes ./resources/js/routes
+COPY --from=composer /var/www/html/resources/js/wayfinder ./resources/js/wayfinder
 
 COPY public ./public
 
 RUN npm install --no-audit --no-fund --legacy-peer-deps \
-    && npm run build \
+    && WAYFINDER_COMMAND='echo Wayfinder files pre-generated in composer stage' npm run build \
     && rm -rf node_modules
 
 # Stage 3: Runtime
