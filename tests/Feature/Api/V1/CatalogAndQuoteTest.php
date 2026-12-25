@@ -138,12 +138,29 @@ test('worker can request service preferences as pending without self-approving',
 
     $this->patchJson('/api/v1/worker/services', [
         'service_ids' => [$service->id],
+        'experience' => '1_3y',
     ])
         ->assertOk()
-        ->assertJsonPath('data.services.0.service_id', $service->id)
-        ->assertJsonPath('data.services.0.eligibility_status', WorkerServiceEligibilityStatus::Pending->value);
+        ->assertJsonPath('data.0.service_id', $service->id)
+        ->assertJsonPath('data.0.selected', true)
+        ->assertJsonPath('data.0.experience', '1_3y')
+        ->assertJsonPath('data.0.eligibility_status', WorkerServiceEligibilityStatus::Pending->value);
 
     $this->getJson('/api/v1/worker/services')
         ->assertOk()
-        ->assertJsonCount(1, 'data.services');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.service_id', $service->id);
+
+    // scope=all lists unselected services with a null link id.
+    $otherService = Service::factory()->create(['category_id' => $category->id, 'active' => true]);
+
+    $allData = $this->getJson('/api/v1/worker/services?scope=all')
+        ->assertOk()
+        ->json('data');
+
+    $unselected = collect($allData)->firstWhere('service_id', $otherService->id);
+
+    expect($unselected['selected'])->toBeFalse()
+        ->and($unselected['id'])->toBeNull()
+        ->and($unselected['eligibility_status'])->toBeNull();
 });
