@@ -1,7 +1,17 @@
 # Stage 1: Composer dependencies + Wayfinder generation
 FROM dunglas/frankenphp:1-php8.4-alpine AS composer
 
-RUN install-php-extensions pdo_mysql
+RUN install-php-extensions \
+    bcmath \
+    exif \
+    gd \
+    intl \
+    opcache \
+    pcntl \
+    pdo_mysql \
+    pdo_pgsql \
+    redis \
+    zip
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
