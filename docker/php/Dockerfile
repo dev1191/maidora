@@ -21,6 +21,8 @@ RUN composer install --no-dev --prefer-dist --optimize-autoloader --no-interacti
 # Stage 2: Node.js assets
 FROM node:22-alpine AS node
 
+RUN apk add --no-cache python3 make g++
+
 WORKDIR /var/www/html
 
 COPY package.json package-lock.json vite.config.ts tsconfig.json .npmrc ./
