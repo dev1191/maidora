@@ -56,6 +56,18 @@ COPY --from=composer /var/www/html/resources/js/wayfinder ./resources/js/wayfind
 
 COPY public ./public
 
+# Vite embeds VITE_REVERB_* into the frontend bundle at build time,
+# so they must be available in THIS stage (not only the runtime stage).
+ARG VITE_REVERB_APP_KEY=""
+ARG VITE_REVERB_HOST=""
+ARG VITE_REVERB_PORT="443"
+ARG VITE_REVERB_SCHEME="https"
+
+ENV VITE_REVERB_APP_KEY="${VITE_REVERB_APP_KEY}" \
+    VITE_REVERB_HOST="${VITE_REVERB_HOST}" \
+    VITE_REVERB_PORT="${VITE_REVERB_PORT}" \
+    VITE_REVERB_SCHEME="${VITE_REVERB_SCHEME}"
+
 RUN npm install --no-audit --no-fund --legacy-peer-deps \
     && WAYFINDER_COMMAND='echo Wayfinder files pre-generated in composer stage' npm run build \
     && rm -rf node_modules
