@@ -61,21 +61,21 @@ return [
 
 ### 1. Customer App Flow
 1. **Auth (Mobile + OTP):** `POST /api/v1/auth/register/customer` (new user) or `POST /api/v1/auth/otp/request` → `POST /api/v1/auth/otp/verify` (login) → `POST /api/v1/auth/logout`.
-2. **Profile, Devices & Notifications:** `GET/PATCH/DELETE /api/v1/me`, `GET/POST/DELETE /api/v1/devices`, `GET /api/v1/notifications`, `POST /api/v1/notifications/read-all`, `POST /api/v1/notifications/{notification}/read`.
-3. **Zone, Catalog & Packs:** `GET /api/v1/zones/check` → `GET /api/v1/catalog/categories` → `GET /api/v1/catalog/services` → `GET /api/v1/catalog/services/{service}`, `GET /api/v1/packs`, `POST /api/v1/packs/{pack}/purchase`, `GET /api/v1/me/packs`.
-4. **Address & Preferences:** `GET/POST /api/v1/addresses`, `PATCH/DELETE /api/v1/addresses/{address}` (with `home_preferences`).
+2. **Profile, Devices & Notifications:** `GET/PATCH/DELETE /api/v1/me` (accepts optional `reasons`/`reason_note` on delete), `GET/POST/DELETE /api/v1/devices`, `GET /api/v1/notifications`, `POST /api/v1/notifications/read-all`, `POST /api/v1/notifications/{notification}/read`.
+3. **Home, Zone & Packs:** `GET /api/v1/home`, `GET /api/v1/instant/quote`, `GET /api/v1/offers/starter-pack`, `GET /api/v1/zones/check`, `GET /api/v1/packs`, `POST /api/v1/packs/{pack}/purchase`, `GET /api/v1/me/packs`.
+4. **Address & Home Profile:** `GET/POST /api/v1/addresses` (returns `home_profile` and `suggested_duration_minutes`), `PATCH/DELETE /api/v1/addresses/{address}`, `PATCH /api/v1/addresses/{address}/home-profile`.
 5. **Promotions & Referrals:** `GET /api/v1/campaigns`, `GET /api/v1/campaigns/{campaign}`, `POST /api/v1/coupons/validate`, `GET /api/v1/referrals`.
-6. **Quote & Booking:** `GET /api/v1/bookings/slots` → `POST /api/v1/bookings/quote` → `POST /api/v1/bookings` → `GET /api/v1/bookings` / `GET /api/v1/bookings/{booking}` / `cancel` / `reschedule`.
-7. **Payment:** `GET /api/v1/payment-gateways` → `POST /api/v1/payments/checkout` → `GET /api/v1/payments/{payment}` / `POST /api/v1/payments/{payment}/retry`.
-8. **Live Tracking & Active Service:** `GET /api/v1/bookings/{booking}/tracking`, `POST /api/v1/bookings/{booking}/extend`, `POST /api/v1/bookings/{booking}/tip`, `GET /api/v1/workers/{worker}/verification-certificate`.
+6. **Quote & Booking (Option A — duration-based):** `GET /api/v1/bookings/slots?zone_id=&duration_minutes=&date=` → `POST /api/v1/bookings/quote` (`duration_minutes` or `service_package_id`, optional `preferred_worker_id`) → `POST /api/v1/bookings` → `GET /api/v1/bookings` / `GET /api/v1/bookings/{booking}` / `cancel` / `reschedule` / `POST /api/v1/bookings/{booking}/alternative` (`action: accept|cancel`).
+7. **Payment & Credits:** `GET /api/v1/payment-gateways` → `POST /api/v1/payments/checkout` → `GET /api/v1/payments/{payment}` / `POST /api/v1/payments/{payment}/retry`, `GET /api/v1/customer/credits`.
+8. **Live Tracking & Active Service:** `GET /api/v1/bookings/{booking}/tracking`, `POST /api/v1/bookings/{booking}/coming` (optional `message`), `GET /api/v1/bookings/{booking}/extend-options`, `POST /api/v1/bookings/{booking}/extend` (`pay_with: pack|card|wallet|cash`), `POST /api/v1/bookings/{booking}/tip`, `GET /api/v1/workers/{worker}/verification-certificate`.
 9. **Post-Service, Support & Favorites:** `GET /api/v1/rating-tags`, `POST /api/v1/bookings/{booking}/rating`, `POST /api/v1/bookings/{booking}/issues`, `GET /api/v1/support/tickets` / `show` / `messages`, `GET /api/v1/favorites/workers`, `POST/DELETE /api/v1/workers/{worker}/favorite`, `GET /api/v1/bookings/{booking}/invoice`.
 
 ### 2. Worker App Flow
 1. **Auth (Mobile + OTP):** `POST /api/v1/auth/register/worker` (new worker) or `POST /api/v1/auth/otp/request` → `POST /api/v1/auth/otp/verify` (login) → `POST /api/v1/auth/logout`, `DELETE /api/v1/worker/account`.
 2. **Onboarding & KYC:** `POST /api/v1/worker/profile` → `GET /api/v1/worker/profile/status` → `POST /api/v1/worker/documents` → `GET/PATCH /api/v1/worker/services`.
-3. **Shifts & Availability (after Admin approval):** `GET /api/v1/worker/shifts` → `POST /api/v1/worker/shifts/check-in` / `check-out`, `POST /api/v1/worker/availability/online` / `offline` / `pause`, `POST /api/v1/worker/location`.
-4. **Job Execution:** `GET /api/v1/worker/offers` (`accept`/`decline`) → `GET /api/v1/worker/jobs` → `arrived` → `start` (Check-in OTP) → `complete` (Check-out OTP) → `rate-customer`.
-5. **Safety, Earnings & Performance:** `POST /api/v1/worker/sos`, `GET /api/v1/worker/earnings` / `summary` / `payouts`, `GET /api/v1/worker/performance`, `GET /api/v1/worker/bonus-progress`, `GET /api/v1/worker/red-cards`.
+3. **Today, Attendance & Leave:** `GET /api/v1/worker/today`, `GET /api/v1/worker/attendance?month=YYYY-MM`, `POST /api/v1/worker/attendance/check-in` (`latitude`/`longitude`), `GET/POST /api/v1/worker/attendance/rules`, `GET/POST /api/v1/worker/leave`, `GET/PATCH /api/v1/worker/availability` (`instant_enabled`), `POST /api/v1/worker/location`.
+4. **Job Execution:** `GET /api/v1/worker/offers` (`accept`/`decline`) → `GET /api/v1/worker/jobs` → `arrived` → `start` (Check-in OTP) → `complete` (Check-out OTP) → `rate-customer`, `POST /api/v1/worker/bookings/{booking}/release` (optional `reason`), `GET /api/v1/worker/regulars` (aggregated customer summary, no OTPs).
+5. **Safety, Earnings & Performance:** `POST /api/v1/worker/sos`, `GET /api/v1/worker/earnings` / `summary` / `payouts`, `GET /api/v1/worker/statements/{date}`, `GET /api/v1/worker/ratings`, `GET /api/v1/worker/issues/{issue}`, `GET /api/v1/worker/performance`, `GET /api/v1/worker/bonus-progress`, `GET /api/v1/worker/red-cards`.
 MD,
     ],
 

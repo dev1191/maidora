@@ -79,22 +79,22 @@ export default function PricingIndex({
                 </dl>
 
                 <Tabs defaultValue="availability" className="space-y-6">
-                    <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b border-border bg-transparent p-0">
+                    <TabsList className="inline-flex h-auto w-full max-w-md items-center gap-1 rounded-xl border border-border bg-muted/50 p-1 sm:w-auto">
                         <TabsTrigger
                             value="availability"
-                            className="rounded-none border-b-2 border-transparent px-0 pt-1 pb-3 text-sm font-medium text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:flex-none"
                         >
                             Zone availability
-                            <span className="ml-2 text-xs text-muted-foreground tabular-nums">
+                            <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
                                 {zoneRules.length}
                             </span>
                         </TabsTrigger>
                         <TabsTrigger
                             value="pricing"
-                            className="rounded-none border-b-2 border-transparent px-0 pt-1 pb-3 text-sm font-medium text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:flex-none"
                         >
                             Pricing overrides
-                            <span className="ml-2 text-xs text-muted-foreground tabular-nums">
+                            <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
                                 {pricingRules.length}
                             </span>
                         </TabsTrigger>

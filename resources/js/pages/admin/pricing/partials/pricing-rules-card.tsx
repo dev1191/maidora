@@ -1,8 +1,13 @@
 import { router, useForm } from '@inertiajs/react';
 import { Pencil, Plus } from 'lucide-react';
-import { type SyntheticEvent, useState } from 'react';
+import { type SyntheticEvent, useMemo, useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
+import {
+    AppDataTable,
+    type AppDataTableColumnDef,
+} from '@/components/app-datatable';
+import { AppDrawer } from '@/components/app-drawer';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
 import {
@@ -12,14 +17,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetFooter,
-    SheetHeader,
-    SheetTitle,
-} from '@/components/ui/sheet';
+import { Input } from '@/components/ui/input';
 import {
     store as storeRule,
     toggle as toggleRule,
@@ -51,6 +49,9 @@ type Props = {
 export function PricingRulesCard({ pricingRules, zones, services }: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<PricingRuleItem | null>(null);
+    const [search, setSearch] = useState('');
+    const [zoneFilter, setZoneFilter] = useState('all');
+    const [statusFilter, setStatusFilter] = useState('all');
 
     const form = useForm<{
         name: string;
@@ -129,6 +130,136 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
         });
     }
 
+    const filteredRules = useMemo(() => {
+        const query = search.trim().toLowerCase();
+
+        return pricingRules.filter((rule) => {
+            if (zoneFilter !== 'all' && rule.zone_name !== zoneFilter) {
+                return false;
+            }
+            if (statusFilter === 'active' && !rule.active) {
+                return false;
+            }
+            if (statusFilter === 'inactive' && rule.active) {
+                return false;
+            }
+            if (query === '') {
+                return true;
+            }
+
+            return (
+                rule.name.toLowerCase().includes(query) ||
+                rule.code.toLowerCase().includes(query) ||
+                rule.zone_name.toLowerCase().includes(query) ||
+                rule.service_name.toLowerCase().includes(query)
+            );
+        });
+    }, [pricingRules, search, zoneFilter, statusFilter]);
+
+    const columns = useMemo<AppDataTableColumnDef<PricingRuleItem>[]>(
+        () => [
+            {
+                accessorKey: 'name',
+                header: 'Rule',
+                cell: ({ row }) => (
+                    <div>
+                        <p className="font-medium text-foreground">
+                            {row.original.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                            {row.original.code}
+                        </p>
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'zone_name',
+                header: 'Zone',
+                cell: ({ row }) => (
+                    <span className="text-sm text-muted-foreground">
+                        {row.original.zone_name}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'service_name',
+                header: 'Service',
+                cell: ({ row }) => (
+                    <span className="text-sm text-muted-foreground">
+                        {row.original.service_name}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'modifier_value',
+                header: 'Modifier',
+                cell: ({ row }) => (
+                    <span className="text-sm tabular-nums">
+                        {row.original.modifier_type === 'percentage'
+                            ? `${row.original.modifier_value}%`
+                            : row.original.modifier_value}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'policy_version',
+                header: 'Version',
+                cell: ({ row }) => (
+                    <span className="text-xs text-muted-foreground">
+                        {row.original.policy_version}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'active',
+                header: 'Status',
+                cell: ({ row }) => (
+                    <StatusBadge
+                        status={row.original.active ? 'active' : 'inactive'}
+                    />
+                ),
+            },
+            {
+                id: 'actions',
+                enableSorting: false,
+                enableHiding: false,
+                header: () => <div className="text-right">Actions</div>,
+                cell: ({ row }) => {
+                    const rule = row.original;
+
+                    return (
+                        <div className="flex justify-end gap-2">
+                            <AppButton
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => openEdit(rule)}
+                                title="Edit"
+                            >
+                                <Pencil className="h-3.5 w-3.5" />
+                            </AppButton>
+                            <AppButton
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() =>
+                                    router.patch(
+                                        toggleRule.url(rule.id),
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                {rule.active ? 'Disable' : 'Enable'}
+                            </AppButton>
+                        </div>
+                    );
+                },
+            },
+        ],
+        [],
+    );
+
     return (
         <>
             <Card>
@@ -152,183 +283,152 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                     </AppButton>
                 </CardHeader>
                 <CardContent>
-                    <div className="divide-y divide-border">
-                        {pricingRules.length === 0 ? (
-                            <p className="py-6 text-sm text-muted-foreground">
-                                No pricing overrides configured yet.
-                            </p>
-                        ) : (
-                            pricingRules.map((rule) => (
-                                <div
-                                    key={rule.id}
-                                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                                >
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-medium text-foreground">
-                                            {rule.name} ({rule.code})
-                                        </p>
-                                        <p className="text-xs text-muted-foreground tabular-nums">
-                                            {rule.zone_name} —{' '}
-                                            {rule.service_name} —{' '}
-                                            {rule.modifier_type}:{' '}
-                                            {rule.modifier_value}
-                                        </p>
-                                    </div>
-                                    <div className="flex shrink-0 items-center gap-2">
-                                        <StatusBadge
-                                            status={
-                                                rule.active
-                                                    ? 'active'
-                                                    : 'inactive'
-                                            }
-                                        />
-                                        <AppButton
-                                            type="button"
-                                            size="sm"
-                                            variant="ghost"
-                                            onClick={() => openEdit(rule)}
-                                            title="Edit"
-                                        >
-                                            <Pencil className="h-3.5 w-3.5" />
-                                        </AppButton>
-                                        <AppButton
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() =>
-                                                router.patch(
-                                                    toggleRule.url(rule.id),
-                                                    {},
-                                                    { preserveScroll: true },
-                                                )
-                                            }
-                                        >
-                                            {rule.active ? 'Disable' : 'Enable'}
-                                        </AppButton>
-                                    </div>
-                                </div>
-                            ))
-                        )}
-                    </div>
+                    <AppDataTable
+                        columns={columns}
+                        data={filteredRules}
+                        emptyMessage="No pricing overrides match your filters."
+                        toolbar={
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Input
+                                    placeholder="Search rule, code, zone, or service..."
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    className="w-64"
+                                />
+                                <AppSelect
+                                    containerClassName="w-44"
+                                    value={zoneFilter}
+                                    onValueChange={setZoneFilter}
+                                    placeholder="All zones"
+                                    options={[
+                                        { value: 'all', label: 'All zones' },
+                                        ...zones.map((z) => ({
+                                            value: z.name,
+                                            label: z.name,
+                                        })),
+                                    ]}
+                                />
+                                <AppSelect
+                                    containerClassName="w-36"
+                                    value={statusFilter}
+                                    onValueChange={setStatusFilter}
+                                    placeholder="All statuses"
+                                    options={[
+                                        { value: 'all', label: 'All statuses' },
+                                        { value: 'active', label: 'Active' },
+                                        {
+                                            value: 'inactive',
+                                            label: 'Inactive',
+                                        },
+                                    ]}
+                                />
+                            </div>
+                        }
+                    />
                 </CardContent>
             </Card>
 
-            <Sheet
+            <AppDrawer
                 open={open}
                 onOpenChange={(nextOpen) => {
                     if (!nextOpen) {
                         closeDrawer();
                     }
                 }}
-            >
-                <SheetContent className="sm:max-w-md">
-                    <SheetHeader>
-                        <SheetTitle>
+                title={editing ? 'Edit pricing rule' : 'Add pricing rule'}
+                description="Override pricing modifiers for a specific zone and service."
+                footer={
+                    <div className="flex items-center justify-end gap-2">
+                        <AppButton
+                            type="button"
+                            variant="outline"
+                            onClick={closeDrawer}
+                        >
+                            Cancel
+                        </AppButton>
+                        <AppButton
+                            type="submit"
+                            form="pricing-rule-form"
+                            loading={form.processing}
+                        >
                             {editing
-                                ? 'Edit pricing rule'
-                                : 'Add pricing rule'}
-                        </SheetTitle>
-                        <SheetDescription>
-                            Override pricing modifiers for a specific zone and
-                            service.
-                        </SheetDescription>
-                    </SheetHeader>
-
-                    <form
-                        onSubmit={handleSubmit}
-                        className="flex flex-1 flex-col gap-5 overflow-y-auto p-4 pt-0"
-                    >
-                        <AppInput
-                            label="Rule name"
-                            placeholder="Peak Zone Surge"
-                            value={form.data.name}
-                            onChange={(e) =>
-                                form.setData('name', e.target.value)
-                            }
-                            error={form.errors.name}
-                            required
-                        />
-                        <AppInput
-                            label="Code"
-                            placeholder="KTM_PEAK_10"
-                            value={form.data.code}
-                            onChange={(e) =>
-                                form.setData('code', e.target.value)
-                            }
-                            error={form.errors.code}
-                            required
-                        />
-                        <AppSelect
-                            label="Zone"
-                            value={form.data.zone_id}
-                            onValueChange={(v) => form.setData('zone_id', v)}
-                            options={zones.map((z) => ({
-                                value: String(z.id),
-                                label: z.name,
-                            }))}
-                            error={form.errors.zone_id}
-                        />
-                        <AppSelect
-                            label="Service"
-                            value={form.data.service_id ?? 'all'}
-                            onValueChange={(v) =>
-                                form.setData(
-                                    'service_id',
-                                    v === 'all' ? null : v,
-                                )
-                            }
-                            options={[
-                                { value: 'all', label: 'All services' },
-                                ...services.map((s) => ({
-                                    value: String(s.id),
-                                    label: s.name,
-                                })),
-                            ]}
-                            error={form.errors.service_id}
-                        />
-                        <AppSelect
-                            label="Modifier type"
-                            value={form.data.modifier_type}
-                            onValueChange={(v) =>
-                                form.setData('modifier_type', v)
-                            }
-                            options={[
-                                {
-                                    value: 'percentage',
-                                    label: 'Percentage (%)',
-                                },
-                                { value: 'fixed_fee', label: 'Fixed Fee' },
-                            ]}
-                            error={form.errors.modifier_type}
-                        />
-                        <AppInput
-                            label="Modifier value"
-                            type="number"
-                            step="0.01"
-                            value={form.data.modifier_value}
-                            onChange={(e) =>
-                                form.setData('modifier_value', e.target.value)
-                            }
-                            error={form.errors.modifier_value}
-                        />
-
-                        <SheetFooter className="mt-auto px-0">
-                            <AppButton
-                                type="button"
-                                variant="outline"
-                                onClick={closeDrawer}
-                            >
-                                Cancel
-                            </AppButton>
-                            <AppButton type="submit" loading={form.processing}>
-                                {editing
-                                    ? 'Update pricing rule'
-                                    : 'Create pricing rule'}
-                            </AppButton>
-                        </SheetFooter>
-                    </form>
-                </SheetContent>
-            </Sheet>
+                                ? 'Update pricing rule'
+                                : 'Create pricing rule'}
+                        </AppButton>
+                    </div>
+                }
+            >
+                <form
+                    id="pricing-rule-form"
+                    onSubmit={handleSubmit}
+                    className="flex flex-col gap-5"
+                >
+                    <AppInput
+                        label="Rule name"
+                        placeholder="Peak Zone Surge"
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                        error={form.errors.name}
+                        required
+                    />
+                    <AppInput
+                        label="Code"
+                        placeholder="KTM_PEAK_10"
+                        value={form.data.code}
+                        onChange={(e) => form.setData('code', e.target.value)}
+                        error={form.errors.code}
+                        required
+                    />
+                    <AppSelect
+                        label="Zone"
+                        value={form.data.zone_id}
+                        onValueChange={(v) => form.setData('zone_id', v)}
+                        options={zones.map((z) => ({
+                            value: String(z.id),
+                            label: z.name,
+                        }))}
+                        error={form.errors.zone_id}
+                    />
+                    <AppSelect
+                        label="Service"
+                        value={form.data.service_id ?? 'all'}
+                        onValueChange={(v) =>
+                            form.setData('service_id', v === 'all' ? null : v)
+                        }
+                        options={[
+                            { value: 'all', label: 'All services' },
+                            ...services.map((s) => ({
+                                value: String(s.id),
+                                label: s.name,
+                            })),
+                        ]}
+                        error={form.errors.service_id}
+                    />
+                    <AppSelect
+                        label="Modifier type"
+                        value={form.data.modifier_type}
+                        onValueChange={(v) => form.setData('modifier_type', v)}
+                        options={[
+                            {
+                                value: 'percentage',
+                                label: 'Percentage (%)',
+                            },
+                            { value: 'fixed_fee', label: 'Fixed Fee' },
+                        ]}
+                        error={form.errors.modifier_type}
+                    />
+                    <AppInput
+                        label="Modifier value"
+                        type="number"
+                        step="0.01"
+                        value={form.data.modifier_value}
+                        onChange={(e) =>
+                            form.setData('modifier_value', e.target.value)
+                        }
+                        error={form.errors.modifier_value}
+                    />
+                </form>
+            </AppDrawer>
         </>
     );
 }
