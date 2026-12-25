@@ -65,7 +65,7 @@ it('checkout includes expires_at in checkout_payload', function () {
 
     $response = $this->postJson('/api/v1/payments/checkout', [
         'booking_id' => $ctx['booking']->id,
-        'payment_method' => PaymentMethod::Razorpay->value,
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
         'idempotency_key' => 'checkout-key-p23-1',
     ])->assertCreated();
 
@@ -93,7 +93,7 @@ it('retry reuses same payment id and creates new attempt', function () {
 
     $checkoutResponse = $this->postJson('/api/v1/payments/checkout', [
         'booking_id' => $ctx['booking']->id,
-        'payment_method' => PaymentMethod::Razorpay->value,
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
         'idempotency_key' => 'checkout-key-p23-retry-1',
     ])->assertCreated();
 
@@ -101,7 +101,7 @@ it('retry reuses same payment id and creates new attempt', function () {
     $firstAttemptNumber = $checkoutResponse->json('data.attempt.attempt_number');
 
     $retryResponse = $this->postJson("/api/v1/payments/{$paymentId}/retry", [
-        'payment_method' => PaymentMethod::Razorpay->value,
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
     ])->assertOk();
 
     // Same payment id
@@ -142,7 +142,7 @@ it('terminal paid payment cannot be retried', function () {
     ]);
 
     $this->postJson("/api/v1/payments/{$payment->id}/retry", [
-        'payment_method' => PaymentMethod::Razorpay->value,
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
     ])->assertUnprocessable()
         ->assertJsonValidationErrors(['payment']);
 });

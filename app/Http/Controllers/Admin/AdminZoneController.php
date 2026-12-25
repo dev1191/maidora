@@ -7,6 +7,7 @@ use App\Domain\Zone\Actions\CreateServiceZoneAction;
 use App\Domain\Zone\Actions\UpdateServiceZoneAction;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Domain\Zone\Models\ZoneOperatingHour;
+use App\Domain\Zone\Models\ZoneWaitlist;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreServiceZoneRequest;
 use App\Http\Requests\Admin\UpdateServiceZoneRequest;
@@ -61,6 +62,32 @@ class AdminZoneController extends Controller
         return Inertia::render('admin/zones/index', [
             'zones' => $zones,
             'timezones' => $timezones,
+        ]);
+    }
+
+    public function waitlists(): Response
+    {
+        Gate::authorize('zones.manage');
+
+        $waitlists = ZoneWaitlist::query()
+            ->with('user:id,name,phone,email')
+            ->orderByDesc('created_at')
+            ->paginate(15)
+            ->through(fn ($waitlist): array => [
+                'id' => $waitlist->id,
+                'user_id' => $waitlist->user_id,
+                'user_name' => $waitlist->user?->name ?? null,
+                'user_phone' => $waitlist->user?->phone ?? null,
+                'user_email' => $waitlist->user?->email ?? null,
+                'phone' => $waitlist->phone,
+                'pincode' => $waitlist->pincode,
+                'latitude' => (float) $waitlist->latitude,
+                'longitude' => (float) $waitlist->longitude,
+                'created_at' => $waitlist->created_at->toIso8601String(),
+            ]);
+
+        return Inertia::render('admin/zones/waitlists/index', [
+            'waitlists' => $waitlists,
         ]);
     }
 

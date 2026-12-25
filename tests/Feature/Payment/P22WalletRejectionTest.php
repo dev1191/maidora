@@ -54,10 +54,10 @@ it('rejects wallet payment method at checkout via enum validation', function () 
     // 'wallet' is not a PaymentMethod enum case, so Rule::enum rejects it
     $this->postJson('/api/v1/payments/checkout', [
         'booking_id' => $ctx['booking']->id,
-        'payment_method' => 'wallet',
+        'payment' => ['method' => 'wallet'],
     ])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['payment_method']);
+        ->assertJsonValidationErrors(['payment.method']);
 });
 
 it('rejects wallet payment method at retry', function () {
@@ -81,8 +81,8 @@ it('rejects wallet payment method at retry', function () {
 
     // Try to retry with wallet - should be rejected
     $this->postJson("/api/v1/payments/{$payment->id}/retry", [
-        'payment_method' => 'wallet',
+        'payment' => ['method' => 'wallet'],
     ])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['payment_method']);
+        ->assertJsonValidationErrors(['payment.method']);
 });

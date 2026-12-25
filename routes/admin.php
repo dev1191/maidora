@@ -203,6 +203,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::post('/support-tickets/{ticket}/reply', [AdminIssueController::class, 'reply'])->name('support-tickets.reply');
 
     Route::get('/zones', [AdminZoneController::class, 'index'])->name('zones.index');
+    Route::get('/zones/waitlists', [AdminZoneController::class, 'waitlists'])->name('zones.waitlists');
     Route::post('/zones', [AdminZoneController::class, 'store'])->name('zones.store');
     Route::put('/zones/{zone}', [AdminZoneController::class, 'update'])->name('zones.update');
     Route::delete('/zones/{zone}', [AdminZoneController::class, 'destroy'])->name('zones.destroy');

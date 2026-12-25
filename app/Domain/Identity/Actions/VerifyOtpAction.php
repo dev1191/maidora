@@ -4,6 +4,7 @@ namespace App\Domain\Identity\Actions;
 
 use App\Domain\Customer\Models\CustomerProfile;
 use App\Domain\Identity\Models\OtpChallenge;
+use App\Enums\AppTypeEnum;
 use App\Enums\OtpChallengeStatus;
 use App\Enums\OtpPurpose;
 use App\Enums\UserStatus;
@@ -25,13 +26,14 @@ class VerifyOtpAction
         string $rawPhone,
         string $code,
         OtpPurpose $purpose,
+        AppTypeEnum $appType = AppTypeEnum::Customer,
         string $deviceName = 'mobile-app',
         string $email = '',
     ): array {
         $phone = $this->normalizePhone->execute($rawPhone);
 
         /** @var array{ok: true, user: User, token: string, is_new_user: bool}|array{ok: false, field: string, message: string} $outcome */
-        $outcome = DB::transaction(function () use ($phone, $code, $purpose, $deviceName, $email): array {
+        $outcome = DB::transaction(function () use ($phone, $code, $purpose, $appType, $deviceName, $email): array {
             /** @var OtpChallenge|null $challenge */
             $challenge = OtpChallenge::query()
                 ->where('phone', $phone)
@@ -91,11 +93,20 @@ class VerifyOtpAction
             $user = User::query()->where('phone', $phone)->lockForUpdate()->first();
 
             if ($user === null) {
+                if ($appType === AppTypeEnum::Worker) {
+                    return [
+                        'ok' => false,
+                        'field' => 'phone',
+                        'message' => 'No worker account found with this phone number.',
+                    ];
+                }
+
                 $isNewUser = true;
                 $userEmail = $purpose === OtpPurpose::Registration ? $email : null;
                 $user = User::query()->create([
                     'phone' => $phone,
                     'email' => $userEmail,
+                    'app_type' => AppTypeEnum::Customer->value,
                     'phone_verified_at' => now(),
                     'status' => UserStatus::Active,
                 ]);
@@ -118,22 +129,30 @@ class VerifyOtpAction
                     $user->forceFill(['phone_verified_at' => now()])->save();
                 }
 
-                // Backend separation: a worker account (app_type = 'worker')
-                // cannot log into the customer app.
-                if ($user->app_type === 'worker') {
-                    return [
-                        'ok' => false,
-                        'field' => 'phone',
-                        'message' => 'This account is registered as a worker. Please use the worker app.',
-                    ];
-                }
+                if ($appType === AppTypeEnum::Customer) {
+                    if ($user->workerProfile && $user->customerProfile === null) {
+                        return [
+                            'ok' => false,
+                            'field' => 'phone',
+                            'message' => 'This account is registered as a worker. Please use the worker app.',
+                        ];
+                    }
 
-                if ($user->customerProfile === null) {
-                    CustomerProfile::query()->create([
-                        'user_id' => $user->id,
-                        'display_name' => $user->name,
-                        'preferences' => [],
-                    ]);
+                    if ($user->customerProfile === null) {
+                        CustomerProfile::query()->create([
+                            'user_id' => $user->id,
+                            'display_name' => $user->name,
+                            'preferences' => [],
+                        ]);
+                    }
+                } elseif ($appType === AppTypeEnum::Worker) {
+                    if ($user->workerProfile === null) {
+                        return [
+                            'ok' => false,
+                            'field' => 'phone',
+                            'message' => 'This account is not registered as a worker. Please use the customer app.',
+                        ];
+                    }
                 }
             }
 

@@ -68,6 +68,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     Route::get('zones/check', [ZoneController::class, 'check'])->name('zones.check');
     Route::get('zones', [ZoneController::class, 'index'])->name('zones.index');
+    Route::post('zones/waitlist', [ZoneController::class, 'waitlist'])->name('zones.waitlist');
 
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
@@ -95,6 +96,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('me/privacy', [MeController::class, 'privacy'])->name('me.privacy');
         Route::post('me/data-export', [MeController::class, 'requestDataExport'])->name('me.data-export');
         Route::get('me/data-export/download', [MeController::class, 'downloadDataExport'])->name('me.data-export.download');
+
+        Route::get('me/emergency-contacts', [EmergencyContactController::class, 'index'])->name('emergency-contacts.index');
+        Route::post('me/emergency-contacts', [EmergencyContactController::class, 'store'])->name('emergency-contacts.store');
+        Route::patch('me/emergency-contacts/{contact}', [EmergencyContactController::class, 'update'])->name('emergency-contacts.update');
+        Route::delete('me/emergency-contacts/{contact}', [EmergencyContactController::class, 'destroy'])->name('emergency-contacts.destroy');
 
         Route::get('addresses', [AddressController::class, 'index'])->name('addresses.index');
         Route::post('addresses', [AddressController::class, 'store'])->name('addresses.store');
@@ -128,6 +134,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             ->whereNumber('attachment')
             ->name('chat.messages.attachments.show');
         Route::get('bookings/{booking}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
+        Route::post('bookings/{booking}/invoice/email', [BookingController::class, 'invoiceEmail'])->name('bookings.invoice-email');
+        Route::post('bookings/{booking}/call', [BookingCallController::class, 'call'])->name('bookings.call');
+        Route::post('bookings/{booking}/share', [BookingController::class, 'share'])->name('bookings.share');
         Route::get('bookings/{booking}/tracking', [BookingTrackingController::class, 'show'])->name('bookings.tracking');
         Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
         Route::post('bookings/{booking}/reschedule', [BookingController::class, 'reschedule'])->name('bookings.reschedule');
@@ -218,6 +227,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('bookings/{booking}/complete', [WorkerJobController::class, 'complete'])->name('bookings.complete');
             Route::post('bookings/{booking}/rating', [BookingReviewController::class, 'storeByWorker'])->name('bookings.rating');
             Route::post('bookings/{booking}/call', [BookingCallController::class, 'call'])->name('bookings.call');
+            Route::post('bookings/{booking}/start-code/refresh', [WorkerV2Controller::class, 'startCodeRefresh'])->name('bookings.start-code-refresh');
 
             Route::get('shifts', [WorkerShiftController::class, 'index'])->name('shifts.index');
             Route::post('shifts/{shift}/check-in', [WorkerShiftController::class, 'checkIn'])->name('shifts.check-in');

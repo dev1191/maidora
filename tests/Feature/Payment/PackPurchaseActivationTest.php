@@ -149,13 +149,13 @@ it('reuses an existing pending full-amount payment instead of creating a duplica
 
     $first = $this->postJson('/api/v1/payments/checkout', [
         'booking_id' => $booking->id,
-        'payment_method' => 'razorpay',
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
         'idempotency_key' => 'checkout-first',
     ])->assertCreated();
 
     $second = $this->postJson('/api/v1/payments/checkout', [
         'booking_id' => $booking->id,
-        'payment_method' => 'razorpay',
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
         'idempotency_key' => 'checkout-second-different-key',
     ])->assertCreated();
 
@@ -164,8 +164,8 @@ it('reuses an existing pending full-amount payment instead of creating a duplica
 
     // Tips use an explicit amount and may still create their own payment.
     $this->postJson("/api/v1/bookings/{$booking->id}/tip", [
-        'amount' => 50,
-        'payment_method' => 'razorpay',
+        'tip' => ['amount_minor' => 50, 'currency' => 'NPR'],
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
     ])->assertCreated();
 
     expect(Payment::query()->where('booking_id', $booking->id)->count())->toBe(2);

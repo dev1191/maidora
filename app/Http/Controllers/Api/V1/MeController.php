@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class MeController extends ApiController
 {
@@ -77,9 +78,9 @@ class MeController extends ApiController
         $user = $request->user();
 
         $validated = $request->validate([
-            'reasons' => ['nullable', 'array'],
-            'reasons.*' => ['string', 'max:100'],
-            'reason_note' => ['nullable', 'string', 'max:500'],
+            'reason_code' => ['sometimes', 'string', 'max:64'],
+            'note' => ['nullable', 'string', 'max:500'],
+            'confirm' => ['sometimes', 'string', Rule::in(['DELETE'])],
         ]);
 
         $action->execute($user);
@@ -87,7 +88,8 @@ class MeController extends ApiController
         return $this->success([
             'deleted' => true,
             'status' => UserStatus::Deleted->value,
-            'reasons' => $validated['reasons'] ?? [],
+            'reason_code' => $validated['reason_code'] ?? null,
+            'note' => $validated['note'] ?? null,
         ]);
     }
 

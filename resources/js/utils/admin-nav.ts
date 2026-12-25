@@ -56,7 +56,7 @@ import { index as walletsIndex } from '@/routes/admin/wallets';
 import { index as workerDocumentTypesIndex } from '@/routes/admin/worker-document-types';
 import { index as workerDocumentsIndex } from '@/routes/admin/worker-documents';
 import { index as workersIndex } from '@/routes/admin/workers';
-import { index as zonesIndex } from '@/routes/admin/zones';
+import { index as zonesIndex, waitlists as waitlistsIndex } from '@/routes/admin/zones';
 import type { NavItem } from '@/types';
 
 type NavChildConfig = {
@@ -260,6 +260,18 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         href: zonesIndex(),
         icon: MapPin,
         permission: 'zones.manage',
+        items: [
+            {
+                title: 'Zone List',
+                href: zonesIndex(),
+                permission: 'zones.manage',
+            },
+            {
+                title: 'Waitlist Signups',
+                href: waitlistsIndex(),
+                permission: 'zones.manage',
+            },
+        ],
     },
     {
         title: 'Operations Queues',

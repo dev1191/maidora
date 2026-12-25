@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Payment\Actions\CreateCheckoutAction;
+use App\Domain\Payment\Actions\ResolvePaymentMethodAction;
 use App\Domain\Payment\Models\Payment;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentMethod;
@@ -15,7 +16,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class BookingExtendController extends ApiController
 {
@@ -37,12 +37,12 @@ class BookingExtendController extends ApiController
             return $this->error('This booking cannot be extended in its current state.', status: 422);
         }
 
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'minutes' => ['required', 'integer', 'in:15,30,45,60,90,120'],
-            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class), 'required_without:pay_with'],
-            'pay_with' => ['nullable', 'string', 'in:pack,card,wallet,cash', 'required_without:payment_method'],
+            'payment_method' => ['sometimes', 'string', 'in:cash,razorpay,stripe,paypal', 'deprecated'],
+            'pay_with' => ['nullable', 'string', 'in:pack,card,wallet,cash', 'deprecated'],
             'customer_pack_id' => ['nullable', 'integer', 'exists:customer_packs,id'],
-        ]);
+        ], ResolvePaymentMethodAction::paymentRules(), ResolvePaymentMethodAction::legacyPaymentMethodRule()));
 
         $minutes = (int) $validated['minutes'];
         $currentExtended = (int) $booking->extended_minutes;
@@ -50,7 +50,8 @@ class BookingExtendController extends ApiController
             return $this->error('Bookings can only be extended by up to 120 minutes total.', status: 422);
         }
 
-        if (($validated['pay_with'] ?? null) === 'pack') {
+        if (($validated['pay_with'] ?? null) === 'pack'
+            || (isset($validated['payment']['method']) && $validated['payment']['method'] === 'pack')) {
             $extended = DB::transaction(function () use ($booking, $user, $validated, $minutes, $currentExtended): ?Booking {
                 $packQuery = DB::table('customer_packs')
                     ->where('customer_id', $user->id)
@@ -105,16 +106,18 @@ class BookingExtendController extends ApiController
             ], status: 201);
         }
 
-        $method = PaymentMethod::from((string) ($validated['payment_method'] ?? $validated['pay_with']));
-        $hourlyRate = (float) (app(PricingSettings::class)->base_hourly_rate ?: 199);
-        $currency = strtoupper((string) (app(GeneralSettings::class)->default_currency ?: 'NPR'));
-        $price = round(($minutes / 60) * $hourlyRate, 2);
-        $metadata = [
-            'purpose' => 'booking_extension',
-            'minutes' => $minutes,
-        ];
+        $resolved = app(ResolvePaymentMethodAction::class)->execute(
+            $validated['payment'] ?? null,
+            $validated['payment_method'] ?? $validated['pay_with'] ?? null,
+        );
+
+        $method = $resolved['paymentMethod'];
 
         if ($method === PaymentMethod::Cash) {
+            $hourlyRate = (float) (app(PricingSettings::class)->base_hourly_rate ?: 199);
+            $currency = strtoupper((string) (app(GeneralSettings::class)->default_currency ?: 'NPR'));
+            $price = round(($minutes / 60) * $hourlyRate, 2);
+
             $payment = DB::transaction(fn (): Payment => Payment::query()->create([
                 'booking_id' => $booking->id,
                 'customer_id' => $user->id,
@@ -125,7 +128,7 @@ class BookingExtendController extends ApiController
                 'refunded_amount' => '0.00',
                 'currency' => $currency,
                 'status' => PaymentStatus::Pending,
-                'metadata' => $metadata,
+                'metadata' => ['purpose' => 'booking_extension', 'minutes' => $minutes],
             ]));
 
             return $this->success([
@@ -140,6 +143,14 @@ class BookingExtendController extends ApiController
                 'checkout_payload' => ['provider' => 'cash'],
             ], status: 201);
         }
+
+        $hourlyRate = (float) (app(PricingSettings::class)->base_hourly_rate ?: 199);
+        $currency = strtoupper((string) (app(GeneralSettings::class)->default_currency ?: 'NPR'));
+        $price = round(($minutes / 60) * $hourlyRate, 2);
+        $metadata = [
+            'purpose' => 'booking_extension',
+            'minutes' => $minutes,
+        ];
 
         $idempotencyKey = (string) ($request->header('Idempotency-Key')
             ?? $request->input('idempotency_key')

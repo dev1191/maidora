@@ -47,7 +47,7 @@ class PayPalGatewayAdapter implements PaymentGatewayAdapter
                 'cancel_url' => $cancelUrl,
             ],
             'purchase_units' => [[
-                'reference_id' => "pay_{$payment->id}",
+                'reference_id' => payment_reference_id('pay', $payment->id),
                 'description' => $payment->booking_id !== null
                     ? "Maidora Booking #{$payment->booking_id}"
                     : "Maidora Service Pack Purchase #{$payment->id}",

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Customer\Actions\UpdateEmergencyContactsAction;
 use App\Domain\Customer\Models\EmergencyContact;
+use App\Http\Requests\Api\V1\StoreEmergencyContactRequest;
+use App\Http\Requests\Api\V1\UpdateEmergencyContactRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,26 +33,24 @@ class EmergencyContactController extends ApiController
         }));
     }
 
-    public function store(Request $request, UpdateEmergencyContactsAction $action): JsonResponse
+    public function store(StoreEmergencyContactRequest $request, UpdateEmergencyContactsAction $action): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
 
-        $validated = $request->validate([
-            'contacts' => ['required', 'array', 'min:1', 'max:5'],
-            'contacts.*.name' => ['required', 'string', 'max:120'],
-            'contacts.*.relationship' => ['required', 'string', 'max:100'],
-            'contacts.*.phone' => ['required', 'string', 'max:32'],
-            'contacts.*.email' => ['sometimes', 'nullable', 'email', 'max:255'],
-            'contacts.*.is_primary' => ['sometimes', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
-        $contacts = $action->execute($user, $validated['contacts']);
+        $existingCount = $user->emergencyContacts()->count();
+        if ($existingCount >= 5) {
+            return $this->error('Maximum 5 emergency contacts allowed.', status: 422);
+        }
 
-        return $this->success($contacts, [], 201);
+        $contacts = $action->execute($user, [$validated]);
+
+        return $this->success($contacts[0], [], 201);
     }
 
-    public function update(Request $request, EmergencyContact $contact, UpdateEmergencyContactsAction $action): JsonResponse
+    public function update(UpdateEmergencyContactRequest $request, EmergencyContact $contact, UpdateEmergencyContactsAction $action): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -59,13 +59,7 @@ class EmergencyContactController extends ApiController
             abort(403, 'This emergency contact does not belong to you.');
         }
 
-        $validated = $request->validate([
-            'name' => ['sometimes', 'string', 'max:120'],
-            'relationship' => ['sometimes', 'string', 'max:100'],
-            'phone' => ['sometimes', 'string', 'max:32'],
-            'email' => ['sometimes', 'nullable', 'email', 'max:255'],
-            'is_primary' => ['sometimes', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $contact->update($validated);
 

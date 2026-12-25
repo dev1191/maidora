@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Catalog\Models\Service;
 use App\Domain\Worker\Actions\SyncWorkerServicesAction;
 use App\Domain\Worker\Models\WorkerService;
 use App\Models\User;
@@ -17,23 +18,32 @@ class WorkerServiceController extends ApiController
         $user = $request->user();
         $worker = $user->workerProfile;
 
-        $services = $worker !== null
-            ? $worker->workerServices()
-                ->with('service:id,name,slug')
-                ->get()
-                ->map(fn (WorkerService $ws): array => [
-                    'id' => $ws->id,
-                    'service_id' => $ws->service_id,
-                    'service_name' => $ws->service?->name,
-                    'service_slug' => $ws->service?->slug,
-                    'eligibility_status' => $ws->eligibility_status->value,
-                    'approved_at' => $ws->approved_at?->toIso8601String(),
-                ])
-                ->values()
-                ->all()
+        $scope = $request->string('scope', 'mine');
+
+        // Get all active services from catalog
+        $services = Service::query()
+            ->where('active', true)
+            ->orderBy('sort_order')
+            ->get();
+
+        // Get worker's selected service IDs
+        $selectedServiceIds = $worker
+            ? $worker->workerServices()->pluck('service_id')->all()
             : [];
 
-        return $this->success($services);
+        $data = $services->map(fn (Service $service): array => [
+            'id' => $service->id,
+            'service_id' => $service->id,
+            'service_name' => $service->name,
+            'service_slug' => $service->slug,
+            'selected' => in_array($service->id, $selectedServiceIds),
+            'image_url' => $service->getFirstMediaUrl('image') ?? null,
+        ])->values()->all();
+
+        return $this->success([
+            'services' => $data,
+            'experience' => $worker?->experience,
+        ]);
     }
 
     public function update(Request $request, SyncWorkerServicesAction $action): JsonResponse
@@ -51,6 +61,7 @@ class WorkerServiceController extends ApiController
         $validated = $request->validate([
             'service_ids' => ['required', 'array', 'min:1'],
             'service_ids.*' => ['integer', 'distinct'],
+            'experience' => ['sometimes', 'nullable', 'string', 'in:lt_1y,1_3y,3y_plus'],
         ]);
 
         /** @var array<int, int> $serviceIds */
@@ -63,6 +74,14 @@ class WorkerServiceController extends ApiController
             'eligibility_status' => $ws->eligibility_status->value,
         ]);
 
-        return $this->success($synced);
+        // Save experience level
+        if (isset($validated['experience'])) {
+            $worker->update(['experience' => $validated['experience']]);
+        }
+
+        return $this->success([
+            'services' => $synced,
+            'experience' => $worker->fresh()->experience,
+        ]);
     }
 }

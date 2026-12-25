@@ -58,7 +58,6 @@
                     "Customer - Bookings"
                 ],
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -396,6 +395,242 @@
                             "application/json": {
                                 "schema": {
                                     "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/bookings/{booking}/invoice/email": {
+            "post": {
+                "operationId": "v1.bookings.invoice-email",
+                "summary": "Email the invoice PDF to the customer's account email",
+                "tags": [
+                    "Customer - Bookings"
+                ],
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "required": true,
+                        "description": "The booking ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "sent_to": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "sent_to"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Account has no email address."
+                                        },
+                                        "data": {
+                                            "type": "null"
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/bookings/{booking}/share": {
+            "post": {
+                "operationId": "v1.bookings.share",
+                "summary": "Generate a shareable public link for a live booking",
+                "tags": [
+                    "Customer - Bookings"
+                ],
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "required": true,
+                        "description": "The booking ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "url": {
+                                                    "type": "string"
+                                                },
+                                                "expires_at": {
+                                                    "type": "string"
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Share this link with anyone to track the live visit."
+                                                }
+                                            },
+                                            "required": [
+                                                "url",
+                                                "expires_at",
+                                                "message"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
                                 }
                             }
                         }
@@ -1633,6 +1868,103 @@
                 }
             }
         },
+        "/v1/bookings/{booking}/call": {
+            "post": {
+                "operationId": "v1.bookings.call",
+                "tags": [
+                    "Customer - Payments"
+                ],
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "required": true,
+                        "description": "The booking ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "masked_number": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "expires_at": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "masked_number",
+                                                "expires_at"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/payment-gateways": {
             "get": {
                 "operationId": "v1.payment-gateways.index",
@@ -1750,13 +2082,33 @@
                                     "booking_id": {
                                         "type": "integer"
                                     },
-                                    "payment_method": {
-                                        "$ref": "#/components/schemas/PaymentMethod"
+                                    "payment": {
+                                        "type": "object",
+                                        "properties": {
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "cash",
+                                                    "online",
+                                                    "pack",
+                                                    "credit"
+                                                ]
+                                            },
+                                            "customer_pack_id": {
+                                                "type": "integer"
+                                            },
+                                            "use_credit": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "required": [
+                                            "method"
+                                        ]
                                     }
                                 },
                                 "required": [
                                     "booking_id",
-                                    "payment_method"
+                                    "payment"
                                 ]
                             }
                         }
@@ -9526,18 +9878,54 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "amount": {
-                                        "type": "integer",
-                                        "minimum": 10,
-                                        "maximum": 5000
+                                    "tip": {
+                                        "type": "object",
+                                        "properties": {
+                                            "amount_minor": {
+                                                "type": "integer",
+                                                "minimum": 10,
+                                                "maximum": 5000
+                                            },
+                                            "currency": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "NPR",
+                                                    "INR",
+                                                    "USD"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "amount_minor"
+                                        ]
                                     },
-                                    "payment_method": {
-                                        "$ref": "#/components/schemas/PaymentMethod"
+                                    "payment": {
+                                        "type": "object",
+                                        "properties": {
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "cash",
+                                                    "online",
+                                                    "pack",
+                                                    "credit"
+                                                ]
+                                            },
+                                            "customer_pack_id": {
+                                                "type": "integer"
+                                            },
+                                            "use_credit": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "required": [
+                                            "method"
+                                        ]
                                     }
                                 },
                                 "required": [
-                                    "amount",
-                                    "payment_method"
+                                    "tip",
+                                    "payment"
                                 ]
                             }
                         }
@@ -9563,6 +9951,19 @@
                                                 },
                                                 "tip_amount": {
                                                     "type": "integer"
+                                                },
+                                                "tip_currency": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "NPR"
+                                                            ]
+                                                        }
+                                                    ]
                                                 },
                                                 "payment_id": {
                                                     "type": "integer"
@@ -9593,6 +9994,7 @@
                                             "required": [
                                                 "booking_id",
                                                 "tip_amount",
+                                                "tip_currency",
                                                 "payment_id",
                                                 "payment_status",
                                                 "checkout_payload"
@@ -10815,6 +11217,462 @@
                 }
             }
         },
+        "/v1/me/emergency-contacts": {
+            "get": {
+                "operationId": "v1.emergency-contacts.index",
+                "tags": [
+                    "EmergencyContact"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "relationship": {
+                                                        "type": "string"
+                                                    },
+                                                    "phone": {
+                                                        "type": "string"
+                                                    },
+                                                    "email": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "is_primary": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string"
+                                                    },
+                                                    "updated_at": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "relationship",
+                                                    "phone",
+                                                    "email",
+                                                    "is_primary",
+                                                    "created_at",
+                                                    "updated_at"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.emergency-contacts.store",
+                "tags": [
+                    "EmergencyContact"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreEmergencyContactRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "relationship": {
+                                                    "type": "string"
+                                                },
+                                                "phone": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "is_primary": {
+                                                    "type": "boolean"
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "relationship",
+                                                "phone",
+                                                "email",
+                                                "is_primary",
+                                                "created_at",
+                                                "updated_at"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/me/emergency-contacts/{contact}": {
+            "patch": {
+                "operationId": "v1.emergency-contacts.update",
+                "tags": [
+                    "EmergencyContact"
+                ],
+                "parameters": [
+                    {
+                        "name": "contact",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contact ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateEmergencyContactRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "relationship": {
+                                                    "type": "string"
+                                                },
+                                                "phone": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "is_primary": {
+                                                    "type": "boolean"
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "relationship",
+                                                "phone",
+                                                "email",
+                                                "is_primary",
+                                                "created_at",
+                                                "updated_at"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.emergency-contacts.destroy",
+                "tags": [
+                    "EmergencyContact"
+                ],
+                "parameters": [
+                    {
+                        "name": "contact",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contact ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Emergency contact deleted successfully."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/worker/emergency-contacts": {
             "get": {
                 "operationId": "v1.worker.emergency-contacts.index",
@@ -10934,50 +11792,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "contacts": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "object",
-                                            "properties": {
-                                                "name": {
-                                                    "type": "string",
-                                                    "maxLength": 120
-                                                },
-                                                "relationship": {
-                                                    "type": "string",
-                                                    "maxLength": 100
-                                                },
-                                                "phone": {
-                                                    "type": "string",
-                                                    "maxLength": 32
-                                                },
-                                                "email": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ],
-                                                    "format": "email",
-                                                    "maxLength": 255
-                                                },
-                                                "is_primary": {
-                                                    "type": "boolean"
-                                                }
-                                            },
-                                            "required": [
-                                                "name",
-                                                "relationship",
-                                                "phone"
-                                            ]
-                                        },
-                                        "minItems": 1,
-                                        "maxItems": 5
-                                    }
-                                },
-                                "required": [
-                                    "contacts"
-                                ]
+                                "$ref": "#/components/schemas/StoreEmergencyContactRequest"
                             }
                         }
                     }
@@ -10995,49 +11810,46 @@
                                             "const": "Success"
                                         },
                                         "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "name": {
-                                                        "type": "string"
-                                                    },
-                                                    "relationship": {
-                                                        "type": "string"
-                                                    },
-                                                    "phone": {
-                                                        "type": "string"
-                                                    },
-                                                    "email": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "is_primary": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "created_at": {
-                                                        "type": "string"
-                                                    },
-                                                    "updated_at": {
-                                                        "type": "string"
-                                                    }
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
                                                 },
-                                                "required": [
-                                                    "id",
-                                                    "name",
-                                                    "relationship",
-                                                    "phone",
-                                                    "email",
-                                                    "is_primary",
-                                                    "created_at",
-                                                    "updated_at"
-                                                ]
-                                            }
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "relationship": {
+                                                    "type": "string"
+                                                },
+                                                "phone": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "is_primary": {
+                                                    "type": "boolean"
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "relationship",
+                                                "phone",
+                                                "email",
+                                                "is_primary",
+                                                "created_at",
+                                                "updated_at"
+                                            ]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -11061,6 +11873,9 @@
                             }
                         }
                     },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -11080,11 +11895,11 @@
                             }
                         }
                     },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
                     }
                 }
             }
@@ -11110,32 +11925,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "maxLength": 120
-                                    },
-                                    "relationship": {
-                                        "type": "string",
-                                        "maxLength": 100
-                                    },
-                                    "phone": {
-                                        "type": "string",
-                                        "maxLength": 32
-                                    },
-                                    "email": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "format": "email",
-                                        "maxLength": 255
-                                    },
-                                    "is_primary": {
-                                        "type": "boolean"
-                                    }
-                                }
+                                "$ref": "#/components/schemas/UpdateEmergencyContactRequest"
                             }
                         }
                     }
@@ -11217,26 +12007,7 @@
                         }
                     },
                     "403": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "This emergency contact does not belong to you."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "429": {
                         "description": "Too many requests",
@@ -11257,14 +12028,14 @@
                             }
                         }
                     },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             },
@@ -11801,21 +12572,15 @@
                 ],
                 "parameters": [
                     {
-                        "name": "reasons[]",
+                        "name": "reason_code",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "array",
-                                "null"
-                            ],
-                            "items": {
-                                "type": "string",
-                                "maxLength": 100
-                            }
+                            "type": "string",
+                            "maxLength": 64
                         }
                     },
                     {
-                        "name": "reason_note",
+                        "name": "note",
                         "in": "query",
                         "schema": {
                             "type": [
@@ -11823,6 +12588,16 @@
                                 "null"
                             ],
                             "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "confirm",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "DELETE"
+                            ]
                         }
                     }
                 ],
@@ -11848,26 +12623,24 @@
                                                     "type": "string",
                                                     "const": "deleted"
                                                 },
-                                                "reasons": {
-                                                    "anyOf": [
-                                                        {
-                                                            "type": "string"
-                                                        },
-                                                        {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "string"
-                                                            },
-                                                            "minItems": 0,
-                                                            "maxItems": 0
-                                                        }
+                                                "reason_code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
                                                     ]
                                                 }
                                             },
                                             "required": [
                                                 "deleted",
                                                 "status",
-                                                "reasons"
+                                                "reason_code",
+                                                "note"
                                             ]
                                         },
                                         "meta": {
@@ -12584,21 +13357,15 @@
                 ],
                 "parameters": [
                     {
-                        "name": "reasons[]",
+                        "name": "reason_code",
                         "in": "query",
                         "schema": {
-                            "type": [
-                                "array",
-                                "null"
-                            ],
-                            "items": {
-                                "type": "string",
-                                "maxLength": 100
-                            }
+                            "type": "string",
+                            "maxLength": 64
                         }
                     },
                     {
-                        "name": "reason_note",
+                        "name": "note",
                         "in": "query",
                         "schema": {
                             "type": [
@@ -12606,6 +13373,16 @@
                                 "null"
                             ],
                             "maxLength": 500
+                        }
+                    },
+                    {
+                        "name": "confirm",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "DELETE"
+                            ]
                         }
                     }
                 ],
@@ -12631,26 +13408,24 @@
                                                     "type": "string",
                                                     "const": "deleted"
                                                 },
-                                                "reasons": {
-                                                    "anyOf": [
-                                                        {
-                                                            "type": "string"
-                                                        },
-                                                        {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "string"
-                                                            },
-                                                            "minItems": 0,
-                                                            "maxItems": 0
-                                                        }
+                                                "reason_code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
                                                     ]
                                                 }
                                             },
                                             "required": [
                                                 "deleted",
                                                 "status",
-                                                "reasons"
+                                                "reason_code",
+                                                "note"
                                             ]
                                         },
                                         "meta": {
@@ -15468,18 +16243,10 @@
                                             "1bhk",
                                             "2bhk",
                                             "3bhk",
-                                            "4bhk+",
+                                            "4bhk_plus",
                                             "villa",
                                             null
                                         ]
-                                    },
-                                    "rooms": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
-                                        "minimum": 1,
-                                        "maximum": 20
                                     },
                                     "people": {
                                         "type": [
@@ -15487,7 +16254,7 @@
                                             "null"
                                         ],
                                         "minimum": 1,
-                                        "maximum": 30
+                                        "maximum": 20
                                     },
                                     "bathrooms": {
                                         "type": [
@@ -15495,7 +16262,7 @@
                                             "null"
                                         ],
                                         "minimum": 0,
-                                        "maximum": 20
+                                        "maximum": 10
                                     },
                                     "balconies": {
                                         "type": [
@@ -15503,7 +16270,7 @@
                                             "null"
                                         ],
                                         "minimum": 0,
-                                        "maximum": 20
+                                        "maximum": 10
                                     },
                                     "pets": {
                                         "type": [
@@ -15851,6 +16618,18 @@
                                         },
                                         "minItems": 1,
                                         "uniqueItems": true
+                                    },
+                                    "experience": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "lt_1y",
+                                            "1_3y",
+                                            "3y_plus",
+                                            null
+                                        ]
                                     }
                                 },
                                 "required": [
@@ -19608,6 +20387,165 @@
                 }
             }
         },
+        "/v1/worker/bookings/{booking}/start-code/refresh": {
+            "post": {
+                "operationId": "v1.worker.bookings.start-code-refresh",
+                "tags": [
+                    "WorkerV2"
+                ],
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "required": true,
+                        "description": "The booking ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "requested_at": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "requested_at"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Start code refresh limit reached for this booking."
+                                                },
+                                                "data": {
+                                                    "type": "null"
+                                                },
+                                                "meta": {
+                                                    "type": "string"
+                                                },
+                                                "errors": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "minItems": 0,
+                                                    "maxItems": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "message",
+                                                "data",
+                                                "meta",
+                                                "errors"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "You are not assigned to this booking."
+                                        },
+                                        "data": {
+                                            "type": "null"
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/workers/{worker}/profile": {
             "get": {
                 "operationId": "v1.workers.profile",
@@ -20183,6 +21121,77 @@
                                                     "covered"
                                                 ]
                                             }
+                                        },
+                                        "meta": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data",
+                                        "meta",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/zones/waitlist": {
+            "post": {
+                "operationId": "v1.zones.waitlist",
+                "tags": [
+                    "Zone"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreZoneWaitlistRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Success"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "joined": {
+                                                    "type": "boolean"
+                                                },
+                                                "waitlist_id": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "joined",
+                                                "waitlist_id"
+                                            ]
                                         },
                                         "meta": {
                                             "type": "string"
@@ -21116,6 +22125,14 @@
                         "type": "string",
                         "format": "uuid"
                     },
+                    "duration_minutes": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 30,
+                        "maximum": 480
+                    },
                     "address_id": {
                         "type": [
                             "integer",
@@ -21141,6 +22158,33 @@
                             "null"
                         ]
                     },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    },
+                    "payment": {
+                        "type": "object",
+                        "properties": {
+                            "method": {
+                                "type": "string",
+                                "enum": [
+                                    "cash",
+                                    "online",
+                                    "pack",
+                                    "credit"
+                                ]
+                            },
+                            "customer_pack_id": {
+                                "type": "integer"
+                            },
+                            "use_credit": {
+                                "type": "boolean"
+                            }
+                        }
+                    },
                     "idempotency_key": {
                         "type": [
                             "string",
@@ -21149,9 +22193,6 @@
                         "maxLength": 128
                     }
                 },
-                "required": [
-                    "quote_id"
-                ],
                 "title": "CreateBookingRequest"
             },
             "CreateQuoteRequest": {
@@ -21182,12 +22223,6 @@
                     "booking_type": {
                         "$ref": "#/components/schemas/BookingType"
                     },
-                    "service_package_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
                     "duration_minutes": {
                         "type": [
                             "integer",
@@ -21195,6 +22230,9 @@
                         ],
                         "minimum": 30,
                         "maximum": 480
+                    },
+                    "service_package_id": {
+                        "type": "integer"
                     },
                     "addon_ids": {
                         "type": "array",
@@ -21789,6 +22827,76 @@
                 },
                 "title": "StoreBookingChatMessageRequest"
             },
+            "StoreEmergencyContactRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "phone": {
+                        "type": "string",
+                        "maxLength": 32
+                    },
+                    "relationship": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "email",
+                        "maxLength": 255
+                    },
+                    "is_primary": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "phone"
+                ],
+                "title": "StoreEmergencyContactRequest"
+            },
+            "StoreZoneWaitlistRequest": {
+                "type": "object",
+                "properties": {
+                    "latitude": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 32
+                    },
+                    "pincode": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 12
+                    }
+                },
+                "required": [
+                    "latitude",
+                    "longitude"
+                ],
+                "title": "StoreZoneWaitlistRequest"
+            },
             "SupportTicketPriority": {
                 "type": "string",
                 "enum": [
@@ -21861,6 +22969,38 @@
                     }
                 },
                 "title": "UpdateAddressRequest"
+            },
+            "UpdateEmergencyContactRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "phone": {
+                        "type": "string",
+                        "maxLength": 32
+                    },
+                    "relationship": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "email",
+                        "maxLength": 255
+                    },
+                    "is_primary": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "UpdateEmergencyContactRequest"
             },
             "UpdateMeRequest": {
                 "type": "object",
@@ -22017,6 +23157,12 @@
                             "null"
                         ]
                     },
+                    "avatar": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "locale": {
                         "type": [
                             "string",
@@ -22121,6 +23267,7 @@
                     "phone",
                     "phone_verified_at",
                     "email",
+                    "avatar",
                     "locale",
                     "marketing_consent",
                     "marketing_consent_at",

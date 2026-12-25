@@ -56,6 +56,7 @@ test('customer can request and verify otp to receive a sanctum token', function 
         'phone' => '+9779800000010',
         'code' => $spy->lastCode,
         'purpose' => 'login',
+        'app_type' => 'customer',
         'device_name' => 'pixel-8',
     ]);
 
@@ -94,6 +95,7 @@ test('otp resend enforces cooldown and invalid attempts lock the challenge', fun
         $this->postJson('/api/v1/auth/otp/verify', [
             'phone' => '+9779800000020',
             'code' => '000000',
+            'app_type' => 'customer',
         ])->assertUnprocessable();
     }
 
@@ -103,6 +105,7 @@ test('otp resend enforces cooldown and invalid attempts lock the challenge', fun
     $this->postJson('/api/v1/auth/otp/verify', [
         'phone' => '+9779800000020',
         'code' => $spy->lastCode,
+        'app_type' => 'customer',
     ])->assertUnprocessable();
 });
 
@@ -120,6 +123,7 @@ test('blocked user cannot verify otp', function () {
     $this->postJson('/api/v1/auth/otp/verify', [
         'phone' => '+9779800000030',
         'code' => $spy->lastCode,
+        'app_type' => 'customer',
     ])->assertUnprocessable()->assertJsonValidationErrors(['phone']);
 });
 
@@ -152,6 +156,7 @@ test('customer registration via OTP requires email', function () {
         'phone' => '+9779800000100',
         'code' => $spy->lastCode,
         'purpose' => 'registration',
+        'app_type' => 'customer',
     ])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['email']);
@@ -166,6 +171,7 @@ test('customer registration via OTP requires email', function () {
         'phone' => '+9779800000101',
         'code' => $spy->lastCode,
         'purpose' => 'registration',
+        'app_type' => 'customer',
         'email' => 'not-an-email',
     ])
         ->assertUnprocessable()
@@ -181,6 +187,7 @@ test('customer registration via OTP requires email', function () {
         'phone' => '+9779800000102',
         'code' => $spy->lastCode,
         'purpose' => 'registration',
+        'app_type' => 'customer',
         'email' => 'customer@example.com',
     ])
         ->assertOk()
@@ -202,6 +209,7 @@ test('login via OTP does not require email', function () {
     $this->postJson('/api/v1/auth/otp/verify', [
         'phone' => '+9779800000103',
         'code' => $spy->lastCode,
+        'app_type' => 'customer',
         'purpose' => 'login',
     ])
         ->assertOk();

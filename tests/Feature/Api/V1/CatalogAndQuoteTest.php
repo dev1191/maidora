@@ -140,10 +140,10 @@ test('worker can request service preferences as pending without self-approving',
         'service_ids' => [$service->id],
     ])
         ->assertOk()
-        ->assertJsonPath('data.0.service_id', $service->id)
-        ->assertJsonPath('data.0.eligibility_status', WorkerServiceEligibilityStatus::Pending->value);
+        ->assertJsonPath('data.services.0.service_id', $service->id)
+        ->assertJsonPath('data.services.0.eligibility_status', WorkerServiceEligibilityStatus::Pending->value);
 
     $this->getJson('/api/v1/worker/services')
         ->assertOk()
-        ->assertJsonCount(1, 'data');
+        ->assertJsonCount(1, 'data.services');
 });

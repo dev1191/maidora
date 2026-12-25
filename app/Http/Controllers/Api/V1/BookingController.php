@@ -26,6 +26,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 #[Group('Customer - Bookings')]
@@ -153,6 +154,73 @@ class BookingController extends ApiController
             'primaryColor' => $appearance->primary_color ?: '#14532d',
             'logoDataUri' => $logoDataUri,
         ])->download("invoice-{$booking->booking_number}.pdf");
+    }
+
+    /**
+     * Email the invoice PDF to the customer's account email.
+     */
+    public function invoiceEmail(Request $request, Booking $booking): JsonResponse
+    {
+        Gate::authorize('view', $booking);
+
+        $booking->load(['customer']);
+
+        $customer = $booking->customer;
+        if (blank($customer->email)) {
+            return $this->error('Account has no email address.', status: 422);
+        }
+
+        $general = app(GeneralSettings::class);
+        $pricing = app(PricingSettings::class);
+        $appearance = app(AppearanceSettings::class);
+
+        $logoDataUri = null;
+        if (filled($general->light_logo) && Storage::disk('public')->exists($general->light_logo)) {
+            $mime = Storage::disk('public')->mimeType($general->light_logo) ?: 'image/png';
+            $logoDataUri = 'data:'.$mime.';base64,'.base64_encode(Storage::disk('public')->get($general->light_logo));
+        }
+
+        $pdf = Pdf::loadView('invoices.booking', [
+            'booking' => $booking,
+            'platformName' => $general->platform_name,
+            'supportEmail' => $general->support_email,
+            'supportPhone' => $general->support_phone,
+            'taxLabel' => $pricing->tax_label,
+            'primaryColor' => $appearance->primary_color ?: '#14532d',
+            'logoDataUri' => $logoDataUri,
+        ]);
+
+        Mail::send(
+            [],
+            [],
+            function ($message) use ($customer, $pdf, $booking, $general) {
+                $message->to($customer->email)
+                    ->subject(sprintf('%s - Invoice %s', $general->platform_name ?? 'Maidora', $booking->booking_number))
+                    ->attachData($pdf->output(), "invoice-{$booking->booking_number}.pdf", [
+                        'mime' => 'application/pdf',
+                    ]);
+            }
+        );
+
+        return $this->success([
+            'sent_to' => $customer->email,
+        ]);
+    }
+
+    /**
+     * Generate a shareable public link for a live booking.
+     */
+    public function share(Request $request, Booking $booking): JsonResponse
+    {
+        Gate::authorize('view', $booking);
+
+        $url = config('app.url').'/bookings/'.$booking->id;
+
+        return $this->success([
+            'url' => $url,
+            'expires_at' => now()->addHours(24)->toIso8601String(),
+            'message' => 'Share this link with anyone to track the live visit.',
+        ], status: 201);
     }
 
     /**

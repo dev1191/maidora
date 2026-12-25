@@ -64,8 +64,8 @@ it('allows customers to tip and extend a booking', function () {
     Sanctum::actingAs($customer);
 
     $this->postJson("/api/v1/bookings/{$booking->id}/tip", [
-        'amount' => 50,
-        'payment_method' => 'razorpay',
+        'tip' => ['amount_minor' => 50, 'currency' => 'NPR'],
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
     ])
         ->assertCreated()
         ->assertJsonPath('data.tip_amount', 50)
@@ -73,7 +73,7 @@ it('allows customers to tip and extend a booking', function () {
 
     $extendResponse = $this->postJson("/api/v1/bookings/{$booking->id}/extend", [
         'minutes' => 30,
-        'payment_method' => 'razorpay',
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
     ])
         ->assertCreated()
         ->assertJsonPath('data.minutes', 30)
@@ -132,7 +132,7 @@ it('allows customers to list and purchase service packs', function () {
         ->assertJsonCount(1, 'data');
 
     $this->postJson("/api/v1/packs/{$packId}/purchase", [
-        'payment_method' => 'cash',
+        'payment' => ['method' => 'cash'],
     ])
         ->assertCreated()
         ->assertJsonPath('data.remaining_visits', 3);

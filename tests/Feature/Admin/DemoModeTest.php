@@ -132,6 +132,7 @@ test('demo mode uses fixed 123456 otp and returns demo_otp in otp request respon
         'phone' => '+9779812345000',
         'code' => RequestOtpAction::DEMO_OTP_CODE,
         'purpose' => 'login',
+        'app_type' => 'customer',
     ])
         ->assertOk()
         ->assertJsonPath('data.token_type', 'Bearer');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Catalog\Models\ServicePack;
+use App\Domain\Payment\Actions\ResolvePaymentMethodAction;
 use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentAttempt;
 use App\Domain\Payment\Services\GatewayAdapterResolver;
@@ -14,7 +15,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ServicePackController extends ApiController
@@ -60,12 +60,17 @@ class ServicePackController extends ApiController
         /** @var User $user */
         $user = $request->user();
 
-        $validated = $request->validate([
-            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+        $validated = $request->validate(array_merge([
+            'payment_method' => ['sometimes', 'string', 'in:cash,razorpay,stripe,paypal', 'deprecated'],
             'idempotency_key' => ['sometimes', 'nullable', 'string', 'max:120'],
-        ]);
+        ], ResolvePaymentMethodAction::paymentRules(), ResolvePaymentMethodAction::legacyPaymentMethodRule()));
 
-        $method = PaymentMethod::from((string) $validated['payment_method']);
+        $resolved = app(ResolvePaymentMethodAction::class)->execute(
+            $validated['payment'] ?? null,
+            $validated['payment_method'] ?? null,
+        );
+
+        $method = $resolved['paymentMethod'];
         $idempotencyKey = (string) ($request->header('Idempotency-Key') ?? $validated['idempotency_key'] ?? '');
 
         /** @var array{customer_pack_id: int, payment: Payment, checkout_payload: array<string, mixed>} $result */

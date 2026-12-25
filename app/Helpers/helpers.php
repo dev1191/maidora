@@ -352,6 +352,32 @@ if (! function_exists('format_datetime')) {
     }
 }
 
+if (! function_exists('payment_reference_id')) {
+    /**
+     * Generate a unique payment gateway reference id.
+     *
+     * Razorpay payment links and PayPal purchase units both require a
+     * globally unique reference_id per checkout attempt. Deriving it only
+     * from the payment id is unsafe because auto-increment ids can be reused
+     * after a row is deleted, causing "already exists" errors from the provider.
+     *
+     * Format: {prefix}_{paymentId}_{random}  (paymentId omitted when null)
+     *
+     * @param  string  $prefix  Gateway-namespace prefix, e.g. 'pay'.
+     * @param  int|null  $paymentId  Optional payment id for traceability.
+     * @param  int  $length  Length of the lowercase random suffix.
+     */
+    function payment_reference_id(string $prefix = 'pay', ?int $paymentId = null, int $length = 10): string
+    {
+        $base = strtolower(trim($prefix));
+        if ($paymentId !== null) {
+            $base .= '_'.(int) $paymentId;
+        }
+
+        return $base.'_'.Str::lower(Str::random($length));
+    }
+}
+
 if (! function_exists('convert_currency')) {
     /**
      * Convert an amount between currencies using the synced exchange_rates table.

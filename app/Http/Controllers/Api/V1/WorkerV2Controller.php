@@ -10,6 +10,7 @@ use App\Domain\Compensation\Models\WorkerCompensationPlan;
 use App\Domain\Compensation\Models\WorkerCompensationPlanAssignment;
 use App\Domain\Compensation\Models\WorkerEarningEntry;
 use App\Domain\Compensation\Models\WorkerShift;
+use App\Domain\Dispatch\Models\BookingAssignment;
 use App\Domain\Support\Models\BookingIssue;
 use App\Domain\Support\Models\BookingWorkerReview;
 use App\Domain\Worker\Models\WorkerProfile;
@@ -455,6 +456,50 @@ class WorkerV2Controller extends ApiController
             'booking_id' => $booking->id,
             'reported_at' => $reportedAt->toIso8601String(),
             'reported_by_worker_id' => $worker->id,
+        ]);
+    }
+
+    public function startCodeRefresh(Request $request, Booking $booking): JsonResponse
+    {
+        $worker = $this->resolveWorker($request);
+
+        // Worker must have an accepted assignment for this booking
+        $assignment = BookingAssignment::query()
+            ->where('booking_id', $booking->id)
+            ->where('worker_id', $worker->id)
+            ->where('status', 'accepted')
+            ->first();
+
+        if (! $assignment) {
+            return $this->error('You are not assigned to this booking.', status: 403);
+        }
+
+        // Limit to 3 start code refreshes per booking
+        $refreshCount = BookingStatusHistory::query()
+            ->where('booking_id', $booking->id)
+            ->where('reason_code', 'start_code_refresh_requested')
+            ->count();
+
+        if ($refreshCount >= 3) {
+            return $this->error('Start code refresh limit reached for this booking.', status: 429);
+        }
+
+        BookingStatusHistory::query()->create([
+            'booking_id' => $booking->id,
+            'from_status' => $booking->status->value,
+            'to_status' => $booking->status->value,
+            'actor_type' => 'worker',
+            'actor_id' => $worker->user_id,
+            'reason_code' => 'start_code_refresh_requested',
+            'created_at' => now(),
+            'metadata' => [
+                'worker_profile_id' => $worker->id,
+                'requested_at' => now()->toIso8601String(),
+            ],
+        ]);
+
+        return $this->success([
+            'requested_at' => now()->toIso8601String(),
         ]);
     }
 

@@ -8,4 +8,6 @@ enum PaymentMethod: string
     case Razorpay = 'razorpay';
     case Stripe = 'stripe';
     case PayPal = 'paypal';
+    case Pack = 'pack';
+    case Credit = 'credit';
 }

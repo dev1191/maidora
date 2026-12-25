@@ -53,6 +53,7 @@ class WorkerProfile extends Model
         'rating_average',
         'rating_count',
         'home_zone_id',
+        'experience',
         'last_online_at',
         'current_latitude',
         'current_longitude',

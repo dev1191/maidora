@@ -5,7 +5,6 @@ use App\Domain\Customer\Models\UserAddress;
 use App\Domain\Payment\Models\PaymentGateway;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\BookingStatus;
-use App\Enums\PaymentMethod;
 use App\Enums\UserStatus;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
@@ -80,7 +79,7 @@ it('checkout with razorpay when gateway has null credentials does not 500', func
     // This verifies no 500 from null credentials access.
     $this->postJson('/api/v1/payments/checkout', [
         'booking_id' => $ctx['booking']->id,
-        'payment_method' => PaymentMethod::Razorpay->value,
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
         'idempotency_key' => 'checkout-key-pg-null-creds',
     ])->assertCreated();
 });
@@ -107,7 +106,7 @@ it('checkout with razorpay when gateway has non-empty but invalid credentials re
     // This verifies no 500 from credential access or adapter call.
     $this->postJson('/api/v1/payments/checkout', [
         'booking_id' => $ctx['booking']->id,
-        'payment_method' => PaymentMethod::Razorpay->value,
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
         'idempotency_key' => 'checkout-key-pg-invalid-creds',
     ])->assertCreated();
 });

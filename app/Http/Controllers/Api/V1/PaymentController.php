@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Payment\Actions\CapturePaymentAction;
 use App\Domain\Payment\Actions\CreateCheckoutAction;
+use App\Domain\Payment\Actions\ResolvePaymentMethodAction;
 use App\Domain\Payment\Models\CustomerWalletTransaction;
 use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentGateway;
@@ -15,6 +16,7 @@ use App\Settings\GeneralSettings;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Razorpay\Api\Api;
@@ -163,26 +165,69 @@ class PaymentController extends ApiController
      */
     public function checkout(Request $request, CreateCheckoutAction $action): JsonResponse
     {
-        $validated = $request->validate([
+        $data = $request->validate(array_merge([
             'booking_id' => ['required', 'integer', 'exists:bookings,id'],
-            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
-        ]);
+        ], ResolvePaymentMethodAction::paymentRules(), ResolvePaymentMethodAction::legacyPaymentMethodRule()));
 
-        $this->rejectWalletPaymentMethod($validated['payment_method']);
+        if (! isset($data['payment_method']) && ! isset($data['payment'])) {
+            throw ValidationException::withMessages([
+                'payment_method' => ['The payment_method field is required when payment is not provided.'],
+                'payment' => ['The payment field is required when payment_method is not provided.'],
+            ]);
+        }
+
+        $resolved = app(ResolvePaymentMethodAction::class)->execute(
+            $data['payment'] ?? null,
+            $data['payment_method'] ?? null,
+        );
+
+        $paymentMethod = $resolved['paymentMethod'];
+        $gateway = $resolved['gateway'];
+
+        $this->rejectWalletPaymentMethod($paymentMethod->value);
 
         /** @var User $customer */
         $customer = $request->user();
         /** @var Booking $booking */
-        $booking = Booking::query()->findOrFail((int) $validated['booking_id']);
+        $booking = Booking::query()->findOrFail((int) $data['booking_id']);
 
         $idempotencyKey = (string) ($request->header('Idempotency-Key')
             ?? $request->input('idempotency_key')
-            ?? "checkout:{$customer->id}:{$booking->id}:{$validated['payment_method']}");
+            ?? "checkout:{$customer->id}:{$booking->id}:{$paymentMethod->value}");
+
+        // Non-gateway methods (cash, pack, credit) create the payment directly
+        // without a hosted checkout session.
+        if (! in_array($paymentMethod, [PaymentMethod::Razorpay, PaymentMethod::Stripe, PaymentMethod::PayPal], true)) {
+            $currency = strtoupper((string) ($booking->currency ?? app(GeneralSettings::class)->default_currency ?: 'NPR'));
+            $payment = Payment::query()->create([
+                'booking_id' => $booking->id,
+                'customer_id' => $customer->id,
+                'payment_reference' => 'PAY-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
+                'payment_method' => $paymentMethod,
+                'provider' => $paymentMethod->value,
+                'amount' => number_format((float) $booking->total_amount, 2, '.', ''),
+                'refunded_amount' => '0.00',
+                'currency' => $currency,
+                'status' => PaymentStatus::Paid,
+                'idempotency_key' => $idempotencyKey,
+                'metadata' => [
+                    'customer_pack_id' => $data['payment']['customer_pack_id'] ?? null,
+                    'use_credit' => $data['payment']['use_credit'] ?? false,
+                    'gateway' => $gateway,
+                ],
+            ]);
+
+            return $this->success([
+                'payment' => $this->formatPayment($payment),
+                'attempt' => null,
+                'checkout_payload' => null,
+            ], status: 201);
+        }
 
         $result = $action->execute(
             booking: $booking,
             customer: $customer,
-            method: PaymentMethod::from((string) $validated['payment_method']),
+            method: $paymentMethod,
             amount: null,
             idempotencyKey: $idempotencyKey,
         );
@@ -437,15 +482,32 @@ class PaymentController extends ApiController
             abort(403, 'Unauthorized to retry this payment.');
         }
 
-        $validated = $request->validate([
-            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
-        ]);
+        $validated = $request->validate(array_merge(
+            ResolvePaymentMethodAction::paymentRules(),
+            ResolvePaymentMethodAction::legacyPaymentMethodRule(),
+        ));
 
-        $method = isset($validated['payment_method'])
-            ? PaymentMethod::from((string) $validated['payment_method'])
-            : $payment->payment_method;
+        if (isset($validated['payment']['method']) || isset($validated['payment_method'])) {
+            $resolved = app(ResolvePaymentMethodAction::class)->execute(
+                $validated['payment'] ?? null,
+                $validated['payment_method'] ?? null,
+            );
+            $method = $resolved['paymentMethod'];
+        } else {
+            $method = $payment->payment_method;
+        }
 
         $this->rejectWalletPaymentMethod($method->value);
+
+        // Non-gateway methods (cash, pack, credit) cannot be retried through
+        // a hosted checkout. Return the existing payment.
+        if (! in_array($method, [PaymentMethod::Razorpay, PaymentMethod::Stripe, PaymentMethod::PayPal], true)) {
+            return $this->success([
+                'payment' => $this->formatPayment($payment->fresh()),
+                'attempt' => null,
+                'checkout_payload' => null,
+            ]);
+        }
 
         $result = $action->execute(
             booking: $payment->booking,

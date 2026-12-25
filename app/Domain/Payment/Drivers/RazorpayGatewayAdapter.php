@@ -48,7 +48,7 @@ class RazorpayGatewayAdapter implements PaymentGatewayAdapter
             'amount' => $amountMinor,
             'currency' => $currency,
             'accept_partial' => false,
-            'reference_id' => "pay_{$payment->id}",
+            'reference_id' => payment_reference_id('pay', $payment->id),
             'description' => $payment->booking_id !== null
                 ? "Maidora Booking #{$payment->booking_id}"
                 : "Maidora Service Pack Purchase #{$payment->id}",

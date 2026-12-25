@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Zone\Actions\ResolveServiceZoneAction;
 use App\Domain\Zone\Models\ServiceZone;
+use App\Domain\Zone\Models\ZoneWaitlist;
 use App\Http\Requests\Api\V1\CheckZoneRequest;
+use App\Http\Requests\Api\V1\StoreZoneWaitlistRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -83,5 +85,23 @@ class ZoneController extends ApiController
     private function haversineDistanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
         return haversine_distance_meters($lat1, $lng1, $lat2, $lng2) / 1000.0;
+    }
+
+    public function waitlist(StoreZoneWaitlistRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+
+        $waitlist = ZoneWaitlist::query()->create([
+            'user_id' => $request->user()?->id,
+            'phone' => $validated['phone'] ?? null,
+            'pincode' => $validated['pincode'] ?? null,
+            'latitude' => (float) $validated['latitude'],
+            'longitude' => (float) $validated['longitude'],
+        ]);
+
+        return $this->success([
+            'joined' => true,
+            'waitlist_id' => $waitlist->id,
+        ], status: 201);
     }
 }

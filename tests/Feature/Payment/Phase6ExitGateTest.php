@@ -16,7 +16,6 @@ use App\Domain\Payment\Models\WebhookEvent;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\BookingStatus;
-use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\RefundDestination;
 use App\Enums\RefundStatus;
@@ -80,7 +79,7 @@ it('deduplicates webhooks and never double-captures or double-credits ledger', f
 
     $checkoutResponse = $this->postJson('/api/v1/payments/checkout', [
         'booking_id' => $ctx['booking']->id,
-        'payment_method' => PaymentMethod::Razorpay->value,
+        'payment' => ['method' => 'online', 'gateway' => 'razorpay'],
         'idempotency_key' => 'checkout-key-1',
     ])
         ->assertCreated()
