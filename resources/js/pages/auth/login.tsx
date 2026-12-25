@@ -40,7 +40,8 @@ export default function Login({ status, demoAccounts = [] }: Props) {
                 </div>
             )}
             <Form
-                {...store.form()}
+                action={store.url()}
+                method="post"
                 resetOnSuccess={['password']}
                 className="space-y-4"
             >
