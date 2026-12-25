@@ -11,6 +11,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\User;
 use App\Settings\GeneralSettings;
+use App\Settings\PricingSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,10 +22,42 @@ class ServicePackController extends ApiController
 {
     public function index(): JsonResponse
     {
+        $pricingSettings = app(PricingSettings::class);
+
+        $taxRate = (float) ($pricingSettings->default_tax_rate ?? 0);
+        $platformFeeType = (string) ($pricingSettings->platform_fee_type ?? 'fixed_fee');
+        $platformFeeAmount = (float) ($pricingSettings->platform_fee_amount ?? 0);
+
         $packs = DB::table('service_packs')
             ->where('is_active', true)
-            ->orderBy('price')
-            ->get();
+            ->get()
+            ->map(function ($pack) use ($taxRate, $platformFeeType, $platformFeeAmount): array {
+                $basePrice = (float) $pack->price;
+
+                $platformFeeComputed = $platformFeeType === 'percentage'
+                    ? round($basePrice * ($platformFeeAmount / 100), 2)
+                    : $platformFeeAmount;
+
+                $taxAmount = round($basePrice * ($taxRate / 100), 2);
+
+                $totalPrice = round($basePrice + $platformFeeComputed + $taxAmount, 2);
+
+                return (array) $pack + [
+                    'platform_fee' => [
+                        'type' => $platformFeeType,
+                        'rate' => $platformFeeType === 'percentage' ? $platformFeeAmount : null,
+                        'amount' => $platformFeeComputed,
+                    ],
+                    'tax' => [
+                        'type' => 'percentage',
+                        'rate' => $taxRate,
+                        'amount' => $taxAmount,
+                    ],
+                    'total_price' => $totalPrice,
+                ];
+            })
+            ->sortBy('total_price')
+            ->values();
 
         return $this->success($packs);
     }
