@@ -1,13 +1,6 @@
 services:
   api:
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
-      args:
-        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
-        VITE_REVERB_HOST: ${REVERB_HOST}
-        VITE_REVERB_PORT: ${REVERB_PORT:-443}
-        VITE_REVERB_SCHEME: ${REVERB_SCHEME:-https}
+    image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
     command: frankenphp run --config /etc/caddy/Caddyfile
     ports:
       - "127.0.0.1:${APP_PORT:-8088}:8000"
@@ -32,9 +25,7 @@ services:
     restart: unless-stopped
 
   worker:
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
+    image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
     command: php artisan queue:work redis --queue=dispatch,payments,notifications,default --sleep=1 --tries=3 --max-time=3600
     env_file: .env
     environment:
@@ -55,9 +46,7 @@ services:
     restart: unless-stopped
 
   scheduler:
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
+    image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
     command: php artisan schedule:work
     env_file: .env
     environment:
@@ -78,9 +67,7 @@ services:
     restart: unless-stopped
 
   reverb:
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
+    image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
     command: php artisan reverb:start --host=0.0.0.0 --port=8080
     ports:
       - "127.0.0.1:8089:8080"
@@ -119,7 +106,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
+    start_period: 30s
     restart: unless-stopped
 
 volumes:
