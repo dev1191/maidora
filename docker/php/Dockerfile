@@ -1,4 +1,4 @@
-# Stage 1: Composer dependencies
+# Stage 1: Composer dependencies + Wayfinder generation
 FROM dunglas/frankenphp:1-php8.4-alpine AS composer
 
 RUN install-php-extensions pdo_mysql
@@ -18,6 +18,15 @@ RUN composer install --no-dev --prefer-dist --optimize-autoloader --no-interacti
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
+# Copy app source
+COPY . /var/www/html
+
+# Create minimal .env for Wayfinder generation during build
+RUN printf 'APP_ENV=production\nAPP_DEBUG=false\nAPP_KEY=base64:OFJhZ1p5bGp5WjN3eFp5YW55eXp6eXp6eXp6eXp6eA==\nDB_CONNECTION=sqlite\nDB_DATABASE=/dev/null\n' > .env
+
+# Generate Wayfinder TypeScript route/action files from PHP controllers
+RUN php artisan wayfinder:generate
+
 # Stage 2: Node.js assets
 FROM node:22-alpine AS node
 
@@ -26,7 +35,14 @@ RUN apk add --no-cache python3 make g++
 WORKDIR /var/www/html
 
 COPY package.json package-lock.json vite.config.ts tsconfig.json .npmrc ./
+
+# Copy resources from host
 COPY resources ./resources
+
+# Overwrite with Wayfinder-generated files from composer stage
+COPY --from=composer /var/www/html/resources/js/actions ./resources/js/actions
+COPY --from=composer /var/www/html/resources/js/routes ./resources/js/routes
+
 COPY public ./public
 
 RUN npm install --no-audit --no-fund --legacy-peer-deps \
