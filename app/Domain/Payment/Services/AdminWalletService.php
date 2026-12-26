@@ -11,35 +11,24 @@ use App\Domain\Payment\Models\CustomerWalletTransaction;
 use App\Enums\LedgerDirection;
 use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
+use App\Queries\WalletListQuery;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Request;
 
 class AdminWalletService
 {
     public function __construct(
         private readonly CreditCustomerWalletAction $creditWallet,
         private readonly DebitCustomerWalletAction $debitWallet,
+        private readonly WalletListQuery $walletQuery,
     ) {}
 
     /**
      * @return array{wallets: LengthAwarePaginator<int, array<string, mixed>>, recentTransactions: array<int, array<string, mixed>>}
      */
-    public function listData(): array
+    public function listData(Request $request): array
     {
-        $wallets = CustomerWallet::query()
-            ->with('customer:id,name,phone,email')
-            ->latest('updated_at')
-            ->paginate(20)
-            ->withQueryString()
-            ->through(fn (CustomerWallet $wallet): array => [
-                'id' => $wallet->id,
-                'customer_id' => $wallet->customer_id,
-                'customer_name' => $wallet->customer->name ?? $wallet->customer->phone ?? 'Customer',
-                'customer_phone' => $wallet->customer?->phone,
-                'currency' => $wallet->currency,
-                'balance' => (float) $wallet->balance,
-                'is_frozen' => $wallet->is_frozen,
-                'frozen_reason' => $wallet->frozen_reason,
-            ]);
+        $wallets = $this->walletQuery->paginate($request, 20);
 
         $recentTransactions = CustomerWalletTransaction::query()
             ->with('customer:id,name,phone')
@@ -53,7 +42,7 @@ class AdminWalletService
                 'amount' => (float) $tx->amount,
                 'balance_after' => (float) $tx->balance_after,
                 'description' => $tx->description,
-                'created_at' => $tx->created_at?->toDateTimeString(),
+                'created_at' => format_datetime($tx->created_at),
             ])
             ->all();
 
@@ -102,14 +91,19 @@ class AdminWalletService
             ->log('wallet.manual_adjustment');
 
         SendTemplatedNotificationJob::dispatch(
+            userId: $wallet->customer_id,
             templateKey: $direction === LedgerDirection::Credit
                 ? 'wallet.credited_push'
                 : 'wallet.debited_push',
-            userId: $wallet->customer_id,
-            variables: [
+            data: [
                 'currency' => $wallet->currency,
                 'amount' => number_format($amount, 2, '.', ''),
                 'reason' => $reason,
+            ],
+            pushData: [
+                'wallet_id' => (string) $wallet->id,
+                'direction' => $direction->value,
+                'amount' => number_format($amount, 2, '.', ''),
             ],
         );
     }

@@ -9,7 +9,9 @@ use App\Domain\Payment\Models\Refund;
 use App\Enums\PaymentStatus;
 use App\Enums\RefundDestination;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreRefundRequest;
 use App\Models\User;
+use App\Queries\RefundListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,32 +21,9 @@ use Inertia\Response;
 
 class AdminRefundController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, RefundListQuery $query): Response
     {
         Gate::authorize('refunds.manage');
-
-        $status = trim((string) $request->string('status', 'all'));
-
-        $refunds = Refund::query()
-            ->with(['payment:id,payment_reference', 'booking:id,booking_number', 'customer:id,name,phone'])
-            ->when($status !== '' && $status !== 'all', fn ($query) => $query->where('status', $status))
-            ->latest('id')
-            ->paginate(20)
-            ->withQueryString()
-            ->through(fn (Refund $refund): array => [
-                'id' => $refund->id,
-                'refund_reference' => $refund->refund_reference,
-                'payment_reference' => $refund->payment?->payment_reference,
-                'booking_number' => $refund->booking?->booking_number,
-                'customer_name' => $refund->customer->name ?? $refund->customer->phone ?? 'Customer',
-                'amount' => (float) $refund->amount,
-                'currency' => $refund->currency,
-                'destination' => $refund->destination->value,
-                'status' => $refund->status->value,
-                'reason' => $refund->reason,
-                'rejection_reason' => $refund->rejection_reason,
-                'created_at' => $refund->created_at?->toDateTimeString(),
-            ]);
 
         $refundablePayments = Payment::query()
             ->with(['booking:id,booking_number', 'customer:id,name,phone'])
@@ -67,24 +46,15 @@ class AdminRefundController extends Controller
             ->all();
 
         return Inertia::render('admin/refunds/index', [
-            'refunds' => $refunds,
+            'refunds' => $query->paginate($request, 20),
             'refundablePayments' => $refundablePayments,
-            'filters' => [
-                'status' => $status,
-            ],
+            'filters' => $query->filters($request, ['status']),
         ]);
     }
 
-    public function store(Request $request, CreateRefundAction $createRefund): RedirectResponse
+    public function store(StoreRefundRequest $request, CreateRefundAction $createRefund): RedirectResponse
     {
-        Gate::authorize('refunds.manage');
-
-        $validated = $request->validate([
-            'payment_id' => ['required', 'integer', 'exists:payments,id'],
-            'amount' => ['required', 'numeric', 'min:0.01'],
-            'destination' => ['required', Rule::enum(RefundDestination::class)],
-            'reason' => ['required', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         /** @var Payment $payment */
         $payment = Payment::query()->findOrFail((int) $validated['payment_id']);

@@ -1,11 +1,17 @@
-import { Link } from '@inertiajs/react';
-import { AppButton } from '@/components/app-button';
+import { Link, router } from '@inertiajs/react';
+import { Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { AppButton } from '@/components/app-button';
 import {
-    DataTablePagination,
-    type PaginatedResponse,
-} from '@/components/tables/data-table-pagination';
+    AppDataTable,
+    type AppDataTableColumnDef,
+} from '@/components/app-datatable';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { show } from '@/routes/admin/bookings';
 
 export type ScheduledBookingRow = {
     id: number;
@@ -21,106 +27,161 @@ export type ScheduledBookingRow = {
 
 export function ScheduledBookingList({
     bookings,
+    zones,
+    filters,
 }: {
     bookings: PaginatedResponse<ScheduledBookingRow>;
+    zones: Array<{ id: number; name: string }>;
+    filters: {
+        search: string;
+        status: string;
+        zone_id: string;
+    };
 }) {
+    const [search, setSearch] = useState(filters.search);
+    const [zoneId, setZoneId] = useState(filters.zone_id);
+
+    function applyFilters(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        router.get(
+            '/admin/bookings/scheduled',
+            { search, zone_id: zoneId },
+            { preserveState: true, replace: true },
+        );
+    }
+
+    const columns = useMemo<AppDataTableColumnDef<ScheduledBookingRow>[]>(
+        () => [
+            {
+                accessorKey: 'booking_number',
+                header: 'Booking #',
+                cell: ({ row }) => (
+                    <Link
+                        href={show(row.original.id)}
+                        className="font-medium text-foreground hover:underline"
+                    >
+                        {row.original.booking_number}
+                    </Link>
+                ),
+            },
+            {
+                accessorKey: 'customer_name',
+                header: 'Customer',
+                cell: ({ row }) => (
+                    <div>
+                        <p className="font-medium text-foreground">
+                            {row.original.customer_name ?? 'Guest'}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                            {row.original.customer_phone ?? '—'}
+                        </p>
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'zone',
+                header: 'Zone',
+                cell: ({ row }) => (
+                    <span className="text-sm text-muted-foreground">
+                        {row.original.zone ?? '—'}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'scheduled_for',
+                header: 'Scheduled for',
+                cell: ({ row }) => (
+                    <span className="text-sm tabular-nums">
+                        {row.original.scheduled_for ?? '—'}
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'duration_minutes',
+                header: 'Duration',
+                cell: ({ row }) => (
+                    <span className="text-sm tabular-nums">
+                        {row.original.duration_minutes} min
+                    </span>
+                ),
+            },
+            {
+                accessorKey: 'status',
+                header: 'Status',
+                cell: ({ row }) => <StatusBadge status={row.original.status} />,
+            },
+            {
+                accessorKey: 'total_amount',
+                header: 'Amount',
+                cell: ({ row }) => (
+                    <span className="font-medium text-foreground tabular-nums">
+                        ₹{row.original.total_amount.toFixed(2)}
+                    </span>
+                ),
+            },
+            {
+                id: 'actions',
+                enableSorting: false,
+                enableHiding: false,
+                header: () => <div className="text-right">Action</div>,
+                cell: ({ row }) => (
+                    <div className="text-right">
+                        <AppButton variant="outline" size="sm" asChild>
+                            <Link href={show(row.original.id)}>View</Link>
+                        </AppButton>
+                    </div>
+                ),
+            },
+        ],
+        [],
+    );
+
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Scheduled bookings</CardTitle>
+                <CardTitle className="text-base">Scheduled bookings</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-                {bookings.data.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-muted-foreground">
-                        No scheduled bookings found.
-                    </p>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead>
-                                <tr className="border-b text-muted-foreground">
-                                    <th className="py-2 pr-4 font-medium">
-                                        Booking #
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Customer
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Zone
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Scheduled for
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Duration
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Status
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Amount
-                                    </th>
-                                    <th className="py-2 text-right font-medium">
-                                        Action
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {bookings.data.map((booking) => (
-                                    <tr
-                                        key={booking.id}
-                                        className="border-b last:border-0"
-                                    >
-                                        <td className="py-3 pr-4 font-medium">
-                                            {booking.booking_number}
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            <div>
-                                                {booking.customer_name ??
-                                                    'Guest'}
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">
-                                                {booking.customer_phone ?? '—'}
-                                            </div>
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            {booking.zone ?? '—'}
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            {booking.scheduled_for ?? '—'}
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            {booking.duration_minutes} min
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            <StatusBadge
-                                                status={booking.status}
-                                            />
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            ₹{booking.total_amount.toFixed(2)}
-                                        </td>
-                                        <td className="py-3 text-right">
-                                            <AppButton
-                                                variant="outline"
-                                                size="sm"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={`/admin/bookings/${booking.id}`}
-                                                >
-                                                    View
-                                                </Link>
-                                            </AppButton>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-
-                <DataTablePagination paginated={bookings} />
+            <CardContent>
+                <AppDataTable
+                    columns={columns}
+                    data={bookings.data}
+                    paginated={bookings}
+                    emptyMessage="No scheduled bookings found."
+                    toolbar={
+                        <form
+                            onSubmit={applyFilters}
+                            className="flex flex-wrap items-center gap-2.5"
+                        >
+                            <div className="relative w-full min-w-[240px] sm:w-80">
+                                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                <AppInput
+                                    placeholder="Search booking # or customer..."
+                                    className="pl-9"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                />
+                            </div>
+                            <AppSelect
+                                containerClassName="w-full sm:w-52"
+                                placeholder="All zones"
+                                value={zoneId || 'all'}
+                                onValueChange={(v) =>
+                                    setZoneId(v === 'all' ? '' : v)
+                                }
+                                options={[
+                                    { value: 'all', label: 'All zones' },
+                                    ...zones.map((z) => ({
+                                        label: z.name,
+                                        value: String(z.id),
+                                    })),
+                                ]}
+                            />
+                            <AppButton type="submit" size="sm">
+                                Filter
+                            </AppButton>
+                        </form>
+                    }
+                />
             </CardContent>
         </Card>
     );

@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Notification\Models\NotificationTemplate;
+use App\Domain\Notification\Services\AdminNotificationTemplateService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveNotificationTemplateRequest;
-use App\Jobs\DispatchTemplateBroadcastJob;
-use App\Jobs\SendTemplatedNotificationJob;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -14,6 +13,10 @@ use Inertia\Response;
 
 class AdminNotificationTemplateController extends Controller
 {
+    public function __construct(
+        private readonly AdminNotificationTemplateService $templateService,
+    ) {}
+
     public function index(Request $request): Response
     {
         abort_unless($request->user()?->can('settings.manage'), 403);
@@ -21,32 +24,8 @@ class AdminNotificationTemplateController extends Controller
         $search = trim((string) $request->query('search', ''));
         $channel = trim((string) $request->query('channel', ''));
 
-        $templates = NotificationTemplate::query()
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($sub) use ($search): void {
-                    $sub->where('key', 'like', "%{$search}%")
-                        ->orWhere('name', 'like', "%{$search}%")
-                        ->orWhere('subject', 'like', "%{$search}%");
-                });
-            })
-            ->when($channel !== '', fn ($query) => $query->where('channel', $channel))
-            ->orderBy('channel')
-            ->orderBy('key')
-            ->get()
-            ->map(fn (NotificationTemplate $template): array => [
-                'id' => $template->id,
-                'key' => $template->key,
-                'name' => $template->name,
-                'channel' => $template->channel,
-                'subject' => $template->subject,
-                'body' => $template->body,
-                'variables' => $template->variables ?? [],
-                'is_active' => (bool) $template->is_active,
-                'updated_at' => $template->updated_at?->toIso8601String(),
-            ]);
-
         return Inertia::render('admin/message-templates/index', [
-            'templates' => $templates,
+            'templates' => $this->templateService->list($search, $channel),
             'filters' => [
                 'search' => $search,
                 'channel' => $channel,
@@ -57,17 +36,7 @@ class AdminNotificationTemplateController extends Controller
 
     public function store(SaveNotificationTemplateRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
-
-        NotificationTemplate::query()->create([
-            'key' => $validated['key'],
-            'name' => $validated['name'],
-            'channel' => $validated['channel'],
-            'subject' => $validated['subject'] ?? null,
-            'body' => $validated['body'],
-            'variables' => $validated['variables'] ?? [],
-            'is_active' => (bool) ($validated['is_active'] ?? true),
-        ]);
+        $this->templateService->create($request->validated());
 
         return back()->with('success', 'Notification template created.');
     }
@@ -76,17 +45,7 @@ class AdminNotificationTemplateController extends Controller
         SaveNotificationTemplateRequest $request,
         NotificationTemplate $notificationTemplate,
     ): RedirectResponse {
-        $validated = $request->validated();
-
-        $notificationTemplate->update([
-            'key' => $validated['key'],
-            'name' => $validated['name'],
-            'channel' => $validated['channel'],
-            'subject' => $validated['subject'] ?? null,
-            'body' => $validated['body'],
-            'variables' => $validated['variables'] ?? [],
-            'is_active' => (bool) ($validated['is_active'] ?? $notificationTemplate->is_active),
-        ]);
+        $this->templateService->update($notificationTemplate, $request->validated());
 
         return back()->with('success', 'Notification template updated.');
     }
@@ -95,9 +54,7 @@ class AdminNotificationTemplateController extends Controller
     {
         abort_unless($request->user()?->can('settings.manage'), 403);
 
-        $notificationTemplate->update([
-            'is_active' => ! $notificationTemplate->is_active,
-        ]);
+        $this->templateService->toggle($notificationTemplate);
 
         return back()->with('success', 'Template status updated.');
     }
@@ -106,7 +63,7 @@ class AdminNotificationTemplateController extends Controller
     {
         abort_unless($request->user()?->can('settings.manage'), 403);
 
-        $notificationTemplate->delete();
+        $this->templateService->delete($notificationTemplate);
 
         return back()->with('success', 'Notification template deleted.');
     }
@@ -115,15 +72,10 @@ class AdminNotificationTemplateController extends Controller
     {
         abort_unless($request->user()?->can('settings.manage'), 403);
 
-        $userId = (int) ($request->integer('user_id') ?: $request->user()->id);
-
-        SendTemplatedNotificationJob::dispatch(
-            userId: $userId,
-            templateKey: $notificationTemplate->key,
-            data: [
-                'name' => $request->user()->name,
-                'booking_number' => 'BK-TEST-001',
-            ],
+        $this->templateService->sendTest(
+            $notificationTemplate,
+            $request->user(),
+            $request->integer('user_id') ?: null,
         );
 
         return back()->with('success', "Test {$notificationTemplate->channel} notification queued.");
@@ -133,10 +85,7 @@ class AdminNotificationTemplateController extends Controller
     {
         abort_unless($request->user()?->can('settings.manage'), 403);
 
-        DispatchTemplateBroadcastJob::dispatch(
-            templateKey: $notificationTemplate->key,
-            channel: (string) $notificationTemplate->channel,
-        );
+        $this->templateService->broadcast($notificationTemplate);
 
         return back()->with('success', "Broadcast queued for {$notificationTemplate->name}.");
     }

@@ -20,11 +20,11 @@ class AdminWalletController extends Controller
         private readonly AdminWalletService $walletService,
     ) {}
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
         Gate::authorize('wallets.manage');
 
-        return Inertia::render('admin/wallets/index', $this->walletService->listData());
+        return Inertia::render('admin/wallets/index', $this->walletService->listData($request));
     }
 
     public function adjust(Request $request, CustomerWallet $wallet): RedirectResponse

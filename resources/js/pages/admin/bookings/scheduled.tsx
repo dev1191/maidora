@@ -1,14 +1,11 @@
-import { Head, router } from '@inertiajs/react';
-import { useState } from 'react';
-import { AppButton } from '@/components/app-button';
-import { AppInput } from '@/components/app-input';
-import { AppSelect } from '@/components/app-select';
-import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
+import { Head } from "@inertiajs/react";
+import { Download } from "lucide-react";
+import { AppButton } from "@/components/app-button";
+import type { PaginatedResponse } from "@/components/tables/data-table-pagination";
 import {
     ScheduledBookingList,
     type ScheduledBookingRow,
-} from './partials/scheduled-booking-list';
-import { ScheduledBookingStats } from './partials/scheduled-booking-stats';
+} from "./partials/scheduled-booking-list";
 
 type Props = {
     stats: {
@@ -32,68 +29,60 @@ export default function ScheduledBookingsPage({
     zones,
     filters,
 }: Props) {
-    const [search, setSearch] = useState(filters.search);
-    const [zoneId, setZoneId] = useState(filters.zone_id);
-
-    function applyFilters(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        router.get(
-            '/admin/bookings/scheduled',
-            { search, zone_id: zoneId },
-            { preserveState: true, replace: true },
-        );
-    }
+    const summary = [
+        { label: "Total scheduled", value: String(stats.total) },
+        { label: "Due today", value: String(stats.today) },
+        { label: "Confirmed", value: String(stats.confirmed) },
+        { label: "Unassigned", value: String(stats.unassigned) },
+    ];
 
     return (
         <>
             <Head title="Scheduled Bookings" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">
-                            Scheduled Bookings
+            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-8 p-4 md:p-6">
+                <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+                    <div className="space-y-2">
+                        <h1 className="min-w-0 text-3xl font-semibold tracking-tight text-foreground [overflow-wrap:break-word]">
+                            Scheduled bookings
                         </h1>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="max-w-2xl text-sm text-muted-foreground">
                             Monitor upcoming scheduled visits, assignment
                             status, and zone coverage.
                         </p>
                     </div>
                     <AppButton variant="outline" size="sm" asChild>
-                        <a href="/admin/bookings/export?booking_type=scheduled">
+                        <a
+                            href="/admin/bookings/export?booking_type=scheduled"
+                            className="inline-flex items-center gap-1.5"
+                        >
+                            <Download className="size-4" />
                             Export Excel
                         </a>
                     </AppButton>
-                </div>
+                </header>
 
-                <ScheduledBookingStats stats={stats} />
+                <dl className="grid grid-cols-2 divide-y divide-border border-b border-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                    {summary.map((item) => (
+                        <div
+                            key={item.label}
+                            className="flex flex-col gap-1 py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0"
+                        >
+                            <dt className="text-xs text-muted-foreground">
+                                {item.label}
+                            </dt>
+                            <dd className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                                {item.value}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
 
-                <form
-                    onSubmit={applyFilters}
-                    className="flex flex-wrap items-end gap-3"
-                >
-                    <AppInput
-                        containerClassName="w-full sm:w-64"
-                        placeholder="Search booking # or customer"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                    />
-                    <AppSelect
-                        containerClassName="w-full sm:w-52"
-                        placeholder="All zones"
-                        value={zoneId || undefined}
-                        onValueChange={setZoneId}
-                        options={zones.map((z) => ({
-                            label: z.name,
-                            value: String(z.id),
-                        }))}
-                    />
-                    <AppButton type="submit" variant="outline">
-                        Filter
-                    </AppButton>
-                </form>
-
-                <ScheduledBookingList bookings={bookings} />
+                <ScheduledBookingList
+                    bookings={bookings}
+                    zones={zones}
+                    filters={filters}
+                />
             </div>
         </>
     );
