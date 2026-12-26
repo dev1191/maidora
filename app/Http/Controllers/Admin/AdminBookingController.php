@@ -9,6 +9,7 @@ use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Queries\BookingListQuery;
 use App\Settings\AppearanceSettings;
 use App\Settings\GeneralSettings;
 use App\Settings\PricingSettings;
@@ -22,53 +23,14 @@ use Inertia\Response;
 
 class AdminBookingController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, BookingListQuery $query): Response
     {
         Gate::authorize('bookings.view');
 
-        $search = trim((string) $request->string('search'));
-        $status = trim((string) $request->string('status'));
-        $type = trim((string) $request->string('booking_type'));
-        $zoneId = $request->integer('zone_id');
-
-        $bookings = Booking::query()
-            ->with(['customer:id,name,phone', 'zone:id,name,code'])
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($sub) use ($search): void {
-                    $sub->where('booking_number', 'like', "%{$search}%")
-                        ->orWhereHas('customer', fn ($c) => $c->where('phone', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%"));
-                });
-            })
-            ->when($status !== '', fn ($q) => $q->where('status', $status))
-            ->when($type !== '', fn ($q) => $q->where('booking_type', $type))
-            ->when($zoneId > 0, fn ($q) => $q->where('zone_id', $zoneId))
-            ->latest('id')
-            ->paginate(15)
-            ->withQueryString()
-            ->through(fn (Booking $booking): array => [
-                'id' => $booking->id,
-                'booking_number' => $booking->booking_number,
-                'customer_name' => $booking->customer->name ?? $booking->customer->phone ?? 'Customer',
-                'customer_phone' => $booking->customer?->phone,
-                'zone_name' => $booking->zone?->name,
-                'booking_type' => $booking->booking_type->value,
-                'status' => $booking->status->value,
-                'payment_status' => $booking->payment_status->value,
-                'total_amount' => (float) $booking->total_amount,
-                'currency' => $booking->currency,
-                'scheduled_start_at' => $booking->scheduled_start_at?->toIso8601String(),
-                'created_at' => $booking->created_at?->toDateTimeString(),
-            ]);
-
         return Inertia::render('admin/bookings/index', [
-            'bookings' => $bookings,
+            'bookings' => $query->paginate($request, 15),
             'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
-            'filters' => [
-                'search' => $search,
-                'status' => $status,
-                'booking_type' => $type,
-                'zone_id' => $zoneId > 0 ? (string) $zoneId : '',
-            ],
+            'filters' => $query->filters($request, ['search', 'status', 'booking_type', 'zone_id', 'date_from', 'date_to']),
         ]);
     }
 

@@ -1,16 +1,17 @@
-import { Head, router } from '@inertiajs/react';
-import { Mail, Plus } from 'lucide-react';
-import { useState } from 'react';
-import { AppButton } from '@/components/app-button';
-import { AppInput } from '@/components/app-input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { index as templatesIndex } from '@/routes/admin/message-templates';
-import { TemplateTable } from './partials/template-table';
+import { Head, router } from "@inertiajs/react";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { AppButton } from "@/components/app-button";
+import { AppDrawer } from "@/components/app-drawer";
+import { AppInput } from "@/components/app-input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { index as templatesIndex } from "@/routes/admin/message-templates";
 import {
     CHANNEL_LABELS,
     type NotificationTemplateItem,
     TemplateForm,
-} from './partials/template-form';
+} from "./partials/template-form";
+import { TemplateTable } from "./partials/template-table";
 
 type Props = {
     templates: NotificationTemplateItem[];
@@ -32,6 +33,16 @@ export default function AdminNotificationTemplates({
         null,
     );
     const [showForm, setShowForm] = useState(false);
+
+    const activeCount = templates.filter((t) => t.is_active).length;
+    const inactiveCount = templates.length - activeCount;
+
+    const summary = [
+        { label: "Total templates", value: String(templates.length) },
+        { label: "Active", value: String(activeCount) },
+        { label: "Inactive", value: String(inactiveCount) },
+        { label: "Channels", value: String(channels.length) },
+    ];
 
     function applyFilters(nextSearch = search, nextChannel = channelFilter) {
         router.get(
@@ -56,33 +67,56 @@ export default function AdminNotificationTemplates({
         setShowForm(true);
     }
 
+    function closeDrawer() {
+        setShowForm(false);
+        setEditing(null);
+    }
+
     return (
-        <div className="space-y-6 p-6">
+        <>
             <Head title="Message Templates" />
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 className="flex items-center gap-2 text-xl font-semibold text-neutral-900 dark:text-neutral-100">
-                        <Mail className="text-brand-500 h-5 w-5" />
-                        Message Templates
-                    </h1>
-                    <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-                        Manage email, push, SMS, and in-app notification
-                        templates with <code>{'{{variable}}'}</code>{' '}
-                        placeholders.
-                    </p>
-                </div>
+            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-8 p-4 md:p-6">
+                <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+                    <div className="space-y-2">
+                        <h1 className="min-w-0 text-3xl font-semibold tracking-tight text-foreground [overflow-wrap:break-word]">
+                            Message templates
+                        </h1>
+                        <p className="max-w-2xl text-sm text-muted-foreground">
+                            Manage email, push, SMS, and in-app notification
+                            templates using <code>{"{{variable}}"}</code>{" "}
+                            placeholders.
+                        </p>
+                    </div>
 
-                <AppButton type="button" onClick={openCreate}>
-                    <Plus className="mr-1.5 h-4 w-4" />
-                    New Template
-                </AppButton>
-            </div>
+                    <AppButton
+                        type="button"
+                        icon={<Plus className="size-4" />}
+                        onClick={openCreate}
+                    >
+                        New template
+                    </AppButton>
+                </header>
 
-            <div className="flex flex-wrap items-end gap-3 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-                <div className="min-w-[220px] flex-1">
+                <dl className="grid grid-cols-2 divide-y divide-border border-b border-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                    {summary.map((item) => (
+                        <div
+                            key={item.label}
+                            className="flex flex-col gap-1 py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0"
+                        >
+                            <dt className="text-xs text-muted-foreground">
+                                {item.label}
+                            </dt>
+                            <dd className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                                {item.value}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
                     <AppInput
-                        label="Search"
+                        containerClassName="w-full sm:w-72"
                         placeholder="Search by key, name, or subject..."
                         value={search}
                         onChange={(e) => {
@@ -91,43 +125,57 @@ export default function AdminNotificationTemplates({
                             applyFilters(val, channelFilter);
                         }}
                     />
-                </div>
-                <Tabs
-                    value={channelFilter || 'all'}
-                    onValueChange={(val) => {
-                        const next = val === 'all' ? '' : val;
-                        setChannelFilter(next);
-                        applyFilters(search, next);
-                    }}
-                >
-                    <TabsList>
-                        <TabsTrigger value="all">All</TabsTrigger>
-                        {channels.map((ch) => (
-                            <TabsTrigger key={ch} value={ch}>
-                                {CHANNEL_LABELS[ch] ?? ch}
+
+                    <Tabs
+                        value={channelFilter || "all"}
+                        onValueChange={(val) => {
+                            const next = val === "all" ? "" : val;
+                            setChannelFilter(next);
+                            applyFilters(search, next);
+                        }}
+                    >
+                        <TabsList className="inline-flex h-auto items-center gap-1 rounded-xl border border-border bg-muted/50 p-1">
+                            <TabsTrigger
+                                value="all"
+                                className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                            >
+                                All
                             </TabsTrigger>
-                        ))}
-                    </TabsList>
-                </Tabs>
+                            {channels.map((ch) => (
+                                <TabsTrigger
+                                    key={ch}
+                                    value={ch}
+                                    className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                                >
+                                    {CHANNEL_LABELS[ch] ?? ch}
+                                </TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
+                </div>
+
+                <TemplateTable templates={templates} onEdit={openEdit} />
             </div>
 
-            {showForm && (
+            <AppDrawer
+                open={showForm}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        closeDrawer();
+                    }
+                }}
+                title={editing ? "Edit template" : "New template"}
+                description="Use {{variable}} placeholders to insert dynamic booking or user data."
+                className="sm:max-w-xl"
+            >
                 <TemplateForm
-                    key={editing?.id ?? 'new'}
+                    key={editing?.id ?? "new"}
                     editing={editing}
                     channels={channels}
-                    onCancel={() => {
-                        setShowForm(false);
-                        setEditing(null);
-                    }}
-                    onSuccess={() => {
-                        setShowForm(false);
-                        setEditing(null);
-                    }}
+                    onCancel={closeDrawer}
+                    onSuccess={closeDrawer}
                 />
-            )}
-
-            <TemplateTable templates={templates} onEdit={openEdit} />
-        </div>
+            </AppDrawer>
+        </>
     );
 }

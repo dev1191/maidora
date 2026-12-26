@@ -1,241 +1,227 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { type ColumnDef } from '@tanstack/react-table';
-import { useMemo, useState } from 'react';
-import { StatusBadge } from '@/components/admin/status-badge';
-import { AppButton } from '@/components/app-button';
-import { AppDataTable, AppDataTableFeatures } from '@/components/app-datatable';
-import { AppInput } from '@/components/app-input';
-import { AppSelect } from '@/components/app-select';
-import { type PaginatedResponse } from '@/components/tables/data-table-pagination';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { index, show } from '@/routes/admin/bookings';
-
-type BookingRow = {
-    id: number;
-    booking_number: string;
-    customer_name: string;
-    customer_phone: string | null;
-    zone_name: string | null;
-    booking_type: string;
-    status: string;
-    payment_status: string;
-    total_amount: number;
-    currency: string;
-    scheduled_start_at: string | null;
-    created_at: string | null;
-};
+import { Head, router } from "@inertiajs/react";
+import { Search } from "lucide-react";
+import { useMemo, useState } from "react";
+import { AppButton } from "@/components/app-button";
+import { AppDataTable } from "@/components/app-datatable";
+import { AppDateRangePicker } from "@/components/app-date-range";
+import { AppInput } from "@/components/app-input";
+import { AppSelect } from "@/components/app-select";
+import type { PaginatedResponse } from "@/components/tables/data-table-pagination";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { index } from "@/routes/admin/bookings";
+import { createBookingColumns } from "./partials/booking-columns";
+import type { BookingFilters, BookingRow } from "./partials/booking-types";
 
 type Props = {
     bookings: PaginatedResponse<BookingRow>;
     zones: Array<{ id: number; name: string }>;
-    filters: {
-        search: string;
-        status: string;
-        booking_type: string;
-        zone_id: string;
-    };
+    filters: BookingFilters;
 };
+
+const ACTIVE_STATUSES = [
+    "pending",
+    "searching",
+    "assigned",
+    "accepted",
+    "arriving",
+    "arrived",
+    "in_progress",
+];
 
 export default function BookingsIndex({ bookings, zones, filters }: Props) {
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [bookingType, setBookingType] = useState(filters.booking_type);
     const [zoneId, setZoneId] = useState(filters.zone_id);
+    const [dateRange, setDateRange] = useState({
+        from: filters.date_from ?? "",
+        to: filters.date_to ?? "",
+    });
 
-    function applyFilters(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
+    const activeCount = bookings.data.filter((b) =>
+        ACTIVE_STATUSES.includes(b.status),
+    ).length;
+    const completedCount = bookings.data.filter(
+        (b) => b.status === "completed",
+    ).length;
+    const cancelledCount = bookings.data.filter(
+        (b) => b.status.startsWith("cancelled"),
+    ).length;
+    const scheduledCount = bookings.data.filter(
+        (b) => b.booking_type === "scheduled",
+    ).length;
+
+    const summary = [
+        { label: "Total bookings", value: String(bookings.total) },
+        { label: "Active on page", value: String(activeCount) },
+        { label: "Scheduled on page", value: String(scheduledCount) },
+        { label: "Completed on page", value: String(completedCount) },
+        { label: "Cancelled on page", value: String(cancelledCount) },
+    ];
+
+    function submitFilters(nextStatus = status) {
         router.get(
             index().url,
-            { search, status, booking_type: bookingType, zone_id: zoneId },
+            {
+                search,
+                status: nextStatus,
+                booking_type: bookingType,
+                zone_id: zoneId,
+                date_from: dateRange.from || undefined,
+                date_to: dateRange.to || undefined,
+            },
             { preserveState: true, replace: true },
         );
     }
 
-    const columns = useMemo<ColumnDef<AppDataTableFeatures, BookingRow>[]>(
-        () => [
-            {
-                accessorKey: 'booking_number',
-                header: 'Booking #',
-                cell: ({ row }) => (
-                    <Link
-                        href={show(row.original.id)}
-                        className="font-medium text-primary hover:underline"
-                    >
-                        {row.original.booking_number}
-                    </Link>
-                ),
-            },
-            {
-                accessorKey: 'customer_name',
-                header: 'Customer',
-                cell: ({ row }) => (
-                    <div>
-                        <div className="font-medium">
-                            {row.original.customer_name}
-                        </div>
-                        {row.original.customer_phone && (
-                            <div className="text-xs text-muted-foreground">
-                                {row.original.customer_phone}
-                            </div>
-                        )}
-                    </div>
-                ),
-            },
-            {
-                accessorKey: 'zone_name',
-                header: 'Zone',
-                cell: ({ row }) => row.original.zone_name ?? '—',
-            },
-            {
-                accessorKey: 'booking_type',
-                header: 'Type',
-                cell: ({ row }) => (
-                    <Badge variant="outline" className="capitalize">
-                        {row.original.booking_type.replace('_', ' ')}
-                    </Badge>
-                ),
-            },
-            {
-                accessorKey: 'status',
-                header: 'Status',
-                cell: ({ row }) => <StatusBadge status={row.original.status} />,
-            },
-            {
-                accessorKey: 'payment_status',
-                header: 'Payment',
-                cell: ({ row }) => (
-                    <StatusBadge status={row.original.payment_status} />
-                ),
-            },
-            {
-                accessorKey: 'total_amount',
-                header: 'Total',
-                cell: ({ row }) => (
-                    <span className="font-medium tabular-nums">
-                        {row.original.currency}{' '}
-                        {row.original.total_amount.toFixed(2)}
-                    </span>
-                ),
-            },
-            {
-                id: 'actions',
-                header: '',
-                cell: ({ row }) => (
-                    <div className="text-right">
-                        <AppButton asChild size="sm" variant="outline">
-                            <Link href={show(row.original.id)}>View</Link>
-                        </AppButton>
-                    </div>
-                ),
-            },
-        ],
-        [],
-    );
+    function applyFilters(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        submitFilters(status);
+    }
+
+    const columns = useMemo(() => createBookingColumns(), []);
 
     return (
         <>
             <Head title="Bookings" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">
+            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-8 p-4 md:p-6">
+                <header className="space-y-2 border-b border-border pb-6">
+                    <h1 className="min-w-0 text-3xl font-semibold tracking-tight text-foreground [overflow-wrap:break-word]">
                         Bookings
                     </h1>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="max-w-2xl text-sm text-muted-foreground">
                         Monitor instant and scheduled bookings across service
                         zones.
                     </p>
-                </div>
+                </header>
+
+                <dl className="grid grid-cols-2 divide-y divide-border border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:grid-cols-5">
+                    {summary.map((item) => (
+                        <div
+                            key={item.label}
+                            className="flex flex-col gap-1 py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0"
+                        >
+                            <dt className="text-xs text-muted-foreground">
+                                {item.label}
+                            </dt>
+                            <dd className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                                {item.value}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+
+                <Tabs
+                    value={status || "all"}
+                    onValueChange={(v) => {
+                        const next = v === "all" ? "" : v;
+                        setStatus(next);
+                        submitFilters(next);
+                    }}
+                >
+                    <TabsList className="inline-flex h-auto max-w-full flex-wrap items-center gap-1 rounded-xl border border-border bg-muted/50 p-1">
+                        {[
+                            { value: "all", label: "All" },
+                            { value: "pending", label: "Pending" },
+                            { value: "searching", label: "Searching" },
+                            { value: "assigned", label: "Assigned" },
+                            { value: "accepted", label: "Accepted" },
+                            { value: "in_progress", label: "In progress" },
+                            { value: "completed", label: "Completed" },
+                            { value: "cancelled", label: "Cancelled" },
+                        ].map((tab) => (
+                            <TabsTrigger
+                                key={tab.value}
+                                value={tab.value}
+                                className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                            >
+                                {tab.label}
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                </Tabs>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Booking Queue</CardTitle>
-                        <form
-                            onSubmit={applyFilters}
-                            className="mt-2 flex flex-wrap items-end gap-2"
-                        >
-                            <div className="w-60">
-                                <AppInput
-                                    placeholder="Booking # or customer..."
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                />
-                            </div>
-                            <div className="w-44">
-                                <AppSelect
-                                    value={status}
-                                    onValueChange={setStatus}
-                                    options={[
-                                        { value: '', label: 'All statuses' },
-                                        { value: 'pending', label: 'Pending' },
-                                        {
-                                            value: 'searching',
-                                            label: 'Searching',
-                                        },
-                                        {
-                                            value: 'assigned',
-                                            label: 'Assigned',
-                                        },
-                                        {
-                                            value: 'accepted',
-                                            label: 'Accepted',
-                                        },
-                                        {
-                                            value: 'in_progress',
-                                            label: 'In Progress',
-                                        },
-                                        {
-                                            value: 'completed',
-                                            label: 'Completed',
-                                        },
-                                        {
-                                            value: 'cancelled',
-                                            label: 'Cancelled',
-                                        },
-                                    ]}
-                                />
-                            </div>
-                            <div className="w-40">
-                                <AppSelect
-                                    value={bookingType}
-                                    onValueChange={setBookingType}
-                                    options={[
-                                        { value: '', label: 'All types' },
-                                        {
-                                            value: 'instant',
-                                            label: 'Instant',
-                                        },
-                                        {
-                                            value: 'scheduled',
-                                            label: 'Scheduled',
-                                        },
-                                    ]}
-                                />
-                            </div>
-                            <div className="w-44">
-                                <AppSelect
-                                    value={zoneId}
-                                    onValueChange={setZoneId}
-                                    options={[
-                                        { value: '', label: 'All zones' },
-                                        ...zones.map((z) => ({
-                                            value: String(z.id),
-                                            label: z.name,
-                                        })),
-                                    ]}
-                                />
-                            </div>
-                            <AppButton type="submit" size="sm">
-                                Filter
-                            </AppButton>
-                        </form>
+                        <CardTitle className="text-base">
+                            Booking queue
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <AppDataTable
                             columns={columns}
                             data={bookings.data}
                             paginated={bookings}
+                            emptyMessage="No bookings match your filters."
+                            toolbar={
+                                <form
+                                    onSubmit={applyFilters}
+                                    className="flex flex-wrap items-center gap-2"
+                                >
+                                    <div className="relative w-full min-w-[240px] sm:w-80">
+                                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                        <AppInput
+                                            placeholder="Booking # or customer..."
+                                            className="pl-9"
+                                            value={search}
+                                            onChange={(e) =>
+                                                setSearch(e.target.value)
+                                            }
+                                        />
+                                    </div>
+                                    <AppSelect
+                                        containerClassName="w-36"
+                                        value={bookingType || "all"}
+                                        onValueChange={(v) =>
+                                            setBookingType(v === "all" ? "" : v)
+                                        }
+                                        placeholder="All types"
+                                        options={[
+                                            {
+                                                value: "all",
+                                                label: "All types",
+                                            },
+                                            {
+                                                value: "instant",
+                                                label: "Instant",
+                                            },
+                                            {
+                                                value: "scheduled",
+                                                label: "Scheduled",
+                                            },
+                                        ]}
+                                    />
+                                    <AppSelect
+                                        containerClassName="w-40"
+                                        value={zoneId || "all"}
+                                        onValueChange={(v) =>
+                                            setZoneId(v === "all" ? "" : v)
+                                        }
+                                        placeholder="All zones"
+                                        options={[
+                                            {
+                                                value: "all",
+                                                label: "All zones",
+                                            },
+                                            ...zones.map((z) => ({
+                                                value: String(z.id),
+                                                label: z.name,
+                                            })),
+                                        ]}
+                                    />
+                                    <AppDateRangePicker
+                                        containerClassName="w-60"
+                                        value={dateRange}
+                                        onChange={setDateRange}
+                                        placeholder="Date range"
+                                    />
+                                    <AppButton type="submit" size="sm">
+                                        Filter
+                                    </AppButton>
+                                </form>
+                            }
                         />
                     </CardContent>
                 </Card>

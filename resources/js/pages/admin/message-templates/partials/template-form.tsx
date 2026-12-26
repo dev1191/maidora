@@ -1,17 +1,17 @@
-import { useForm } from '@inertiajs/react';
-import { type SyntheticEvent } from 'react';
-import { AppButton } from '@/components/app-button';
-import { AppDrawer } from '@/components/app-drawer';
-import { AppInput } from '@/components/app-input';
-import { AppSelect } from '@/components/app-select';
-import { AppToggleGroup } from '@/components/app-toggle-group';
-import { store, update } from '@/routes/admin/message-templates';
+import { useForm } from "@inertiajs/react";
+import { type SyntheticEvent } from "react";
+import { AppButton } from "@/components/app-button";
+import { AppDrawer } from "@/components/app-drawer";
+import { AppInput } from "@/components/app-input";
+import { AppSelect } from "@/components/app-select";
+import { AppToggleGroup } from "@/components/app-toggle-group";
+import { store, update } from "@/routes/admin/message-templates";
 
 export type NotificationTemplateItem = {
     id: number;
     key: string;
     name: string;
-    channel: 'email' | 'push' | 'sms' | 'in_app';
+    channel: "email" | "push" | "sms" | "in_app";
     subject: string | null;
     body: string;
     variables: string[];
@@ -20,10 +20,10 @@ export type NotificationTemplateItem = {
 };
 
 export const CHANNEL_LABELS: Record<string, string> = {
-    email: 'Email',
-    push: 'Push',
-    sms: 'SMS',
-    in_app: 'In-App',
+    email: "Email",
+    push: "Push",
+    sms: "SMS",
+    in_app: "In-App",
 };
 
 type Props = {
@@ -40,12 +40,12 @@ export function TemplateForm({
     onSuccess,
 }: Props) {
     const form = useForm({
-        key: editing?.key ?? '',
-        name: editing?.name ?? '',
-        channel: editing?.channel ?? 'email',
-        subject: editing?.subject ?? '',
-        body: editing?.body ?? '',
-        variables_text: editing ? editing.variables.join(', ') : '',
+        key: editing?.key ?? "",
+        name: editing?.name ?? "",
+        channel: editing?.channel ?? "email",
+        subject: editing?.subject ?? "",
+        body: editing?.body ?? "",
+        variables_text: editing ? editing.variables.join(", ") : "",
         is_active: editing?.is_active ?? true,
     });
 
@@ -53,7 +53,7 @@ export function TemplateForm({
         e.preventDefault();
 
         const variables = form.data.variables_text
-            .split(',')
+            .split(",")
             .map((v) => v.trim())
             .filter(Boolean);
 
@@ -94,9 +94,9 @@ export function TemplateForm({
                     onCancel();
                 }
             }}
-            title={editing ? `Edit ${editing.name}` : 'Create Message Template'}
+            title={editing ? `Edit ${editing.name}` : "Create Message Template"}
             description="Configure template content and preview how it will appear."
-            className="sm:!max-w-2xl"
+            className="sm:!max-w-4xl"
         >
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="rounded-lg border bg-muted/40 p-3 text-sm">
@@ -109,14 +109,14 @@ export function TemplateForm({
                         <p className="font-semibold">{form.data.subject}</p>
                     )}
                     <p className="whitespace-pre-wrap text-muted-foreground">
-                        {form.data.body || 'Enter a message body to preview...'}
+                        {form.data.body || "Enter a message body to preview..."}
                     </p>
                 </div>
                 <div className="flex items-center justify-between">
                     <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
                         {editing
                             ? `Edit Template: ${editing.key}`
-                            : 'Create Notification Template'}
+                            : "Create Notification Template"}
                     </h2>
                     <button
                         type="button"
@@ -132,7 +132,7 @@ export function TemplateForm({
                         label="Template Key"
                         placeholder="e.g. booking.confirmed"
                         value={form.data.key}
-                        onChange={(e) => form.setData('key', e.target.value)}
+                        onChange={(e) => form.setData("key", e.target.value)}
                         error={form.errors.key}
                         required
                     />
@@ -140,7 +140,7 @@ export function TemplateForm({
                         label="Name"
                         placeholder="Booking Confirmed"
                         value={form.data.name}
-                        onChange={(e) => form.setData('name', e.target.value)}
+                        onChange={(e) => form.setData("name", e.target.value)}
                         error={form.errors.name}
                         required
                     />
@@ -149,8 +149,8 @@ export function TemplateForm({
                         value={form.data.channel}
                         onValueChange={(val) =>
                             form.setData(
-                                'channel',
-                                val as NotificationTemplateItem['channel'],
+                                "channel",
+                                val as NotificationTemplateItem["channel"],
                             )
                         }
                         options={channels.map((ch) => ({
@@ -167,7 +167,7 @@ export function TemplateForm({
                         placeholder="Booking #{{booking_number}} confirmed"
                         value={form.data.subject}
                         onChange={(e) =>
-                            form.setData('subject', e.target.value)
+                            form.setData("subject", e.target.value)
                         }
                         error={form.errors.subject}
                     />
@@ -176,7 +176,7 @@ export function TemplateForm({
                         placeholder="customer_name, booking_number, service_name"
                         value={form.data.variables_text}
                         onChange={(e) =>
-                            form.setData('variables_text', e.target.value)
+                            form.setData("variables_text", e.target.value)
                         }
                         error={
                             (form.errors as Record<string, string | undefined>)
@@ -192,7 +192,7 @@ export function TemplateForm({
                     <textarea
                         rows={5}
                         value={form.data.body}
-                        onChange={(e) => form.setData('body', e.target.value)}
+                        onChange={(e) => form.setData("body", e.target.value)}
                         className="focus:border-brand-500 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                         placeholder="Hi {{customer_name}}, ..."
                         required
@@ -206,18 +206,18 @@ export function TemplateForm({
 
                 <div className="flex items-center justify-between pt-2">
                     <AppToggleGroup
-                        value={form.data.is_active ? 'active' : 'inactive'}
+                        value={form.data.is_active ? "active" : "inactive"}
                         onValueChange={(val) =>
-                            form.setData('is_active', val === 'active')
+                            form.setData("is_active", val === "active")
                         }
                         options={[
-                            { label: 'Active', value: 'active' },
-                            { label: 'Inactive', value: 'inactive' },
+                            { label: "Active", value: "active" },
+                            { label: "Inactive", value: "inactive" },
                         ]}
                     />
 
                     <AppButton type="submit" disabled={form.processing}>
-                        {editing ? 'Update Template' : 'Create Template'}
+                        {editing ? "Update Template" : "Create Template"}
                     </AppButton>
                 </div>
             </form>

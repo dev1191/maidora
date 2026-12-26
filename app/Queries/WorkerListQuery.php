@@ -56,6 +56,18 @@ class WorkerListQuery extends ListQuery
 
                 $query->where('home_zone_id', $zoneId);
             }),
+            AllowedFilter::callback('date_from', function (Builder $query, mixed $value): void {
+                $date = trim((string) $value);
+                if ($date !== '') {
+                    $query->whereDate('created_at', '>=', $date);
+                }
+            }),
+            AllowedFilter::callback('date_to', function (Builder $query, mixed $value): void {
+                $date = trim((string) $value);
+                if ($date !== '') {
+                    $query->whereDate('created_at', '<=', $date);
+                }
+            }),
         ];
     }
 
