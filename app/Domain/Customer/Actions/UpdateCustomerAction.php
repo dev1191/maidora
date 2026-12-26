@@ -4,6 +4,7 @@ namespace App\Domain\Customer\Actions;
 
 use App\Domain\Customer\Models\CustomerProfile;
 use App\Enums\UserStatus;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 class UpdateCustomerAction
@@ -27,6 +28,10 @@ class UpdateCustomerAction
                     'email' => $data['email'] ?? null,
                     'status' => $targetStatus,
                 ]);
+
+                if (isset($data['avatar']) && $data['avatar'] instanceof UploadedFile) {
+                    $user->addMedia($data['avatar'])->toMediaCollection('avatar');
+                }
 
                 if ($targetStatus === UserStatus::Blocked) {
                     $user->tokens()->delete();

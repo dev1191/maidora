@@ -133,6 +133,7 @@ class AdminCustomerController extends Controller
                 'display_name' => $customer->display_name ?? $user?->name ?? 'Customer',
                 'phone' => $user?->phone ?? '',
                 'email' => $user?->email ?? '',
+                'avatar' => $user?->avatar,
                 'status' => $user?->status->value ?? UserStatus::Active->value,
                 'addresses' => $addresses->map(fn (UserAddress $address): array => [
                     'id' => $address->id,
@@ -197,6 +198,7 @@ class AdminCustomerController extends Controller
             'phone' => ['required', 'string', 'max:32', Rule::unique('users', 'phone')->ignore($customer->user_id)],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($customer->user_id)],
             'status' => ['required', Rule::in([UserStatus::Active->value, UserStatus::Blocked->value])],
+            'avatar' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
         ]);
 
         $action->execute($customer, $validated);
