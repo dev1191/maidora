@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\Compensation\Actions\AssignCompensationPlanAction;
 use App\Domain\Compensation\Models\WorkerCompensationPlan;
 use App\Domain\Compensation\Models\WorkerCompensationPlanAssignment;
+use App\Domain\Compensation\Services\AdminCompensationPlanService;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\CompensationModel;
 use App\Http\Controllers\Controller;
@@ -20,57 +21,15 @@ use Inertia\Response;
 
 class AdminCompensationPlanController extends Controller
 {
+    public function __construct(
+        private readonly AdminCompensationPlanService $planService,
+    ) {}
+
     public function index(): Response
     {
         Gate::authorize('compensation.manage');
 
-        $plans = WorkerCompensationPlan::query()
-            ->withCount('assignments')
-            ->latest('id')
-            ->get()
-            ->map(fn (WorkerCompensationPlan $plan): array => [
-                'id' => $plan->id,
-                'code' => $plan->code,
-                'name' => $plan->name,
-                'pay_model' => $plan->pay_model->value,
-                'currency' => $plan->currency,
-                'hourly_rate_minor' => $plan->hourly_rate_minor,
-                'per_booking_flat_minor' => $plan->per_booking_flat_minor,
-                'per_booking_percent_bps' => $plan->per_booking_percent_bps,
-                'per_shift_flat_minor' => $plan->per_shift_flat_minor,
-                'active' => $plan->active,
-                'assignments_count' => $plan->assignments_count,
-            ]);
-
-        $assignments = WorkerCompensationPlanAssignment::query()
-            ->with(['worker:id,display_name,worker_code', 'plan:id,code,name,pay_model'])
-            ->latest('effective_from')
-            ->limit(40)
-            ->get()
-            ->map(fn (WorkerCompensationPlanAssignment $assignment): array => [
-                'id' => $assignment->id,
-                'worker_profile_id' => $assignment->worker_profile_id,
-                'compensation_plan_id' => $assignment->compensation_plan_id,
-                'worker_name' => $assignment->worker->display_name ?? 'Worker',
-                'worker_code' => $assignment->worker?->worker_code,
-                'plan_name' => $assignment->plan?->name,
-                'plan_code' => $assignment->plan?->code,
-                'pay_model' => $assignment->plan?->pay_model->value,
-                'effective_from' => $assignment->effective_from->toDateString(),
-                'effective_to' => $assignment->effective_to?->toDateString(),
-                'notes' => $assignment->notes,
-            ]);
-
-        $workers = WorkerProfile::query()
-            ->orderBy('display_name')
-            ->get(['id', 'display_name', 'worker_code']);
-
-        return Inertia::render('admin/compensation-plans/index', [
-            'plans' => $plans,
-            'assignments' => $assignments,
-            'workers' => $workers,
-            'payModels' => array_map(fn (CompensationModel $model): string => $model->value, CompensationModel::cases()),
-        ]);
+        return Inertia::render('admin/compensation-plans/index', $this->planService->indexData());
     }
 
     public function assignments(Request $request): Response
@@ -79,54 +38,10 @@ class AdminCompensationPlanController extends Controller
 
         $search = trim((string) $request->query('search', ''));
 
-        $assignments = WorkerCompensationPlanAssignment::query()
-            ->with(['worker:id,display_name,worker_code', 'plan:id,code,name,pay_model'])
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($sub) use ($search): void {
-                    $sub->whereHas('worker', function ($w) use ($search): void {
-                        $w->where('display_name', 'like', "%{$search}%")
-                            ->orWhere('worker_code', 'like', "%{$search}%");
-                    })->orWhereHas('plan', function ($p) use ($search): void {
-                        $p->where('name', 'like', "%{$search}%")
-                            ->orWhere('code', 'like', "%{$search}%");
-                    });
-                });
-            })
-            ->latest('effective_from')
-            ->paginate(20)
-            ->withQueryString()
-            ->through(fn (WorkerCompensationPlanAssignment $assignment): array => [
-                'id' => $assignment->id,
-                'worker_profile_id' => $assignment->worker_profile_id,
-                'compensation_plan_id' => $assignment->compensation_plan_id,
-                'worker_name' => $assignment->worker->display_name ?? 'Worker',
-                'worker_code' => $assignment->worker?->worker_code,
-                'plan_name' => $assignment->plan?->name,
-                'plan_code' => $assignment->plan?->code,
-                'pay_model' => $assignment->plan?->pay_model->value,
-                'effective_from' => $assignment->effective_from->toDateString(),
-                'effective_to' => $assignment->effective_to?->toDateString(),
-                'notes' => $assignment->notes,
-            ]);
-
-        $workers = WorkerProfile::query()
-            ->orderBy('display_name')
-            ->limit(20)
-            ->get(['id', 'display_name', 'worker_code']);
-
-        $plans = WorkerCompensationPlan::query()
-            ->where('active', true)
-            ->orderBy('name')
-            ->get(['id', 'code', 'name', 'pay_model']);
-
-        return Inertia::render('admin/compensation-plans/assignments/index', [
-            'assignments' => $assignments,
-            'workers' => $workers,
-            'plans' => $plans,
-            'filters' => [
-                'search' => $search,
-            ],
-        ]);
+        return Inertia::render(
+            'admin/compensation-plans/assignments/index',
+            $this->planService->assignmentsData($search),
+        );
     }
 
     public function searchWorkers(Request $request): JsonResponse
@@ -135,18 +50,9 @@ class AdminCompensationPlanController extends Controller
 
         $search = trim((string) $request->query('search', ''));
 
-        $workers = WorkerProfile::query()
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($sub) use ($search): void {
-                    $sub->where('display_name', 'like', "%{$search}%")
-                        ->orWhere('worker_code', 'like', "%{$search}%");
-                });
-            })
-            ->orderBy('display_name')
-            ->limit(20)
-            ->get(['id', 'display_name', 'worker_code']);
-
-        return response()->json(['workers' => $workers]);
+        return response()->json([
+            'workers' => $this->planService->searchWorkers($search),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -164,11 +70,7 @@ class AdminCompensationPlanController extends Controller
             'per_shift_flat_minor' => ['required', 'integer', 'min:0'],
         ]);
 
-        WorkerCompensationPlan::query()->create([
-            ...$validated,
-            'currency' => strtoupper($validated['currency']),
-            'active' => true,
-        ]);
+        $this->planService->createPlan($validated);
 
         return back()->with('success', 'Compensation plan created.');
     }
@@ -218,11 +120,7 @@ class AdminCompensationPlanController extends Controller
             'active' => ['sometimes', 'boolean'],
         ]);
 
-        $plan->update([
-            ...$validated,
-            'currency' => strtoupper($validated['currency']),
-            'active' => (bool) ($validated['active'] ?? true),
-        ]);
+        $plan = $this->planService->updatePlan($plan, $validated);
 
         return back()->with('success', "Compensation plan [{$plan->name}] updated.");
     }
@@ -239,13 +137,7 @@ class AdminCompensationPlanController extends Controller
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $assignment->update([
-            'worker_profile_id' => (int) $validated['worker_profile_id'],
-            'compensation_plan_id' => (int) $validated['compensation_plan_id'],
-            'effective_from' => Carbon::parse($validated['effective_from'])->toDateString(),
-            'effective_to' => isset($validated['effective_to']) ? Carbon::parse($validated['effective_to'])->toDateString() : null,
-            'notes' => $validated['notes'] ?? null,
-        ]);
+        $this->planService->updateAssignment($assignment, $validated);
 
         return back()->with('success', 'Worker compensation assignment updated.');
     }

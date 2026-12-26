@@ -10,6 +10,7 @@ use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\PayoutPeriodStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Queries\PayoutPeriodListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -19,34 +20,12 @@ use Inertia\Response;
 
 class AdminPayoutPeriodController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request, PayoutPeriodListQuery $query): Response
     {
         Gate::authorize('payouts.manage');
 
-        $periods = PayoutPeriod::query()
-            ->with('zone:id,name')
-            ->latest('id')
-            ->paginate(20)
-            ->through(fn (PayoutPeriod $period): array => [
-                'id' => $period->id,
-                'code' => $period->code,
-                'name' => $period->name,
-                'zone_name' => $period->zone->name ?? 'All Zones',
-                'period_start_date' => $period->period_start_date->toDateString(),
-                'period_end_date' => $period->period_end_date->toDateString(),
-                'currency' => $period->currency,
-                'status' => $period->status->value,
-                'total_workers' => $period->total_workers,
-                'total_gross_minor' => $period->total_gross_minor,
-                'total_net_minor' => $period->total_net_minor,
-                'exception_count' => $period->exception_count,
-                'calculated_at' => $period->calculated_at?->toIso8601String(),
-                'approved_at' => $period->approved_at?->toIso8601String(),
-                'closed_at' => $period->closed_at?->toIso8601String(),
-            ]);
-
         return Inertia::render('admin/payout-periods/index', [
-            'periods' => $periods,
+            'periods' => $query->paginate($request, 20),
             'zones' => ServiceZone::query()->where('active', true)->orderBy('name')->get(['id', 'name']),
         ]);
     }

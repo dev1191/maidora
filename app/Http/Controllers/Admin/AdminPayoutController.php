@@ -9,6 +9,7 @@ use App\Enums\PayoutAccountVerificationStatus;
 use App\Enums\PayoutStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Queries\PayoutListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,36 +18,9 @@ use Inertia\Response;
 
 class AdminPayoutController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, PayoutListQuery $query): Response
     {
         Gate::authorize('payouts.manage');
-
-        $status = trim((string) $request->string('status', 'all'));
-
-        $payouts = Payout::query()
-            ->with(['period:id,code,name', 'worker:id,display_name,worker_code', 'payoutAccount'])
-            ->when($status !== '' && $status !== 'all', fn ($query) => $query->where('status', $status))
-            ->latest('id')
-            ->paginate(20)
-            ->withQueryString()
-            ->through(fn (Payout $payout): array => [
-                'id' => $payout->id,
-                'payout_number' => $payout->payout_number,
-                'period_code' => $payout->period?->code,
-                'worker_name' => $payout->worker->display_name ?? 'Worker',
-                'worker_code' => $payout->worker?->worker_code,
-                'method' => $payout->method?->value,
-                'masked_account' => $payout->payoutAccount?->maskedIdentifier(),
-                'account_verified' => $payout->payoutAccount?->verification_status === PayoutAccountVerificationStatus::Verified,
-                'currency' => $payout->currency,
-                'gross_minor' => $payout->gross_minor,
-                'deduction_minor' => $payout->deduction_minor,
-                'net_minor' => $payout->net_minor,
-                'status' => $payout->status->value,
-                'failure_reason' => $payout->failure_reason,
-                'external_reference' => $payout->external_reference,
-                'paid_at' => $payout->paid_at?->toIso8601String(),
-            ]);
 
         $accounts = WorkerPayoutAccount::query()
             ->with('worker:id,display_name,worker_code')
@@ -65,9 +39,9 @@ class AdminPayoutController extends Controller
             ]);
 
         return Inertia::render('admin/payouts/index', [
-            'payouts' => $payouts,
+            'payouts' => $query->paginate($request, 20),
             'accounts' => $accounts,
-            'statusFilter' => $status,
+            'statusFilter' => trim((string) $request->string('status', 'all')),
             'statuses' => array_map(fn (PayoutStatus $s): string => $s->value, PayoutStatus::cases()),
         ]);
     }

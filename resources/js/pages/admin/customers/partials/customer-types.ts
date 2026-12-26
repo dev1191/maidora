@@ -37,6 +37,7 @@ export type CustomerDetail = {
     display_name: string;
     phone: string | null;
     email: string | null;
+    avatar: string | null;
     status: string;
     rating_average: number;
     rating_count: number;

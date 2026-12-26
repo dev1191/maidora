@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { AppAvatar } from '@/components/app-avatar';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import { dashboard } from '@/routes/admin';
@@ -25,6 +26,7 @@ type WorkerDetail = {
         id: number | null;
         phone: string | null;
         email: string | null;
+        avatar: string | null;
         status: string | null;
     };
     documents: Array<{
@@ -108,9 +110,12 @@ export default function WorkerShow({
             <div className="worker-case">
                 <header className="case-header">
                     <div className="case-identity">
-                        <span className="case-avatar" aria-hidden="true">
-                            {initials || 'W'}
-                        </span>
+                        <AppAvatar
+                            src={worker.user.avatar}
+                            name={worker.display_name}
+                            size="xl"
+                            className="case-avatar"
+                        />
                         <div>
                             <h1 className="case-title">
                                 {worker.display_name} ({worker.worker_code})

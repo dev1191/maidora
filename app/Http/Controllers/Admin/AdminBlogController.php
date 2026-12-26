@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Content\Models\Blog;
+use App\Domain\Content\Services\AdminBlogService;
 use App\Http\Controllers\Controller;
+use App\Queries\BlogListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -12,30 +14,16 @@ use Inertia\Response;
 
 class AdminBlogController extends Controller
 {
-    public function index(): Response
+    public function __construct(
+        private readonly AdminBlogService $blogService,
+    ) {}
+
+    public function index(Request $request, BlogListQuery $query): Response
     {
         Gate::authorize('content.manage');
 
-        $blogs = Blog::query()
-            ->with('author:id,name,email')
-            ->latest('created_at')
-            ->paginate(15)
-            ->withQueryString()
-            ->through(fn (Blog $blog): array => [
-                'id' => $blog->id,
-                'title' => $blog->title,
-                'slug' => $blog->slug,
-                'excerpt' => $blog->excerpt,
-                'category' => $blog->category,
-                'status' => $blog->status,
-                'featured_image' => $blog->featured_image,
-                'author_name' => $blog->author->name ?? 'Unknown',
-                'published_at' => format_date($blog->published_at),
-                'created_at' => format_date($blog->created_at),
-            ]);
-
         return Inertia::render('admin/blogs/index', [
-            'blogs' => $blogs,
+            'blogs' => $query->paginate($request, 15),
         ]);
     }
 
@@ -61,17 +49,7 @@ class AdminBlogController extends Controller
             'published_at' => ['nullable', 'date'],
         ]);
 
-        $blog = Blog::query()->create([
-            'title' => $validated['title'],
-            'slug' => $validated['slug'],
-            'excerpt' => $validated['excerpt'],
-            'content' => $this->sanitizeHtml($validated['content']),
-            'featured_image' => $validated['featured_image'] ?? null,
-            'category' => $validated['category'] ?? null,
-            'status' => $validated['status'],
-            'author_id' => $request->user()?->id,
-            'published_at' => $validated['published_at'] ?? null,
-        ]);
+        $blog = $this->blogService->create($validated, $request->user()?->id);
 
         return back()->with('success', "Blog post [{$blog->title}] created.");
     }
@@ -95,7 +73,7 @@ class AdminBlogController extends Controller
         ]);
     }
 
-    public function show(Request $request, Blog $blog): Response
+    public function show(Blog $blog): Response
     {
         Gate::authorize('content.manage');
 
@@ -119,16 +97,7 @@ class AdminBlogController extends Controller
             'published_at' => ['nullable', 'date'],
         ]);
 
-        $blog->update([
-            'title' => $validated['title'],
-            'slug' => $validated['slug'],
-            'excerpt' => $validated['excerpt'],
-            'content' => $this->sanitizeHtml($validated['content']),
-            'featured_image' => $validated['featured_image'] ?? null,
-            'category' => $validated['category'] ?? null,
-            'status' => $validated['status'],
-            'published_at' => $validated['published_at'] ?? null,
-        ]);
+        $blog = $this->blogService->update($blog, $validated);
 
         return back()->with('success', "Blog post [{$blog->title}] updated.");
     }
@@ -137,31 +106,8 @@ class AdminBlogController extends Controller
     {
         Gate::authorize('content.manage');
 
-        $blog->delete();
+        $this->blogService->delete($blog);
 
         return back()->with('success', "Blog post [{$blog->title}] deleted.");
-    }
-
-    private function sanitizeHtml(string $html): string
-    {
-        $sanitized = preg_replace(
-            '#<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select)\b[^>]*>.*?</\1>#is',
-            '',
-            $html,
-        ) ?? $html;
-
-        $sanitized = preg_replace(
-            '#<(script|style|iframe|object|embed|svg|math|form|input|button|textarea|select)\b[^>]*/?>#is',
-            '',
-            $sanitized,
-        ) ?? $sanitized;
-
-        $sanitized = preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $sanitized) ?? $sanitized;
-
-        return preg_replace(
-            '/\b(href|src|action|formaction)\s*=\s*(["\']?)\s*(?:javascript|vbscript|data):[^"\'>\s]*\2/i',
-            '$1="#"',
-            $sanitized,
-        ) ?? $sanitized;
     }
 }

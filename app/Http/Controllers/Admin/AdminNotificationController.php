@@ -23,8 +23,8 @@ class AdminNotificationController extends Controller
                 'id' => $notification->id,
                 'type' => $notification->type,
                 'data' => $notification->data,
-                'read_at' => $notification->read_at?->toIso8601String(),
-                'created_at' => $notification->created_at->toIso8601String(),
+                'read_at' => format_datetime($notification->read_at),
+                'created_at' => format_datetime($notification->created_at),
             ]);
 
         return Inertia::render('admin/notifications/index', [

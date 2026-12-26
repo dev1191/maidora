@@ -234,6 +234,7 @@ class AdminWorkerController extends Controller
                     'id' => $worker->user?->id,
                     'phone' => demo_mask_phone($worker->user?->phone),
                     'email' => demo_mask_email($worker->user?->email),
+                    'avatar' => $worker->user?->avatar,
                     'status' => $worker->user?->status?->value,
                 ],
                 'documents' => $worker->documents->map(fn (WorkerDocument $doc): array => [

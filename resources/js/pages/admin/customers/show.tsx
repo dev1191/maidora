@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { AppAvatar } from '@/components/app-avatar';
 import { AppButton } from '@/components/app-button';
 import { dashboard } from '@/routes/admin';
 import { bookings, index, servicepacks, show } from '@/routes/admin/customers';
@@ -32,9 +33,12 @@ export default function CustomerShow({
             <div className="worker-case">
                 <header className="case-header">
                     <div className="case-identity">
-                        <span className="case-avatar" aria-hidden="true">
-                            {initials || 'C'}
-                        </span>
+                        <AppAvatar
+                            src={customer.avatar}
+                            name={customer.display_name}
+                            size="xl"
+                            className="case-avatar"
+                        />
                         <div>
                             <h1 className="case-title">
                                 {customer.display_name}

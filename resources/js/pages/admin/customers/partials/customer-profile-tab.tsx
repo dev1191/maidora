@@ -3,6 +3,7 @@ import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import { AppPhoneInput } from '@/components/app-phone-input';
 import { AppSelect } from '@/components/app-select';
+import { AppUploader } from '@/components/app-uploader';
 import { Button } from '@/components/ui/button';
 import { index, update } from '@/routes/admin/customers';
 import type { CustomerEditData } from './types';
@@ -12,22 +13,49 @@ export function CustomerProfileTab({
 }: {
     customer: CustomerEditData;
 }) {
-    const form = useForm({
+    const existingAvatar =
+        (customer as { avatar?: string | null }).avatar ?? null;
+
+    const form = useForm<{
+        _method: string;
+        display_name: string;
+        phone: string;
+        email: string;
+        status: string;
+        avatar: File | null;
+    }>({
+        _method: 'PUT',
         display_name: customer.display_name,
         phone: customer.phone,
         email: customer.email,
         status: customer.status,
+        avatar: null,
     });
 
     function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        form.put(update.url(customer.id), {
+        form.post(update.url(customer.id), {
+            forceFormData: true,
             preserveScroll: true,
         });
     }
 
     return (
         <form onSubmit={handleSubmit} className="grid gap-5">
+            <AppUploader
+                id="customer_avatar"
+                name="avatar"
+                variant="avatar"
+                label="Profile photo"
+                description="PNG, JPG or WEBP (max 2 MB)"
+                accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                maxSizeMB={2}
+                value={form.data.avatar}
+                defaultValue={existingAvatar}
+                onChange={(file) => form.setData('avatar', file)}
+                error={form.errors.avatar}
+            />
+
             <div className="grid gap-4 sm:grid-cols-2">
                 <AppInput
                     label="Display Name"

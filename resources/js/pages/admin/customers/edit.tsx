@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { AppAvatar } from '@/components/app-avatar';
 import { dashboard } from '@/routes/admin';
 import { edit, index } from '@/routes/admin/customers';
 import { CustomerAddressesTab } from './partials/customer-addresses-tab';
@@ -96,11 +97,21 @@ export default function CustomersEdit({
                         )}
                         aria-label="Customer sections"
                     >
-                        <div className="space-y-2">
-                            <h2 className="text-sm font-semibold text-foreground">
-                                {customer.display_name}
-                            </h2>
-                            <StatusBadge status={customer.status} />
+                        <div className="flex items-center gap-3">
+                            <AppAvatar
+                                src={
+                                    (customer as { avatar?: string | null })
+                                        .avatar
+                                }
+                                name={customer.display_name}
+                                size="lg"
+                            />
+                            <div className="min-w-0 space-y-1">
+                                <h2 className="truncate text-sm font-semibold text-foreground">
+                                    {customer.display_name}
+                                </h2>
+                                <StatusBadge status={customer.status} />
+                            </div>
                         </div>
                         <nav className="space-y-0.5">
                             <SectionNavItem
