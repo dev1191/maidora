@@ -30,7 +30,16 @@ class AdminDashboardController extends Controller
             ? $request->integer('days')
             : 7;
 
-        return Inertia::render('admin/dashboard/analytics', $action->execute($zoneId, $days));
+        $data = $action->execute($zoneId, $days);
+        $metrics = $data['metrics'] ?? [];
+        $data['metrics'] = array_merge($metrics, [
+            'revenueTodayFormatted' => format_money((float) ($metrics['revenueToday'] ?? 0)),
+            'payoutsPaidTodayFormatted' => format_money(((float) ($metrics['payoutsPaidToday'] ?? 0)) / 100),
+            'pendingPayoutsFormatted' => format_money(((float) ($metrics['pendingPayouts'] ?? 0)) / 100),
+            'totalWalletBalanceFormatted' => format_money((float) ($metrics['totalWalletBalance'] ?? 0)),
+        ]);
+
+        return Inertia::render('admin/dashboard/analytics', $data);
     }
 
     public function refresh(Request $request, GetAdminDashboardDataAction $action): RedirectResponse

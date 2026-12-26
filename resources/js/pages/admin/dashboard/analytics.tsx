@@ -15,7 +15,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { AppButton } from '@/components/app-button';
 import { AppSelect } from '@/components/app-select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useCurrencyFormat } from '@/lib/currency';
 import { dashboard } from '@/routes/admin';
 import { refresh as refreshDashboard } from '@/routes/admin/dashboard';
 import {
@@ -37,9 +36,13 @@ type Props = {
         workersIdleCount: number;
         workersBusyCount: number;
         revenueToday: number;
+        revenueTodayFormatted: string;
         payoutsPaidToday: number;
+        payoutsPaidTodayFormatted: string;
         pendingPayouts: number;
+        pendingPayoutsFormatted: string;
         totalWalletBalance: number;
+        totalWalletBalanceFormatted: string;
         avgWorkerRating: number;
         totalReviewsCount: number;
         ratingDistribution: Record<string, number>;
@@ -73,8 +76,6 @@ export default function AdminDashboardAnalytics({
 }: Props) {
     const { name } = usePage().props;
     const [isRefreshing, setIsRefreshing] = useState(false);
-
-    const formatMoney = useCurrencyFormat();
 
     const formattedLastUpdated = useMemo(() => {
         if (!lastUpdatedAt) {
@@ -232,7 +233,7 @@ export default function AdminDashboardAnalytics({
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {formatMoney(metrics.revenueToday)}
+                                {metrics.revenueTodayFormatted}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 Gross booking revenue
@@ -249,7 +250,7 @@ export default function AdminDashboardAnalytics({
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {formatMoney(metrics.payoutsPaidToday / 100)}
+                                {metrics.payoutsPaidTodayFormatted}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 Paid to workers
@@ -266,7 +267,7 @@ export default function AdminDashboardAnalytics({
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {formatMoney(metrics.pendingPayouts / 100)}
+                                {metrics.pendingPayoutsFormatted}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 Awaiting processing
@@ -283,7 +284,7 @@ export default function AdminDashboardAnalytics({
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-semibold text-foreground tabular-nums">
-                                {formatMoney(metrics.totalWalletBalance)}
+                                {metrics.totalWalletBalanceFormatted}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 Total customer credits (all areas)

@@ -40,11 +40,12 @@ export function formatCurrencyAmount(
 
     // Textual symbols and raw codes (Rs, AED) get a space; glyph symbols
     // (₹ $ € £) hug the amount.
-    const spacer = /[a-zA-Z]/.test(config.symbol) ? ' ' : '';
+    const symbol = config.symbol || DEFAULT_CURRENCY.symbol;
+    const spacer = /[a-zA-Z]/.test(symbol) ? ' ' : '';
 
     return config.position === 'right'
-        ? `${formatted}${spacer}${config.symbol}`
-        : `${config.symbol}${spacer}${formatted}`;
+        ? `${formatted}${spacer}${symbol}`
+        : `${symbol}${spacer}${formatted}`;
 }
 
 /**
@@ -53,7 +54,10 @@ export function formatCurrencyAmount(
  */
 export function useCurrencyFormat(): (amount: number) => string {
     const { currency } = usePage().props;
-    const config = currency ?? DEFAULT_CURRENCY;
+    const config: CurrencyConfig = {
+        ...DEFAULT_CURRENCY,
+        ...(currency ?? {}),
+    };
 
     return (amount: number): string => formatCurrencyAmount(amount, config);
 }
