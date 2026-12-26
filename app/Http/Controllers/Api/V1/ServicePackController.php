@@ -14,6 +14,7 @@ use App\Settings\GeneralSettings;
 use App\Settings\PricingSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -28,9 +29,14 @@ class ServicePackController extends ApiController
         $platformFeeType = (string) ($pricingSettings->platform_fee_type ?? 'fixed_fee');
         $platformFeeAmount = (float) ($pricingSettings->platform_fee_amount ?? 0);
 
-        $packs = DB::table('service_packs')
-            ->where('is_active', true)
-            ->get()
+        $packs = collect(Cache::remember(
+            'service_packs:active',
+            300,
+            fn () => DB::table('service_packs')
+                ->where('is_active', true)
+                ->get()
+                ->all(),
+        ))
             ->map(function ($pack) use ($taxRate, $platformFeeType, $platformFeeAmount): array {
                 $basePrice = (float) $pack->price;
 

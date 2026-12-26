@@ -362,6 +362,7 @@ class V2HomeController extends ApiController
 
         $validated = $request->validate([
             'home_size' => ['nullable', 'string', 'in:1rk,1bhk,2bhk,3bhk,4bhk_plus,villa'],
+            'rooms' => ['nullable', 'integer', 'min:1', 'max:20'],
             'people' => ['nullable', 'integer', 'min:1', 'max:20'],
             'bathrooms' => ['nullable', 'integer', 'min:0', 'max:10'],
             'balconies' => ['nullable', 'integer', 'min:0', 'max:10'],

@@ -213,7 +213,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('bonus-progress', [WorkerAppFeaturesController::class, 'bonusProgress'])->name('bonus-progress');
             Route::get('red-cards', [WorkerAppFeaturesController::class, 'redCards'])->name('red-cards');
             Route::post('availability/offline', [WorkerAvailabilityController::class, 'goOffline'])->name('availability.offline');
-            Route::post('location', [WorkerAvailabilityController::class, 'updateLocation'])->name('location.update');
+            Route::post('location', [WorkerAvailabilityController::class, 'updateLocation'])
+                ->middleware('throttle:worker-location')
+                ->name('location.update');
 
             Route::get('offers', [WorkerOfferController::class, 'index'])->name('offers.index');
             Route::post('offers/{offer}/accept', [WorkerOfferController::class, 'accept'])->name('offers.accept');

@@ -4,7 +4,6 @@ namespace App\Domain\ServiceExecution\Actions;
 
 use App\Domain\Booking\Actions\TransitionBookingStatusAction;
 use App\Domain\Booking\Models\Booking;
-use App\Domain\Compensation\Actions\CalculateBookingEarningAction;
 use App\Domain\ServiceExecution\Events\ServiceCompleted;
 use App\Domain\ServiceExecution\Models\ServiceExecution;
 use App\Domain\ServiceExecution\Services\BookingVerificationService;
@@ -71,9 +70,6 @@ class CompleteServiceAction
             $worker->update([
                 'availability_status' => WorkerAvailabilityStatus::Online,
             ]);
-
-            app(CalculateBookingEarningAction::class)
-                ->execute($completed, $worker);
 
             return [
                 'booking' => $completed->fresh(['activeAssignment.worker', 'execution']),
