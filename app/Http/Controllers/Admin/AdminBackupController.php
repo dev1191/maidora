@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\RunBackupJob;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -25,9 +26,16 @@ class AdminBackupController extends Controller
         $backupName = config('backup.backup.name', config('app.name', 'laravel-backup'));
         $disk = Storage::disk($diskName);
 
-        $files = $disk->exists($backupName)
+        $search = trim((string) $request->query('search', ''));
+        $perPage = min(max((int) $request->query('per_page', 15), 5), 100);
+        $page = max((int) $request->query('page', 1), 1);
+
+        $collection = $disk->exists($backupName)
             ? collect($disk->files($backupName))
                 ->filter(fn (string $path): bool => str_ends_with($path, '.zip'))
+                ->when($search !== '', fn ($items) => $items->filter(
+                    fn (string $path): bool => str_contains(strtolower(basename($path)), strtolower($search))
+                ))
                 ->map(fn (string $path): array => [
                     'path' => $path,
                     'name' => basename($path),
@@ -37,13 +45,26 @@ class AdminBackupController extends Controller
                 ])
                 ->sortByDesc('timestamp')
                 ->values()
-                ->all()
-            : [];
+            : collect();
+
+        $paginator = new LengthAwarePaginator(
+            $collection->forPage($page, $perPage)->values(),
+            $collection->count(),
+            $perPage,
+            $page,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ],
+        );
 
         return Inertia::render('admin/backups/index', [
-            'backups' => $files,
+            'backups' => $paginator,
             'disk' => $diskName,
             'backupName' => $backupName,
+            'filters' => [
+                'search' => $search,
+            ],
         ]);
     }
 

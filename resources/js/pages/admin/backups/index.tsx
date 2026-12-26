@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Download, HardDriveDownload, Trash2 } from 'lucide-react';
+import { Download, HardDriveDownload, Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
@@ -7,6 +7,7 @@ import {
     AppDataTable,
     type AppDataTableColumnDef,
 } from '@/components/app-datatable';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -15,6 +16,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { RunBackupDialog } from './partials/run-backup-dialog';
 
 type BackupRow = {
@@ -36,14 +38,26 @@ export default function AdminBackupsIndex({
     backups,
     disk,
     backupName,
+    filters,
 }: {
-    backups: BackupRow[];
+    backups: PaginatedResponse<BackupRow>;
     disk: string;
     backupName: string;
+    filters: { search?: string };
 }) {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState<BackupRow | null>(null);
     const [deleting, setDeleting] = useState(false);
+    const [search, setSearch] = useState(filters.search ?? '');
+
+    const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        router.get(
+            '/admin/backups',
+            search.trim() ? { search: search.trim() } : {},
+            { preserveState: true, replace: true },
+        );
+    };
 
     const handleConfirmDelete = () => {
         if (!deleteTarget) {
@@ -129,7 +143,7 @@ export default function AdminBackupsIndex({
                     </div>
                     <div className="flex items-center gap-3">
                         <Badge variant="secondary">
-                            {backups.length} archives
+                            {backups.total} archives
                         </Badge>
                         <AppButton
                             type="button"
@@ -151,9 +165,24 @@ export default function AdminBackupsIndex({
                     <CardContent>
                         <AppDataTable
                             columns={columns}
-                            data={backups}
-                            searchKey="name"
-                            searchPlaceholder="Search archives..."
+                            data={backups.data}
+                            paginated={backups}
+                            toolbar={
+                                <form
+                                    onSubmit={handleSearch}
+                                    className="relative w-full min-w-[260px] sm:max-w-xs"
+                                >
+                                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                    <Input
+                                        value={search}
+                                        onChange={(e) =>
+                                            setSearch(e.target.value)
+                                        }
+                                        placeholder="Search archives..."
+                                        className="h-10 rounded-[10px] bg-background pl-9"
+                                    />
+                                </form>
+                            }
                             emptyMessage="No backups found yet. Click &ldquo;Run Backup Now&rdquo; to create one."
                         />
                     </CardContent>
