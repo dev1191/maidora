@@ -56,7 +56,7 @@ export default function AdminShiftLeavesIndex({
         <>
             <Head title="Worker Leave Requests" />
 
-            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="space-y-1 border-b border-border pb-5">
                     <h1 className="text-2xl font-semibold tracking-tight">
                         Worker Leave Requests

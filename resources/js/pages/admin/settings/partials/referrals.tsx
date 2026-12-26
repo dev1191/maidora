@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+import { AppCombobox } from '@/components/app-combobox';
 import { AppInput } from '@/components/app-input';
 import {
     Card,
@@ -8,6 +10,7 @@ import {
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import type { CurrencyOption } from './general';
 
 export type ReferralSettingsData = {
     referrals_enabled: boolean;
@@ -20,13 +23,29 @@ export type ReferralSettingsData = {
 type Props = {
     data: ReferralSettingsData;
     errors: Partial<Record<keyof ReferralSettingsData, string>>;
+    currencies: CurrencyOption[];
     onChange: <K extends keyof ReferralSettingsData>(
         key: K,
         value: ReferralSettingsData[K],
     ) => void;
 };
 
-export function ReferralSettingsTab({ data, errors, onChange }: Props) {
+export function ReferralSettingsTab({
+    data,
+    errors,
+    currencies,
+    onChange,
+}: Props) {
+    const currencyOptions = useMemo(
+        () =>
+            currencies.map((c) => ({
+                value: c.code,
+                label: c.symbol
+                    ? `${c.code} — ${c.name} (${c.symbol})`
+                    : `${c.code} — ${c.name}`,
+            })),
+        [currencies],
+    );
     return (
         <Card>
             <CardHeader>
@@ -92,16 +111,16 @@ export function ReferralSettingsTab({ data, errors, onChange }: Props) {
                         }
                         error={errors.min_booking_amount_referral}
                     />
-                    <AppInput
+                    <AppCombobox
+                        id="reward_currency"
                         label="Reward Currency (ISO 4217)"
-                        maxLength={3}
+                        placeholder="Select currency..."
+                        emptyText="No currencies found."
                         value={data.reward_currency}
-                        onChange={(e) =>
-                            onChange(
-                                'reward_currency',
-                                e.target.value.toUpperCase(),
-                            )
+                        onValueChange={(value) =>
+                            onChange('reward_currency', value.toUpperCase())
                         }
+                        options={currencyOptions}
                         error={errors.reward_currency}
                     />
                 </div>

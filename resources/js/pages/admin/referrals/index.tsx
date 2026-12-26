@@ -134,7 +134,9 @@ export default function ReferralsIndex({
                                                 value={status || 'all'}
                                                 onValueChange={(value) =>
                                                     setStatus(
-                                                        value === 'all' ? '' : value,
+                                                        value === 'all'
+                                                            ? ''
+                                                            : value,
                                                     )
                                                 }
                                                 placeholder="All statuses"

@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $zone_id
  * @property string|null $instructions
  * @property array<string, bool>|null $home_preferences
+ * @property array<string, mixed>|null $home_profile
  * @property bool $is_default
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -40,6 +41,7 @@ class UserAddress extends Model
         'zone_id',
         'instructions',
         'home_preferences',
+        'home_profile',
         'is_default',
     ];
 
@@ -52,6 +54,7 @@ class UserAddress extends Model
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'home_preferences' => 'array',
+            'home_profile' => 'array',
             'is_default' => 'boolean',
         ];
     }

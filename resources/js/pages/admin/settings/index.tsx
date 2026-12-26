@@ -440,6 +440,7 @@ export default function AdminSettings({
                                 <PayoutSettingsTab
                                     data={data}
                                     errors={errors}
+                                    currencies={currencies}
                                     onChange={(key, value) =>
                                         setData((prev) => ({
                                             ...prev,
@@ -523,6 +524,7 @@ export default function AdminSettings({
                                 <ReferralSettingsTab
                                     data={data}
                                     errors={errors}
+                                    currencies={currencies}
                                     onChange={(key, value) =>
                                         setData((prev) => ({
                                             ...prev,

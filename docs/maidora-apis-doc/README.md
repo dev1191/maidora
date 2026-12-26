@@ -2,6 +2,7 @@
 
 **For:** backend team
 **Files:**
+
 - `customer-api.json`: everything the Customer app calls (OpenAPI 3.1).
 - `partner-api.json`: everything the Partner app calls (OpenAPI 3.1).
 - `shared-components.json`: the shapes both apps share. Both API files contain an exact copy under `components`.
@@ -10,11 +11,12 @@
 Base URL: `https://{your-domain}/api`. All paths start with `/v1`.
 
 Every operation carries:
+
 - `x-status`:
-  - `existing`: live today and unchanged;
-  - `changed`: live today, but needs the changes in `x-changes`;
-  - `new`: to build;
-  - `deprecated`: keep for older app versions, don't extend.
+    - `existing`: live today and unchanged;
+    - `changed`: live today, but needs the changes in `x-changes`;
+    - `new`: to build;
+    - `deprecated`: keep for older app versions, don't extend.
 - `x-screens`: the design frames that use it (`C-`/`N-` customer, `W-`/`P-` partner). They come from `Docs/customer-premium-v2.html` and `Docs/partner-premium-v2.html`.
   `menu:…` marks an Account menu screen the apps already have that is not a design frame (see `Docs/menu-audit.md`).
 - `x-changes` (only when `changed`): what to add or fix, in plain words.
@@ -24,42 +26,43 @@ Every operation carries:
 The API has few endpoints, and each one returns a full resource. Screens reuse the same resources; we did not make one endpoint per screen. Existing paths are kept wherever they fit, so most of the work is adding fields, not new routes.
 
 1. **One booking resource for each side.**
-   - The customer reads `GET /v1/bookings/{id}`. The partner reads `GET /v1/worker/bookings/{id}`.
-   - Both are built on the shared blocks: `status_v2`, `timing`, `price`, `pack_use`, `verification`, the other person as `Person`, and `actions`.
-   - Every booking screen (waiting, on the way, at the door, in the visit, done) draws itself from this one resource.
-   - A new screen usually means a new field, not a new endpoint.
+    - The customer reads `GET /v1/bookings/{id}`. The partner reads `GET /v1/worker/bookings/{id}`.
+    - Both are built on the shared blocks: `status_v2`, `timing`, `price`, `pack_use`, `verification`, the other person as `Person`, and `actions`.
+    - Every booking screen (waiting, on the way, at the door, in the visit, done) draws itself from this one resource.
+    - A new screen usually means a new field, not a new endpoint.
 2. **`actions` tells the app what's allowed.** The server works out which buttons to show, such as `can_cancel`, `can_extend` and `can_call`, each with an optional reason. Business rules stay on the server, and the app shows or hides the button.
 3. **Two summary endpoints, nothing else is screen-specific:**
-   - `GET /v1/home` for the customer's Home;
-   - `GET /v1/worker/today` for the partner's day.
+    - `GET /v1/home` for the customer's Home;
+    - `GET /v1/worker/today` for the partner's day.
 
-   Both return the same blocks as the full resources (the same booking summary, the same pack). That way one parser in the app serves both the summary and the detail screen.
+    Both return the same blocks as the full resources (the same booking summary, the same pack). That way one parser in the app serves both the summary and the detail screen.
+
 4. **`?include=` adds optional blocks.** Each resource lists what it can embed in `x-includes`. Lists stay light, and a detail screen asks for more (`include=worker,actions`).
 5. **Actions on a booking are `POST /v1/bookings/{id}/{verb}`** (`cancel`, `extend`, `finish-early`, …), and `POST /v1/worker/bookings/{id}/{verb}` for the partner.
-   - Each one returns the updated booking, so the app never needs a second call.
-   - If money is due, the response also has `checkout`.
+    - Each one returns the updated booking, so the app never needs a second call.
+    - If money is due, the response also has `checkout`.
 6. **One quote for every length and mode.**
-   - `POST /v1/bookings/quote` (the existing path) handles Help now and Book later, by length in minutes, an optional chosen pro and an optional pack.
-   - There are no service packages.
-   - The quote returns a `LengthOption` for each length, and each option has its price and, when it's off, why.
+    - `POST /v1/bookings/quote` (the existing path) handles Help now and Book later, by length in minutes, an optional chosen pro and an optional pack.
+    - There are no service packages.
+    - The quote returns a `LengthOption` for each length, and each option has its price and, when it's off, why.
 7. **One availability endpoint.** `GET /v1/bookings/slots` (the existing path) returns slots for a date and length, for a chosen pro or any pro. Each slot says how long it can be, and why (`lunch_break`, `closing_time`).
 8. **`GET /v1/config` holds every business value the apps must not hard-code:** lengths, door wait, arrival radius, support phones, rating scale and feature switches.
 
 ## 2. Rules for every endpoint
 
-| Topic | Rule |
-|---|---|
-| Envelope | `{ "message": string, "data": …, "meta": Meta }`. `meta.server_time` is always there. Lists also send `meta.pagination`. |
-| Errors | `ErrorResponse`: `{message, code, errors?, data?}`. The apps act on `code` (see the `ErrorCode` list) and show `message`. 422 = field errors. 409 = the action isn't allowed right now. A route that doesn't exist answers 404 with `code: route_not_found`, so the app can hide that feature. |
-| Money | Always `Money {amount_minor, currency}`. `amount_minor` is in paise. `currency` is the zone's currency. Never send rupee decimals or formatted text. |
-| Time | Every moment is ISO 8601 with an offset (`2026-12-24T10:30:00+05:30` or `Z`). Wall-clock `HH:MM` appears only in working hours and lunch (`TimeRange`), and is in the zone's `timezone`. Every booking and area carries `timezone`. |
-| Ids | Integers. Notification ids are strings, everywhere. |
-| Nulls | A field the server doesn't know is `null`, never missing and never a placeholder. The apps hide `null` values. |
-| Language | `Accept-Language: en` or `hi`. Text the server writes (reasons, labels, notifications, CMS pages) comes back in that language. |
-| Idempotency | `Idempotency-Key` header (UUID) on every call that creates a booking or moves money. A repeat within 24 h returns the first result. |
-| Pagination | `?page=&per_page=`, at most 100 per page. |
-| Security | The partner side never receives the customer's codes (`checkout_otp`, `start_code`, `completion_code`) or phone number. Calls go through `POST …/call` (a masked number). |
-| Debug | `APP_DEBUG=false` in production. Error bodies never contain SQL, file paths or stack traces. |
+| Topic       | Rule                                                                                                                                                                                                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Envelope    | `{ "message": string, "data": …, "meta": Meta }`. `meta.server_time` is always there. Lists also send `meta.pagination`.                                                                                                                                                                       |
+| Errors      | `ErrorResponse`: `{message, code, errors?, data?}`. The apps act on `code` (see the `ErrorCode` list) and show `message`. 422 = field errors. 409 = the action isn't allowed right now. A route that doesn't exist answers 404 with `code: route_not_found`, so the app can hide that feature. |
+| Money       | Always `Money {amount_minor, currency}`. `amount_minor` is in paise. `currency` is the zone's currency. Never send rupee decimals or formatted text.                                                                                                                                           |
+| Time        | Every moment is ISO 8601 with an offset (`2026-12-24T10:30:00+05:30` or `Z`). Wall-clock `HH:MM` appears only in working hours and lunch (`TimeRange`), and is in the zone's `timezone`. Every booking and area carries `timezone`.                                                            |
+| Ids         | Integers. Notification ids are strings, everywhere.                                                                                                                                                                                                                                            |
+| Nulls       | A field the server doesn't know is `null`, never missing and never a placeholder. The apps hide `null` values.                                                                                                                                                                                 |
+| Language    | `Accept-Language: en` or `hi`. Text the server writes (reasons, labels, notifications, CMS pages) comes back in that language.                                                                                                                                                                 |
+| Idempotency | `Idempotency-Key` header (UUID) on every call that creates a booking or moves money. A repeat within 24 h returns the first result.                                                                                                                                                            |
+| Pagination  | `?page=&per_page=`, at most 100 per page.                                                                                                                                                                                                                                                      |
+| Security    | The partner side never receives the customer's codes (`checkout_otp`, `start_code`, `completion_code`) or phone number. Calls go through `POST …/call` (a masked number).                                                                                                                      |
+| Debug       | `APP_DEBUG=false` in production. Error bodies never contain SQL, file paths or stack traces.                                                                                                                                                                                                   |
 
 ## 3. How to change it later
 
@@ -72,14 +75,15 @@ The API has few endpoints, and each one returns a full resource. Screens reuse t
 ## 4. Realtime and push
 
 - One `Event` shape is used both over Reverb and as the FCM data message. It is sent:
-  - on `private-user.{id}` for everything;
-  - also on `private-booking.{id}` for booking events.
+    - on `private-user.{id}` for everything;
+    - also on `private-booking.{id}` for booking events.
 - When an event arrives, the apps refetch the linked resource. Event `data` only carries what a screen must show before that refetch lands.
 - Each API file lists, under `x-event-data`, which events that app needs, the screens they open and the `data` fields.
 
 ## 5. What has to be built where
 
 Admin panel only (not in these files):
+
 - plans and their rules;
 - working hours and lunch per partner;
 - work-area polygons;

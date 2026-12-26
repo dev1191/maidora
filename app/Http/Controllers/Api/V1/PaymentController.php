@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Payment\Actions\CapturePaymentAction;
 use App\Domain\Payment\Actions\CreateCheckoutAction;
+use App\Domain\Payment\Actions\DebitCustomerWalletAction;
 use App\Domain\Payment\Actions\ResolvePaymentMethodAction;
 use App\Domain\Payment\Models\CustomerWalletTransaction;
 use App\Domain\Payment\Models\Payment;
@@ -195,33 +196,139 @@ class PaymentController extends ApiController
             ?? $request->input('idempotency_key')
             ?? "checkout:{$customer->id}:{$booking->id}:{$paymentMethod->value}");
 
-        // Non-gateway methods (cash, pack, credit) create the payment directly
-        // without a hosted checkout session.
+        // Non-gateway methods (cash, pack, credit) handle side effects explicitly
+        // without creating a hosted checkout session.
         if (! in_array($paymentMethod, [PaymentMethod::Razorpay, PaymentMethod::Stripe, PaymentMethod::PayPal], true)) {
             $currency = strtoupper((string) ($booking->currency ?? app(GeneralSettings::class)->default_currency ?: 'NPR'));
-            $payment = Payment::query()->create([
-                'booking_id' => $booking->id,
-                'customer_id' => $customer->id,
-                'payment_reference' => 'PAY-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
-                'payment_method' => $paymentMethod,
-                'provider' => $paymentMethod->value,
-                'amount' => number_format((float) $booking->total_amount, 2, '.', ''),
-                'refunded_amount' => '0.00',
-                'currency' => $currency,
-                'status' => PaymentStatus::Paid,
-                'idempotency_key' => $idempotencyKey,
-                'metadata' => [
-                    'customer_pack_id' => $data['payment']['customer_pack_id'] ?? null,
-                    'use_credit' => $data['payment']['use_credit'] ?? false,
-                    'gateway' => $gateway,
-                ],
-            ]);
+            $amount = (float) $booking->total_amount;
 
-            return $this->success([
-                'payment' => $this->formatPayment($payment),
-                'attempt' => null,
-                'checkout_payload' => null,
-            ], status: 201);
+            if ($paymentMethod === PaymentMethod::Cash) {
+                $payment = Payment::query()->create([
+                    'booking_id' => $booking->id,
+                    'customer_id' => $customer->id,
+                    'payment_reference' => 'PAY-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
+                    'payment_method' => $paymentMethod,
+                    'provider' => 'cash',
+                    'amount' => number_format($amount, 2, '.', ''),
+                    'refunded_amount' => '0.00',
+                    'currency' => $currency,
+                    'status' => PaymentStatus::Pending,
+                    'idempotency_key' => $idempotencyKey,
+                    'metadata' => [
+                        'gateway' => $gateway,
+                    ],
+                ]);
+
+                return $this->success([
+                    'payment' => $this->formatPayment($payment),
+                    'attempt' => null,
+                    'checkout_payload' => null,
+                ], status: 201);
+            }
+
+            $captureAction = app(CapturePaymentAction::class);
+
+            if ($paymentMethod === PaymentMethod::Pack) {
+                $customerPackId = isset($data['payment']['customer_pack_id']) ? (int) $data['payment']['customer_pack_id'] : null;
+
+                $payment = DB::transaction(function () use ($booking, $customer, $paymentMethod, $currency, $amount, $idempotencyKey, $gateway, $customerPackId, $captureAction): ?Payment {
+                    $packQuery = DB::table('customer_packs')
+                        ->where('customer_id', $customer->id)
+                        ->where('status', 'active')
+                        ->where('remaining_visits', '>', 0)
+                        ->where(function ($q): void {
+                            $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                        });
+
+                    if ($customerPackId !== null && $customerPackId > 0) {
+                        $packQuery->where('id', $customerPackId);
+                    }
+
+                    $pack = $packQuery->lockForUpdate()->orderBy('expires_at')->first();
+                    if ($pack === null) {
+                        return null;
+                    }
+
+                    $decremented = DB::table('customer_packs')
+                        ->where('id', $pack->id)
+                        ->where('remaining_visits', '>', 0)
+                        ->decrement('remaining_visits');
+
+                    if ($decremented === 0) {
+                        return null;
+                    }
+
+                    $payment = Payment::query()->create([
+                        'booking_id' => $booking->id,
+                        'customer_id' => $customer->id,
+                        'payment_reference' => 'PAY-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
+                        'payment_method' => $paymentMethod,
+                        'provider' => 'pack',
+                        'amount' => number_format($amount, 2, '.', ''),
+                        'refunded_amount' => '0.00',
+                        'currency' => $currency,
+                        'status' => PaymentStatus::Pending,
+                        'idempotency_key' => $idempotencyKey,
+                        'metadata' => [
+                            'customer_pack_id' => $pack->id,
+                            'gateway' => $gateway,
+                        ],
+                    ]);
+
+                    return $captureAction->execute($payment, metadata: ['customer_pack_id' => $pack->id]);
+                });
+
+                if ($payment === null) {
+                    return $this->error('No active service pack with remaining visits found.', status: 422);
+                }
+
+                return $this->success([
+                    'payment' => $this->formatPayment($payment),
+                    'attempt' => null,
+                    'checkout_payload' => null,
+                ], status: 201);
+            }
+
+            if ($paymentMethod === PaymentMethod::Credit) {
+                $debitWallet = app(DebitCustomerWalletAction::class);
+
+                $payment = DB::transaction(function () use ($booking, $customer, $paymentMethod, $currency, $amount, $idempotencyKey, $gateway, $debitWallet, $captureAction): Payment {
+                    $debitWallet->execute(
+                        customer: $customer,
+                        amount: $amount,
+                        sourceType: 'booking_payment',
+                        sourceId: $booking->id,
+                        description: "Wallet payment for booking {$booking->booking_number}",
+                        idempotencyKey: "wallet-debit:{$idempotencyKey}",
+                        actor: $customer,
+                    );
+
+                    $payment = Payment::query()->create([
+                        'booking_id' => $booking->id,
+                        'customer_id' => $customer->id,
+                        'payment_reference' => 'PAY-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
+                        'payment_method' => $paymentMethod,
+                        'provider' => 'credit',
+                        'amount' => number_format($amount, 2, '.', ''),
+                        'refunded_amount' => '0.00',
+                        'currency' => $currency,
+                        'status' => PaymentStatus::Pending,
+                        'idempotency_key' => $idempotencyKey,
+                        'metadata' => [
+                            'use_credit' => true,
+                            'gateway' => $gateway,
+                        ],
+                    ]);
+
+                    return $captureAction->execute($payment, metadata: ['use_credit' => true]);
+                });
+
+                return $this->success([
+                    'payment' => $this->formatPayment($payment),
+                    'attempt' => null,
+                    'checkout_payload' => null,
+                ], status: 201);
+            }
         }
 
         $result = $action->execute(

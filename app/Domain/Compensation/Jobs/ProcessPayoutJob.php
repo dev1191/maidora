@@ -4,18 +4,15 @@ namespace App\Domain\Compensation\Jobs;
 
 use App\Domain\Compensation\Actions\RebuildDailyWorkerEarningStatementAction;
 use App\Domain\Compensation\Models\Payout;
-use App\Domain\Compensation\Models\PayoutReconciliation;
 use App\Enums\PayoutAccountVerificationStatus;
 use App\Enums\PayoutPeriodStatus;
 use App\Enums\PayoutStatus;
-use App\Enums\WorkerEarningStatus;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class ProcessPayoutJob implements ShouldQueue
 {
@@ -27,7 +24,7 @@ class ProcessPayoutJob implements ShouldQueue
 
     public function handle(RebuildDailyWorkerEarningStatementAction $rebuildDailyStatement): void
     {
-        DB::transaction(function () use ($rebuildDailyStatement): void {
+        DB::transaction(function (): void {
             $payout = Payout::query()
                 ->with(['period', 'payoutAccount', 'items.earningEntry'])
                 ->whereKey($this->payoutId)
@@ -57,45 +54,10 @@ class ProcessPayoutJob implements ShouldQueue
                 return;
             }
 
-            $externalRef = 'PTR-'.strtoupper(Str::random(10));
-
             $payout->update([
-                'status' => PayoutStatus::Paid,
-                'external_reference' => $externalRef,
-                'failure_reason' => null,
+                'status' => PayoutStatus::ExceptionHeld,
+                'failure_reason' => 'Manual settlement required: no payout gateway configured.',
                 'processed_at' => now(),
-                'paid_at' => now(),
-            ]);
-
-            $rebuildKeys = [];
-            foreach ($payout->items as $item) {
-                $entry = $item->earningEntry;
-                if ($entry !== null && $entry->status === WorkerEarningStatus::Reserved) {
-                    $entry->update(['status' => WorkerEarningStatus::Paid]);
-                    $dateKey = $entry->earned_at->toDateString();
-                    $rebuildKeys["{$entry->worker_profile_id}:{$dateKey}:{$entry->currency}"] = [
-                        'worker_id' => $entry->worker_profile_id,
-                        'date' => $dateKey,
-                        'currency' => $entry->currency,
-                    ];
-                }
-            }
-
-            foreach ($rebuildKeys as $key) {
-                $rebuildDailyStatement->execute($key['worker_id'], $key['date'], $key['currency']);
-            }
-
-            PayoutReconciliation::query()->create([
-                'payout_id' => $payout->id,
-                'provider' => $account->provider_code ?: $account->method->value,
-                'external_reference' => $externalRef,
-                'status' => 'settled',
-                'settled_minor' => $payout->net_minor,
-                'raw_payload' => [
-                    'payout_number' => $payout->payout_number,
-                    'account_last4' => $account->account_last4,
-                ],
-                'reconciled_at' => now(),
             ]);
         });
     }

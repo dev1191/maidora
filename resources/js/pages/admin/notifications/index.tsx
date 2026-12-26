@@ -36,16 +36,15 @@ export default function AdminNotifications({
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <AppButton
-                            asChild
                             size="sm"
                             variant={
                                 unreadCount > 0 ? 'destructive' : 'outline'
                             }
+                            icon={<Bell className="h-3.5 w-3.5" />}
                             onClick={() => {
                                 // Mark all read handled via route
                             }}
                         >
-                            <Bell className="mr-1.5 h-3.5 w-3.5" />
                             Mark All as Read
                         </AppButton>
                     </div>
@@ -95,14 +94,13 @@ export default function AdminNotifications({
                             </CardTitle>
                             <div className="flex items-center gap-2">
                                 <AppButton
-                                    asChild
                                     size="sm"
                                     variant="outline"
+                                    icon={<Trash2 className="h-3.5 w-3.5" />}
                                     onClick={() => {
                                         // Clear all handled via route
                                     }}
                                 >
-                                    <Trash2 className="mr-1.5 h-3.5 w-3.5" />
                                     Clear All
                                 </AppButton>
                             </div>

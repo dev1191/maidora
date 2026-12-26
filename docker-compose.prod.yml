@@ -1,135 +1,135 @@
 services:
-  api:
-    image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
-    command: frankenphp run --config /etc/caddy/Caddyfile
-    ports:
-      - "127.0.0.1:${APP_PORT:-8088}:8000"
-    env_file: .env
-    environment:
-      DB_HOST: db
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-maidora}
-      DB_USERNAME: ${DB_USERNAME:-maidora}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-    volumes:
-      - ./storage:/var/www/html/storage
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      reverb:
-        condition: service_started
-    restart: unless-stopped
+    api:
+        image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
+        command: frankenphp run --config /etc/caddy/Caddyfile
+        ports:
+            - '127.0.0.1:${APP_PORT:-8088}:8000'
+        env_file: .env
+        environment:
+            DB_HOST: db
+            DB_PORT: 3306
+            DB_DATABASE: ${DB_DATABASE:-maidora}
+            DB_USERNAME: ${DB_USERNAME:-maidora}
+            DB_PASSWORD: ${DB_PASSWORD:-secret}
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
+        volumes:
+            - ./storage:/var/www/html/storage
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+            reverb:
+                condition: service_started
+        restart: unless-stopped
 
-  worker:
-    image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
-    command: php artisan queue:work redis --queue=dispatch,payments,notifications,default --sleep=1 --tries=3 --max-time=3600
-    env_file: .env
-    environment:
-      DB_HOST: db
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-maidora}
-      DB_USERNAME: ${DB_USERNAME:-maidora}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-    volumes:
-      - ./storage:/var/www/html/storage
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
+    worker:
+        image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
+        command: php artisan queue:work redis --queue=dispatch,payments,notifications,default --sleep=1 --tries=3 --max-time=3600
+        env_file: .env
+        environment:
+            DB_HOST: db
+            DB_PORT: 3306
+            DB_DATABASE: ${DB_DATABASE:-maidora}
+            DB_USERNAME: ${DB_USERNAME:-maidora}
+            DB_PASSWORD: ${DB_PASSWORD:-secret}
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
+        volumes:
+            - ./storage:/var/www/html/storage
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        restart: unless-stopped
 
-  worker-exports:
-    image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
-    command: php artisan queue:work redis --queue=exports --sleep=3 --tries=2 --timeout=300 --max-time=3600
-    env_file: .env
-    environment:
-      DB_HOST: db
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-maidora}
-      DB_USERNAME: ${DB_USERNAME:-maidora}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-    volumes:
-      - ./storage:/var/www/html/storage
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
+    worker-exports:
+        image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
+        command: php artisan queue:work redis --queue=exports --sleep=3 --tries=2 --timeout=300 --max-time=3600
+        env_file: .env
+        environment:
+            DB_HOST: db
+            DB_PORT: 3306
+            DB_DATABASE: ${DB_DATABASE:-maidora}
+            DB_USERNAME: ${DB_USERNAME:-maidora}
+            DB_PASSWORD: ${DB_PASSWORD:-secret}
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
+        volumes:
+            - ./storage:/var/www/html/storage
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        restart: unless-stopped
 
-  scheduler:
-    image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
-    command: php artisan schedule:work
-    env_file: .env
-    environment:
-      DB_HOST: db
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-maidora}
-      DB_USERNAME: ${DB_USERNAME:-maidora}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-    volumes:
-      - ./storage:/var/www/html/storage
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
+    scheduler:
+        image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
+        command: php artisan schedule:work
+        env_file: .env
+        environment:
+            DB_HOST: db
+            DB_PORT: 3306
+            DB_DATABASE: ${DB_DATABASE:-maidora}
+            DB_USERNAME: ${DB_USERNAME:-maidora}
+            DB_PASSWORD: ${DB_PASSWORD:-secret}
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
+        volumes:
+            - ./storage:/var/www/html/storage
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        restart: unless-stopped
 
-  reverb:
-    image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
-    command: php artisan reverb:start --host=0.0.0.0 --port=8080
-    ports:
-      - "127.0.0.1:8089:8080"
-    env_file: .env
-    environment:
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-    depends_on:
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
+    reverb:
+        image: ghcr.io/${REGISTRY_OWNER:-dev1191}/maidora:latest
+        command: php artisan reverb:start --host=0.0.0.0 --port=8080
+        ports:
+            - '127.0.0.1:8089:8080'
+        env_file: .env
+        environment:
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
+        depends_on:
+            redis:
+                condition: service_healthy
+        restart: unless-stopped
 
-  redis:
-    image: redis:7-alpine
-    command: redis-server --appendonly yes
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
+    redis:
+        image: redis:7-alpine
+        command: redis-server --appendonly yes
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        restart: unless-stopped
 
-  db:
-    image: mysql:8.4
-    environment:
-      MYSQL_DATABASE: ${DB_DATABASE:-maidora}
-      MYSQL_USER: ${DB_USERNAME:-maidora}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
-    volumes:
-      - db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-    restart: unless-stopped
+    db:
+        image: mysql:8.4
+        environment:
+            MYSQL_DATABASE: ${DB_DATABASE:-maidora}
+            MYSQL_USER: ${DB_USERNAME:-maidora}
+            MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+        volumes:
+            - db_data:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1']
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+        restart: unless-stopped
 
 volumes:
-  db_data:
-  redis_data:
+    db_data:
+    redis_data:

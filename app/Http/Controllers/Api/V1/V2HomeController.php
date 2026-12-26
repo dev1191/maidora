@@ -59,6 +59,8 @@ class V2HomeController extends ApiController
             ->select([
                 'customer_packs.id',
                 'service_packs.name',
+                'service_packs.price',
+                'service_packs.original_price',
                 'customer_packs.remaining_visits',
                 'service_packs.visit_count',
                 'customer_packs.expires_at',
@@ -108,7 +110,7 @@ class V2HomeController extends ApiController
                 'display_name' => $fav->display_name,
                 'photo' => $fav->user->avatar,
                 'rating_average' => (float) ($fav->rating_average ?? 0),
-                'next_slot_at' => now()->addMinutes(15)->toIso8601String(),
+                'next_slot_at' => $this->resolveWorkerNextSlotAt((int) $fav->id, $fav->availability_status->value),
             ])
             ->values()
             ->all();
@@ -121,6 +123,14 @@ class V2HomeController extends ApiController
         $visitsBookedWithPack = (int) $activePacks->sum(
             fn ($pack): int => max(0, (int) $pack->visit_count - (int) $pack->remaining_visits),
         );
+
+        $savedSoFar = round((float) $activePacks->sum(function ($pack): float {
+            $totalVisits = max(1, (int) $pack->visit_count);
+            $usedVisits = max(0, $totalVisits - (int) $pack->remaining_visits);
+            $savingsPerVisit = max(0.0, ((float) ($pack->original_price ?? 0) - (float) ($pack->price ?? 0)) / $totalVisits);
+
+            return $usedVisits * $savingsPerVisit;
+        }), 2);
 
         return $this->success([
             'active_visit' => $activeBooking ? [
@@ -155,7 +165,7 @@ class V2HomeController extends ApiController
             ] : null,
             'pack_visits_left' => (int) $activePacks->sum('remaining_visits'),
             'visits_booked' => $visitsBookedWithPack,
-            'saved_so_far' => 0.0,
+            'saved_so_far' => $savedSoFar,
             'used_up_pack' => $usedUpPack !== null,
             'favorite_workers' => $favoriteWorkers,
             'nearby_workers_count' => $nearbyWorkersCount,
@@ -341,17 +351,43 @@ class V2HomeController extends ApiController
             ->join('worker_profiles as wp', 'wp.id', '=', 'cfw.worker_id')
             ->where('cfw.customer_id', $request->user()->id)
             ->limit(10)
-            ->get(['cfw.worker_id', 'wp.display_name', 'wp.rating_average'])
+            ->get(['cfw.worker_id', 'wp.display_name', 'wp.rating_average', 'wp.availability_status'])
             ->map(fn ($fav): array => [
                 'worker_id' => $fav->worker_id,
                 'display_name' => $fav->display_name,
                 'rating_average' => (float) ($fav->rating_average ?? 0),
-                'next_slot_at' => now()->addMinutes(15)->toIso8601String(),
+                'next_slot_at' => $this->resolveWorkerNextSlotAt((int) $fav->worker_id, (string) ($fav->availability_status ?? '')),
             ])
             ->values()
             ->all();
 
         return $this->success(['workers' => $favorites]);
+    }
+
+    private function resolveWorkerNextSlotAt(int $workerId, string $availabilityStatus): ?string
+    {
+        if ($availabilityStatus !== WorkerAvailabilityStatus::Online->value) {
+            return null;
+        }
+
+        $activeBooking = Booking::query()
+            ->whereHas('activeAssignment', fn ($q) => $q->where('worker_id', $workerId))
+            ->whereIn('status', [
+                BookingStatus::Assigned,
+                BookingStatus::Accepted,
+                BookingStatus::Arriving,
+                BookingStatus::Arrived,
+                BookingStatus::InProgress,
+            ])
+            ->where('scheduled_end_at', '>', now())
+            ->orderByDesc('scheduled_end_at')
+            ->first(['scheduled_end_at']);
+
+        if ($activeBooking?->scheduled_end_at !== null) {
+            return $activeBooking->scheduled_end_at->copy()->addMinutes(15)->toIso8601String();
+        }
+
+        return now()->addMinutes(15)->toIso8601String();
     }
 
     public function updateHomeProfile(Request $request, UserAddress $address): JsonResponse

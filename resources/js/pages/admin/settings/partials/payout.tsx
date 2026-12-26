@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+import { AppCombobox } from '@/components/app-combobox';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
 import {
@@ -9,6 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import type { CurrencyOption } from './general';
 
 export type PayoutSettingsData = {
     payouts_enabled: boolean;
@@ -27,6 +30,7 @@ export type PayoutSettingsData = {
 type Props = {
     data: PayoutSettingsData;
     errors: Partial<Record<keyof PayoutSettingsData, string>>;
+    currencies: CurrencyOption[];
     onChange: <K extends keyof PayoutSettingsData>(
         key: K,
         value: PayoutSettingsData[K],
@@ -38,7 +42,22 @@ const PAYOUT_METHODS = [
     { value: 'manual', label: 'Manual' },
 ];
 
-export function PayoutSettingsTab({ data, errors, onChange }: Props) {
+export function PayoutSettingsTab({
+    data,
+    errors,
+    currencies,
+    onChange,
+}: Props) {
+    const currencyOptions = useMemo(
+        () =>
+            currencies.map((c) => ({
+                value: c.code,
+                label: c.symbol
+                    ? `${c.code} — ${c.name} (${c.symbol})`
+                    : `${c.code} — ${c.name}`,
+            })),
+        [currencies],
+    );
     const toggleMethod = (method: string, checked: boolean) => {
         const next = checked
             ? Array.from(new Set([...data.allowed_payout_methods, method]))
@@ -130,16 +149,16 @@ export function PayoutSettingsTab({ data, errors, onChange }: Props) {
                         }
                         error={errors.minimum_payout_amount}
                     />
-                    <AppInput
+                    <AppCombobox
+                        id="payout_currency"
                         label="Payout Currency"
-                        maxLength={3}
+                        placeholder="Select currency..."
+                        emptyText="No currencies found."
                         value={data.payout_currency}
-                        onChange={(e) =>
-                            onChange(
-                                'payout_currency',
-                                e.target.value.toUpperCase(),
-                            )
+                        onValueChange={(value) =>
+                            onChange('payout_currency', value.toUpperCase())
                         }
+                        options={currencyOptions}
                         error={errors.payout_currency}
                     />
                     <AppInput

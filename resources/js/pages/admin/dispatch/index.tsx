@@ -184,13 +184,20 @@ export default function AdminDispatchIndex({
 
     useEffect(() => {
         function onVisibilityChange() {
-            if (!document.hidden && reloadPending.current && !pausedRef.current) {
+            if (
+                !document.hidden &&
+                reloadPending.current &&
+                !pausedRef.current
+            ) {
                 scheduleReload();
             }
         }
         document.addEventListener('visibilitychange', onVisibilityChange);
         return () => {
-            document.removeEventListener('visibilitychange', onVisibilityChange);
+            document.removeEventListener(
+                'visibilitychange',
+                onVisibilityChange,
+            );
             if (reloadTimer.current) {
                 clearTimeout(reloadTimer.current);
             }

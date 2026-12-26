@@ -1,4 +1,3 @@
-import { Head, router } from '@inertiajs/react';
 import { useMemo } from 'react';
 import { AppDataTable } from '@/components/app-datatable';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
@@ -57,7 +56,7 @@ export default function ZoneWaitlistsIndex({
                 cell: ({ row }: { row: { original: WaitlistRow } }) => {
                     const rowData = row.original;
                     return (
-                        <span className="tabular-nums text-xs">
+                        <span className="text-xs tabular-nums">
                             {rowData.latitude.toFixed(4)},{' '}
                             {rowData.longitude.toFixed(4)}
                         </span>
@@ -68,7 +67,7 @@ export default function ZoneWaitlistsIndex({
                 accessorKey: 'created_at',
                 header: 'Requested At',
                 cell: ({ row }: { row: { original: WaitlistRow } }) => (
-                    <span className="tabular-nums text-sm text-muted-foreground">
+                    <span className="text-sm text-muted-foreground tabular-nums">
                         {row.original.created_at}
                     </span>
                 ),

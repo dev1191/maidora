@@ -56,7 +56,10 @@ import { index as walletsIndex } from '@/routes/admin/wallets';
 import { index as workerDocumentTypesIndex } from '@/routes/admin/worker-document-types';
 import { index as workerDocumentsIndex } from '@/routes/admin/worker-documents';
 import { index as workersIndex } from '@/routes/admin/workers';
-import { index as zonesIndex, waitlists as waitlistsIndex } from '@/routes/admin/zones';
+import {
+    index as zonesIndex,
+    waitlists as waitlistsIndex,
+} from '@/routes/admin/zones';
 import type { NavItem } from '@/types';
 
 type NavChildConfig = {

@@ -1,11 +1,5 @@
 import { router } from '@inertiajs/react';
-import {
-    Check,
-    MoreHorizontal,
-    RefreshCw,
-    Trash2,
-    X,
-} from 'lucide-react';
+import { Check, MoreHorizontal, RefreshCw, Trash2, X } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import {
     type AppDataTableColumnDef,

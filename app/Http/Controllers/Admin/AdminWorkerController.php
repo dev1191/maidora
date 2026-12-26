@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Booking\Models\Booking;
-use App\Domain\Catalog\Models\Service;
 use App\Domain\Compensation\Models\WorkerCompensationPlan;
 use App\Domain\Compensation\Models\WorkerShift;
 use App\Domain\Worker\Actions\CreateWorkerAction;
@@ -14,6 +13,7 @@ use App\Domain\Worker\Models\WorkerDocument;
 use App\Domain\Worker\Models\WorkerDocumentType;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Domain\Worker\Models\WorkerService;
+use App\Domain\Worker\Services\AdminWorkerService;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerOnboardingStage;
@@ -32,16 +32,17 @@ use Inertia\Response;
 
 class AdminWorkerController extends Controller
 {
+    public function __construct(
+        private readonly AdminWorkerService $workerService,
+    ) {}
+
     public function index(Request $request, WorkerListQuery $query): Response
     {
         Gate::authorize('workers.view');
 
         return Inertia::render('admin/workers/index', [
             'workers' => $query->paginate($request, 15),
-            'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
-            'services' => Service::query()->orderBy('name')->get(['id', 'name']),
-            'compensationPlans' => WorkerCompensationPlan::query()->orderBy('id')->get(['id', 'name']),
-            'documentTypes' => WorkerDocumentType::query()->orderBy('name')->get(['id', 'name']),
+            ...$this->workerService->formOptions(),
             'filters' => $query->filters($request, ['search', 'status', 'zone_id']),
         ]);
     }
@@ -50,12 +51,7 @@ class AdminWorkerController extends Controller
     {
         Gate::authorize('workers.manage');
 
-        return Inertia::render('admin/workers/create', [
-            'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
-            'services' => Service::query()->orderBy('name')->get(['id', 'name']),
-            'compensationPlans' => WorkerCompensationPlan::query()->orderBy('id')->get(['id', 'name']),
-            'documentTypes' => WorkerDocumentType::query()->orderBy('name')->get(['id', 'name']),
-        ]);
+        return Inertia::render('admin/workers/create', $this->workerService->formOptions());
     }
 
     public function store(Request $request, CreateWorkerAction $action): RedirectResponse

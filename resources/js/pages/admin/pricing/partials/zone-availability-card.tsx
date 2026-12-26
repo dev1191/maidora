@@ -4,7 +4,10 @@ import { type SyntheticEvent, useMemo, useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
-import { AppDataTable, type AppDataTableColumnDef } from '@/components/app-datatable';
+import {
+    AppDataTable,
+    type AppDataTableColumnDef,
+} from '@/components/app-datatable';
 import { AppDrawer } from '@/components/app-drawer';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';

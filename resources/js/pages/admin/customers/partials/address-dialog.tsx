@@ -8,10 +8,7 @@ import {
     update as updateAddress,
 } from '@/routes/admin/customers/addresses';
 import { AddressFormFields } from './address-form-fields';
-import type {
-    AddressFormData,
-    CustomerAddress,
-} from './types';
+import type { AddressFormData, CustomerAddress } from './types';
 
 const EMPTY_ADDRESS: AddressFormData = {
     label: '',
@@ -86,7 +83,7 @@ export function AddressDialog({
                 {
                     preserveScroll: true,
                     onSuccess: () => onOpenChange(false),
-                }
+                },
             );
         }
     }

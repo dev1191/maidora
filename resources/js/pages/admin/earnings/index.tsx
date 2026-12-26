@@ -1,47 +1,23 @@
 import { Head, router } from '@inertiajs/react';
 import { Download } from 'lucide-react';
-import { useState } from 'react';
-import { StatusBadge } from '@/components/admin/status-badge';
+import { useMemo, useState } from 'react';
 import { AppButton } from '@/components/app-button';
+import { AppDataTable } from '@/components/app-datatable';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
-import { EarningsSummaryCards } from './partials/earnings-summary-cards';
-import { StatementDetailDrawer } from './partials/statement-detail-drawer';
-import {
-    DataTablePagination,
-    type PaginatedResponse,
-} from '@/components/tables/data-table-pagination';
-import { Badge } from '@/components/ui/badge';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { reverse } from '@/routes/admin/earnings/entries';
-
-type StatementRow = {
-    id: number;
-    worker_name: string;
-    worker_code: string | null;
-    earning_date: string;
-    currency: string;
-    gross_minor: number;
-    reversal_minor: number;
-    net_minor: number;
-    available_minor: number;
-    reserved_minor: number;
-    paid_minor: number;
-    entries_count: number;
-};
-
-type EntryRow = {
-    id: number;
-    worker_name: string;
-    source_type: string;
-    source_id: number;
-    direction: string;
-    amount_minor: number;
-    currency: string;
-    status: string;
-    notes: string | null;
-    earned_at: string;
-};
+import {
+    createEntryColumns,
+    createStatementColumns,
+} from './partials/earnings-columns';
+import { EarningsSummaryCards } from './partials/earnings-summary-cards';
+import {
+    type EntryRow,
+    formatMinor,
+    type StatementRow,
+} from './partials/earnings-types';
+import { StatementDetailDrawer } from './partials/statement-detail-drawer';
 
 export default function AdminEarningsIndex({
     summary,
@@ -64,8 +40,8 @@ export default function AdminEarningsIndex({
     const [selectedStatement, setSelectedStatement] =
         useState<StatementRow | null>(null);
     const [search, setSearch] = useState(filters.search);
-    const formatMinor = (minor: number, currency: string) =>
-        `${currency} ${(minor / 100).toFixed(2)}`;
+    const [entrySearch, setEntrySearch] = useState('');
+    const [entryDirection, setEntryDirection] = useState('all');
 
     function applyFilter(
         patch: Partial<{ period: string; search: string; zone_id: string }>,
@@ -86,6 +62,34 @@ export default function AdminEarningsIndex({
         window.location.href = `/admin/earnings/export?${params.toString()}`;
     }
 
+    const statementColumns = useMemo(
+        () => createStatementColumns((row) => setSelectedStatement(row)),
+        [],
+    );
+    const entryColumns = useMemo(() => createEntryColumns(), []);
+
+    const filteredEntries = useMemo(() => {
+        const query = entrySearch.trim().toLowerCase();
+
+        return entries.filter((entry) => {
+            if (
+                entryDirection !== 'all' &&
+                entry.direction !== entryDirection
+            ) {
+                return false;
+            }
+            if (query === '') {
+                return true;
+            }
+
+            return (
+                entry.worker_name.toLowerCase().includes(query) ||
+                entry.source_type.toLowerCase().includes(query) ||
+                (entry.notes ?? '').toLowerCase().includes(query)
+            );
+        });
+    }, [entries, entrySearch, entryDirection]);
+
     return (
         <>
             <Head title="Worker Earnings" />
@@ -98,6 +102,7 @@ export default function AdminEarningsIndex({
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             Immutable earning entries and rebuilt daily worker
+                            statements.
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -123,29 +128,6 @@ export default function AdminEarningsIndex({
                                 </AppButton>
                             ),
                         )}
-                        <AppInput
-                            containerClassName="w-52"
-                            placeholder="Search worker name or code"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                    applyFilter({ search });
-                                }
-                            }}
-                        />
-                        <AppSelect
-                            containerClassName="w-44"
-                            placeholder="All zones"
-                            value={filters.zone_id || undefined}
-                            onValueChange={(val) =>
-                                applyFilter({ zone_id: val })
-                            }
-                            options={zones.map((z) => ({
-                                label: z.name,
-                                value: String(z.id),
-                            }))}
-                        />
                         <AppButton
                             size="sm"
                             variant="outline"
@@ -172,79 +154,58 @@ export default function AdminEarningsIndex({
                     <CardHeader>
                         <CardTitle>Daily Worker Statements</CardTitle>
                     </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-b border-border text-xs text-muted-foreground">
-                                <tr>
-                                    <th className="py-2 pr-4">Date</th>
-                                    <th className="py-2 pr-4">Worker</th>
-                                    <th className="py-2 pr-4">Gross</th>
-                                    <th className="py-2 pr-4">Reversals</th>
-                                    <th className="py-2 pr-4">Net</th>
-                                    <th className="py-2 pr-4">Available</th>
-                                    <th className="py-2 pr-4">Reserved</th>
-                                    <th className="py-2 pr-4">Paid</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {statements.data.map((row) => (
-                                    <tr
-                                        key={row.id}
-                                        onClick={() =>
-                                            setSelectedStatement(row)
+                    <CardContent>
+                        <AppDataTable
+                            columns={statementColumns}
+                            data={statements.data}
+                            paginated={statements}
+                            emptyMessage="No daily statements found."
+                            toolbar={
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <AppInput
+                                        containerClassName="w-56"
+                                        placeholder="Search worker name or code"
+                                        value={search}
+                                        onChange={(e) =>
+                                            setSearch(e.target.value)
                                         }
-                                        className="cursor-pointer transition-colors hover:bg-muted/50"
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                applyFilter({ search });
+                                            }
+                                        }}
+                                    />
+                                    <AppSelect
+                                        containerClassName="w-44"
+                                        placeholder="All zones"
+                                        value={filters.zone_id || 'all'}
+                                        onValueChange={(val) =>
+                                            applyFilter({
+                                                zone_id:
+                                                    val === 'all' ? '' : val,
+                                            })
+                                        }
+                                        options={[
+                                            {
+                                                value: 'all',
+                                                label: 'All zones',
+                                            },
+                                            ...zones.map((z) => ({
+                                                label: z.name,
+                                                value: String(z.id),
+                                            })),
+                                        ]}
+                                    />
+                                    <AppButton
+                                        size="sm"
+                                        variant="secondary"
+                                        onClick={() => applyFilter({ search })}
                                     >
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {row.earning_date}
-                                        </td>
-                                        <td className="py-2.5 pr-4 font-medium">
-                                            {row.worker_name}
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {formatMinor(
-                                                row.gross_minor,
-                                                row.currency,
-                                            )}
-                                        </td>
-                                        <td className="py-2.5 pr-4 text-destructive tabular-nums">
-                                            {formatMinor(
-                                                row.reversal_minor,
-                                                row.currency,
-                                            )}
-                                        </td>
-                                        <td className="py-2.5 pr-4 font-medium tabular-nums">
-                                            {formatMinor(
-                                                row.net_minor,
-                                                row.currency,
-                                            )}
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {formatMinor(
-                                                row.available_minor,
-                                                row.currency,
-                                            )}
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {formatMinor(
-                                                row.reserved_minor,
-                                                row.currency,
-                                            )}
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {formatMinor(
-                                                row.paid_minor,
-                                                row.currency,
-                                            )}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-
-                        <div className="mt-4">
-                            <DataTablePagination paginated={statements} />
-                        </div>
+                                        Filter
+                                    </AppButton>
+                                </div>
+                            }
+                        />
                     </CardContent>
                 </Card>
 
@@ -252,76 +213,41 @@ export default function AdminEarningsIndex({
                     <CardHeader>
                         <CardTitle>Recent Earning Ledger Entries</CardTitle>
                     </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-b border-border text-xs text-muted-foreground">
-                                <tr>
-                                    <th className="py-2 pr-4">Worker</th>
-                                    <th className="py-2 pr-4">Source</th>
-                                    <th className="py-2 pr-4">Direction</th>
-                                    <th className="py-2 pr-4">Amount</th>
-                                    <th className="py-2 pr-4">Status</th>
-                                    <th className="py-2 pr-4">Notes</th>
-                                    <th className="py-2 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {entries.map((entry) => (
-                                    <tr key={entry.id}>
-                                        <td className="py-2.5 pr-4 font-medium">
-                                            {entry.worker_name}
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            {entry.source_type} #
-                                            {entry.source_id}
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            <Badge variant="outline">
-                                                {entry.direction}
-                                            </Badge>
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {formatMinor(
-                                                entry.amount_minor,
-                                                entry.currency,
-                                            )}
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            <StatusBadge
-                                                status={entry.status}
-                                            />
-                                        </td>
-                                        <td className="py-2.5 pr-4 text-muted-foreground">
-                                            {entry.notes ?? '—'}
-                                        </td>
-                                        <td className="py-2.5 text-right">
-                                            {entry.direction === 'credit' &&
-                                                entry.status !== 'reversed' && (
-                                                    <AppButton
-                                                        size="sm"
-                                                        variant="outline"
-                                                        onClick={() =>
-                                                            router.post(
-                                                                reverse.url(
-                                                                    entry.id,
-                                                                ),
-                                                                {
-                                                                    reason: 'Admin adjustment reversal',
-                                                                },
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Reverse
-                                                    </AppButton>
-                                                )}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    <CardContent>
+                        <AppDataTable
+                            columns={entryColumns}
+                            data={filteredEntries}
+                            emptyMessage="No ledger entries match your filters."
+                            toolbar={
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <AppInput
+                                        containerClassName="w-56"
+                                        placeholder="Search worker, source, or notes"
+                                        value={entrySearch}
+                                        onChange={(e) =>
+                                            setEntrySearch(e.target.value)
+                                        }
+                                    />
+                                    <AppSelect
+                                        containerClassName="w-40"
+                                        value={entryDirection}
+                                        onValueChange={setEntryDirection}
+                                        placeholder="All directions"
+                                        options={[
+                                            {
+                                                value: 'all',
+                                                label: 'All directions',
+                                            },
+                                            {
+                                                value: 'credit',
+                                                label: 'Credit',
+                                            },
+                                            { value: 'debit', label: 'Debit' },
+                                        ]}
+                                    />
+                                </div>
+                            }
+                        />
                     </CardContent>
                 </Card>
             </div>

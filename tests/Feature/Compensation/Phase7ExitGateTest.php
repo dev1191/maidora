@@ -285,8 +285,8 @@ it('handles payout period reservation safety, unverified account exceptions, pay
         app(RebuildDailyWorkerEarningStatementAction::class)
     );
 
-    expect($verifiedPayout->fresh()->status)->toBe(PayoutStatus::Paid)
-        ->and($e1->fresh()->status)->toBe(WorkerEarningStatus::Paid);
+    expect($verifiedPayout->fresh()->status)->toBe(PayoutStatus::ExceptionHeld)
+        ->and($e1->fresh()->status)->toBe(WorkerEarningStatus::Reserved);
 });
 
 it('serves worker shift/earning/payout APIs and admin compensation/payout pages', function (): void {

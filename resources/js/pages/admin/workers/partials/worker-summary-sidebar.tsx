@@ -75,7 +75,11 @@ export function WorkerSummarySidebar({
                     type="submit"
                     className="w-full"
                     loading={processing}
-                    loadingText={mode === 'create' ? 'Creating worker...' : 'Updating worker...'}
+                    loadingText={
+                        mode === 'create'
+                            ? 'Creating worker...'
+                            : 'Updating worker...'
+                    }
                 >
                     {mode === 'create' ? 'Create worker' : 'Update worker'}
                 </AppButton>

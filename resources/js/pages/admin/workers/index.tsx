@@ -8,10 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { dashboard } from '@/routes/admin';
 import { index } from '@/routes/admin/workers';
-import {
-    createWorkerColumns,
-    type WorkerRow,
-} from './partials/worker-columns';
+import { createWorkerColumns, type WorkerRow } from './partials/worker-columns';
 
 type Props = {
     workers: PaginatedResponse<WorkerRow>;

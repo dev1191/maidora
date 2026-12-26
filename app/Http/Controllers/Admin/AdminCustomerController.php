@@ -8,6 +8,7 @@ use App\Domain\Customer\Actions\UpdateAddressAction;
 use App\Domain\Customer\Actions\UpdateCustomerAction;
 use App\Domain\Customer\Models\CustomerProfile;
 use App\Domain\Customer\Models\UserAddress;
+use App\Domain\Support\Models\CustomerReview;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Queries\CustomerBookingListQuery;
@@ -15,6 +16,7 @@ use App\Queries\CustomerListQuery;
 use App\Queries\CustomerPackListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -42,6 +44,29 @@ class AdminCustomerController extends Controller
 
         $user = $customer->user;
 
+        $reviews = CustomerReview::query()
+            ->where('customer_id', $customer->user_id)
+            ->with(['worker:id,display_name', 'booking:id,booking_number'])
+            ->latest('id')
+            ->limit(20)
+            ->get();
+
+        $ratingCount = CustomerReview::query()
+            ->where('customer_id', $customer->user_id)
+            ->count();
+
+        $ratingAverage = $ratingCount > 0
+            ? round((float) CustomerReview::query()->where('customer_id', $customer->user_id)->avg('rating'), 1)
+            : 0.0;
+
+        $bookingsCount = Booking::query()
+            ->where('customer_id', $customer->user_id)
+            ->count();
+
+        $servicePacksCount = DB::table('customer_packs')
+            ->where('customer_id', $customer->user_id)
+            ->count();
+
         return Inertia::render('admin/customers/show', [
             'customer' => [
                 'id' => $customer->id,
@@ -50,7 +75,20 @@ class AdminCustomerController extends Controller
                 'phone' => demo_mask_phone($user?->phone),
                 'email' => demo_mask_email($user?->email),
                 'status' => $user?->status->value ?? UserStatus::Active->value,
+                'rating_average' => $ratingAverage,
+                'rating_count' => $ratingCount,
+                'bookings_count' => $bookingsCount,
+                'service_packs_count' => $servicePacksCount,
                 'created_at' => format_date($customer->created_at),
+                'reviews' => $reviews->map(fn (CustomerReview $review): array => [
+                    'id' => $review->id,
+                    'rating' => $review->rating,
+                    'comment' => $review->comment,
+                    'tags' => $review->tags ?? [],
+                    'worker_name' => $review->worker?->display_name ?? 'Worker',
+                    'booking_number' => $review->booking?->booking_number,
+                    'created_at' => format_date($review->created_at),
+                ])->values()->all(),
                 'addresses' => $user?->addresses->map(fn (UserAddress $addr): array => [
                     'id' => $addr->id,
                     'label' => $addr->label,
@@ -60,6 +98,7 @@ class AdminCustomerController extends Controller
                     'zone_name' => $addr->zone?->name,
                     'instructions' => $addr->instructions,
                     'home_preferences' => $addr->home_preferences,
+                    'home_profile' => $addr->home_profile,
                     'is_default' => $addr->is_default,
                 ])->values()->all() ?? [],
             ],

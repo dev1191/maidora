@@ -46,34 +46,24 @@ class BookingTipController extends ApiController
         $idempotencyKey = (string) ($request->header('Idempotency-Key')
             ?? "tip:{$user->id}:{$booking->id}:{$method->value}:{$amount}");
 
-        // Non-gateway methods (cash, pack, credit) create the payment directly
-        // without a hosted checkout session.
-        if (! in_array($method, [PaymentMethod::Razorpay, PaymentMethod::Stripe, PaymentMethod::PayPal], true)) {
+        if (in_array($method, [PaymentMethod::Pack, PaymentMethod::Credit], true)) {
+            return $this->error('Tips cannot be paid with service packs or credit.', status: 422);
+        }
+
+        if ($method === PaymentMethod::Cash) {
             $payment = Payment::query()->create([
                 'booking_id' => $booking->id,
                 'customer_id' => $user->id,
                 'payment_reference' => 'PAY-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
                 'payment_method' => $method,
-                'provider' => $method->value,
+                'provider' => 'cash',
                 'amount' => number_format((float) $amount, 2, '.', ''),
                 'refunded_amount' => '0.00',
                 'currency' => $currency,
-                'status' => PaymentStatus::Paid,
+                'status' => PaymentStatus::Pending,
                 'idempotency_key' => $idempotencyKey,
                 'metadata' => ['purpose' => 'tip', 'minutes' => null],
             ]);
-
-            DB::transaction(function () use ($booking, $amount): void {
-                $locked = Booking::query()
-                    ->whereKey($booking->id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-                $locked->forceFill([
-                    'tip_amount' => (int) $locked->tip_amount + $amount,
-                    'tip_paid_at' => now(),
-                ])->save();
-            });
 
             return $this->success([
                 'booking_id' => $booking->id,

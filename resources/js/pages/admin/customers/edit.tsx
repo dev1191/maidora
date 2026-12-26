@@ -52,7 +52,7 @@ export default function CustomersEdit({
                     <div className="grid gap-1">
                         <Link
                             href={index().url}
-                            className="inline-flex w-fit items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                            className="inline-flex w-fit items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                         >
                             <ArrowLeft className="size-4" />
                             <span>Customers</span>
@@ -70,18 +70,16 @@ export default function CustomersEdit({
                 {/* Mobile tab bar */}
                 <div
                     className={cn(
-                        'lg:hidden flex gap-1 border-b border-border pb-4',
+                        'flex gap-1 border-b border-border pb-4 lg:hidden',
                     )}
                 >
                     <SectionNavItem
-                        value="profile"
                         label="Profile"
                         active={activeTab === 'profile'}
                         onSelect={() => selectTab('profile')}
                         mobile
                     />
                     <SectionNavItem
-                        value="addresses"
                         label="Addresses"
                         count={customer.addresses.length}
                         active={activeTab === 'addresses'}
@@ -94,7 +92,7 @@ export default function CustomersEdit({
                     {/* Desktop sidebar */}
                     <aside
                         className={cn(
-                            'hidden lg:flex lg:flex-col lg:w-72 flex-shrink-0 lg:pr-8 pb-6 space-y-6',
+                            'hidden flex-shrink-0 space-y-6 pb-6 lg:flex lg:w-72 lg:flex-col lg:pr-8',
                         )}
                         aria-label="Customer sections"
                     >
@@ -106,13 +104,11 @@ export default function CustomersEdit({
                         </div>
                         <nav className="space-y-0.5">
                             <SectionNavItem
-                                value="profile"
                                 label="Profile"
                                 active={activeTab === 'profile'}
                                 onSelect={() => selectTab('profile')}
                             />
                             <SectionNavItem
-                                value="addresses"
                                 label="Addresses"
                                 count={customer.addresses.length}
                                 active={activeTab === 'addresses'}
@@ -121,7 +117,7 @@ export default function CustomersEdit({
                         </nav>
                     </aside>
 
-                    <main className="flex-1 min-w-0">
+                    <main className="min-w-0 flex-1">
                         {activeTab === 'profile' ? (
                             <CustomerProfileTab customer={customer} />
                         ) : (
@@ -135,14 +131,12 @@ export default function CustomersEdit({
 }
 
 function SectionNavItem({
-    value,
     label,
     count,
     active,
     onSelect,
     mobile,
 }: {
-    value: EditTab;
     label: string;
     count?: number;
     active: boolean;
@@ -155,7 +149,7 @@ function SectionNavItem({
             onClick={onSelect}
             aria-pressed={active}
             className={cn(
-                'flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50',
+                'flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none active:translate-y-px disabled:pointer-events-none disabled:opacity-50',
                 mobile ? 'w-full justify-center' : 'w-full justify-between',
                 active
                     ? 'bg-primary text-primary-foreground shadow-sm'
@@ -164,7 +158,7 @@ function SectionNavItem({
         >
             {label}
             {count !== undefined && (
-                <span className="tabular-nums text-muted-foreground">
+                <span className="text-muted-foreground tabular-nums">
                     {count}
                 </span>
             )}

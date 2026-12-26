@@ -268,25 +268,69 @@ class BookingController extends ApiController
             abort(403);
         }
 
-        $end = $booking->scheduled_end_at ?? now();
-        $hour = (int) $end->format('H');
-        $inLunch = $hour === 13;
-        $closing = $hour >= 20;
+        $booking->loadMissing(['zone.operatingHours', 'activeAssignment.worker']);
+
+        $timezone = $booking->zone?->timezone ?: config('app.timezone', 'UTC');
+        $endLocal = ($booking->scheduled_end_at ?? now())->copy()->setTimezone($timezone);
+        $worker = $booking->activeAssignment?->worker;
+
+        $lunchStart = $worker?->lunch_start ?: '13:00';
+        $lunchEnd = $worker?->lunch_end ?: '14:00';
+
+        $schedule = $booking->zone?->operatingHours->firstWhere('weekday', $endLocal->dayOfWeekIso);
+        $closesAt = ($schedule !== null && ! $schedule->is_closed)
+            ? Carbon::parse($endLocal->toDateString().' '.$schedule->closes_at, $timezone)
+            : null;
+
+        $nextBookingStart = $worker !== null
+            ? Booking::query()
+                ->where('id', '!=', $booking->id)
+                ->whereHas('activeAssignment', fn ($q) => $q->where('worker_id', $worker->id))
+                ->whereNotIn('status', [
+                    BookingStatus::CancelledByCustomer,
+                    BookingStatus::CancelledByWorker,
+                    BookingStatus::CancelledByAdmin,
+                    BookingStatus::Failed,
+                    BookingStatus::Completed,
+                ])
+                ->where('scheduled_start_at', '>=', $booking->scheduled_end_at ?? now())
+                ->orderBy('scheduled_start_at')
+                ->value('scheduled_start_at')
+            : null;
+
+        $hasActivePack = DB::table('customer_packs')
+            ->where('customer_id', $request->user()->id)
+            ->where('status', 'active')
+            ->where('remaining_visits', '>', 0)
+            ->where(function ($q): void {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            })
+            ->exists();
 
         $hourlyRate = (float) (app(PricingSettings::class)->base_hourly_rate ?: 199);
         $currency = app(GeneralSettings::class)->default_currency ?: 'INR';
 
-        $options = array_map(function (int $minutes) use ($hourlyRate, $currency, $inLunch, $closing): array {
-            $available = ! $inLunch && ! $closing;
+        $options = array_map(function (int $minutes) use ($hourlyRate, $currency, $endLocal, $lunchStart, $lunchEnd, $closesAt, $nextBookingStart, $hasActivePack): array {
+            $extendedEnd = $endLocal->copy()->addMinutes($minutes);
+            $extendedEndTime = $extendedEnd->format('H:i');
+
+            $hitsLunch = $endLocal->format('H:i') < $lunchEnd && $extendedEndTime > $lunchStart;
+            $hitsClosing = $closesAt !== null && $extendedEnd->greaterThan($closesAt);
+            $hitsNextBooking = $nextBookingStart !== null && $extendedEnd->greaterThan(Carbon::parse($nextBookingStart)->setTimezone($endLocal->timezone));
+
+            $unavailableReason = $hitsNextBooking
+                ? 'next_booking'
+                : ($hitsLunch ? 'lunch_break' : ($hitsClosing ? 'closing_time' : null));
+            $available = $unavailableReason === null;
 
             return [
                 'minutes' => $minutes,
                 'extra_minutes' => $minutes,
-                'price' => round(($minutes / 60) * $hourlyRate, 2),
+                'price' => $hasActivePack ? 0.0 : round(($minutes / 60) * $hourlyRate, 2),
                 'currency' => $currency,
                 'available' => $available,
-                'unavailable_reason' => $inLunch ? 'lunch_break' : ($closing ? 'closing_time' : null),
-                'covered_by_pack' => false,
+                'unavailable_reason' => $unavailableReason,
+                'covered_by_pack' => $hasActivePack,
             ];
         }, [30, 60]);
 

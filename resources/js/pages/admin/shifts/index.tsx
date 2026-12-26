@@ -85,10 +85,7 @@ export default function AdminShiftsIndex({
         scheduled_end_at: `${new Date().toISOString().slice(0, 10)}T17:00`,
     });
 
-    const columns = useMemo(
-        () => createShiftColumns({ statuses }),
-        [statuses],
-    );
+    const columns = useMemo(() => createShiftColumns({ statuses }), [statuses]);
 
     return (
         <>
@@ -307,7 +304,6 @@ export default function AdminShiftsIndex({
                         />
                     </CardContent>
                 </Card>
-
             </div>
         </>
     );

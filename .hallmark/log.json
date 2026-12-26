@@ -1,0 +1,29 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand-dynamic-oklch",
+  "axes": "light/grotesk-sans/dynamic-primary",
+  "hero": "case-file header with initials avatar and status badges",
+  "nav": "project admin shell, kept",
+  "footer": "none",
+  "imagery": "none",
+  "entry": "status badges and action buttons",
+  "fingerprint": "worker verification case file with readiness ledger and sticky decision rail",
+  "sections": [
+   "header",
+   "readiness-ledger",
+   "decision-rail",
+   "worker-report",
+   "kyc-documents",
+   "service-eligibility",
+   "working-hours"
+  ],
+  "signature": "readiness ledger + one-column decision rail",
+  "waived": [],
+  "prompt": "/hallmark redesign resources/js/pages/admin/workers/show.tsx",
+  "date": "2026-12-26"
+ }
+]

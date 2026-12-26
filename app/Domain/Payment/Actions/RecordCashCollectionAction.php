@@ -32,6 +32,8 @@ class RecordCashCollectionAction
             $payment,
             $notes,
         ): CashCollection {
+            $wasAlreadyPaid = $payment !== null && $payment->status === PaymentStatus::Paid;
+
             if ($payment === null) {
                 $payment = Payment::query()->create([
                     'booking_id' => $booking->id,
@@ -47,6 +49,7 @@ class RecordCashCollectionAction
                 ]);
             } else {
                 $payment = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
+                $wasAlreadyPaid = $payment->status === PaymentStatus::Paid;
                 $payment->update([
                     'status' => PaymentStatus::Paid,
                     'paid_at' => $payment->paid_at ?? now(),
@@ -77,6 +80,28 @@ class RecordCashCollectionAction
                 paymentId: $payment->id,
                 idempotencyKey: "ledger-cash-{$payment->id}",
             );
+
+            if (! $wasAlreadyPaid) {
+                $purpose = $payment->metadata['purpose'] ?? null;
+
+                if ($purpose === 'booking_extension') {
+                    $minutes = (int) ($payment->metadata['minutes'] ?? 0);
+                    if ($minutes > 0) {
+                        $lockedBooking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+                        $lockedBooking->update([
+                            'duration_minutes' => (int) $lockedBooking->duration_minutes + $minutes,
+                            'extended_minutes' => (int) $lockedBooking->extended_minutes + $minutes,
+                            'scheduled_end_at' => $lockedBooking->scheduled_end_at?->copy()->addMinutes($minutes),
+                        ]);
+                    }
+                } elseif ($purpose === 'tip') {
+                    $lockedBooking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+                    $lockedBooking->forceFill([
+                        'tip_amount' => (int) $lockedBooking->tip_amount + (int) round($collectedAmount),
+                        'tip_paid_at' => now(),
+                    ])->save();
+                }
+            }
 
             return $collection;
         });

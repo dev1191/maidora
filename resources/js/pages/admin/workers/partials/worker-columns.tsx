@@ -43,9 +43,7 @@ export function createWorkerColumns(): AppDataTableColumnDef<WorkerRow>[] {
                                 src={row.original.avatar ?? undefined}
                                 alt={row.original.display_name}
                             />
-                            <AvatarFallback
-                                className="bg-primary/15 font-medium text-primary"
-                            >
+                            <AvatarFallback className="bg-primary/15 font-medium text-primary">
                                 {getInitials(row.original.display_name)}
                             </AvatarFallback>
                         </Avatar>
