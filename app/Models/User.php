@@ -181,7 +181,6 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail, Passkey
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('avatar')
-            ->useDisk('public')
             ->singleFile()
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']);
     }

@@ -16,6 +16,7 @@ use App\Domain\Notification\Services\SmsProviderResolver;
 use App\Domain\ServiceExecution\Events\ServiceCompleted;
 use App\Models\User;
 use App\Settings\EmailSettings;
+use App\Settings\StorageSettings;
 use Carbon\CarbonImmutable;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
@@ -48,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureGates();
         $this->configureMailSettings();
+        $this->configureStorageSettings();
 
         Event::listen(ServiceCompleted::class, CalculateBookingEarningListener::class);
 
@@ -92,6 +94,44 @@ class AppServiceProvider extends ServiceProvider
                 'resend.api_key' => $email->api_key,
             ]);
         }
+    }
+
+    private function configureStorageSettings(): void
+    {
+        try {
+            if (! Schema::hasTable('settings')) {
+                return;
+            }
+
+            $storage = $this->app->make(StorageSettings::class);
+        } catch (\Throwable) {
+            return;
+        }
+
+        if ($storage->driver === 'r2') {
+            $endpoint = $storage->r2_endpoint !== ''
+                ? $storage->r2_endpoint
+                : ($storage->r2_account_id !== ''
+                    ? "https://{$storage->r2_account_id}.r2.cloudflarestorage.com"
+                    : '');
+
+            config([
+                'filesystems.disks.r2.key' => $storage->r2_access_key_id,
+                'filesystems.disks.r2.secret' => $storage->r2_secret_access_key,
+                'filesystems.disks.r2.region' => 'auto',
+                'filesystems.disks.r2.bucket' => $storage->r2_bucket,
+                'filesystems.disks.r2.endpoint' => $endpoint,
+                'filesystems.disks.r2.url' => $storage->r2_public_url !== '' ? rtrim($storage->r2_public_url, '/') : null,
+                'filesystems.disks.r2.use_path_style_endpoint' => $storage->r2_use_path_style,
+                'media-library.disk_name' => 'r2',
+            ]);
+
+            return;
+        }
+
+        config([
+            'media-library.disk_name' => 'public',
+        ]);
     }
 
     /**

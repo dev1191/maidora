@@ -70,6 +70,7 @@ final class PermissionCatalog
             'roles.manage',
             'content.manage',
             'settings.manage',
+            'storage.manage',
             'backups.manage',
             'audit_logs.view',
         ];
