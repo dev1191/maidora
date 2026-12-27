@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+﻿import { Head, router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { AppButton } from '@/components/app-button';
@@ -59,11 +59,6 @@ export default function AdminNotificationTemplates({
 
     function openCreate() {
         setEditing(null);
-        setShowForm(true);
-    }
-
-    function openEdit(item: NotificationTemplateItem) {
-        setEditing(item);
         setShowForm(true);
     }
 
