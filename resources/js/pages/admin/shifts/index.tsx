@@ -1,21 +1,15 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
+import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
-import { AppDatePicker } from '@/components/app-date-picker';
+import { AppDateRangePicker } from '@/components/app-date-range';
 import { AppSelect } from '@/components/app-select';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { index, store } from '@/routes/admin/shifts';
+import { index } from '@/routes/admin/shifts';
+import { ScheduleShiftForm } from './partials/schedule-shift-form';
 import { createShiftColumns, type ShiftRow } from './partials/shift-columns';
 
 export default function AdminShiftsIndex({
@@ -77,13 +71,6 @@ export default function AdminShiftsIndex({
         setDateTo('');
         router.get(index().url, {}, { preserveState: true, replace: true });
     }
-    const form = useForm({
-        worker_profile_id: workers[0]?.id ? String(workers[0].id) : '',
-        zone_id: zones[0]?.id ? String(zones[0].id) : '',
-        shift_date: new Date().toISOString().slice(0, 10),
-        scheduled_start_at: `${new Date().toISOString().slice(0, 10)}T09:00`,
-        scheduled_end_at: `${new Date().toISOString().slice(0, 10)}T17:00`,
-    });
 
     const columns = useMemo(() => createShiftColumns({ statuses }), [statuses]);
 
@@ -102,107 +89,7 @@ export default function AdminShiftsIndex({
                     </p>
                 </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Schedule Worker Shift</CardTitle>
-                        <CardDescription>
-                            Assign a worker to a scheduled shift window.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                form.post(store.url(), {
-                                    preserveScroll: true,
-                                });
-                            }}
-                            className="grid gap-4 sm:grid-cols-5"
-                        >
-                            <div className="space-y-1.5">
-                                <Label htmlFor="worker_profile_id">
-                                    Worker
-                                </Label>
-                                <select
-                                    id="worker_profile_id"
-                                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
-                                    value={form.data.worker_profile_id}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'worker_profile_id',
-                                            e.target.value,
-                                        )
-                                    }
-                                    required
-                                >
-                                    {workers.map((w) => (
-                                        <option key={w.id} value={w.id}>
-                                            {w.display_name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label htmlFor="zone_id">Zone</Label>
-                                <select
-                                    id="zone_id"
-                                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
-                                    value={form.data.zone_id}
-                                    onChange={(e) =>
-                                        form.setData('zone_id', e.target.value)
-                                    }
-                                >
-                                    <option value="">No zone</option>
-                                    {zones.map((z) => (
-                                        <option key={z.id} value={z.id}>
-                                            {z.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <AppDatePicker
-                                id="shift_date"
-                                label="Date"
-                                value={form.data.shift_date}
-                                onChange={(val) =>
-                                    form.setData('shift_date', val)
-                                }
-                                error={form.errors.shift_date}
-                                required
-                            />
-                            <AppDatePicker
-                                id="scheduled_start_at"
-                                label="Start"
-                                withTime
-                                value={form.data.scheduled_start_at}
-                                onChange={(val) =>
-                                    form.setData('scheduled_start_at', val)
-                                }
-                                error={form.errors.scheduled_start_at}
-                                required
-                            />
-                            <AppDatePicker
-                                id="scheduled_end_at"
-                                label="End"
-                                withTime
-                                value={form.data.scheduled_end_at}
-                                onChange={(val) =>
-                                    form.setData('scheduled_end_at', val)
-                                }
-                                error={form.errors.scheduled_end_at}
-                                required
-                            />
-                            <div className="sm:col-span-5">
-                                <AppButton
-                                    type="submit"
-                                    disabled={form.processing}
-                                >
-                                    Schedule Shift
-                                </AppButton>
-                            </div>
-                        </form>
-                    </CardContent>
-                </Card>
+                <ScheduleShiftForm workers={workers} zones={zones} />
 
                 <Card>
                     <CardHeader>
@@ -220,14 +107,17 @@ export default function AdminShiftsIndex({
                                     onSubmit={applyFilters}
                                     className="flex flex-wrap items-center gap-2"
                                 >
-                                    <Input
-                                        placeholder="Search name, code, or zone..."
-                                        value={search}
-                                        onChange={(e) =>
-                                            setSearch(e.target.value)
-                                        }
-                                        className="w-56"
-                                    />
+                                    <div className="relative w-56">
+                                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                        <Input
+                                            placeholder="Search name, code, or zone..."
+                                            value={search}
+                                            onChange={(e) =>
+                                                setSearch(e.target.value)
+                                            }
+                                            className="h-10 rounded-[10px] pl-9"
+                                        />
+                                    </div>
                                     <AppSelect
                                         containerClassName="w-44"
                                         value={status || 'all'}
@@ -268,19 +158,15 @@ export default function AdminShiftsIndex({
                                             })),
                                         ]}
                                     />
-                                    <AppDatePicker
-                                        placeholder="From date"
+                                    <AppDateRangePicker
+                                        value={{ from: dateFrom, to: dateTo }}
+                                        onChange={({ from, to }) => {
+                                            setDateFrom(from);
+                                            setDateTo(to);
+                                        }}
+                                        placeholder="Date range"
                                         clearable
-                                        value={dateFrom}
-                                        onChange={setDateFrom}
-                                        containerClassName="w-40"
-                                    />
-                                    <AppDatePicker
-                                        placeholder="To date"
-                                        clearable
-                                        value={dateTo}
-                                        onChange={setDateTo}
-                                        containerClassName="w-40"
+                                        containerClassName="w-60"
                                     />
                                     <Button
                                         type="submit"
