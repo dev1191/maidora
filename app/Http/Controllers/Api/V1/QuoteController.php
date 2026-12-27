@@ -14,7 +14,7 @@ class QuoteController extends ApiController
     /**
      * Create a booking quote (supports service_package_id or duration_minutes).
      *
-     * @response array{message: string, data: array{quote_id: int, preferred_worker_id: int|null, zone_id: int, booking_type: string, currency: string, duration_minutes: int, pack_applied: bool, subtotal: float, addons_total: float, discount_total: float, tax_total: float, total: float, expires_at: string, policy_version: string, items: array<int, mixed>, pricing_details: array<string, mixed>}, meta: object, errors: array<never>}
+     * @response array{message: string, data: array{quote_id: string, preferred_worker_id: int|null, zone_id: int, booking_type: string, currency: string, duration_minutes: int, pack_applied: bool, subtotal: float, addons_total: float, discount_total: float, tax_total: float, total: float, expires_at: string, policy_version: string, items: array<int, mixed>, pricing_details: array<string, mixed>}, meta: object, errors: array<never>}
      */
     public function store(CreateQuoteRequest $request, CreateQuoteAction $action): JsonResponse
     {
@@ -51,7 +51,10 @@ class QuoteController extends ApiController
                 ->where('customer_id', $customer->id)
                 ->where('status', 'active')
                 ->where('remaining_visits', '>', 0)
-                ->where('expires_at', '>', now())
+                ->where(function ($query): void {
+                    $query->whereNull('expires_at')
+                        ->orWhere('expires_at', '>', now());
+                })
                 ->exists();
         }
 

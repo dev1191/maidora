@@ -32,8 +32,11 @@ class V2HomeController extends ApiController
             ->with(['activeAssignment.worker'])
             ->where('customer_id', $user->id)
             ->whereIn('status', [
+                BookingStatus::Pending,
                 BookingStatus::Searching,
                 BookingStatus::Assigned,
+                BookingStatus::Accepted,
+                BookingStatus::Arriving,
                 BookingStatus::Arrived,
                 BookingStatus::InProgress,
             ])

@@ -7,7 +7,6 @@ use App\Domain\ServiceExecution\Actions\CompleteServiceAction;
 use App\Domain\ServiceExecution\Actions\MarkWorkerArrivedAction;
 use App\Domain\ServiceExecution\Actions\MarkWorkerArrivingAction;
 use App\Domain\ServiceExecution\Actions\StartServiceAction;
-use App\Domain\ServiceExecution\Services\ExecutionGuard;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingAssignmentStatus;
 use App\Http\Requests\Api\V1\CompleteServiceRequest;
@@ -71,10 +70,22 @@ class WorkerJobController extends ApiController
         ]);
     }
 
-    public function show(Request $request, Booking $booking, ExecutionGuard $guard): JsonResponse
+    public function show(Request $request, Booking $booking): JsonResponse
     {
         $worker = $this->requireWorkerProfile($request);
-        $guard->requireActiveAssignment($booking, $worker);
+
+        $hasAssignment = $booking->assignments()
+            ->where('worker_id', $worker->id)
+            ->whereIn('status', [
+                BookingAssignmentStatus::Assigned->value,
+                BookingAssignmentStatus::Accepted->value,
+                BookingAssignmentStatus::Completed->value,
+            ])
+            ->exists();
+
+        if (! $hasAssignment) {
+            abort(403, 'You are not assigned to this booking.');
+        }
 
         $booking->load(['items.service', 'address', 'zone', 'execution', 'customer:id,name,phone', 'activeAssignment.worker.user']);
 

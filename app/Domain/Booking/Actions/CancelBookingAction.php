@@ -5,8 +5,12 @@ namespace App\Domain\Booking\Actions;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Booking\States\BookingStateMachine;
+use App\Domain\Dispatch\Models\BookingAssignment;
+use App\Domain\Worker\Models\WorkerProfile;
+use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingStatus;
 use App\Enums\BookingType;
+use App\Enums\WorkerAvailabilityStatus;
 use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
 use App\Settings\BookingSettings;
@@ -56,6 +60,38 @@ class CancelBookingAction
                 'cancelled_at' => now(),
                 'version' => $locked->version + 1,
             ]);
+
+            $affectedAssignments = BookingAssignment::query()
+                ->where('booking_id', $locked->id)
+                ->whereIn('status', [
+                    BookingAssignmentStatus::Offered->value,
+                    BookingAssignmentStatus::Assigned->value,
+                    BookingAssignmentStatus::Accepted->value,
+                ])
+                ->get();
+
+            foreach ($affectedAssignments as $assignment) {
+                $assignment->update([
+                    'status' => BookingAssignmentStatus::Cancelled,
+                    'responded_at' => $assignment->responded_at ?? now(),
+                ]);
+
+                $hasOtherActive = BookingAssignment::query()
+                    ->where('worker_id', $assignment->worker_id)
+                    ->where('booking_id', '!=', $locked->id)
+                    ->whereIn('status', [
+                        BookingAssignmentStatus::Assigned->value,
+                        BookingAssignmentStatus::Accepted->value,
+                    ])
+                    ->exists();
+
+                if (! $hasOtherActive) {
+                    WorkerProfile::query()
+                        ->whereKey($assignment->worker_id)
+                        ->where('availability_status', WorkerAvailabilityStatus::Busy->value)
+                        ->update(['availability_status' => WorkerAvailabilityStatus::Online->value]);
+                }
+            }
 
             BookingStatusHistory::query()->create([
                 'booking_id' => $locked->id,

@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Booking\Actions\TransitionBookingStatusAction;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Compensation\Models\WorkerCompensationPlan;
 use App\Domain\Compensation\Models\WorkerCompensationPlanAssignment;
 use App\Domain\Compensation\Models\WorkerEarningEntry;
 use App\Domain\Compensation\Models\WorkerShift;
+use App\Domain\Dispatch\Jobs\DispatchBookingJob;
 use App\Domain\Dispatch\Models\BookingAssignment;
+use App\Domain\ServiceExecution\Services\BookingVerificationService;
 use App\Domain\Support\Models\BookingIssue;
 use App\Domain\Support\Models\BookingWorkerReview;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Domain\Zone\Actions\ResolveServiceZoneAction;
+use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingStatus;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
@@ -400,14 +404,15 @@ class WorkerV2Controller extends ApiController
         ]);
     }
 
-    public function bookingRelease(Request $request, Booking $booking): JsonResponse
+    public function bookingRelease(Request $request, Booking $booking, TransitionBookingStatusAction $transition): JsonResponse
     {
         $worker = $this->resolveWorker($request);
-        if ($booking->activeAssignment?->worker_id !== $worker->id) {
+        $activeAssignment = $booking->activeAssignment;
+        if ($activeAssignment?->worker_id !== $worker->id) {
             abort(403, 'You are not assigned to this booking.');
         }
 
-        if (! in_array($booking->status, [BookingStatus::Assigned, BookingStatus::Arrived], true)) {
+        if (! in_array($booking->status, [BookingStatus::Assigned, BookingStatus::Accepted, BookingStatus::Arriving, BookingStatus::Arrived], true)) {
             return $this->error('This booking cannot be released in its current state.', status: 422);
         }
 
@@ -415,7 +420,39 @@ class WorkerV2Controller extends ApiController
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $booking->update(['status' => BookingStatus::Searching]);
+        $booking = DB::transaction(function () use ($booking, $activeAssignment, $worker, $transition, $validated): Booking {
+            $activeAssignment->update([
+                'status' => BookingAssignmentStatus::Cancelled,
+                'responded_at' => now(),
+                'rejection_reason' => $validated['reason'] ?? 'Released by worker',
+            ]);
+
+            $updated = $transition->execute(
+                booking: $booking,
+                toStatus: BookingStatus::Searching,
+                actorType: 'worker',
+                actorId: $worker->user_id,
+                reasonCode: 'worker_released',
+                metadata: [
+                    'worker_profile_id' => $worker->id,
+                    'reason' => $validated['reason'] ?? null,
+                ],
+            );
+
+            $hasOtherActive = BookingAssignment::query()
+                ->where('worker_id', $worker->id)
+                ->where('id', '!=', $activeAssignment->id)
+                ->whereIn('status', [BookingAssignmentStatus::Assigned->value, BookingAssignmentStatus::Accepted->value])
+                ->exists();
+
+            if (! $hasOtherActive && $worker->availability_status === WorkerAvailabilityStatus::Busy) {
+                $worker->update(['availability_status' => WorkerAvailabilityStatus::Online]);
+            }
+
+            return $updated;
+        });
+
+        DispatchBookingJob::dispatch($booking->id)->afterCommit();
 
         return $this->success([
             'booking_id' => $booking->id,
@@ -424,7 +461,7 @@ class WorkerV2Controller extends ApiController
         ]);
     }
 
-    public function bookingNoShow(Request $request, Booking $booking): JsonResponse
+    public function bookingNoShow(Request $request, Booking $booking, GeneralSettings $settings): JsonResponse
     {
         $worker = $this->resolveWorker($request);
         if ($booking->activeAssignment?->worker_id !== $worker->id) {
@@ -433,6 +470,12 @@ class WorkerV2Controller extends ApiController
 
         if (! in_array($booking->status, [BookingStatus::Assigned, BookingStatus::Accepted, BookingStatus::Arriving, BookingStatus::Arrived], true)) {
             return $this->error('A no-show can only be reported before the service starts.', status: 422);
+        }
+
+        $arrivalAt = $booking->execution?->arrival_at;
+        $waitMinutes = max(0, (int) $settings->door_wait_minutes);
+        if ($arrivalAt !== null && $waitMinutes > 0 && $arrivalAt->copy()->addMinutes($waitMinutes)->isFuture()) {
+            return $this->error("Please wait at least {$waitMinutes} minutes after arrival before reporting a no-show.", status: 422);
         }
 
         $reportedAt = now();
@@ -462,7 +505,7 @@ class WorkerV2Controller extends ApiController
         ]);
     }
 
-    public function startCodeRefresh(Request $request, Booking $booking): JsonResponse
+    public function startCodeRefresh(Request $request, Booking $booking, BookingVerificationService $verification): JsonResponse
     {
         $worker = $this->resolveWorker($request);
 
@@ -470,7 +513,7 @@ class WorkerV2Controller extends ApiController
         $assignment = BookingAssignment::query()
             ->where('booking_id', $booking->id)
             ->where('worker_id', $worker->id)
-            ->where('status', 'accepted')
+            ->where('status', BookingAssignmentStatus::Accepted->value)
             ->first();
 
         if (! $assignment) {
@@ -487,6 +530,10 @@ class WorkerV2Controller extends ApiController
             return $this->error('Start code refresh limit reached for this booking.', status: 429);
         }
 
+        $verification->issueStartCode($booking);
+
+        $requestedAt = now();
+
         BookingStatusHistory::query()->create([
             'booking_id' => $booking->id,
             'from_status' => $booking->status->value,
@@ -494,15 +541,15 @@ class WorkerV2Controller extends ApiController
             'actor_type' => 'worker',
             'actor_id' => $worker->user_id,
             'reason_code' => 'start_code_refresh_requested',
-            'created_at' => now(),
+            'created_at' => $requestedAt,
             'metadata' => [
                 'worker_profile_id' => $worker->id,
-                'requested_at' => now()->toIso8601String(),
+                'requested_at' => $requestedAt->toIso8601String(),
             ],
         ]);
 
         return $this->success([
-            'requested_at' => now()->toIso8601String(),
+            'requested_at' => $requestedAt->toIso8601String(),
         ]);
     }
 

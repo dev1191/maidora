@@ -62,11 +62,11 @@ if (! function_exists('demo_mask_secret')) {
         $trimmed = trim($value);
         $length = strlen($trimmed);
 
-        if ($length <= 6) {
-            return str_repeat('*', $length);
+        if ($length <= 4) {
+            return str_repeat('•', $length);
         }
 
-        return substr($trimmed, 0, 3).str_repeat('*', max(6, $length - 6)).substr($trimmed, -3);
+        return '••••••••'.substr($trimmed, -4);
     }
 }
 

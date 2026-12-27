@@ -193,6 +193,8 @@ class PaymentController extends ApiController
         /** @var Booking $booking */
         $booking = Booking::query()->findOrFail((int) $data['booking_id']);
 
+        abort_unless($booking->customer_id === $customer->id, 403);
+
         $idempotencyKey = (string) ($request->header('Idempotency-Key')
             ?? $request->input('idempotency_key')
             ?? "checkout:{$customer->id}:{$booking->id}:{$paymentMethod->value}");

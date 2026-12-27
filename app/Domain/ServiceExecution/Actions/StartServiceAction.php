@@ -24,11 +24,12 @@ class StartServiceAction
         string $code,
     ): Booking {
         $this->guard->requireActiveAssignment($booking, $worker);
-        $this->verification->validateStartCode($booking, $code);
 
         if ($booking->status === BookingStatus::InProgress) {
             return $booking->fresh(['activeAssignment.worker', 'execution']);
         }
+
+        $this->verification->validateStartCode($booking, $code);
 
         return DB::transaction(function () use ($booking, $worker): Booking {
             $updated = $this->transitionBookingStatus->execute(

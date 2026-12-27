@@ -230,6 +230,10 @@ class BookingController extends ApiController
     {
         Gate::authorize('update', $booking);
 
+        if (! in_array($booking->status, [BookingStatus::Pending, BookingStatus::Searching, BookingStatus::Assigned, BookingStatus::Accepted], true)) {
+            return $this->error('This booking cannot be rescheduled in its current state.', 422);
+        }
+
         $validated = $request->validate([
             'scheduled_start_at' => ['required', 'date', 'after:now'],
         ]);

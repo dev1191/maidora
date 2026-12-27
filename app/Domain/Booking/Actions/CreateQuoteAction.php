@@ -126,8 +126,7 @@ class CreateQuoteAction
 
         if (count($uniqueAddonIds) !== $selectedAddons->count()) {
             throw ValidationException::withMessages([
-                'addon_ids' => [$uniqueAddonIds, 'One or more selected add-ons are invalid or inactive for this package.'],
-
+                'addon_ids' => ['One or more selected add-ons are invalid or inactive for this package.'],
             ]);
         }
 
@@ -168,16 +167,6 @@ class CreateQuoteAction
             ? (int) round(($subtotalCents + $addonsCents) * ((float) $pricingSettings->platform_fee_amount / 100))
             : $this->toCents($rule->platform_fee_amount ?? $pricingSettings->platform_fee_amount);
         $discountCents = 0;
-        $appliedCoupon = null;
-        if (filled($couponCode)) {
-            $couponResult = app(ValidateCouponAction::class)->execute(
-                user: $customer,
-                rawCode: (string) $couponCode,
-                orderSubtotalCents: $subtotalCents + $addonsCents,
-            );
-            $appliedCoupon = $couponResult['coupon'];
-            $discountCents = $couponResult['discount_cents'];
-        }
         $appliedCoupon = null;
         if (filled($couponCode)) {
             $couponResult = app(ValidateCouponAction::class)->execute(

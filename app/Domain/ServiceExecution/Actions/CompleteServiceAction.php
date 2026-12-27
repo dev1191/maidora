@@ -34,11 +34,12 @@ class CompleteServiceAction
         ?string $completionCode = null,
     ): Booking {
         $assignment = $this->guard->requireActiveAssignment($booking, $worker);
-        $this->verification->validateCompletionCode($booking, (string) $completionCode);
 
         if ($booking->status === BookingStatus::Completed) {
             return $booking->fresh(['activeAssignment.worker', 'execution']);
         }
+
+        $this->verification->validateCompletionCode($booking, (string) $completionCode);
 
         /** @var array{booking: Booking, execution: ServiceExecution} $result */
         $result = DB::transaction(function () use (
@@ -67,9 +68,19 @@ class CompleteServiceAction
                 'status' => BookingAssignmentStatus::Completed,
             ]);
 
-            $worker->update([
-                'availability_status' => WorkerAvailabilityStatus::Online,
-            ]);
+            $hasOtherActive = $worker->assignments()
+                ->where('id', '!=', $assignment->id)
+                ->whereIn('status', [
+                    BookingAssignmentStatus::Assigned->value,
+                    BookingAssignmentStatus::Accepted->value,
+                ])
+                ->exists();
+
+            if (! $hasOtherActive && $worker->availability_status === WorkerAvailabilityStatus::Busy) {
+                $worker->update([
+                    'availability_status' => WorkerAvailabilityStatus::Online,
+                ]);
+            }
 
             return [
                 'booking' => $completed->fresh(['activeAssignment.worker', 'execution']),

@@ -33,7 +33,7 @@ class BookingExtendController extends ApiController
             return $this->error('Forbidden', status: 403);
         }
 
-        if (! in_array($booking->status, [BookingStatus::Assigned, BookingStatus::Arrived, BookingStatus::InProgress], true)) {
+        if (! in_array($booking->status, [BookingStatus::Assigned, BookingStatus::Accepted, BookingStatus::Arriving, BookingStatus::Arrived, BookingStatus::InProgress], true)) {
             return $this->error('This booking cannot be extended in its current state.', status: 422);
         }
 
