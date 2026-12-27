@@ -14,7 +14,7 @@ import {
     UserCheck,
     Wallet,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
@@ -141,7 +141,11 @@ export default function AdminSettings({
     dateFormats = [],
     timeFormats = [],
 }: Props) {
-    const [activeTab, setActiveTab] = useState<SettingsTab>(getInitialTab);
+    const [activeTab, setActiveTab] = useState<SettingsTab>('general');
+
+    useEffect(() => {
+        setActiveTab(getInitialTab());
+    }, []);
 
     const { data, setData, post, processing, errors, recentlySuccessful } =
         useForm({

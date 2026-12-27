@@ -16,6 +16,20 @@ class WorkerSettings extends Settings
 
     public int $inactivity_offline_minutes;
 
+    public array $default_working_hours = [
+        'mon' => ['start' => '08:00', 'end' => '20:00'],
+        'tue' => ['start' => '08:00', 'end' => '20:00'],
+        'wed' => ['start' => '08:00', 'end' => '20:00'],
+        'thu' => ['start' => '08:00', 'end' => '20:00'],
+        'fri' => ['start' => '08:00', 'end' => '20:00'],
+        'sat' => ['start' => '08:00', 'end' => '20:00'],
+        'sun' => ['start' => '08:00', 'end' => '20:00'],
+    ];
+
+    public string $default_lunch_start = '13:00';
+
+    public string $default_lunch_end = '14:00';
+
     public static function group(): string
     {
         return 'worker';

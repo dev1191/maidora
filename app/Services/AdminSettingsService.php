@@ -137,6 +137,9 @@ class AdminSettingsService
                 'auto_approve_documents' => $this->worker->auto_approve_documents,
                 'location_freshness_seconds' => $this->worker->location_freshness_seconds,
                 'inactivity_offline_minutes' => $this->worker->inactivity_offline_minutes,
+                'default_lunch_start' => $this->worker->default_lunch_start,
+                'default_lunch_end' => $this->worker->default_lunch_end,
+                'default_working_hours' => $this->worker->default_working_hours,
             ],
             'pricing' => [
                 'tax_label' => $this->pricing->tax_label,
@@ -287,6 +290,15 @@ class AdminSettingsService
                 $this->worker->auto_approve_documents = (bool) ($validated['auto_approve_documents'] ?? $this->worker->auto_approve_documents);
                 $this->worker->location_freshness_seconds = (int) ($validated['location_freshness_seconds'] ?? $this->worker->location_freshness_seconds);
                 $this->worker->inactivity_offline_minutes = (int) ($validated['inactivity_offline_minutes'] ?? $this->worker->inactivity_offline_minutes);
+                if (array_key_exists('default_lunch_start', $validated)) {
+                    $this->worker->default_lunch_start = (string) $validated['default_lunch_start'];
+                }
+                if (array_key_exists('default_lunch_end', $validated)) {
+                    $this->worker->default_lunch_end = (string) $validated['default_lunch_end'];
+                }
+                if (array_key_exists('default_working_hours', $validated) && is_array($validated['default_working_hours'])) {
+                    $this->worker->default_working_hours = $validated['default_working_hours'];
+                }
                 $this->worker->save();
             }
 

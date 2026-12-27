@@ -284,6 +284,36 @@ export default function WorkerShow({
                                 className="case-schedule-form"
                                 onSubmit={(e) => {
                                     e.preventDefault();
+                                    const days = [
+                                        'mon',
+                                        'tue',
+                                        'wed',
+                                        'thu',
+                                        'fri',
+                                        'sat',
+                                        'sun',
+                                    ];
+                                    const workingHours: Record<
+                                        string,
+                                        { start: string; end: string }
+                                    > = {};
+                                    for (const day of days) {
+                                        workingHours[day] = {
+                                            start:
+                                                (
+                                                    document.getElementById(
+                                                        `wh_${day}_start`,
+                                                    ) as HTMLInputElement | null
+                                                )?.value ?? '08:00',
+                                            end:
+                                                (
+                                                    document.getElementById(
+                                                        `wh_${day}_end`,
+                                                    ) as HTMLInputElement | null
+                                                )?.value ?? '20:00',
+                                        };
+                                    }
+
                                     router.post(
                                         `/admin/workers/${worker.id}/schedule`,
                                         {
@@ -299,6 +329,13 @@ export default function WorkerShow({
                                                         'lunch_end',
                                                     ) as HTMLInputElement | null
                                                 )?.value ?? '14:00',
+                                            instant_enabled:
+                                                (
+                                                    document.getElementById(
+                                                        'instant_enabled',
+                                                    ) as HTMLInputElement | null
+                                                )?.checked ?? false,
+                                            working_hours: workingHours,
                                         },
                                         { preserveScroll: true },
                                     );
@@ -328,10 +365,90 @@ export default function WorkerShow({
                                         }
                                     />
                                 </div>
+
+                                <label
+                                    htmlFor="instant_enabled"
+                                    className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-foreground"
+                                >
+                                    <input
+                                        id="instant_enabled"
+                                        type="checkbox"
+                                        className="size-4 rounded border-border"
+                                        defaultChecked={Boolean(
+                                            (
+                                                worker as {
+                                                    instant_enabled?: boolean;
+                                                }
+                                            ).instant_enabled,
+                                        )}
+                                    />
+                                    Enable instant bookings
+                                </label>
+
+                                <div className="mt-3 space-y-1.5 border-t border-border pt-3">
+                                    <span className="text-xs text-muted-foreground">
+                                        Working hours (HH:MM)
+                                    </span>
+                                    <div className="space-y-1.5">
+                                        {(
+                                            [
+                                                'mon',
+                                                'tue',
+                                                'wed',
+                                                'thu',
+                                                'fri',
+                                                'sat',
+                                                'sun',
+                                            ] as const
+                                        ).map((day) => {
+                                            const existing = (
+                                                worker as {
+                                                    working_hours?: Record<
+                                                        string,
+                                                        {
+                                                            start?: string;
+                                                            end?: string;
+                                                        }
+                                                    > | null;
+                                                }
+                                            ).working_hours?.[day];
+
+                                            return (
+                                                <div
+                                                    key={day}
+                                                    className="grid grid-cols-[2.5rem_1fr_1fr] items-center gap-2"
+                                                >
+                                                    <span className="text-[11px] font-medium uppercase text-muted-foreground">
+                                                        {day}
+                                                    </span>
+                                                    <input
+                                                        id={`wh_${day}_start`}
+                                                        type="time"
+                                                        className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[11px] tabular-nums"
+                                                        defaultValue={
+                                                            existing?.start ??
+                                                            '08:00'
+                                                        }
+                                                    />
+                                                    <input
+                                                        id={`wh_${day}_end`}
+                                                        type="time"
+                                                        className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[11px] tabular-nums"
+                                                        defaultValue={
+                                                            existing?.end ??
+                                                            '20:00'
+                                                        }
+                                                    />
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
                                 <AppButton
                                     type="submit"
                                     variant="outline"
-                                    className="case-schedule-submit"
+                                    className="case-schedule-submit mt-4"
                                 >
                                     Save Schedule
                                 </AppButton>

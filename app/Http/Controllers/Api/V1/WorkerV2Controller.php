@@ -23,6 +23,7 @@ use App\Enums\BookingStatus;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
 use App\Settings\GeneralSettings;
+use App\Settings\WorkerSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -31,22 +32,14 @@ use Illuminate\Validation\ValidationException;
 
 class WorkerV2Controller extends ApiController
 {
-    public function availability(Request $request): JsonResponse
+    public function availability(Request $request, WorkerSettings $workerSettings): JsonResponse
     {
         $worker = $this->resolveWorker($request);
 
         return $this->success([
-            'working_hours' => $worker->working_hours ?? [
-                'mon' => ['start' => '08:00', 'end' => '20:00'],
-                'tue' => ['start' => '08:00', 'end' => '20:00'],
-                'wed' => ['start' => '08:00', 'end' => '20:00'],
-                'thu' => ['start' => '08:00', 'end' => '20:00'],
-                'fri' => ['start' => '08:00', 'end' => '20:00'],
-                'sat' => ['start' => '08:00', 'end' => '20:00'],
-                'sun' => ['start' => '08:00', 'end' => '20:00'],
-            ],
-            'lunch_start' => $worker->lunch_start ?? '13:00',
-            'lunch_end' => $worker->lunch_end ?? '14:00',
+            'working_hours' => $worker->working_hours ?? $workerSettings->default_working_hours,
+            'lunch_start' => $worker->lunch_start ?? $workerSettings->default_lunch_start,
+            'lunch_end' => $worker->lunch_end ?? $workerSettings->default_lunch_end,
             'instant_enabled' => (bool) ($worker->instant_enabled ?? false),
         ]);
     }

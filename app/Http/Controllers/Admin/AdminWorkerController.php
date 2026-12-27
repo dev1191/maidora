@@ -224,6 +224,10 @@ class AdminWorkerController extends Controller
                 'availability_status' => $worker->availability_status->value,
                 'rating_average' => $worker->rating_average,
                 'rating_count' => $worker->rating_count,
+                'lunch_start' => $worker->lunch_start ?? '13:00',
+                'lunch_end' => $worker->lunch_end ?? '14:00',
+                'instant_enabled' => (bool) ($worker->instant_enabled ?? false),
+                'working_hours' => $worker->working_hours,
                 'approved_at' => $worker->approved_at?->toIso8601String(),
                 'home_zone' => $worker->homeZone ? [
                     'id' => $worker->homeZone->id,
@@ -389,13 +393,19 @@ class AdminWorkerController extends Controller
         $validated = $request->validate([
             'lunch_start' => ['required', 'string', 'size:5'],
             'lunch_end' => ['required', 'string', 'size:5'],
+            'instant_enabled' => ['sometimes', 'boolean'],
+            'working_hours' => ['sometimes', 'nullable', 'array'],
+            'working_hours.*.start' => ['required_with:working_hours', 'string', 'size:5'],
+            'working_hours.*.end' => ['required_with:working_hours', 'string', 'size:5'],
         ]);
 
         $worker->forceFill([
             'lunch_start' => $validated['lunch_start'],
             'lunch_end' => $validated['lunch_end'],
+            'instant_enabled' => (bool) ($validated['instant_enabled'] ?? $worker->instant_enabled),
+            'working_hours' => $validated['working_hours'] ?? $worker->working_hours,
         ])->save();
 
-        return back()->with('success', 'Worker lunch schedule updated.');
+        return back()->with('success', 'Worker schedule updated.');
     }
 }
