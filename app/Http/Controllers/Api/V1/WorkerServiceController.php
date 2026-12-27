@@ -116,7 +116,7 @@ class WorkerServiceController extends ApiController
     private function formatServiceRow(?Service $service, ?WorkerService $link, ?string $experience): array
     {
         return [
-            'service_id' => $service?->id ?? $link?->service_id,
+            'service_id' => $service !== null ? $service->id : $link?->service_id,
             'service_name' => $service?->name,
             'service_slug' => $service?->slug,
             'selected' => $link !== null,

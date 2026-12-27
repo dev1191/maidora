@@ -13,7 +13,7 @@ use Illuminate\Support\Collection;
 class AdminNotificationTemplateService
 {
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, array{id: int, key: string, name: string, channel: string, subject: string|null, body: string, variables: array<int, string>, is_active: bool, updated_at: string|null}>
      */
     public function list(string $search, string $channel): Collection
     {

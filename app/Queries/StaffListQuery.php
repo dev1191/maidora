@@ -44,7 +44,7 @@ class StaffListQuery extends ListQuery
             AllowedFilter::callback('role', function (Builder $query, mixed $value): void {
                 $role = trim((string) $value);
                 if ($role !== '' && $role !== 'all') {
-                    $query->role($role);
+                    $query->whereHas('roles', fn (Builder $roles) => $roles->where('name', $role));
                 }
             }),
             AllowedFilter::callback('status', function (Builder $query, mixed $value): void {

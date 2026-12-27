@@ -1,20 +1,20 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { ExternalLink, Search } from "lucide-react";
-import { useMemo, useState } from "react";
-import { StatusBadge } from "@/components/admin/status-badge";
-import { AppButton } from "@/components/app-button";
+import { Head, Link, router } from '@inertiajs/react';
+import { ExternalLink, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { StatusBadge } from '@/components/admin/status-badge';
+import { AppButton } from '@/components/app-button';
 import {
     AppDataTable,
     type AppDataTableColumnDef,
-} from "@/components/app-datatable";
-import { AppDialog } from "@/components/app-dialog";
-import { AppInput } from "@/components/app-input";
-import type { PaginatedResponse } from "@/components/tables/data-table-pagination";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { dashboard } from "@/routes/admin";
-import { download, index, review } from "@/routes/admin/worker-documents";
-import { show as showWorker } from "@/routes/admin/workers";
+} from '@/components/app-datatable';
+import { AppDialog } from '@/components/app-dialog';
+import { AppInput } from '@/components/app-input';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { dashboard } from '@/routes/admin';
+import { download, index, review } from '@/routes/admin/worker-documents';
+import { show as showWorker } from '@/routes/admin/workers';
 
 type DocumentRow = {
     id: number;
@@ -38,91 +38,91 @@ export default function WorkerDocumentsIndex({
     documents: PaginatedResponse<DocumentRow>;
     filters: { status: string };
 }) {
-    const [search, setSearch] = useState("");
+    const [search, setSearch] = useState('');
     const [rejecting, setRejecting] = useState<DocumentRow | null>(null);
-    const [rejectionReason, setRejectionReason] = useState("");
+    const [rejectionReason, setRejectionReason] = useState('');
 
     const pendingCount = documents.data.filter(
-        (d) => d.status === "pending",
+        (d) => d.status === 'pending',
     ).length;
     const approvedCount = documents.data.filter(
-        (d) => d.status === "approved",
+        (d) => d.status === 'approved',
     ).length;
     const rejectedCount = documents.data.filter(
-        (d) => d.status === "rejected",
+        (d) => d.status === 'rejected',
     ).length;
 
     const summary = [
-        { label: "Total submissions", value: String(documents.total) },
-        { label: "Pending on page", value: String(pendingCount) },
-        { label: "Approved on page", value: String(approvedCount) },
-        { label: "Rejected on page", value: String(rejectedCount) },
+        { label: 'Total submissions', value: String(documents.total) },
+        { label: 'Pending on page', value: String(pendingCount) },
+        { label: 'Approved on page', value: String(approvedCount) },
+        { label: 'Rejected on page', value: String(rejectedCount) },
     ];
 
     const filteredDocuments = useMemo(() => {
         const query = search.trim().toLowerCase();
-        if (query === "") {
+        if (query === '') {
             return documents.data;
         }
 
         return documents.data.filter(
             (doc) =>
-                (doc.worker_name ?? "").toLowerCase().includes(query) ||
-                (doc.worker_code ?? "").toLowerCase().includes(query) ||
-                (doc.document_type_name ?? "").toLowerCase().includes(query) ||
-                (doc.original_filename ?? "").toLowerCase().includes(query),
+                (doc.worker_name ?? '').toLowerCase().includes(query) ||
+                (doc.worker_code ?? '').toLowerCase().includes(query) ||
+                (doc.document_type_name ?? '').toLowerCase().includes(query) ||
+                (doc.original_filename ?? '').toLowerCase().includes(query),
         );
     }, [documents.data, search]);
 
     const columns = useMemo<AppDataTableColumnDef<DocumentRow>[]>(
         () => [
             {
-                accessorKey: "worker_name",
-                header: "Worker",
+                accessorKey: 'worker_name',
+                header: 'Worker',
                 cell: ({ row }) => (
                     <div>
                         <Link
                             href={showWorker(row.original.worker_id)}
                             className="font-medium text-foreground hover:underline"
                         >
-                            {row.original.worker_name ?? "Worker"}
+                            {row.original.worker_name ?? 'Worker'}
                         </Link>
                         <p className="text-xs text-muted-foreground">
-                            {row.original.worker_code ?? "—"}
+                            {row.original.worker_code ?? '—'}
                         </p>
                     </div>
                 ),
             },
             {
-                accessorKey: "document_type_name",
-                header: "Document",
+                accessorKey: 'document_type_name',
+                header: 'Document',
                 cell: ({ row }) => (
                     <div>
                         <p className="font-medium text-foreground">
-                            {row.original.document_type_name ?? "Document"}
+                            {row.original.document_type_name ?? 'Document'}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                            {row.original.original_filename ?? "—"}
+                            {row.original.original_filename ?? '—'}
                         </p>
                     </div>
                 ),
             },
             {
-                accessorKey: "expires_at",
-                header: "Expires",
+                accessorKey: 'expires_at',
+                header: 'Expires',
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground tabular-nums">
-                        {row.original.expires_at ?? "—"}
+                        {row.original.expires_at ?? '—'}
                     </span>
                 ),
             },
             {
-                accessorKey: "status",
-                header: "Status",
+                accessorKey: 'status',
+                header: 'Status',
                 cell: ({ row }) => <StatusBadge status={row.original.status} />,
             },
             {
-                id: "actions",
+                id: 'actions',
                 enableSorting: false,
                 enableHiding: false,
                 header: () => <div className="text-right">Actions</div>,
@@ -148,7 +148,7 @@ export default function WorkerDocumentsIndex({
                                 onClick={() =>
                                     router.patch(
                                         review.url(doc.id),
-                                        { status: "approved" },
+                                        { status: 'approved' },
                                         { preserveScroll: true },
                                     )
                                 }
@@ -162,7 +162,7 @@ export default function WorkerDocumentsIndex({
                                 onClick={() => {
                                     setRejecting(doc);
                                     setRejectionReason(
-                                        doc.rejection_reason ?? "",
+                                        doc.rejection_reason ?? '',
                                     );
                                 }}
                             >
@@ -180,9 +180,9 @@ export default function WorkerDocumentsIndex({
         <>
             <Head title="Document Review" />
 
-            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-8 p-4 md:p-6">
+            <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-6">
                 <header className="space-y-2 border-b border-border pb-6">
-                    <h1 className="min-w-0 text-3xl font-semibold tracking-tight text-foreground [overflow-wrap:break-word]">
+                    <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:break-word] text-foreground">
                         Worker document verification
                     </h1>
                     <p className="max-w-2xl text-sm text-muted-foreground">
@@ -208,7 +208,7 @@ export default function WorkerDocumentsIndex({
                 </dl>
 
                 <Tabs
-                    value={filters.status || "all"}
+                    value={filters.status || 'all'}
                     onValueChange={(st) =>
                         router.get(
                             `${index().url}?filter[status]=${st}`,
@@ -219,10 +219,10 @@ export default function WorkerDocumentsIndex({
                 >
                     <TabsList className="inline-flex h-auto items-center gap-1 rounded-xl border border-border bg-muted/50 p-1">
                         {[
-                            { value: "pending", label: "Pending" },
-                            { value: "approved", label: "Approved" },
-                            { value: "rejected", label: "Rejected" },
-                            { value: "all", label: "All" },
+                            { value: 'pending', label: 'Pending' },
+                            { value: 'approved', label: 'Approved' },
+                            { value: 'rejected', label: 'Rejected' },
+                            { value: 'all', label: 'All' },
                         ].map((tab) => (
                             <TabsTrigger
                                 key={tab.value}
@@ -275,7 +275,7 @@ export default function WorkerDocumentsIndex({
                 title="Reject document"
                 description={
                     rejecting
-                        ? `${rejecting.document_type_name ?? "Document"} for ${rejecting.worker_name ?? "Worker"}`
+                        ? `${rejecting.document_type_name ?? 'Document'} for ${rejecting.worker_name ?? 'Worker'}`
                         : undefined
                 }
                 footer={
@@ -297,14 +297,14 @@ export default function WorkerDocumentsIndex({
                                 router.patch(
                                     review.url(rejecting.id),
                                     {
-                                        status: "rejected",
+                                        status: 'rejected',
                                         rejection_reason: rejectionReason,
                                     },
                                     {
                                         preserveScroll: true,
                                         onSuccess: () => {
                                             setRejecting(null);
-                                            setRejectionReason("");
+                                            setRejectionReason('');
                                         },
                                     },
                                 );
@@ -328,7 +328,7 @@ export default function WorkerDocumentsIndex({
 
 WorkerDocumentsIndex.layout = {
     breadcrumbs: [
-        { title: "Dashboard", href: dashboard() },
-        { title: "Document Review", href: index() },
+        { title: 'Dashboard', href: dashboard() },
+        { title: 'Document Review', href: index() },
     ],
 };

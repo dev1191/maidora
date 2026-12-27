@@ -1,25 +1,25 @@
-import { AppInput } from "@/components/app-input";
-import { AppSelect } from "@/components/app-select";
-import InputError from "@/components/input-error";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
-import type { AddressFormData } from "./types";
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import InputError from '@/components/input-error';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import type { AddressFormData } from './types';
 
 const HOME_SIZE_OPTIONS = [
-    { value: "1rk", label: "1 RK" },
-    { value: "1bhk", label: "1 BHK" },
-    { value: "2bhk", label: "2 BHK" },
-    { value: "3bhk", label: "3 BHK" },
-    { value: "4bhk_plus", label: "4 BHK+" },
+    { value: '1rk', label: '1 RK' },
+    { value: '1bhk', label: '1 BHK' },
+    { value: '2bhk', label: '2 BHK' },
+    { value: '3bhk', label: '3 BHK' },
+    { value: '4bhk_plus', label: '4 BHK+' },
 ];
 
 const HOME_PREFERENCE_OPTIONS = [
-    { key: "ring_bell", label: "Ring bell" },
-    { key: "leave_at_door", label: "Leave at door" },
-    { key: "call_on_arrival", label: "Call on arrival" },
-    { key: "bring_supplies", label: "Bring supplies" },
+    { key: 'ring_bell', label: 'Ring bell' },
+    { key: 'leave_at_door', label: 'Leave at door' },
+    { key: 'call_on_arrival', label: 'Call on arrival' },
+    { key: 'bring_supplies', label: 'Bring supplies' },
 ];
 
 export function AddressFormFields({
@@ -33,7 +33,7 @@ export function AddressFormFields({
     errors: Partial<Record<keyof AddressFormData, string>>;
     onFieldChange: (patch: Partial<AddressFormData>) => void;
 }) {
-    function updateProfile(patch: Partial<AddressFormData["home_profile"]>) {
+    function updateProfile(patch: Partial<AddressFormData['home_profile']>) {
         onFieldChange({
             home_profile: { ...data.home_profile, ...patch },
         });

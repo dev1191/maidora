@@ -85,13 +85,6 @@ export default function WorkerShow({
     );
     const canApproveWorker =
         worker.documents.length > 0 && pendingRequiredDocuments === 0;
-    const initials = worker.display_name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase())
-        .join('');
-
     function submitApproval(targetStatus: string) {
         router.patch(
             approval.url(worker.id),

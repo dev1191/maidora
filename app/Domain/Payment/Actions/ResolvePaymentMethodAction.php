@@ -18,6 +18,7 @@ class ResolvePaymentMethodAction
      *   payment.gateway  = razorpay | stripe | paypal (only meaningful for online)
      *   payment_method   = cash | razorpay | stripe | paypal (deprecated legacy)
      *
+     * @param  array<string, mixed>|null  $payment
      * @return array{paymentMethod: PaymentMethod, gateway: string|null}
      */
     public function execute(?array $payment, ?string $paymentMethod): array
@@ -58,6 +59,9 @@ class ResolvePaymentMethodAction
         };
     }
 
+    /**
+     * @return array{paymentMethod: PaymentMethod, gateway: string}
+     */
     private function resolveOnline(?string $gateway): array
     {
         if (! filled($gateway)) {
@@ -88,6 +92,8 @@ class ResolvePaymentMethodAction
 
     /**
      * Validation rules for the `payment` object (CustomerPaymentChoice).
+     *
+     * @return array<string, array<int, mixed>>
      */
     public static function paymentRules(): array
     {
@@ -102,6 +108,8 @@ class ResolvePaymentMethodAction
 
     /**
      * Validation rules for the legacy `payment_method` field.
+     *
+     * @return array<string, array<int, mixed>>
      */
     public static function legacyPaymentMethodRule(): array
     {

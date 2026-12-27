@@ -86,8 +86,8 @@ class AdminCustomerController extends Controller
                     'rating' => $review->rating,
                     'comment' => $review->comment,
                     'tags' => $review->tags ?? [],
-                    'worker_name' => $review->worker?->display_name ?? 'Worker',
-                    'booking_number' => $review->booking?->booking_number,
+                    'worker_name' => $review->worker->display_name ?? 'Worker',
+                    'booking_number' => $review->booking->booking_number,
                     'created_at' => format_date($review->created_at),
                 ])->values()->all(),
                 'addresses' => $user?->addresses->map(fn (UserAddress $addr): array => [
@@ -130,11 +130,11 @@ class AdminCustomerController extends Controller
             'customer' => [
                 'id' => $customer->id,
                 'user_id' => $customer->user_id,
-                'display_name' => $customer->display_name ?? $user?->name ?? 'Customer',
-                'phone' => $user?->phone ?? '',
-                'email' => $user?->email ?? '',
-                'avatar' => $user?->avatar,
-                'status' => $user?->status->value ?? UserStatus::Active->value,
+                'display_name' => $customer->display_name ?? $user->name ?? 'Customer',
+                'phone' => $user->phone ?? '',
+                'email' => $user->email ?? '',
+                'avatar' => $user->avatar,
+                'status' => $user->status->value ?? UserStatus::Active->value,
                 'addresses' => $addresses->map(fn (UserAddress $address): array => [
                     'id' => $address->id,
                     'label' => $address->label,

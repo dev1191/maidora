@@ -57,7 +57,11 @@ export function WalletAdjustDrawer({
             }
             footer={
                 <div className="flex items-center justify-end gap-2">
-                    <AppButton type="button" variant="outline" onClick={onClose}>
+                    <AppButton
+                        type="button"
+                        variant="outline"
+                        onClick={onClose}
+                    >
                         Cancel
                     </AppButton>
                     <AppButton

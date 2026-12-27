@@ -4,7 +4,11 @@ import { AppButton } from '@/components/app-button';
 import type { AppDataTableColumnDef } from '@/components/app-datatable';
 import { Badge } from '@/components/ui/badge';
 import { reverse } from '@/routes/admin/earnings/entries';
-import { type EntryRow, formatMinor, type StatementRow } from './earnings-types';
+import {
+    type EntryRow,
+    formatMinor,
+    type StatementRow,
+} from './earnings-types';
 
 export function createStatementColumns(
     onSelect: (statement: StatementRow) => void,

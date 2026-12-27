@@ -19,13 +19,6 @@ export default function CustomerShow({
     const inZoneCount = customer.addresses.filter(
         (addr) => addr.zone_name !== null,
     ).length;
-    const initials = customer.display_name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase())
-        .join('');
-
     return (
         <>
             <Head title={`Customer ${customer.display_name}`} />
@@ -80,9 +73,7 @@ export default function CustomerShow({
                 <dl className="case-ledger" aria-label="Customer summary">
                     <div className="case-ledger-item">
                         <dt className="case-ledger-label">Account Status</dt>
-                        <dd className="case-ledger-value">
-                            {customer.status}
-                        </dd>
+                        <dd className="case-ledger-value">{customer.status}</dd>
                     </div>
                     <div className="case-ledger-item">
                         <dt className="case-ledger-label">Saved Addresses</dt>

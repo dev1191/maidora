@@ -1,8 +1,8 @@
-import { AppButton } from "@/components/app-button";
-import { AppDialog } from "@/components/app-dialog";
-import { AppMap } from "@/components/app-map";
-import { Badge } from "@/components/ui/badge";
-import { type CustomerAddress, getHomeProfileEntries } from "./customer-types";
+import { AppButton } from '@/components/app-button';
+import { AppDialog } from '@/components/app-dialog';
+import { AppMap } from '@/components/app-map';
+import { Badge } from '@/components/ui/badge';
+import { type CustomerAddress, getHomeProfileEntries } from './customer-types';
 
 export function AddressDetailsDialog({
     address,
@@ -21,7 +21,7 @@ export function AddressDetailsDialog({
                     onClose();
                 }
             }}
-            title={address?.label ?? "Address Details"}
+            title={address?.label ?? 'Address Details'}
             description={address?.address_text}
             className="sm:max-w-xl"
             footer={
@@ -39,7 +39,7 @@ export function AddressDetailsDialog({
                     />
                     <div className="flex flex-wrap items-center gap-2">
                         <Badge variant="outline">
-                            {address.zone_name ?? "Out of zone"}
+                            {address.zone_name ?? 'Out of zone'}
                         </Badge>
                         {address.is_default && (
                             <Badge variant="secondary">Default</Badge>
@@ -60,7 +60,7 @@ export function AddressDetailsDialog({
                             {profileEntries.map((entry) => (
                                 <div key={entry.label}>
                                     <span className="text-muted-foreground">
-                                        {entry.label}:{" "}
+                                        {entry.label}:{' '}
                                     </span>
                                     <span className="font-medium text-foreground">
                                         {entry.value}

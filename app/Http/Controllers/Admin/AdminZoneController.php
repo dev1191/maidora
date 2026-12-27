@@ -76,9 +76,9 @@ class AdminZoneController extends Controller
             ->through(fn ($waitlist): array => [
                 'id' => $waitlist->id,
                 'user_id' => $waitlist->user_id,
-                'user_name' => $waitlist->user?->name ?? null,
-                'user_phone' => $waitlist->user?->phone ?? null,
-                'user_email' => $waitlist->user?->email ?? null,
+                'user_name' => $waitlist->user_id !== null ? $waitlist->user->name : null,
+                'user_phone' => $waitlist->user_id !== null ? $waitlist->user->phone : null,
+                'user_email' => $waitlist->user_id !== null ? $waitlist->user->email : null,
                 'phone' => $waitlist->phone,
                 'pincode' => $waitlist->pincode,
                 'latitude' => (float) $waitlist->latitude,

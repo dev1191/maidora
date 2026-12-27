@@ -28,18 +28,18 @@ import {
     stockFeatures,
     tableFeatures,
     useTable,
-} from "@tanstack/react-table";
-import { Search } from "lucide-react";
-import type * as React from "react";
-import { useState } from "react";
-import { DataTableColumnHeader } from "@/components/tables/data-table-column-header";
+} from '@tanstack/react-table';
+import { Search } from 'lucide-react';
+import type * as React from 'react';
+import { useState } from 'react';
+import { DataTableColumnHeader } from '@/components/tables/data-table-column-header';
 import {
     DataTablePagination,
     type PaginatedResponse,
-} from "@/components/tables/data-table-pagination";
-import { DataTableViewOptions } from "@/components/tables/data-table-view-options";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from '@/components/tables/data-table-pagination';
+import { DataTableViewOptions } from '@/components/tables/data-table-view-options';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -47,8 +47,8 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 
 export const dataTableFeatures = tableFeatures({
     ...stockFeatures,
@@ -104,13 +104,13 @@ export function AppDataTable<TData extends RowData>({
     data,
     paginated,
     searchKey,
-    searchPlaceholder = "Search...",
+    searchPlaceholder = 'Search...',
     toolbar,
     showColumnToggle = false,
     enableSorting = true,
     enablePagination = true,
     pageSize = 10,
-    emptyMessage = "No results.",
+    emptyMessage = 'No results.',
     className,
 }: AppDataTableProps<TData>) {
     const [sorting, setSorting] = useState<SortingState>([]);
@@ -148,7 +148,7 @@ export function AppDataTable<TData extends RowData>({
     const hasToolbar = Boolean(searchColumn || toolbar || showColumnToggle);
 
     return (
-        <div className={cn("space-y-4", className)}>
+        <div className={cn('space-y-4', className)}>
             {hasToolbar && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3">
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
@@ -158,7 +158,7 @@ export function AppDataTable<TData extends RowData>({
                                 <Input
                                     value={
                                         (searchColumn.getFilterValue() as string) ??
-                                        ""
+                                        ''
                                     }
                                     onChange={(e) =>
                                         searchColumn.setFilterValue(
@@ -201,7 +201,7 @@ export function AppDataTable<TData extends RowData>({
                                 <TableRow
                                     key={row.id}
                                     data-state={
-                                        row.getIsSelected() && "selected"
+                                        row.getIsSelected() && 'selected'
                                     }
                                 >
                                     {row.getVisibleCells().map((cell) => (
@@ -230,7 +230,7 @@ export function AppDataTable<TData extends RowData>({
             {useClientPagination && data.length > pageSize && (
                 <div className="flex items-center justify-between gap-2 text-sm">
                     <p className="text-muted-foreground">
-                        Page {pagination.pageIndex + 1} of{" "}
+                        Page {pagination.pageIndex + 1} of{' '}
                         {table.getPageCount()}
                     </p>
                     <div className="flex items-center gap-2">

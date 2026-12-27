@@ -5,11 +5,7 @@ import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    clearAll,
-    read,
-    readAll,
-} from '@/routes/admin/notifications';
+import { clearAll, read, readAll } from '@/routes/admin/notifications';
 import { NotificationTable } from './partials/notification-table';
 import type { NotificationRow } from './partials/types';
 

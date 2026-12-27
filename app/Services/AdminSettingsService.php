@@ -248,7 +248,7 @@ class AdminSettingsService
                 $this->payout->allowed_payout_methods = $validated['allowed_payout_methods'] ?? $this->payout->allowed_payout_methods;
                 $this->payout->earning_hold_hours = (int) ($validated['earning_hold_hours'] ?? $this->payout->earning_hold_hours);
                 $this->payout->platform_payout_fee = (string) ($validated['platform_payout_fee'] ?? $this->payout->platform_payout_fee);
-                $this->payout->automatic_payouts_enabled = (bool) ($validated['automatic_payouts_enabled'] ?? $this->payout->automatic_payout_enabled);
+                $this->payout->automatic_payouts_enabled = (bool) ($validated['automatic_payouts_enabled'] ?? $this->payout->automatic_payouts_enabled);
                 $this->payout->save();
             }
 

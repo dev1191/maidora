@@ -56,7 +56,7 @@ export function useCurrencyFormat(): (amount: number) => string {
     const { currency } = usePage().props;
     const config: CurrencyConfig = {
         ...DEFAULT_CURRENCY,
-        ...(currency ?? {}),
+        ...currency,
     };
 
     return (amount: number): string => formatCurrencyAmount(amount, config);

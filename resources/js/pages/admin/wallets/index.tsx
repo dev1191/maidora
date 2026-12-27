@@ -1,15 +1,15 @@
-import { Head } from "@inertiajs/react";
-import { useMemo, useState } from "react";
-import { AppDataTable } from "@/components/app-datatable";
-import { AppInput } from "@/components/app-input";
-import { AppSelect } from "@/components/app-select";
-import type { PaginatedResponse } from "@/components/tables/data-table-pagination";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { dashboard } from "@/routes/admin";
-import { index } from "@/routes/admin/wallets";
-import { WalletAdjustDrawer } from "./partials/wallet-adjust-drawer";
-import { createWalletColumns } from "./partials/wallet-columns";
-import type { WalletRow, WalletTransactionRow } from "./partials/wallet-types";
+import { Head } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { dashboard } from '@/routes/admin';
+import { index } from '@/routes/admin/wallets';
+import { WalletAdjustDrawer } from './partials/wallet-adjust-drawer';
+import { createWalletColumns } from './partials/wallet-columns';
+import type { WalletRow, WalletTransactionRow } from './partials/wallet-types';
 
 export default function AdminWalletsIndex({
     wallets,
@@ -21,20 +21,20 @@ export default function AdminWalletsIndex({
     const [selectedWallet, setSelectedWallet] = useState<WalletRow | null>(
         null,
     );
-    const [search, setSearch] = useState("");
-    const [statusFilter, setStatusFilter] = useState("all");
+    const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
 
     const activeCount = wallets.data.filter((w) => !w.is_frozen).length;
     const frozenCount = wallets.data.filter((w) => w.is_frozen).length;
     const totalBalance = wallets.data.reduce((sum, w) => sum + w.balance, 0);
-    const primaryCurrency = wallets.data[0]?.currency ?? "";
+    const primaryCurrency = wallets.data[0]?.currency ?? '';
 
     const summary = [
-        { label: "Total wallets", value: String(wallets.total) },
-        { label: "Active on page", value: String(activeCount) },
-        { label: "Frozen on page", value: String(frozenCount) },
+        { label: 'Total wallets', value: String(wallets.total) },
+        { label: 'Active on page', value: String(activeCount) },
+        { label: 'Frozen on page', value: String(frozenCount) },
         {
-            label: "Page balance",
+            label: 'Page balance',
             value: primaryCurrency
                 ? `${primaryCurrency} ${totalBalance.toFixed(2)}`
                 : totalBalance.toFixed(2),
@@ -45,19 +45,19 @@ export default function AdminWalletsIndex({
         const query = search.trim().toLowerCase();
 
         return wallets.data.filter((wallet) => {
-            if (statusFilter === "active" && wallet.is_frozen) {
+            if (statusFilter === 'active' && wallet.is_frozen) {
                 return false;
             }
-            if (statusFilter === "frozen" && !wallet.is_frozen) {
+            if (statusFilter === 'frozen' && !wallet.is_frozen) {
                 return false;
             }
-            if (query === "") {
+            if (query === '') {
                 return true;
             }
 
             return (
                 wallet.customer_name.toLowerCase().includes(query) ||
-                (wallet.customer_phone ?? "").toLowerCase().includes(query)
+                (wallet.customer_phone ?? '').toLowerCase().includes(query)
             );
         });
     }, [wallets.data, search, statusFilter]);
@@ -71,9 +71,9 @@ export default function AdminWalletsIndex({
         <>
             <Head title="Customer Wallets" />
 
-            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-8 p-4 md:p-6">
+            <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-6">
                 <header className="space-y-2 border-b border-border pb-6">
-                    <h1 className="min-w-0 text-3xl font-semibold tracking-tight text-foreground [overflow-wrap:break-word]">
+                    <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:break-word] text-foreground">
                         Customer wallets
                     </h1>
                     <p className="max-w-2xl text-sm text-muted-foreground">
@@ -128,16 +128,16 @@ export default function AdminWalletsIndex({
                                             placeholder="All statuses"
                                             options={[
                                                 {
-                                                    value: "all",
-                                                    label: "All statuses",
+                                                    value: 'all',
+                                                    label: 'All statuses',
                                                 },
                                                 {
-                                                    value: "active",
-                                                    label: "Active",
+                                                    value: 'active',
+                                                    label: 'Active',
                                                 },
                                                 {
-                                                    value: "frozen",
-                                                    label: "Frozen",
+                                                    value: 'frozen',
+                                                    label: 'Frozen',
                                                 },
                                             ]}
                                         />
@@ -174,14 +174,14 @@ export default function AdminWalletsIndex({
                                         </div>
                                         <span
                                             className={`shrink-0 font-medium tabular-nums ${
-                                                tx.direction === "credit"
-                                                    ? "text-foreground"
-                                                    : "text-destructive"
+                                                tx.direction === 'credit'
+                                                    ? 'text-foreground'
+                                                    : 'text-destructive'
                                             }`}
                                         >
-                                            {tx.direction === "credit"
-                                                ? "+"
-                                                : "-"}
+                                            {tx.direction === 'credit'
+                                                ? '+'
+                                                : '-'}
                                             {tx.amount.toFixed(2)}
                                         </span>
                                     </div>
@@ -202,7 +202,7 @@ export default function AdminWalletsIndex({
 
 AdminWalletsIndex.layout = {
     breadcrumbs: [
-        { title: "Dashboard", href: dashboard() },
-        { title: "Wallets", href: index() },
+        { title: 'Dashboard', href: dashboard() },
+        { title: 'Wallets', href: index() },
     ],
 };

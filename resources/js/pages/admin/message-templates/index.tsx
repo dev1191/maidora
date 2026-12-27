@@ -1,17 +1,17 @@
-import { Head, router } from "@inertiajs/react";
-import { Plus } from "lucide-react";
-import { useState } from "react";
-import { AppButton } from "@/components/app-button";
-import { AppDrawer } from "@/components/app-drawer";
-import { AppInput } from "@/components/app-input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { index as templatesIndex } from "@/routes/admin/message-templates";
+import { Head, router } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import { useState } from 'react';
+import { AppButton } from '@/components/app-button';
+import { AppDrawer } from '@/components/app-drawer';
+import { AppInput } from '@/components/app-input';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { index as templatesIndex } from '@/routes/admin/message-templates';
 import {
     CHANNEL_LABELS,
     type NotificationTemplateItem,
     TemplateForm,
-} from "./partials/template-form";
-import { TemplateTable } from "./partials/template-table";
+} from './partials/template-form';
+import { TemplateTable } from './partials/template-table';
 
 type Props = {
     templates: NotificationTemplateItem[];
@@ -38,10 +38,10 @@ export default function AdminNotificationTemplates({
     const inactiveCount = templates.length - activeCount;
 
     const summary = [
-        { label: "Total templates", value: String(templates.length) },
-        { label: "Active", value: String(activeCount) },
-        { label: "Inactive", value: String(inactiveCount) },
-        { label: "Channels", value: String(channels.length) },
+        { label: 'Total templates', value: String(templates.length) },
+        { label: 'Active', value: String(activeCount) },
+        { label: 'Inactive', value: String(inactiveCount) },
+        { label: 'Channels', value: String(channels.length) },
     ];
 
     function applyFilters(nextSearch = search, nextChannel = channelFilter) {
@@ -76,15 +76,15 @@ export default function AdminNotificationTemplates({
         <>
             <Head title="Message Templates" />
 
-            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-8 p-4 md:p-6">
+            <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-6">
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
                     <div className="space-y-2">
-                        <h1 className="min-w-0 text-3xl font-semibold tracking-tight text-foreground [overflow-wrap:break-word]">
+                        <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:break-word] text-foreground">
                             Message templates
                         </h1>
                         <p className="max-w-2xl text-sm text-muted-foreground">
                             Manage email, push, SMS, and in-app notification
-                            templates using <code>{"{{variable}}"}</code>{" "}
+                            templates using <code>{'{{variable}}'}</code>{' '}
                             placeholders.
                         </p>
                     </div>
@@ -127,9 +127,9 @@ export default function AdminNotificationTemplates({
                     />
 
                     <Tabs
-                        value={channelFilter || "all"}
+                        value={channelFilter || 'all'}
                         onValueChange={(val) => {
-                            const next = val === "all" ? "" : val;
+                            const next = val === 'all' ? '' : val;
                             setChannelFilter(next);
                             applyFilters(search, next);
                         }}
@@ -164,12 +164,12 @@ export default function AdminNotificationTemplates({
                         closeDrawer();
                     }
                 }}
-                title={editing ? "Edit template" : "New template"}
+                title={editing ? 'Edit template' : 'New template'}
                 description="Use {{variable}} placeholders to insert dynamic booking or user data."
                 className="sm:max-w-xl"
             >
                 <TemplateForm
-                    key={editing?.id ?? "new"}
+                    key={editing?.id ?? 'new'}
                     editing={editing}
                     channels={channels}
                     onCancel={closeDrawer}

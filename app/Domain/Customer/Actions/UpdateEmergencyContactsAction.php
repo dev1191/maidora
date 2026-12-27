@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 class UpdateEmergencyContactsAction
 {
     /**
-     * @param  array<string, mixed>  $contacts
+     * @param  array<int, array<string, mixed>>  $contacts
      * @return array<int, array<string, mixed>>
      */
     public function execute(User $user, array $contacts): array

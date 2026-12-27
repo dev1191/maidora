@@ -287,9 +287,7 @@ class BookingController extends ApiController
                 ->where('id', '!=', $booking->id)
                 ->whereHas('activeAssignment', fn ($q) => $q->where('worker_id', $worker->id))
                 ->whereNotIn('status', [
-                    BookingStatus::CancelledByCustomer,
-                    BookingStatus::CancelledByWorker,
-                    BookingStatus::CancelledByAdmin,
+                    BookingStatus::Cancelled,
                     BookingStatus::Failed,
                     BookingStatus::Completed,
                 ])

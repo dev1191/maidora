@@ -1,11 +1,11 @@
-import { Head } from "@inertiajs/react";
-import { Download } from "lucide-react";
-import { AppButton } from "@/components/app-button";
-import type { PaginatedResponse } from "@/components/tables/data-table-pagination";
+import { Head } from '@inertiajs/react';
+import { Download } from 'lucide-react';
+import { AppButton } from '@/components/app-button';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import {
     ScheduledBookingList,
     type ScheduledBookingRow,
-} from "./partials/scheduled-booking-list";
+} from './partials/scheduled-booking-list';
 
 type Props = {
     stats: {
@@ -30,20 +30,20 @@ export default function ScheduledBookingsPage({
     filters,
 }: Props) {
     const summary = [
-        { label: "Total scheduled", value: String(stats.total) },
-        { label: "Due today", value: String(stats.today) },
-        { label: "Confirmed", value: String(stats.confirmed) },
-        { label: "Unassigned", value: String(stats.unassigned) },
+        { label: 'Total scheduled', value: String(stats.total) },
+        { label: 'Due today', value: String(stats.today) },
+        { label: 'Confirmed', value: String(stats.confirmed) },
+        { label: 'Unassigned', value: String(stats.unassigned) },
     ];
 
     return (
         <>
             <Head title="Scheduled Bookings" />
 
-            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-8 p-4 md:p-6">
+            <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-6">
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
                     <div className="space-y-2">
-                        <h1 className="min-w-0 text-3xl font-semibold tracking-tight text-foreground [overflow-wrap:break-word]">
+                        <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:break-word] text-foreground">
                             Scheduled bookings
                         </h1>
                         <p className="max-w-2xl text-sm text-muted-foreground">
