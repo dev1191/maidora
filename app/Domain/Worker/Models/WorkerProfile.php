@@ -35,6 +35,11 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int|null $location_accuracy_m
  * @property Carbon|null $location_updated_at
  * @property Carbon|null $approved_at
+ * @property array<string, mixed>|null $working_hours
+ * @property string|null $lunch_start
+ * @property string|null $lunch_end
+ * @property Carbon|null $attendance_rules_accepted_at
+ * @property bool $instant_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -60,6 +65,11 @@ class WorkerProfile extends Model
         'location_accuracy_m',
         'location_updated_at',
         'approved_at',
+        'working_hours',
+        'lunch_start',
+        'lunch_end',
+        'attendance_rules_accepted_at',
+        'instant_enabled',
     ];
 
     /**
@@ -79,6 +89,9 @@ class WorkerProfile extends Model
             'location_accuracy_m' => 'integer',
             'location_updated_at' => 'datetime',
             'approved_at' => 'datetime',
+            'working_hours' => 'array',
+            'attendance_rules_accepted_at' => 'datetime',
+            'instant_enabled' => 'boolean',
         ];
     }
 

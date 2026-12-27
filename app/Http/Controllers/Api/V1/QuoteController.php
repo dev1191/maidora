@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Booking\Actions\CreateQuoteAction;
-use App\Domain\Catalog\Models\ServicePackage;
 use App\Enums\BookingType;
 use App\Http\Requests\Api\V1\CreateQuoteRequest;
 use App\Models\User;
@@ -28,14 +27,12 @@ class QuoteController extends ApiController
 
         $packageId = ! empty($validated['service_package_id'])
             ? (int) $validated['service_package_id']
-            : (int) (ServicePackage::query()
-                ->where('duration_minutes', (int) $validated['duration_minutes'])
-                ->value('id')
-                ?? ServicePackage::query()->value('id'));
+            : null;
 
         $quote = $action->execute(
             customer: $customer,
             packageId: $packageId,
+            durationMinutesRequested: isset($validated['duration_minutes']) ? (int) $validated['duration_minutes'] : null,
             bookingType: BookingType::from((string) $validated['booking_type']),
             addonIds: $addonIds,
             addressId: isset($validated['address_id']) ? (int) $validated['address_id'] : null,

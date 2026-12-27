@@ -29,10 +29,14 @@ class UpdateWorkerPayoutAccountAction
 
             $account = $account ?? WorkerPayoutAccount::query()->create([
                 'worker_profile_id' => $worker->id,
-                'method' => PayoutMethod::BankTransfer,
+                'method' => $data['method'] ?? PayoutMethod::BankTransfer,
+                'account_label' => $data['account_label'] ?? '',
+                'holder_name' => $data['holder_name'] ?? '',
+                'account_identifier_encrypted' => $data['account_identifier_encrypted'] ?? '',
+                'account_last4' => $data['account_last4'] ?? '',
                 'verification_status' => PayoutAccountVerificationStatus::Pending,
-                'is_default' => false,
-                'active' => true,
+                'is_default' => $data['is_default'] ?? false,
+                'active' => $data['active'] ?? true,
             ]);
 
             $updates = [];

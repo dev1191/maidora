@@ -16,6 +16,7 @@ use App\Domain\Support\Models\BookingWorkerReview;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Domain\Zone\Actions\ResolveServiceZoneAction;
 use App\Enums\BookingStatus;
+use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
 use App\Settings\GeneralSettings;
 use Illuminate\Http\JsonResponse;
@@ -115,6 +116,7 @@ class WorkerV2Controller extends ApiController
     public function attendanceCheckIn(Request $request, ResolveServiceZoneAction $resolveZone): JsonResponse
     {
         $worker = $this->resolveWorker($request);
+        $this->assertApproved($worker);
         $validated = $request->validate([
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
@@ -275,6 +277,7 @@ class WorkerV2Controller extends ApiController
     public function dayStart(Request $request, ResolveServiceZoneAction $resolveZone): JsonResponse
     {
         $worker = $this->resolveWorker($request);
+        $this->assertApproved($worker);
         $validated = $request->validate([
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
@@ -506,7 +509,14 @@ class WorkerV2Controller extends ApiController
     public function statement(Request $request, string $date): JsonResponse
     {
         $worker = $this->resolveWorker($request);
-        $targetDate = Carbon::parse($date)->toDateString();
+
+        try {
+            $targetDate = Carbon::createFromFormat('Y-m-d', $date)->toDateString();
+        } catch (\Throwable) {
+            throw ValidationException::withMessages([
+                'date' => ['The date must be a valid date in Y-m-d format.'],
+            ]);
+        }
 
         $entries = WorkerEarningEntry::query()
             ->where('worker_profile_id', $worker->id)
@@ -550,9 +560,11 @@ class WorkerV2Controller extends ApiController
             'instant_enabled' => ['required', 'boolean'],
         ]);
 
+        $worker->update(['instant_enabled' => $validated['instant_enabled']]);
+
         return $this->success([
             'worker_id' => $worker->id,
-            'instant_enabled' => $validated['instant_enabled'],
+            'instant_enabled' => (bool) $worker->fresh()->instant_enabled,
         ]);
     }
 
@@ -689,6 +701,15 @@ class WorkerV2Controller extends ApiController
         if (! $resolved['covered'] || $resolved['zone'] === null || $resolved['zone']->id !== $worker->home_zone_id) {
             throw ValidationException::withMessages([
                 'latitude' => ['You are outside your work area.'],
+            ]);
+        }
+    }
+
+    private function assertApproved(WorkerProfile $worker): void
+    {
+        if ($worker->approval_status !== WorkerApprovalStatus::Approved) {
+            throw ValidationException::withMessages([
+                'status' => ['Only approved workers can go online.'],
             ]);
         }
     }

@@ -5,6 +5,7 @@ use App\Http\Middleware\BlockMutationsInDemoMode;
 use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -53,6 +54,15 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
+            if ($exception instanceof AuthenticationException && $request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Unauthenticated.',
+                    'data' => null,
+                    'meta' => (object) [],
+                    'errors' => [],
+                ], 401);
+            }
+
             if (! $request->is('api/*') && in_array($response->getStatusCode(), [403, 404, 500, 503], true)) {
                 return Inertia::render('errors/error', [
                     'status' => $response->getStatusCode(),

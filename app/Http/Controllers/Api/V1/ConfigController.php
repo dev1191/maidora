@@ -16,11 +16,33 @@ class ConfigController extends ApiController
         $code = default_currency('INR');
 
         return $this->success([
+            'app' => [
+                'platform_name' => $settings->platform_name,
+                'tagline' => $settings->tagline,
+                'support_email' => $settings->support_email,
+                'support_phone' => $settings->support_phone,
+                'light_logo' => $settings->light_logo,
+                'dark_logo' => $settings->dark_logo,
+            ],
+            'maintenance' => [
+                'enabled' => $settings->maintenance_mode,
+                'message' => $settings->maintenance_text,
+            ],
+            'locale' => [
+                'timezone' => $settings->default_timezone,
+                'date_format' => $settings->date_format,
+                'time_format' => $settings->time_format,
+            ],
             'currency' => [
                 'code' => $code,
                 'symbol' => currency_symbol($code),
                 'position' => $settings->currency_position === 'right' ? 'right' : 'left',
                 'decimal_separator' => $settings->currency_decimal_separator === 'comma' ? 'comma' : 'dot',
+            ],
+            'booking' => [
+                'grace_time_minutes' => $settings->grace_time_minutes,
+                'door_wait_minutes' => $settings->door_wait_minutes,
+                'late_cancel_fee_minor' => $settings->late_cancel_fee_minor,
             ],
         ]);
     }

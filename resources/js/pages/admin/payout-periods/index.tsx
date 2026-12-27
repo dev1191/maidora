@@ -1,30 +1,13 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { StatusBadge } from '@/components/admin/status-badge';
-import { AppButton } from '@/components/app-button';
-import { AppDatePicker } from '@/components/app-date-picker';
-import {
-    DataTablePagination,
-    type PaginatedResponse,
-} from '@/components/tables/data-table-pagination';
+import { Head } from '@inertiajs/react';
+import { Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { approve, build, close, store } from '@/routes/admin/payout-periods';
-
-type PeriodRow = {
-    id: number;
-    code: string;
-    name: string;
-    zone_name: string;
-    period_start_date: string;
-    period_end_date: string;
-    currency: string;
-    status: string;
-    total_workers: number;
-    total_gross_minor: number;
-    total_net_minor: number;
-    exception_count: number;
-};
+import { OpenPeriodForm } from './partials/open-period-form';
+import { createPeriodColumns, type PeriodRow } from './partials/period-columns';
 
 export default function AdminPayoutPeriodsIndex({
     periods,
@@ -33,16 +16,27 @@ export default function AdminPayoutPeriodsIndex({
     periods: PaginatedResponse<PeriodRow>;
     zones: { id: number; name: string }[];
 }) {
-    const form = useForm({
-        name: '',
-        period_start_date: new Date().toISOString().slice(0, 10),
-        period_end_date: new Date().toISOString().slice(0, 10),
-        currency: 'NPR',
-        zone_id: '',
-    });
+    const [search, setSearch] = useState('');
+    const [status, setStatus] = useState('all');
 
-    const formatMinor = (minor: number, currency: string) =>
-        `${currency} ${(minor / 100).toFixed(2)}`;
+    const columns = useMemo(() => createPeriodColumns(), []);
+
+    const filteredPeriods = useMemo(() => {
+        const query = search.trim().toLowerCase();
+        return periods.data.filter((p) => {
+            if (status !== 'all' && p.status !== status) {
+                return false;
+            }
+            if (query === '') {
+                return true;
+            }
+            return (
+                p.code.toLowerCase().includes(query) ||
+                p.name.toLowerCase().includes(query) ||
+                p.zone_name.toLowerCase().includes(query)
+            );
+        });
+    }, [periods.data, search, status]);
 
     return (
         <>
@@ -59,217 +53,59 @@ export default function AdminPayoutPeriodsIndex({
                     </p>
                 </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Open New Payout Period</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <form
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                form.post(store.url(), {
-                                    preserveScroll: true,
-                                    onSuccess: () => form.reset('name'),
-                                });
-                            }}
-                            className="grid gap-4 sm:grid-cols-5"
-                        >
-                            <div className="space-y-1.5">
-                                <Label htmlFor="name">Period Name</Label>
-                                <Input
-                                    id="name"
-                                    value={form.data.name}
-                                    onChange={(e) =>
-                                        form.setData('name', e.target.value)
-                                    }
-                                    placeholder="Week 48 Settlement"
-                                    required
-                                />
-                            </div>
-                            <AppDatePicker
-                                id="period_start_date"
-                                label="Start Date"
-                                value={form.data.period_start_date}
-                                onChange={(val) =>
-                                    form.setData('period_start_date', val)
-                                }
-                                error={form.errors.period_start_date}
-                                required
-                            />
-                            <AppDatePicker
-                                id="period_end_date"
-                                label="End Date"
-                                value={form.data.period_end_date}
-                                onChange={(val) =>
-                                    form.setData('period_end_date', val)
-                                }
-                                error={form.errors.period_end_date}
-                                required
-                            />
-                            <div className="space-y-1.5">
-                                <Label htmlFor="currency">Currency</Label>
-                                <Input
-                                    id="currency"
-                                    maxLength={3}
-                                    value={form.data.currency}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'currency',
-                                            e.target.value.toUpperCase(),
-                                        )
-                                    }
-                                    required
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label htmlFor="zone_id">Zone Scope</Label>
-                                <select
-                                    id="zone_id"
-                                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
-                                    value={form.data.zone_id}
-                                    onChange={(e) =>
-                                        form.setData('zone_id', e.target.value)
-                                    }
-                                >
-                                    <option value="">All Zones</option>
-                                    {zones.map((z) => (
-                                        <option key={z.id} value={z.id}>
-                                            {z.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div className="sm:col-span-5">
-                                <AppButton
-                                    type="submit"
-                                    disabled={form.processing}
-                                >
-                                    Open Period
-                                </AppButton>
-                            </div>
-                        </form>
-                    </CardContent>
-                </Card>
+                <OpenPeriodForm zones={zones} />
 
                 <Card>
                     <CardHeader>
                         <CardTitle>Settlement Batches</CardTitle>
                     </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-b border-border text-xs text-muted-foreground uppercase">
-                                <tr>
-                                    <th className="py-2 pr-4">Code</th>
-                                    <th className="py-2 pr-4">Name</th>
-                                    <th className="py-2 pr-4">Window</th>
-                                    <th className="py-2 pr-4">Workers</th>
-                                    <th className="py-2 pr-4">Net Total</th>
-                                    <th className="py-2 pr-4">Exceptions</th>
-                                    <th className="py-2 pr-4">Status</th>
-                                    <th className="py-2 text-right">
-                                        Workflow
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {periods.data.map((period) => (
-                                    <tr key={period.id}>
-                                        <td className="py-2.5 pr-4 font-mono text-xs">
-                                            {period.code}
-                                        </td>
-                                        <td className="py-2.5 pr-4 font-medium">
-                                            {period.name}
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {period.period_start_date} →{' '}
-                                            {period.period_end_date}
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {period.total_workers}
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {formatMinor(
-                                                period.total_net_minor,
-                                                period.currency,
-                                            )}
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {period.exception_count}
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            <StatusBadge
-                                                status={period.status}
-                                            />
-                                        </td>
-                                        <td className="py-2.5 text-right">
-                                            <div className="inline-flex gap-2">
-                                                {period.status === 'open' && (
-                                                    <AppButton
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            router.post(
-                                                                build.url(
-                                                                    period.id,
-                                                                ),
-                                                                {},
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Calculate
-                                                    </AppButton>
-                                                )}
-                                                {period.status ===
-                                                    'pending_approval' && (
-                                                    <AppButton
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            router.post(
-                                                                approve.url(
-                                                                    period.id,
-                                                                ),
-                                                                {},
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Approve & Dispatch
-                                                    </AppButton>
-                                                )}
-                                                {period.status ===
-                                                    'approved' && (
-                                                    <AppButton
-                                                        size="sm"
-                                                        variant="outline"
-                                                        onClick={() =>
-                                                            router.post(
-                                                                close.url(
-                                                                    period.id,
-                                                                ),
-                                                                {},
-                                                                {
-                                                                    preserveScroll: true,
-                                                                },
-                                                            )
-                                                        }
-                                                    >
-                                                        Close
-                                                    </AppButton>
-                                                )}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-
-                        <div className="mt-4">
-                            <DataTablePagination paginated={periods} />
-                        </div>
+                    <CardContent>
+                        <AppDataTable
+                            columns={columns}
+                            data={filteredPeriods}
+                            paginated={periods}
+                            emptyMessage="No payout periods found."
+                            toolbar={
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <div className="relative w-64">
+                                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                        <Input
+                                            placeholder="Search code, name, or zone..."
+                                            value={search}
+                                            onChange={(e) =>
+                                                setSearch(e.target.value)
+                                            }
+                                            className="h-10 rounded-[10px] pl-9"
+                                        />
+                                    </div>
+                                    <AppSelect
+                                        containerClassName="w-44"
+                                        value={status}
+                                        onValueChange={setStatus}
+                                        placeholder="All statuses"
+                                        options={[
+                                            {
+                                                value: 'all',
+                                                label: 'All statuses',
+                                            },
+                                            { value: 'open', label: 'Open' },
+                                            {
+                                                value: 'pending_approval',
+                                                label: 'Pending approval',
+                                            },
+                                            {
+                                                value: 'approved',
+                                                label: 'Approved',
+                                            },
+                                            {
+                                                value: 'closed',
+                                                label: 'Closed',
+                                            },
+                                        ]}
+                                    />
+                                </div>
+                            }
+                        />
                     </CardContent>
                 </Card>
             </div>

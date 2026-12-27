@@ -203,7 +203,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('bookings/{booking}/eta', [WorkerV2Controller::class, 'bookingEta'])->name('v2.bookings.eta');
             Route::post('bookings/{booking}/release', [WorkerV2Controller::class, 'bookingRelease'])->name('v2.bookings.release');
             Route::post('bookings/{booking}/no-show', [WorkerV2Controller::class, 'bookingNoShow'])->name('v2.bookings.no-show');
-            Route::get('statements/{date}', [WorkerV2Controller::class, 'statement'])->name('v2.statements.show');
+            Route::get('statements/monthly', [WorkerEarningController::class, 'monthlyStatement'])->name('statements.monthly');
+            Route::get('statements/tax-certificate', [WorkerEarningController::class, 'taxCertificate'])->name('statements.tax-certificate');
+            Route::get('statements/{date}', [WorkerV2Controller::class, 'statement'])->where('date', '\d{4}-\d{2}-\d{2}')->name('v2.statements.show');
             Route::get('ratings', [WorkerV2Controller::class, 'ratings'])->name('v2.ratings');
             Route::get('regulars', [WorkerV2Controller::class, 'regulars'])->name('v2.regulars');
             Route::get('issues/{issue}', [WorkerV2Controller::class, 'issueShow'])->name('v2.issues.show');
@@ -244,8 +246,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('payout-accounts', [WorkerEarningController::class, 'storePayoutAccount'])->name('payout-accounts.store');
             Route::patch('payout-accounts/{account}', [WorkerEarningController::class, 'updatePayoutAccount'])->name('payout-accounts.update');
             Route::delete('payout-accounts/{account}', [WorkerEarningController::class, 'destroyPayoutAccount'])->name('payout-accounts.destroy');
-            Route::get('statements/monthly', [WorkerEarningController::class, 'monthlyStatement'])->name('statements.monthly');
-            Route::get('statements/tax-certificate', [WorkerEarningController::class, 'taxCertificate'])->name('statements.tax-certificate');
             Route::get('emergency-contacts', [EmergencyContactController::class, 'index'])->name('emergency-contacts.index');
             Route::post('emergency-contacts', [EmergencyContactController::class, 'store'])->name('emergency-contacts.store');
             Route::patch('emergency-contacts/{contact}', [EmergencyContactController::class, 'update'])->name('emergency-contacts.update');

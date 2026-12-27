@@ -31,7 +31,7 @@ class CreateQuoteAction
      */
     public function execute(
         User $customer,
-        int $packageId,
+        ?int $packageId,
         BookingType $bookingType,
         array $addonIds = [],
         ?int $addressId = null,
@@ -40,6 +40,7 @@ class CreateQuoteAction
         ?string $couponCode = null,
         ?string $idempotencyKey = null,
         ?int $preferredWorkerId = null,
+        ?int $durationMinutesRequested = null,
     ): BookingQuote {
         if ($idempotencyKey !== null && $idempotencyKey !== '') {
             /** @var BookingQuote|null $existing */
@@ -55,45 +56,66 @@ class CreateQuoteAction
             }
         }
 
-        /** @var ServicePackage|null $package */
-        $package = ServicePackage::query()
-            ->where('id', $packageId)
-            ->where('active', true)
-            ->with(['service.category', 'addons'])
-            ->first();
-
-        if ($package === null || $package->service === null || ! $package->service->active) {
-            throw ValidationException::withMessages([
-                'service_package_id' => ['Selected service package is unavailable.'],
-            ]);
-        }
-
-        $service = $package->service;
         [$zone, $resolvedAddress] = $this->resolveZone($customer, $addressId, $latitude, $longitude);
 
-        /** @var ZoneServiceRule|null $zoneRule */
-        $zoneRule = ZoneServiceRule::query()
-            ->where('zone_id', $zone->id)
-            ->where('service_id', $service->id)
-            ->where('active', true)
-            ->first();
+        $isHourly = $packageId === null;
 
-        if ($zoneRule === null) {
-            throw ValidationException::withMessages([
-                'service_package_id' => ['This service is not currently offered in the selected zone.'],
-            ]);
-        }
+        if ($isHourly) {
+            if ($durationMinutesRequested === null) {
+                throw ValidationException::withMessages([
+                    'duration_minutes' => ['duration_minutes is required when service_package_id is not provided.'],
+                ]);
+            }
 
-        if ($bookingType === BookingType::Instant && ! $zoneRule->instant_enabled) {
-            throw ValidationException::withMessages([
-                'booking_type' => ['Instant booking is not enabled for this service in your zone.'],
-            ]);
-        }
+            // Hourly mode: price prorated from a reference package of a service
+            // offered in this zone for the requested booking type.
+            $package = $this->resolveHourlyReferencePackage($zone, $bookingType, $durationMinutesRequested);
+            $service = $package->service;
+            $zoneRule = ZoneServiceRule::query()
+                ->where('zone_id', $zone->id)
+                ->where('service_id', $service->id)
+                ->where('active', true)
+                ->first();
+        } else {
+            /** @var ServicePackage|null $package */
+            $package = ServicePackage::query()
+                ->where('id', $packageId)
+                ->where('active', true)
+                ->with(['service.category', 'addons'])
+                ->first();
 
-        if ($bookingType === BookingType::Scheduled && ! $zoneRule->scheduled_enabled) {
-            throw ValidationException::withMessages([
-                'booking_type' => ['Scheduled booking is not enabled for this service in your zone.'],
-            ]);
+            if ($package === null || $package->service === null || ! $package->service->active) {
+                throw ValidationException::withMessages([
+                    'service_package_id' => ['Selected service package is unavailable.'],
+                ]);
+            }
+
+            $service = $package->service;
+
+            /** @var ZoneServiceRule|null $zoneRule */
+            $zoneRule = ZoneServiceRule::query()
+                ->where('zone_id', $zone->id)
+                ->where('service_id', $service->id)
+                ->where('active', true)
+                ->first();
+
+            if ($zoneRule === null) {
+                throw ValidationException::withMessages([
+                    'service_package_id' => ['This service is not currently offered in the selected zone.'],
+                ]);
+            }
+
+            if ($bookingType === BookingType::Instant && ! $zoneRule->instant_enabled) {
+                throw ValidationException::withMessages([
+                    'booking_type' => ['Instant booking is not enabled for this service in your zone.'],
+                ]);
+            }
+
+            if ($bookingType === BookingType::Scheduled && ! $zoneRule->scheduled_enabled) {
+                throw ValidationException::withMessages([
+                    'booking_type' => ['Scheduled booking is not enabled for this service in your zone.'],
+                ]);
+            }
         }
 
         $uniqueAddonIds = array_values(array_unique(array_map('intval', $addonIds)));
@@ -109,13 +131,18 @@ class CreateQuoteAction
             ]);
         }
 
-        $durationMinutes = $package->duration_minutes + (int) $selectedAddons->sum('duration_delta_minutes');
+        $baseDurationMinutes = $isHourly ? (int) $durationMinutesRequested : $package->duration_minutes;
+        $durationMinutes = $baseDurationMinutes + (int) $selectedAddons->sum('duration_delta_minutes');
 
         $rule = $this->resolveEffectivePricingRule($zone->id, $service->id);
         $pricingSettings = app(PricingSettings::class);
         $bookingSettings = app(BookingSettings::class);
 
         $baseCents = $this->toCents($package->base_price);
+
+        if ($isHourly && $package->duration_minutes > 0) {
+            $baseCents = (int) round($baseCents * $baseDurationMinutes / $package->duration_minutes);
+        }
         $zoneAdjustmentCents = 0;
 
         if ($rule !== null) {
@@ -173,7 +200,7 @@ class CreateQuoteAction
 
         if ($totalCents < $minimumCents) {
             throw ValidationException::withMessages([
-                'service_package_id' => ['Booking total does not meet the minimum order amount.'],
+                ($isHourly ? 'duration_minutes' : 'service_package_id') => ['Booking total does not meet the minimum order amount.'],
             ]);
         }
 
@@ -188,7 +215,7 @@ class CreateQuoteAction
             'package' => [
                 'id' => $package->id,
                 'name' => $package->name,
-                'duration_minutes' => $package->duration_minutes,
+                'duration_minutes' => $baseDurationMinutes,
                 'base_price' => $this->fromCents($baseCents),
             ],
             'addons' => $selectedAddons->map(fn (Addon $addon): array => [
@@ -231,6 +258,45 @@ class CreateQuoteAction
             'expires_at' => now()->addMinutes($bookingSettings->quote_expiry_minutes),
             'idempotency_key' => $idempotencyKey ?: Str::uuid()->toString(),
         ]));
+    }
+
+    private function resolveHourlyReferencePackage(ServiceZone $zone, BookingType $bookingType, int $durationMinutesRequested): ServicePackage
+    {
+        $rules = ZoneServiceRule::query()
+            ->where('zone_id', $zone->id)
+            ->where('active', true)
+            ->when($bookingType === BookingType::Instant, fn ($q) => $q->where('instant_enabled', true))
+            ->when($bookingType === BookingType::Scheduled, fn ($q) => $q->where('scheduled_enabled', true))
+            ->orderBy('id')
+            ->with(['service' => fn ($q) => $q->where('active', true)])
+            ->get();
+
+        foreach ($rules as $rule) {
+            $service = $rule->service;
+
+            if ($service === null) {
+                continue;
+            }
+
+            if (($service->min_duration_minutes !== null && $durationMinutesRequested < $service->min_duration_minutes)
+                || ($service->max_duration_minutes !== null && $durationMinutesRequested > $service->max_duration_minutes)) {
+                continue;
+            }
+
+            $package = $service->packages()
+                ->where('active', true)
+                ->with(['service.category', 'addons'])
+                ->orderBy('sort_order')
+                ->first();
+
+            if ($package !== null) {
+                return $package;
+            }
+        }
+
+        throw ValidationException::withMessages([
+            'duration_minutes' => ['Hourly booking is not currently offered in your zone.'],
+        ]);
     }
 
     /**

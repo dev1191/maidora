@@ -26,7 +26,13 @@ class RegisterCustomerAction
     {
         $phone = $this->normalizePhone->execute((string) $data['phone']);
 
-        if (User::query()->where('phone', $phone)->exists()) {
+        /** @var User|null $existing */
+        $existing = User::query()->where('phone', $phone)->first();
+        // An OTP-created placeholder (phone only, no email yet) may be completed
+        // by registration; a fully registered account cannot re-register.
+        $isCompletion = $existing !== null && empty($existing->email);
+
+        if ($existing !== null && ! $isCompletion) {
             throw ValidationException::withMessages([
                 'phone' => ['An account with this phone number already exists.'],
             ]);
@@ -37,27 +43,33 @@ class RegisterCustomerAction
             : null;
 
         /** @var array{user: User, token: string} $result */
-        $result = DB::transaction(function () use ($data, $phone, $referralCodeValue): array {
-            $user = User::query()->create([
+        $result = DB::transaction(function () use ($data, $phone, $referralCodeValue, $existing, $isCompletion): array {
+            $attributes = [
                 'name' => (string) $data['name'],
                 'phone' => $phone,
                 'app_type' => 'customer',
                 'email' => $data['email'] ?? null,
-                'password' => ! empty($data['password']) ? Hash::make((string) $data['password']) : null,
+                'password' => ! empty($data['password']) ? Hash::make((string) $data['password']) : ($existing ? $existing->password : null),
                 'status' => UserStatus::Active,
-            ]);
+                'phone_verified_at' => $existing ? $existing->phone_verified_at : now(),
+            ];
 
-            CustomerProfile::query()->create([
-                'user_id' => $user->id,
-                'display_name' => (string) $data['name'],
-                'preferences' => [],
-            ]);
+            if ($isCompletion && $existing !== null) {
+                $existing->forceFill($attributes)->save();
+                $user = $existing;
+            } else {
+                $user = User::query()->create($attributes);
+            }
 
-            ReferralCode::query()->create([
-                'user_id' => $user->id,
-                'code' => 'MAIDORA'.str_pad((string) $user->id, 4, '0', STR_PAD_LEFT),
-                'is_active' => true,
-            ]);
+            CustomerProfile::query()->firstOrCreate(
+                ['user_id' => $user->id],
+                ['display_name' => (string) $data['name'], 'preferences' => []],
+            );
+
+            ReferralCode::query()->firstOrCreate(
+                ['user_id' => $user->id],
+                ['code' => 'MAIDORA'.str_pad((string) $user->id, 4, '0', STR_PAD_LEFT), 'is_active' => true],
+            );
 
             if ($referralCodeValue !== null) {
                 $referrerCode = ReferralCode::query()

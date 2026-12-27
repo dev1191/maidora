@@ -40,7 +40,7 @@ it('updates customer address home profile', function (): void {
 
 it('serves v2 worker availability, today, check-in, plan, and leave endpoints', function (): void {
     $user = User::factory()->create();
-    WorkerProfile::factory()->create(['user_id' => $user->id]);
+    WorkerProfile::factory()->approved()->create(['user_id' => $user->id]);
     Sanctum::actingAs($user);
 
     $this->getJson('/api/v1/worker/availability')->assertOk();

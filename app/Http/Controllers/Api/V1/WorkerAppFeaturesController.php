@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Spatie\Permission\Models\Permission;
 
 #[Group('Worker - SOS, Performance & Bonuses')]
 class WorkerAppFeaturesController extends ApiController
@@ -43,7 +44,9 @@ class WorkerAppFeaturesController extends ApiController
             'updated_at' => now(),
         ]);
 
-        $admins = User::permission('admin.access')->get();
+        $admins = Permission::query()->where('name', 'admin.access')->exists()
+            ? User::permission('admin.access')->get()
+            : collect();
         if ($admins->isNotEmpty()) {
             Notification::send($admins, new WorkerSosAlertNotification(
                 alertId: $id,

@@ -69,7 +69,9 @@ class SupportTicketController extends ApiController
             subject: $validated['subject'],
             category: $validated['category'],
             description: $validated['description'],
-            priority: $validated['priority'] ?? SupportTicketPriority::Normal,
+            priority: ($validated['priority'] ?? SupportTicketPriority::Normal) instanceof SupportTicketPriority
+                ? $validated['priority']
+                : SupportTicketPriority::from((string) $validated['priority']),
             attachments: $validated['attachments'] ?? null,
         );
 

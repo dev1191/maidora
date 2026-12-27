@@ -1,42 +1,17 @@
 import { Head, router } from '@inertiajs/react';
-import { StatusBadge } from '@/components/admin/status-badge';
+import { Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { AppButton } from '@/components/app-button';
-import {
-    DataTablePagination,
-    type PaginatedResponse,
-} from '@/components/tables/data-table-pagination';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { verify } from '@/routes/admin/payout-accounts';
-import { index, retry } from '@/routes/admin/payouts';
-
-type PayoutRow = {
-    id: number;
-    payout_number: string;
-    period_code: string | null;
-    worker_name: string;
-    worker_code: string | null;
-    method: string | null;
-    masked_account: string | null;
-    account_verified: boolean;
-    currency: string;
-    gross_minor: number;
-    deduction_minor: number;
-    net_minor: number;
-    status: string;
-    failure_reason: string | null;
-    external_reference: string | null;
-};
-
-type AccountRow = {
-    id: number;
-    worker_name: string;
-    method: string;
-    provider_code: string | null;
-    account_label: string;
-    masked_identifier: string;
-    holder_name: string;
-    verification_status: string;
-};
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { index } from '@/routes/admin/payouts';
+import { createAccountColumns } from './partials/account-columns';
+import { createPayoutColumns } from './partials/payout-columns';
+import type { AccountRow, PayoutRow } from './partials/types';
 
 export default function AdminPayoutsIndex({
     payouts,
@@ -49,8 +24,39 @@ export default function AdminPayoutsIndex({
     statusFilter: string;
     statuses: string[];
 }) {
-    const formatMinor = (minor: number, currency: string) =>
-        `${currency} ${(minor / 100).toFixed(2)}`;
+    const [payoutSearch, setPayoutSearch] = useState('');
+    const [accountSearch, setAccountSearch] = useState('');
+
+    const payoutColumns = useMemo(() => createPayoutColumns(), []);
+    const accountColumns = useMemo(() => createAccountColumns(), []);
+
+    const filteredPayouts = useMemo(() => {
+        const query = payoutSearch.trim().toLowerCase();
+        if (query === '') {
+            return payouts.data;
+        }
+        return payouts.data.filter(
+            (p) =>
+                p.payout_number.toLowerCase().includes(query) ||
+                p.worker_name.toLowerCase().includes(query) ||
+                (p.period_code ?? '').toLowerCase().includes(query) ||
+                (p.masked_account ?? '').toLowerCase().includes(query),
+        );
+    }, [payouts.data, payoutSearch]);
+
+    const filteredAccounts = useMemo(() => {
+        const query = accountSearch.trim().toLowerCase();
+        if (query === '') {
+            return accounts;
+        }
+        return accounts.filter(
+            (a) =>
+                a.worker_name.toLowerCase().includes(query) ||
+                a.account_label.toLowerCase().includes(query) ||
+                a.holder_name.toLowerCase().includes(query) ||
+                a.masked_identifier.toLowerCase().includes(query),
+        );
+    }, [accounts, accountSearch]);
 
     return (
         <>
@@ -71,181 +77,108 @@ export default function AdminPayoutsIndex({
                         <AppButton variant="outline" size="sm" asChild>
                             <a href="/admin/payouts/export">Export Excel</a>
                         </AppButton>
-                        <select
-                            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-                            value={statusFilter}
-                            onChange={(e) =>
-                                router.get(
-                                    index.url({
-                                        query: { status: e.target.value },
-                                    }),
-                                )
-                            }
-                        >
-                            <option value="all">All statuses</option>
-                            {statuses.map((status) => (
-                                <option key={status} value={status}>
-                                    {status}
-                                </option>
-                            ))}
-                        </select>
                     </div>
                 </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Payout Queue</CardTitle>
-                    </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-b border-border text-xs text-muted-foreground uppercase">
-                                <tr>
-                                    <th className="py-2 pr-4">Payout #</th>
-                                    <th className="py-2 pr-4">Period</th>
-                                    <th className="py-2 pr-4">Worker</th>
-                                    <th className="py-2 pr-4">Account</th>
-                                    <th className="py-2 pr-4">Net Amount</th>
-                                    <th className="py-2 pr-4">Status</th>
-                                    <th className="py-2 pr-4">Reason / Ref</th>
-                                    <th className="py-2 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {payouts.data.map((payout) => (
-                                    <tr key={payout.id}>
-                                        <td className="py-2.5 pr-4 font-mono text-xs">
-                                            {payout.payout_number}
-                                        </td>
-                                        <td className="py-2.5 pr-4 font-mono text-xs">
-                                            {payout.period_code ?? '—'}
-                                        </td>
-                                        <td className="py-2.5 pr-4 font-medium">
-                                            {payout.worker_name}
-                                        </td>
-                                        <td className="py-2.5 pr-4 font-mono text-xs">
-                                            {payout.masked_account ?? 'None'}
-                                        </td>
-                                        <td className="py-2.5 pr-4 tabular-nums">
-                                            {formatMinor(
-                                                payout.net_minor,
-                                                payout.currency,
-                                            )}
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            <StatusBadge
-                                                status={payout.status}
-                                            />
-                                        </td>
-                                        <td className="py-2.5 pr-4 text-xs text-muted-foreground">
-                                            {payout.failure_reason ??
-                                                payout.external_reference ??
-                                                '—'}
-                                        </td>
-                                        <td className="py-2.5 text-right">
-                                            {(payout.status === 'failed' ||
-                                                payout.status ===
-                                                    'exception_held') && (
-                                                <AppButton
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() =>
-                                                        router.post(
-                                                            retry.url(
-                                                                payout.id,
-                                                            ),
-                                                            {},
-                                                            {
-                                                                preserveScroll: true,
-                                                            },
+                <Tabs defaultValue="payouts" className="w-full space-y-4">
+                    <TabsList>
+                        <TabsTrigger value="payouts">Payout Queue</TabsTrigger>
+                        <TabsTrigger value="accounts">
+                            Payout Accounts
+                        </TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="payouts">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Payout Queue</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <AppDataTable
+                                    columns={payoutColumns}
+                                    data={filteredPayouts}
+                                    paginated={payouts}
+                                    emptyMessage="No payouts found."
+                                    toolbar={
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <div className="relative w-64">
+                                                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                                <Input
+                                                    placeholder="Search payout #, worker, period..."
+                                                    value={payoutSearch}
+                                                    onChange={(e) =>
+                                                        setPayoutSearch(
+                                                            e.target.value,
                                                         )
                                                     }
-                                                >
-                                                    Retry
-                                                </AppButton>
-                                            )}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-
-                        <div className="mt-4">
-                            <DataTablePagination paginated={payouts} />
-                        </div>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Masked Worker Payout Accounts</CardTitle>
-                    </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-b border-border text-xs text-muted-foreground uppercase">
-                                <tr>
-                                    <th className="py-2 pr-4">Worker</th>
-                                    <th className="py-2 pr-4">Label</th>
-                                    <th className="py-2 pr-4">Method</th>
-                                    <th className="py-2 pr-4">
-                                        Masked Identifier
-                                    </th>
-                                    <th className="py-2 pr-4">Holder</th>
-                                    <th className="py-2 pr-4">Verification</th>
-                                    <th className="py-2 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {accounts.map((account) => (
-                                    <tr key={account.id}>
-                                        <td className="py-2.5 pr-4 font-medium">
-                                            {account.worker_name}
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            {account.account_label}
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            {account.method}
-                                        </td>
-                                        <td className="py-2.5 pr-4 font-mono text-xs">
-                                            {account.masked_identifier}
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            {account.holder_name}
-                                        </td>
-                                        <td className="py-2.5 pr-4">
-                                            <StatusBadge
-                                                status={
-                                                    account.verification_status
+                                                    className="h-10 rounded-[10px] pl-9"
+                                                />
+                                            </div>
+                                            <AppSelect
+                                                containerClassName="w-44"
+                                                value={statusFilter}
+                                                onValueChange={(value) =>
+                                                    router.get(
+                                                        index.url({
+                                                            query: {
+                                                                status: value,
+                                                            },
+                                                        }),
+                                                    )
                                                 }
+                                                placeholder="All statuses"
+                                                options={[
+                                                    {
+                                                        value: 'all',
+                                                        label: 'All statuses',
+                                                    },
+                                                    ...statuses.map(
+                                                        (status) => ({
+                                                            value: status,
+                                                            label: status,
+                                                        }),
+                                                    ),
+                                                ]}
                                             />
-                                        </td>
-                                        <td className="py-2.5 text-right">
-                                            {account.verification_status !==
-                                                'verified' && (
-                                                <AppButton
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        router.post(
-                                                            verify.url(
-                                                                account.id,
-                                                            ),
-                                                            {},
-                                                            {
-                                                                preserveScroll: true,
-                                                            },
-                                                        )
-                                                    }
-                                                >
-                                                    Verify
-                                                </AppButton>
-                                            )}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </CardContent>
-                </Card>
+                                        </div>
+                                    }
+                                />
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+
+                    <TabsContent value="accounts">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>
+                                    Masked Worker Payout Accounts
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <AppDataTable
+                                    columns={accountColumns}
+                                    data={filteredAccounts}
+                                    emptyMessage="No payout accounts found."
+                                    toolbar={
+                                        <div className="relative w-64">
+                                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                            <Input
+                                                placeholder="Search worker, label, holder..."
+                                                value={accountSearch}
+                                                onChange={(e) =>
+                                                    setAccountSearch(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="h-10 rounded-[10px] pl-9"
+                                            />
+                                        </div>
+                                    }
+                                />
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
             </div>
         </>
     );

@@ -23,7 +23,7 @@ class CreateQuoteRequest extends FormRequest
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'booking_type' => ['required', Rule::enum(BookingType::class)],
-            'duration_minutes' => ['nullable', 'integer', 'min:30', 'max:480'],
+            'duration_minutes' => ['required_without:service_package_id', 'nullable', 'integer', 'min:30', 'max:480'],
             'service_package_id' => ['sometimes', 'integer', 'exists:service_packages,id'],
             'addon_ids' => ['sometimes', 'array'],
             'addon_ids.*' => ['sometimes', 'integer', 'distinct'],

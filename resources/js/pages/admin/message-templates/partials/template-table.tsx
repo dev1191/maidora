@@ -1,12 +1,26 @@
 import { router } from '@inertiajs/react';
 import { type ColumnDef } from '@tanstack/react-table';
-import { Pencil, Trash2 } from 'lucide-react';
+import {
+    Megaphone,
+    MoreHorizontal,
+    Pencil,
+    Send,
+    Trash2,
+} from 'lucide-react';
 import { useMemo } from 'react';
-import { AppButton } from '@/components/app-button';
 import {
     AppDataTable,
     type AppDataTableFeatures,
 } from '@/components/app-datatable';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { destroy, toggle } from '@/routes/admin/message-templates';
 import { CHANNEL_LABELS, type NotificationTemplateItem } from './template-form';
 
@@ -72,57 +86,79 @@ export function TemplateTable({ templates, onEdit }: Props) {
             },
             {
                 id: 'actions',
-                header: '',
-                cell: ({ row }) => (
-                    <div className="flex items-center justify-end gap-2">
-                        <AppButton
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                                router.post(
-                                    `/admin/message-templates/${row.original.id}/broadcast`,
-                                    {},
-                                    { preserveScroll: true },
-                                )
-                            }
-                        >
-                            Broadcast
-                        </AppButton>
-                        <AppButton
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                                router.post(
-                                    `/admin/message-templates/${row.original.id}/send-test`,
-                                    {},
-                                    { preserveScroll: true },
-                                )
-                            }
-                        >
-                            Send Test
-                        </AppButton>
-                        <AppButton
-                            size="sm"
-                            variant="ghost"
-                            aria-label="Edit template"
-                            onClick={() => onEdit(row.original)}
-                        >
-                            <Pencil className="size-4" />
-                        </AppButton>
-                        <AppButton
-                            size="sm"
-                            variant="ghost"
-                            aria-label="Delete template"
-                            onClick={() =>
-                                router.delete(destroy.url(row.original.id), {
-                                    preserveScroll: true,
-                                })
-                            }
-                        >
-                            <Trash2 className="size-4 text-destructive" />
-                        </AppButton>
-                    </div>
-                ),
+                enableSorting: false,
+                enableHiding: false,
+                header: () => <div className="text-right">Actions</div>,
+                cell: ({ row }) => {
+                    const template = row.original;
+
+                    return (
+                        <div className="text-right">
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-8"
+                                    >
+                                        <span className="sr-only">
+                                            Open menu
+                                        </span>
+                                        <MoreHorizontal className="size-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuLabel>
+                                        Actions
+                                    </DropdownMenuLabel>
+                                    <DropdownMenuItem
+                                        onClick={() =>
+                                            router.post(
+                                                `/admin/message-templates/${template.id}/broadcast`,
+                                                {},
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        <Megaphone className="mr-2 size-4" />
+                                        Broadcast
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        onClick={() =>
+                                            router.post(
+                                                `/admin/message-templates/${template.id}/send-test`,
+                                                {},
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        <Send className="mr-2 size-4" />
+                                        Send Test
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        onClick={() => onEdit(template)}
+                                    >
+                                        <Pencil className="mr-2 size-4" />
+                                        Edit
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        variant="destructive"
+                                        onClick={() =>
+                                            router.delete(
+                                                destroy.url(template.id),
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        <Trash2 className="mr-2 size-4" />
+                                        Delete
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                    );
+                },
             },
         ],
         [onEdit],

@@ -1,11 +1,11 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Edit, Plus } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
-import {
-    AppDataTable,
-    type AppDataTableColumnDef,
-} from '@/components/app-datatable';
-import { Badge } from '@/components/ui/badge';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import {
     Card,
     CardContent,
@@ -13,132 +13,60 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import {
     create as createBlog,
     destroy as destroyBlog,
-    edit as editBlog,
 } from '@/routes/admin/blogs';
-
-type BlogRow = {
-    id: number;
-    title: string;
-    slug: string;
-    excerpt: string | null;
-    category: string | null;
-    status: string;
-    featured_image: string | null;
-    author_name: string | null;
-    published_at: string | null;
-    created_at: string | null;
-};
+import { type BlogRow, createBlogColumns } from './partials/blog-columns';
 
 type Props = {
-    blogs?: {
-        data: BlogRow[];
-        links: { url: string | null; label: string; active: boolean }[];
-        current_page: number;
-        last_page: number;
-        per_page: number;
-        total: number;
-        from: number | null;
-        to: number | null;
-    };
+    blogs?: PaginatedResponse<BlogRow>;
 };
 
-export default function AdminBlogsIndex({ blogs: blogPosts }: Props) {
-    const handleDelete = (blog: BlogRow) => {
-        if (!window.confirm(`Delete "${blog.title}"?`)) {
+export default function AdminBlogsIndex({ blogs }: Props) {
+    const [search, setSearch] = useState('');
+    const [status, setStatus] = useState('all');
+    const [deleteTarget, setDeleteTarget] = useState<BlogRow | null>(null);
+    const [deleting, setDeleting] = useState(false);
+
+    const filteredBlogs = useMemo(() => {
+        const rows = blogs?.data ?? [];
+        const query = search.trim().toLowerCase();
+
+        return rows.filter((blog) => {
+            if (status !== 'all' && blog.status !== status) {
+                return false;
+            }
+            if (query === '') {
+                return true;
+            }
+            return (
+                blog.title.toLowerCase().includes(query) ||
+                blog.slug.toLowerCase().includes(query) ||
+                (blog.category ?? '').toLowerCase().includes(query) ||
+                (blog.author_name ?? '').toLowerCase().includes(query)
+            );
+        });
+    }, [blogs?.data, search, status]);
+
+    const handleConfirmDelete = () => {
+        if (!deleteTarget) {
             return;
         }
 
-        router.delete(destroyBlog(blog.id).url, {
+        setDeleting(true);
+        router.delete(destroyBlog(deleteTarget.id).url, {
             preserveScroll: true,
+            onSuccess: () => setDeleteTarget(null),
+            onFinish: () => setDeleting(false),
         });
     };
 
-    const columns: AppDataTableColumnDef<BlogRow>[] = [
-        {
-            accessorKey: 'title',
-            header: 'Title',
-            cell: ({ row }) => (
-                <div className="flex flex-col gap-0.5">
-                    <Link
-                        href={editBlog(row.original.id)}
-                        className="font-medium text-foreground hover:text-primary"
-                    >
-                        {row.original.title}
-                    </Link>
-                    <p className="text-xs text-muted-foreground">
-                        {row.original.slug}
-                    </p>
-                </div>
-            ),
-        },
-        {
-            accessorKey: 'category',
-            header: 'Category',
-            cell: ({ row }) => (
-                <Badge variant="secondary">
-                    {row.original.category ?? 'General'}
-                </Badge>
-            ),
-        },
-        {
-            accessorKey: 'status',
-            header: 'Status',
-            cell: ({ row }) => (
-                <Badge
-                    variant={
-                        row.original.status === 'published'
-                            ? 'default'
-                            : 'secondary'
-                    }
-                    className="capitalize"
-                >
-                    {row.original.status}
-                </Badge>
-            ),
-        },
-        {
-            accessorKey: 'author_name',
-            header: 'Author',
-            cell: ({ row }) => (
-                <span className="text-sm text-muted-foreground">
-                    {row.original.author_name ?? '—'}
-                </span>
-            ),
-        },
-        {
-            accessorKey: 'published_at',
-            header: 'Published',
-            cell: ({ row }) => (
-                <span className="text-sm text-muted-foreground">
-                    {row.original.published_at ?? '—'}
-                </span>
-            ),
-        },
-        {
-            id: 'actions',
-            header: () => <div className="text-right">Actions</div>,
-            cell: ({ row }) => (
-                <div className="flex items-center justify-end gap-2">
-                    <AppButton asChild size="sm" variant="outline">
-                        <Link href={editBlog(row.original.id)}>
-                            <Edit className="mr-1 h-3.5 w-3.5" />
-                            Edit
-                        </Link>
-                    </AppButton>
-                    <AppButton
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleDelete(row.original)}
-                    >
-                        Delete
-                    </AppButton>
-                </div>
-            ),
-        },
-    ];
+    const columns = useMemo(
+        () => createBlogColumns({ onDelete: setDeleteTarget }),
+        [],
+    );
 
     return (
         <>
@@ -157,7 +85,7 @@ export default function AdminBlogsIndex({ blogs: blogPosts }: Props) {
                     <div className="flex items-center gap-2">
                         <AppButton asChild size="sm">
                             <Link href={createBlog()}>
-                                <Plus className="mr-1.5 h-3.5 w-3.5" />
+                                <Plus className="mr-1.5 size-3.5" />
                                 New Post
                             </Link>
                         </AppButton>
@@ -174,13 +102,65 @@ export default function AdminBlogsIndex({ blogs: blogPosts }: Props) {
                     <CardContent>
                         <AppDataTable
                             columns={columns}
-                            data={blogPosts?.data ?? []}
-                            paginated={blogPosts}
+                            data={filteredBlogs}
+                            paginated={blogs}
                             emptyMessage="No blog posts yet. Create your first post."
+                            toolbar={
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <div className="relative w-64">
+                                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                        <Input
+                                            placeholder="Search title, slug, or author..."
+                                            value={search}
+                                            onChange={(e) =>
+                                                setSearch(e.target.value)
+                                            }
+                                            className="h-10 rounded-[10px] pl-9"
+                                        />
+                                    </div>
+                                    <AppSelect
+                                        containerClassName="w-40"
+                                        value={status}
+                                        onValueChange={setStatus}
+                                        placeholder="All statuses"
+                                        options={[
+                                            {
+                                                value: 'all',
+                                                label: 'All statuses',
+                                            },
+                                            {
+                                                value: 'published',
+                                                label: 'Published',
+                                            },
+                                            {
+                                                value: 'draft',
+                                                label: 'Draft',
+                                            },
+                                        ]}
+                                    />
+                                </div>
+                            }
                         />
                     </CardContent>
                 </Card>
             </div>
+
+            <AppAlertDialog
+                open={deleteTarget !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeleteTarget(null);
+                    }
+                }}
+                title="Delete Blog Post"
+                description={
+                    deleteTarget
+                        ? `Are you sure you want to delete "${deleteTarget.title}"? This action cannot be undone.`
+                        : undefined
+                }
+                loading={deleting}
+                onConfirm={handleConfirmDelete}
+            />
         </>
     );
 }

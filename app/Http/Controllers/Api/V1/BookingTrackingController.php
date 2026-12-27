@@ -31,8 +31,8 @@ class BookingTrackingController extends ApiController
             'booking_id' => $booking->id,
             'booking_number' => $booking->booking_number,
             'status' => $booking->status->value,
-            'scheduled_start_at' => $booking->scheduled_start_at->toIso8601String(),
-            'scheduled_end_at' => $booking->scheduled_end_at->toIso8601String(),
+            'scheduled_start_at' => $booking->scheduled_start_at?->toIso8601String(),
+            'scheduled_end_at' => $booking->scheduled_end_at?->toIso8601String(),
             'worker' => $worker !== null ? [
                 'id' => $worker->id,
                 'name' => $worker->display_name,

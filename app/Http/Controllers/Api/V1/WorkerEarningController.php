@@ -328,6 +328,7 @@ class WorkerEarningController extends ApiController
         $month = $validated['month'] ?? now()->format('Y-m');
         $startDate = Carbon::parse($month.'-01')->startOfMonth();
         $endDate = Carbon::parse($month.'-01')->endOfMonth();
+        $settings = app(GeneralSettings::class);
 
         $statements = WorkerEarning::query()
             ->where('worker_profile_id', $worker->id)
@@ -351,6 +352,9 @@ class WorkerEarningController extends ApiController
             'statements' => $statements,
             'summary' => $summary,
             'currency' => $statements->first()->currency ?? 'NPR',
+            'platformName' => $settings->platform_name,
+            'supportEmail' => $settings->support_email,
+            'supportPhone' => $settings->support_phone,
         ]);
 
         return $pdf->download("statement-{$month}.pdf");
@@ -373,6 +377,7 @@ class WorkerEarningController extends ApiController
         $year = $validated['year'] ?? now()->format('Y');
         $startDate = Carbon::parse($year.'-01-01')->startOfYear();
         $endDate = Carbon::parse($year.'-12-31')->endOfYear();
+        $settings = app(GeneralSettings::class);
 
         $statements = WorkerEarning::query()
             ->where('worker_profile_id', $worker->id)
@@ -395,6 +400,9 @@ class WorkerEarningController extends ApiController
             'statements' => $statements,
             'summary' => $summary,
             'currency' => $statements->first()->currency ?? 'NPR',
+            'platformName' => $settings->platform_name,
+            'supportEmail' => $settings->support_email,
+            'supportPhone' => $settings->support_phone,
         ]);
 
         return $pdf->download("tax-certificate-{$year}.pdf");

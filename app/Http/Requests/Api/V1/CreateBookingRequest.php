@@ -17,7 +17,7 @@ class CreateBookingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'quote_id' => ['sometimes', 'uuid'],
+            'quote_id' => ['required', 'uuid'],
             'duration_minutes' => ['nullable', 'integer', 'min:30', 'max:480'],
             'address_id' => ['nullable', 'integer'],
             'scheduled_start_at' => ['nullable', 'date'],

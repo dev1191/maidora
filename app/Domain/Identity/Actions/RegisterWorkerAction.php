@@ -27,7 +27,13 @@ class RegisterWorkerAction
     {
         $phone = $this->normalizePhone->execute((string) $data['phone']);
 
-        if (User::query()->where('phone', $phone)->exists()) {
+        /** @var User|null $existing */
+        $existing = User::query()->where('phone', $phone)->first();
+        // OTP-created placeholder (no worker profile yet) may be completed here.
+        $isCompletion = $existing !== null && $existing->workerProfile === null
+            && $existing->app_type === 'worker';
+
+        if ($existing !== null && ! $isCompletion) {
             throw ValidationException::withMessages([
                 'phone' => ['An account with this phone number already exists.'],
             ]);
@@ -38,18 +44,26 @@ class RegisterWorkerAction
             : null;
 
         /** @var array{user: User, token: string} $result */
-        $result = DB::transaction(function () use ($data, $phone, $referralCodeValue): array {
+        $result = DB::transaction(function () use ($data, $phone, $referralCodeValue, $existing, $isCompletion): array {
             $name = (string) $data['name'];
             $displayName = (string) ($data['display_name'] ?? $name);
 
-            $user = User::query()->create([
+            $attributes = [
                 'name' => $name,
                 'phone' => $phone,
                 'app_type' => 'worker',
                 'email' => $data['email'] ?? null,
-                'password' => ! empty($data['password']) ? Hash::make((string) $data['password']) : null,
+                'password' => ! empty($data['password']) ? Hash::make((string) $data['password']) : ($existing ? $existing->password : null),
                 'status' => UserStatus::Active,
-            ]);
+                'phone_verified_at' => $existing ? $existing->phone_verified_at : now(),
+            ];
+
+            if ($isCompletion && $existing !== null) {
+                $existing->forceFill($attributes)->save();
+                $user = $existing;
+            } else {
+                $user = User::query()->create($attributes);
+            }
 
             $this->upsertWorkerProfile->execute(
                 user: $user,

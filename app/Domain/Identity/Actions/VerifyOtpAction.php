@@ -93,29 +93,24 @@ class VerifyOtpAction
             $user = User::query()->where('phone', $phone)->lockForUpdate()->first();
 
             if ($user === null) {
-                if ($appType === AppTypeEnum::Worker) {
-                    return [
-                        'ok' => false,
-                        'field' => 'phone',
-                        'message' => 'No worker account found with this phone number.',
-                    ];
-                }
-
                 $isNewUser = true;
                 $userEmail = $purpose === OtpPurpose::Registration ? $email : null;
                 $user = User::query()->create([
                     'phone' => $phone,
                     'email' => $userEmail,
-                    'app_type' => AppTypeEnum::Customer->value,
+                    'app_type' => $appType->value,
                     'phone_verified_at' => now(),
                     'status' => UserStatus::Active,
                 ]);
 
-                CustomerProfile::query()->create([
-                    'user_id' => $user->id,
-                    'display_name' => $user->name,
-                    'preferences' => [],
-                ]);
+                if ($appType === AppTypeEnum::Customer) {
+                    CustomerProfile::query()->create([
+                        'user_id' => $user->id,
+                        'display_name' => $user->name,
+                        'preferences' => [],
+                    ]);
+                }
+                // Worker placeholder: no WorkerProfile until register completes it.
             } else {
                 if (! $user->isActive()) {
                     return [
@@ -147,11 +142,16 @@ class VerifyOtpAction
                     }
                 } elseif ($appType === AppTypeEnum::Worker) {
                     if ($user->workerProfile === null) {
-                        return [
-                            'ok' => false,
-                            'field' => 'phone',
-                            'message' => 'This account is not registered as a worker. Please use the customer app.',
-                        ];
+                        if ($user->app_type === AppTypeEnum::Worker->value) {
+                            // OTP-created placeholder awaiting register completion.
+                            $isNewUser = true;
+                        } else {
+                            return [
+                                'ok' => false,
+                                'field' => 'phone',
+                                'message' => 'This account is not registered as a worker. Please use the customer app.',
+                            ];
+                        }
                     }
                 }
             }
