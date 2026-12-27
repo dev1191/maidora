@@ -6,10 +6,9 @@ import { useMemo } from 'react';
 
 type Props = {
     templates: NotificationTemplateItem[];
-    onEdit: (item: NotificationTemplateItem) => void;
 };
 
-export function TemplateTable({ templates, onEdit }: Props) {
+export function TemplateTable({ templates }: Props) {
     const columns = useMemo<ColumnDef<NotificationTemplateItem>[]>(() => [
         { 
             accessorKey: 'key', 
@@ -41,8 +40,7 @@ export function TemplateTable({ templates, onEdit }: Props) {
     return (
         <AppDataTable<NotificationTemplateItem> 
             columns={columns} 
-            data={templates} 
-            onEdit={onEdit}
+            data={templates}
         />
     );
 }

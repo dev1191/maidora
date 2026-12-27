@@ -76,7 +76,7 @@ export default function AdminNotificationTemplates({
         <>
             <Head title="Message Templates" />
 
-            <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-6">
+            <div className="max-w-8xl mx-auto flex w-full flex-col gap-8 p-4 md:p-6">
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
                     <div className="space-y-2">
                         <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:break-word] text-foreground">
@@ -154,7 +154,7 @@ export default function AdminNotificationTemplates({
                     </Tabs>
                 </div>
 
-                <TemplateTable templates={templates} onEdit={openEdit} />
+                <TemplateTable templates={templates} />
             </div>
 
             <AppDrawer
