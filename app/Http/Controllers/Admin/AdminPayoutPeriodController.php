@@ -38,7 +38,6 @@ class AdminPayoutPeriodController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'period_start_date' => ['required', 'date'],
             'period_end_date' => ['required', 'date', 'after_or_equal:period_start_date'],
-            'currency' => ['required', 'string', 'size:3'],
             'zone_id' => ['nullable', 'exists:service_zones,id'],
         ]);
 
@@ -46,7 +45,7 @@ class AdminPayoutPeriodController extends Controller
             name: $validated['name'],
             periodStartDate: Carbon::parse($validated['period_start_date']),
             periodEndDate: Carbon::parse($validated['period_end_date']),
-            currency: strtoupper($validated['currency']),
+            currency: default_currency(),
             zoneId: $validated['zone_id'] ?? null,
         );
 

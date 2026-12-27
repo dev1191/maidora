@@ -1,24 +1,22 @@
-import { useForm } from '@inertiajs/react';
-import { AppButton } from '@/components/app-button';
-import { AppDateRangePicker } from '@/components/app-date-range';
-import { AppInput } from '@/components/app-input';
-import { AppSelect } from '@/components/app-select';
-import InputError from '@/components/input-error';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { store } from '@/routes/admin/payout-periods';
+import { useForm } from "@inertiajs/react";
+import { AppButton } from "@/components/app-button";
+import { AppDateRangePicker } from "@/components/app-date-range";
+import { AppInput } from "@/components/app-input";
+import { AppSelect } from "@/components/app-select";
+import InputError from "@/components/input-error";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { store } from "@/routes/admin/payout-periods";
 
 export function OpenPeriodForm({
     zones,
 }: {
     zones: { id: number; name: string }[];
 }) {
-    const today = new Date().toISOString().slice(0, 10);
     const form = useForm({
-        name: '',
-        period_start_date: today,
-        period_end_date: today,
-        currency: 'NPR',
-        zone_id: '',
+        name: "",
+        period_start_date: "",
+        period_end_date: "",
+        zone_id: "",
     });
 
     return (
@@ -32,7 +30,7 @@ export function OpenPeriodForm({
                         e.preventDefault();
                         form.post(store.url(), {
                             preserveScroll: true,
-                            onSuccess: () => form.reset('name'),
+                            onSuccess: () => form.reset("name"),
                         });
                     }}
                     className="grid gap-4 sm:grid-cols-3"
@@ -41,7 +39,7 @@ export function OpenPeriodForm({
                         id="name"
                         label="Period Name"
                         value={form.data.name}
-                        onChange={(e) => form.setData('name', e.target.value)}
+                        onChange={(e) => form.setData("name", e.target.value)}
                         error={form.errors.name}
                         placeholder="Week 48 Settlement"
                         required
@@ -75,26 +73,36 @@ export function OpenPeriodForm({
                     </div>
                     <AppSelect
                         label="Zone Scope"
-                        value={form.data.zone_id || 'all'}
+                        value={form.data.zone_id || "all"}
                         onValueChange={(value) =>
                             form.setData(
-                                'zone_id',
-                                value === 'all' ? '' : value,
+                                "zone_id",
+                                value === "all" ? "" : value,
                             )
                         }
                         placeholder="All Zones"
                         error={form.errors.zone_id}
                         options={[
-                            { value: 'all', label: 'All Zones' },
+                            { value: "all", label: "All Zones" },
                             ...zones.map((z) => ({
                                 value: String(z.id),
                                 label: z.name,
                             })),
                         ]}
                     />
-                    <div className="sm:col-span-3">
+                    <div className="flex items-center gap-2 sm:col-span-3">
                         <AppButton type="submit" loading={form.processing}>
                             Open Period
+                        </AppButton>
+                        <AppButton
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                                form.reset();
+                                form.clearErrors();
+                            }}
+                        >
+                            Reset
                         </AppButton>
                     </div>
                 </form>
