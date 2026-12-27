@@ -98,7 +98,8 @@ class WorkerDocument extends Model implements HasMedia
 
     public function registerMediaCollections(): void
     {
-        $disk = config('media-library.disk_name') === 'r2' ? 'r2' : 'local';
+        $mediaDisk = config('media-library.disk_name');
+        $disk = in_array($mediaDisk, ['r2', 's3', 'spaces'], true) ? $mediaDisk : 'local';
 
         $this->addMediaCollection('document')
             ->useDisk($disk)

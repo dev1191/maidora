@@ -5,6 +5,7 @@ import {
     CalendarClock,
     CreditCard,
     Gift,
+    HardDrive,
     KeyRound,
     Mail,
     Save,
@@ -56,6 +57,10 @@ import {
     type ReferralSettingsData,
     ReferralSettingsTab,
 } from './partials/referrals';
+import {
+    type StorageSettingsData,
+    StorageSettingsTab,
+} from './partials/storage';
 import { type WorkerSettingsData, WorkerSettingsTab } from './partials/worker';
 
 type Props = {
@@ -67,6 +72,7 @@ type Props = {
     notifications: NotificationSettingsData;
     email: EmailSettingsData;
     referral: ReferralSettingsData;
+    storage: StorageSettingsData;
     operations_sla: OperationsSlaSettingsData;
     paymentGateways: PaymentGatewayItem[];
     apiCredentials: ApiCredentialItem[];
@@ -85,6 +91,7 @@ type SettingsTab =
     | 'notifications'
     | 'email'
     | 'referral'
+    | 'storage'
     | 'operations-sla'
     | 'payment-gateways'
     | 'api-credentials';
@@ -105,6 +112,7 @@ function getInitialTab(): SettingsTab {
         param === 'notifications' ||
         param === 'email' ||
         param === 'referral' ||
+        param === 'storage' ||
         param === 'operations-sla' ||
         param === 'payment-gateways' ||
         param === 'api-credentials'
@@ -124,6 +132,7 @@ export default function AdminSettings({
     notifications,
     email,
     referral,
+    storage,
     operations_sla,
     paymentGateways,
     apiCredentials,
@@ -145,6 +154,7 @@ export default function AdminSettings({
             ...notifications,
             ...email,
             ...referral,
+            ...storage,
             light_logo: null as File | null,
             dark_logo: null as File | null,
             favicon: null as File | null,
@@ -280,6 +290,12 @@ export default function AdminSettings({
             label: 'Referrals',
             description: 'Customer & worker rewards',
             icon: Gift,
+        },
+        {
+            id: 'storage',
+            label: 'Storage & Media',
+            description: 'Local disk & Cloudflare R2',
+            icon: HardDrive,
         },
         {
             id: 'payment-gateways',
@@ -430,6 +446,22 @@ export default function AdminSettings({
                                     data={data}
                                     setData={setData}
                                     errors={errors}
+                                />
+                                {platformSaveBar}
+                            </form>
+                        )}
+
+                        {activeTab === 'storage' && (
+                            <form onSubmit={submit} className="space-y-6">
+                                <StorageSettingsTab
+                                    data={data}
+                                    errors={errors}
+                                    onChange={(key, value) =>
+                                        setData((prev) => ({
+                                            ...prev,
+                                            [key]: value,
+                                        }))
+                                    }
                                 />
                                 {platformSaveBar}
                             </form>

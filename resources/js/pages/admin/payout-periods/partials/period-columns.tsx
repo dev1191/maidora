@@ -1,10 +1,5 @@
-import { router } from '@inertiajs/react';
-import {
-    Calculator,
-    CheckCircle2,
-    Lock,
-    MoreHorizontal,
-} from 'lucide-react';
+﻿import { router } from '@inertiajs/react';
+import { Calculator, CheckCircle2, Lock, MoreHorizontal } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import type { AppDataTableColumnDef } from '@/components/app-datatable';
 import { Button } from '@/components/ui/button';
@@ -57,7 +52,7 @@ export function createPeriodColumns(): AppDataTableColumnDef<PeriodRow>[] {
             header: 'Window',
             cell: ({ row }) => (
                 <span className="tabular-nums">
-                    {row.original.period_start_date} →{' '}
+                    {row.original.period_start_date} â†’{' '}
                     {row.original.period_end_date}
                 </span>
             ),

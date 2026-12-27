@@ -8,32 +8,33 @@ Source of truth checked: `docs/Maidora-API-Workflow-Customer-Worker.pdf` (custom
 
 ## Summary by workflow step
 
-| Step | Name | Verdict | Issues |
-|---|---|---|---|
-| 1 | Launch `GET /v1/config` only | ✅ Pass | — |
-| 2 | OTP request/verify | ✅ Pass | (see CUST-01 for step 3 knock-on) |
-| 3 | Register customer | ❌ Fail | CUST-01 |
-| 4 | Profile/address/safety/devices | ✅ Pass | — |
-| 5 | Home/discovery/content | ✅ Pass | — |
-| 6 | Packs/coupon/purchase/credits | ✅ Pass | — |
-| 7 | Choose pro/favorites/certificate | ✅ Pass | — |
-| 8 | Instant preview, slots | ✅ Pass (preview+slots); quote duration ❌ | CUST-03 |
-| 9 | Instant quote→booking | ⚠️ Partial (happy path ✅) | CUST-02, CUST-03 |
-| 10 | Scheduled slots→quote→booking | ✅ Pass | (negative missing-quote case: CUST-02) |
-| 11 | Online payment checkout/poll/retry | ✅ Pass | CUST-06 (doc-only) |
-| 12 | Tracking/chat/call/share/notifications | ❌ Fail | CUST-04 |
-| 13 | Cancel/reschedule/alternative | ✅ Pass | — |
-| 14 | Extend-options/extend/coming/finish-early | ✅ Pass | — |
-| 15 | Rating/tip/favorite/invoice | ✅ Pass | CUST-07 (doc-only) |
-| 16 | Issues/support tickets | ❌ Fail | CUST-05 |
-| 17 | Referrals/privacy/export/logout/delete | ✅ Pass | — |
-| E2E | Sequential journey 1→17 | ⚠️ Blocked at step 12 (tracking 500) | CUST-04 |
+| Step | Name                                      | Verdict                                    | Issues                                 |
+| ---- | ----------------------------------------- | ------------------------------------------ | -------------------------------------- |
+| 1    | Launch `GET /v1/config` only              | ✅ Pass                                    | —                                      |
+| 2    | OTP request/verify                        | ✅ Pass                                    | (see CUST-01 for step 3 knock-on)      |
+| 3    | Register customer                         | ❌ Fail                                    | CUST-01                                |
+| 4    | Profile/address/safety/devices            | ✅ Pass                                    | —                                      |
+| 5    | Home/discovery/content                    | ✅ Pass                                    | —                                      |
+| 6    | Packs/coupon/purchase/credits             | ✅ Pass                                    | —                                      |
+| 7    | Choose pro/favorites/certificate          | ✅ Pass                                    | —                                      |
+| 8    | Instant preview, slots                    | ✅ Pass (preview+slots); quote duration ❌ | CUST-03                                |
+| 9    | Instant quote→booking                     | ⚠️ Partial (happy path ✅)                 | CUST-02, CUST-03                       |
+| 10   | Scheduled slots→quote→booking             | ✅ Pass                                    | (negative missing-quote case: CUST-02) |
+| 11   | Online payment checkout/poll/retry        | ✅ Pass                                    | CUST-06 (doc-only)                     |
+| 12   | Tracking/chat/call/share/notifications    | ❌ Fail                                    | CUST-04                                |
+| 13   | Cancel/reschedule/alternative             | ✅ Pass                                    | —                                      |
+| 14   | Extend-options/extend/coming/finish-early | ✅ Pass                                    | —                                      |
+| 15   | Rating/tip/favorite/invoice               | ✅ Pass                                    | CUST-07 (doc-only)                     |
+| 16   | Issues/support tickets                    | ❌ Fail                                    | CUST-05                                |
+| 17   | Referrals/privacy/export/logout/delete    | ✅ Pass                                    | —                                      |
+| E2E  | Sequential journey 1→17                   | ⚠️ Blocked at step 12 (tracking 500)       | CUST-04                                |
 
 No step is fully blocked: every endpoint is reachable; failures are contract/robustness defects listed below. The sequential journey (`e2e: step 1-17 …`) proceeds through steps 1–12 (config→OTP→profile→address→home→packs→favorite→instant preview→quote→booking→assignment) and dies at `GET /bookings/{id}/tracking` (CUST-04); steps 13–17 of the journey are covered by the focused tests.
 
 ## Issues
 
 ### CUST-01 — Register-after-OTP sequence from the PDF is impossible (step 3)
+
 - **Severity:** major
 - **Endpoint:** `POST /api/v1/auth/register/customer` after `POST /api/v1/auth/otp/verify`
 - **Expected (PDF step 2→3):** verify returns `data.token` + `is_new_user:true` for a new phone; the new user then calls register with `{name, phone, email (required, unique), referral_code?, device_name?}` and gets `201` with a token.
@@ -42,6 +43,7 @@ No step is fully blocked: every endpoint is reachable; failures are contract/rob
 - **Suggested fix:** either (a) make verify not persist a full account for new users until register, or make register idempotently complete/update the OTP-created pending account (set name/email on the existing user, return `201`/token), or (b) amend the PDF to say email/name are collected on verify (`purpose:"registration"` already requires email there) or via `PATCH /v1/me`, and drop the separate register step for OTP-verified users.
 
 ### CUST-02 — `POST /v1/bookings` without `quote_id` returns 500 instead of 422 (steps 9/10)
+
 - **Severity:** major
 - **Endpoint:** `POST /api/v1/bookings {}`
 - **Expected (PDF steps 9/10):** `quote_id` REQUIRED → `422` validation error in the standard envelope (`data:null`, `errors.quote_id`).
@@ -50,6 +52,7 @@ No step is fully blocked: every endpoint is reachable; failures are contract/rob
 - **Suggested fix:** add `'quote_id' => ['required', ...]` to `CreateBookingRequest` (and/or use `$validated['quote_id'] ?? null` with a validation exception). Return the envelope-shaped 422.
 
 ### CUST-03 — Quote ignores `duration_minutes`; hourly (non-package) pricing not honored (steps 8/9)
+
 - **Severity:** major
 - **Endpoint:** `POST /api/v1/bookings/quote {booking_type:"instant", latitude, longitude, duration_minutes:120}`
 - **Expected (PDF step 9):** `duration_minutes` 30–480 XOR `service_package_id`; response `data.duration_minutes` should be the requested duration priced hourly.
@@ -58,6 +61,7 @@ No step is fully blocked: every endpoint is reachable; failures are contract/rob
 - **Suggested fix:** if hourly mode is intended, resolve/create the quote from `duration_minutes` × hourly rate (respecting 30–480) in `CreateQuoteRequest`/quote action; otherwise reject `duration_minutes`-only quotes with 422 and remove it from the PDF. Do not silently substitute a different duration.
 
 ### CUST-04 — `GET /v1/bookings/{id}/tracking` 500s when `scheduled_start_at` is null — hits real instant bookings (step 12)
+
 - **Severity:** blocker
 - **Endpoint:** `GET /api/v1/bookings/{booking}/tracking`
 - **Expected (PDF step 12):** `200` tracking payload for any owned booking (instant bookings have no scheduled start by design).
@@ -66,6 +70,7 @@ No step is fully blocked: every endpoint is reachable; failures are contract/rob
 - **Suggested fix:** null-safe serialization: `'scheduled_start_at' => $booking->scheduled_start_at?->toIso8601String()` (and end). Consider exposing the instant dispatch/ETA time instead for instant bookings.
 
 ### CUST-05 — Standalone support-ticket creation 500s when `priority` is supplied (step 16)
+
 - **Severity:** major (blocker for the documented `priority` field; omitting it works)
 - **Endpoint:** `POST /api/v1/support/tickets {subject, category, description, priority:"normal"}`
 - **Expected (PDF step 16 / controller docblock):** `201` ticket; `priority` optional enum `low|normal|high|urgent`.
@@ -74,6 +79,7 @@ No step is fully blocked: every endpoint is reachable; failures are contract/rob
 - **Suggested fix:** cast in controller: `SupportTicketPriority::from($validated['priority'] ?? 'normal')` (or `->enum()`), or relax the action signature. Add a regression test creating a ticket with an explicit priority.
 
 ### CUST-06 — Doc-only: unauthenticated `GET /v1/payments/{payment}` returns minimal shape (step 11)
+
 - **Severity:** minor / doc-only
 - **Endpoint:** `GET /api/v1/payments/{payment}` without Bearer
 - **Expected (PDF step 11):** app polls payment state (implicitly authenticated, full payment payload).
@@ -81,9 +87,10 @@ No step is fully blocked: every endpoint is reachable; failures are contract/rob
 - **Suggested fix:** note in the PDF/OpenAPI that unauthenticated polls return `{id,status}` only, or require auth for non-redirect calls.
 
 ### CUST-07 — Doc-only: booking status stays `pending` at creation; invoice is a PDF, not the JSON envelope (steps 9/15)
+
 - **Severity:** minor / doc-only
 - **Endpoints:** `POST /api/v1/bookings` (instant), `GET /api/v1/bookings/{id}/invoice`
-- **Expected:** PDF says instant booking goes `pending → searching` with dispatch "right away"; envelope section says *every* response is `{message,data,meta,errors}`.
+- **Expected:** PDF says instant booking goes `pending → searching` with dispatch "right away"; envelope section says _every_ response is `{message,data,meta,errors}`.
 - **Actual:** instant creation returns `201` with `status:"pending"` (searching begins when dispatch runs — acceptable, but worth stating). Invoice returns a binary PDF download (`Content-Type: …pdf`, HTTP 200), bypassing the envelope entirely; `POST …/invoice/email` correctly returns the envelope ✅.
 - **Suggested fix:** document both exceptions in the PDF (async pending→searching; invoice = binary PDF).
 
@@ -114,12 +121,12 @@ No step is fully blocked: every endpoint is reachable; failures are contract/rob
 
 ## Issue index
 
-| ID | Step | Severity | One-liner |
-|---|---|---|---|
-| CUST-01 | 3 | major | PDF register-after-OTP flow impossible (422 duplicate phone) |
-| CUST-02 | 9/10 | major | Missing `quote_id` → 500 instead of 422 |
-| CUST-03 | 8/9 | major | Quote silently ignores `duration_minutes` (returns 60) |
-| CUST-04 | 12 | blocker | Tracking 500s on instant bookings (null `scheduled_start_at`) |
-| CUST-05 | 16 | major | Support-ticket create with `priority` → 500 TypeError |
-| CUST-06 | 11 | minor/doc-only | Unauthenticated payment poll returns `{id,status}` only |
+| ID      | Step | Severity       | One-liner                                                            |
+| ------- | ---- | -------------- | -------------------------------------------------------------------- |
+| CUST-01 | 3    | major          | PDF register-after-OTP flow impossible (422 duplicate phone)         |
+| CUST-02 | 9/10 | major          | Missing `quote_id` → 500 instead of 422                              |
+| CUST-03 | 8/9  | major          | Quote silently ignores `duration_minutes` (returns 60)               |
+| CUST-04 | 12   | blocker        | Tracking 500s on instant bookings (null `scheduled_start_at`)        |
+| CUST-05 | 16   | major          | Support-ticket create with `priority` → 500 TypeError                |
+| CUST-06 | 11   | minor/doc-only | Unauthenticated payment poll returns `{id,status}` only              |
 | CUST-07 | 9/15 | minor/doc-only | Instant stays `pending` at creation; invoice bypasses envelope (PDF) |

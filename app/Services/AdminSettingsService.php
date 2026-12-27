@@ -17,6 +17,7 @@ use App\Settings\OperationsSlaSettings;
 use App\Settings\PayoutSettings;
 use App\Settings\PricingSettings;
 use App\Settings\ReferralSettings;
+use App\Settings\StorageSettings;
 use App\Settings\WorkerSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -35,6 +36,7 @@ class AdminSettingsService
         private readonly NotificationSettings $notifications,
         private readonly EmailSettings $email,
         private readonly ReferralSettings $referral,
+        private readonly StorageSettings $storage,
         private readonly OperationsSlaSettings $sla,
     ) {}
 
@@ -176,6 +178,33 @@ class AdminSettingsService
                 'worker_reward_amount' => $this->referral->worker_reward_amount,
                 'min_booking_amount_referral' => $this->referral->min_booking_amount,
                 'reward_currency' => $this->referral->reward_currency,
+            ],
+            'storage' => [
+                'storage_driver' => $this->storage->driver,
+                'r2_account_id' => demo_mask_secret($this->storage->r2_account_id) ?? '',
+                'r2_access_key_id' => demo_mask_secret($this->storage->r2_access_key_id) ?? '',
+                'r2_secret_access_key' => '',
+                'has_r2_secret' => $this->storage->r2_secret_access_key !== '',
+                'r2_bucket' => $this->storage->r2_bucket,
+                'r2_endpoint' => $this->storage->r2_endpoint,
+                'r2_public_url' => $this->storage->r2_public_url,
+                'r2_use_path_style' => $this->storage->r2_use_path_style,
+                's3_access_key_id' => demo_mask_secret($this->storage->s3_access_key_id) ?? '',
+                's3_secret_access_key' => '',
+                'has_s3_secret' => $this->storage->s3_secret_access_key !== '',
+                's3_region' => $this->storage->s3_region,
+                's3_bucket' => $this->storage->s3_bucket,
+                's3_endpoint' => $this->storage->s3_endpoint,
+                's3_public_url' => $this->storage->s3_public_url,
+                's3_use_path_style' => $this->storage->s3_use_path_style,
+                'do_access_key_id' => demo_mask_secret($this->storage->do_access_key_id) ?? '',
+                'do_secret_access_key' => '',
+                'has_do_secret' => $this->storage->do_secret_access_key !== '',
+                'do_region' => $this->storage->do_region,
+                'do_bucket' => $this->storage->do_bucket,
+                'do_endpoint' => $this->storage->do_endpoint,
+                'do_public_url' => $this->storage->do_public_url,
+                'do_use_path_style' => $this->storage->do_use_path_style,
             ],
             'paymentGateways' => PaymentGateway::query()
                 ->orderBy('sort_order')
@@ -319,6 +348,40 @@ class AdminSettingsService
                 $this->referral->min_booking_amount = (string) ($validated['min_booking_amount_referral'] ?? $this->referral->min_booking_amount);
                 $this->referral->reward_currency = strtoupper((string) ($validated['reward_currency'] ?? $this->referral->reward_currency));
                 $this->referral->save();
+            }
+
+            if (array_key_exists('storage_driver', $validated)) {
+                $this->storage->driver = (string) $validated['storage_driver'];
+                $this->storage->r2_account_id = (string) ($validated['r2_account_id'] ?? $this->storage->r2_account_id);
+                $this->storage->r2_access_key_id = (string) ($validated['r2_access_key_id'] ?? $this->storage->r2_access_key_id);
+                if (! empty($validated['r2_secret_access_key'])) {
+                    $this->storage->r2_secret_access_key = (string) $validated['r2_secret_access_key'];
+                }
+                $this->storage->r2_bucket = (string) ($validated['r2_bucket'] ?? $this->storage->r2_bucket);
+                $this->storage->r2_endpoint = (string) ($validated['r2_endpoint'] ?? $this->storage->r2_endpoint);
+                $this->storage->r2_public_url = (string) ($validated['r2_public_url'] ?? $this->storage->r2_public_url);
+                $this->storage->r2_use_path_style = (bool) ($validated['r2_use_path_style'] ?? $this->storage->r2_use_path_style);
+
+                $this->storage->s3_access_key_id = (string) ($validated['s3_access_key_id'] ?? $this->storage->s3_access_key_id);
+                if (! empty($validated['s3_secret_access_key'])) {
+                    $this->storage->s3_secret_access_key = (string) $validated['s3_secret_access_key'];
+                }
+                $this->storage->s3_region = (string) ($validated['s3_region'] ?? $this->storage->s3_region);
+                $this->storage->s3_bucket = (string) ($validated['s3_bucket'] ?? $this->storage->s3_bucket);
+                $this->storage->s3_endpoint = (string) ($validated['s3_endpoint'] ?? $this->storage->s3_endpoint);
+                $this->storage->s3_public_url = (string) ($validated['s3_public_url'] ?? $this->storage->s3_public_url);
+                $this->storage->s3_use_path_style = (bool) ($validated['s3_use_path_style'] ?? $this->storage->s3_use_path_style);
+
+                $this->storage->do_access_key_id = (string) ($validated['do_access_key_id'] ?? $this->storage->do_access_key_id);
+                if (! empty($validated['do_secret_access_key'])) {
+                    $this->storage->do_secret_access_key = (string) $validated['do_secret_access_key'];
+                }
+                $this->storage->do_region = (string) ($validated['do_region'] ?? $this->storage->do_region);
+                $this->storage->do_bucket = (string) ($validated['do_bucket'] ?? $this->storage->do_bucket);
+                $this->storage->do_endpoint = (string) ($validated['do_endpoint'] ?? $this->storage->do_endpoint);
+                $this->storage->do_public_url = (string) ($validated['do_public_url'] ?? $this->storage->do_public_url);
+                $this->storage->do_use_path_style = (bool) ($validated['do_use_path_style'] ?? $this->storage->do_use_path_style);
+                $this->storage->save();
             }
         });
 

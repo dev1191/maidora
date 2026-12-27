@@ -129,6 +129,42 @@ class AppServiceProvider extends ServiceProvider
             return;
         }
 
+        if ($storage->driver === 's3') {
+            config([
+                'filesystems.disks.s3.key' => $storage->s3_access_key_id,
+                'filesystems.disks.s3.secret' => $storage->s3_secret_access_key,
+                'filesystems.disks.s3.region' => $storage->s3_region ?: 'us-east-1',
+                'filesystems.disks.s3.bucket' => $storage->s3_bucket,
+                'filesystems.disks.s3.endpoint' => $storage->s3_endpoint !== '' ? $storage->s3_endpoint : null,
+                'filesystems.disks.s3.url' => $storage->s3_public_url !== '' ? rtrim($storage->s3_public_url, '/') : null,
+                'filesystems.disks.s3.use_path_style_endpoint' => $storage->s3_use_path_style,
+                'media-library.disk_name' => 's3',
+            ]);
+
+            return;
+        }
+
+        if ($storage->driver === 'spaces') {
+            $endpoint = $storage->do_endpoint !== ''
+                ? $storage->do_endpoint
+                : ($storage->do_region !== ''
+                    ? "https://{$storage->do_region}.digitaloceanspaces.com"
+                    : '');
+
+            config([
+                'filesystems.disks.spaces.key' => $storage->do_access_key_id,
+                'filesystems.disks.spaces.secret' => $storage->do_secret_access_key,
+                'filesystems.disks.spaces.region' => $storage->do_region ?: 'nyc3',
+                'filesystems.disks.spaces.bucket' => $storage->do_bucket,
+                'filesystems.disks.spaces.endpoint' => $endpoint,
+                'filesystems.disks.spaces.url' => $storage->do_public_url !== '' ? rtrim($storage->do_public_url, '/') : null,
+                'filesystems.disks.spaces.use_path_style_endpoint' => $storage->do_use_path_style,
+                'media-library.disk_name' => 'spaces',
+            ]);
+
+            return;
+        }
+
         config([
             'media-library.disk_name' => 'public',
         ]);

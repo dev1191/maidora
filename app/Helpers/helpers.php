@@ -48,6 +48,28 @@ if (! function_exists('demo_mask_phone')) {
     }
 }
 
+if (! function_exists('demo_mask_secret')) {
+    function demo_mask_secret(?string $value): ?string
+    {
+        if ($value === null || trim($value) === '') {
+            return $value;
+        }
+
+        if (! is_demo()) {
+            return $value;
+        }
+
+        $trimmed = trim($value);
+        $length = strlen($trimmed);
+
+        if ($length <= 6) {
+            return str_repeat('*', $length);
+        }
+
+        return substr($trimmed, 0, 3).str_repeat('*', max(6, $length - 6)).substr($trimmed, -3);
+    }
+}
+
 if (! function_exists('demo_mask_email')) {
     function demo_mask_email(?string $email): ?string
     {
