@@ -1,35 +1,19 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { ExternalLink, Search } from 'lucide-react';
+import { Head, router } from '@inertiajs/react';
+import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
-import {
-    AppDataTable,
-    type AppDataTableColumnDef,
-} from '@/components/app-datatable';
+import { AppDataTable } from '@/components/app-datatable';
 import { AppDialog } from '@/components/app-dialog';
 import { AppInput } from '@/components/app-input';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dashboard } from '@/routes/admin';
-import { download, index, review } from '@/routes/admin/worker-documents';
-import { show as showWorker } from '@/routes/admin/workers';
-
-type DocumentRow = {
-    id: number;
-    worker_id: number;
-    worker_code: string | null;
-    worker_name: string | null;
-    document_type_name: string | null;
-    original_filename: string | null;
-    document_number: string | null;
-    expires_at: string | null;
-    status: string;
-    rejection_reason: string | null;
-    reviewed_by: string | null;
-    created_at: string | null;
-};
+import { index, review } from '@/routes/admin/worker-documents';
+import {
+    createWorkerDocumentColumns,
+    type DocumentRow,
+} from './partials/worker-document-columns';
 
 export default function WorkerDocumentsIndex({
     documents,
@@ -74,105 +58,14 @@ export default function WorkerDocumentsIndex({
         );
     }, [documents.data, search]);
 
-    const columns = useMemo<AppDataTableColumnDef<DocumentRow>[]>(
-        () => [
-            {
-                accessorKey: 'worker_name',
-                header: 'Worker',
-                cell: ({ row }) => (
-                    <div>
-                        <Link
-                            href={showWorker(row.original.worker_id)}
-                            className="font-medium text-foreground hover:underline"
-                        >
-                            {row.original.worker_name ?? 'Worker'}
-                        </Link>
-                        <p className="text-xs text-muted-foreground">
-                            {row.original.worker_code ?? '—'}
-                        </p>
-                    </div>
-                ),
-            },
-            {
-                accessorKey: 'document_type_name',
-                header: 'Document',
-                cell: ({ row }) => (
-                    <div>
-                        <p className="font-medium text-foreground">
-                            {row.original.document_type_name ?? 'Document'}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                            {row.original.original_filename ?? '—'}
-                        </p>
-                    </div>
-                ),
-            },
-            {
-                accessorKey: 'expires_at',
-                header: 'Expires',
-                cell: ({ row }) => (
-                    <span className="text-sm text-muted-foreground tabular-nums">
-                        {row.original.expires_at ?? '—'}
-                    </span>
-                ),
-            },
-            {
-                accessorKey: 'status',
-                header: 'Status',
-                cell: ({ row }) => <StatusBadge status={row.original.status} />,
-            },
-            {
-                id: 'actions',
-                enableSorting: false,
-                enableHiding: false,
-                header: () => <div className="text-right">Actions</div>,
-                cell: ({ row }) => {
-                    const doc = row.original;
-
-                    return (
-                        <div className="flex justify-end gap-2">
-                            <AppButton asChild size="sm" variant="outline">
-                                <a
-                                    href={download.url(doc.id)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1.5"
-                                >
-                                    <ExternalLink className="size-3.5" />
-                                    Open
-                                </a>
-                            </AppButton>
-                            <AppButton
-                                type="button"
-                                size="sm"
-                                onClick={() =>
-                                    router.patch(
-                                        review.url(doc.id),
-                                        { status: 'approved' },
-                                        { preserveScroll: true },
-                                    )
-                                }
-                            >
-                                Approve
-                            </AppButton>
-                            <AppButton
-                                type="button"
-                                size="sm"
-                                variant="destructive"
-                                onClick={() => {
-                                    setRejecting(doc);
-                                    setRejectionReason(
-                                        doc.rejection_reason ?? '',
-                                    );
-                                }}
-                            >
-                                Reject
-                            </AppButton>
-                        </div>
-                    );
+    const columns = useMemo(
+        () =>
+            createWorkerDocumentColumns({
+                onReject: (doc) => {
+                    setRejecting(doc);
+                    setRejectionReason(doc.rejection_reason ?? '');
                 },
-            },
-        ],
+            }),
         [],
     );
 
