@@ -5,6 +5,7 @@ use App\Http\Middleware\BlockMutationsInDemoMode;
 use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\LogApiPayload;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -46,6 +47,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->api(prepend: [
             AttachRequestLogContext::class,
+        ]);
+
+        $middleware->api(append: [
+            LogApiPayload::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
