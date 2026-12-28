@@ -1,13 +1,13 @@
-import { Head } from '@inertiajs/react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Head } from "@inertiajs/react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
     type PricingRuleItem,
     PricingRulesCard,
-} from './partials/pricing-rules-card';
+} from "./partials/pricing-rules-card";
 import {
     ZoneAvailabilityCard,
     type ZoneRuleItem,
-} from './partials/zone-availability-card';
+} from "./partials/zone-availability-card";
 
 type Props = {
     zoneRules: ZoneRuleItem[];
@@ -29,19 +29,19 @@ export default function PricingIndex({
 
     const summary = [
         {
-            label: 'Active availability rules',
+            label: "Active availability rules",
             value: `${activeZoneRules} / ${zoneRules.length}`,
         },
         {
-            label: 'Active pricing overrides',
+            label: "Active pricing overrides",
             value: `${activePricingRules} / ${pricingRules.length}`,
         },
         {
-            label: 'Service zones',
+            label: "Service zones",
             value: String(zones.length),
         },
         {
-            label: 'Catalog services',
+            label: "Catalog services",
             value: String(services.length),
         },
     ];
@@ -78,23 +78,17 @@ export default function PricingIndex({
                     ))}
                 </dl>
 
-                <Tabs defaultValue="availability" className="space-y-6">
-                    <TabsList className="inline-flex h-auto w-full max-w-md items-center gap-1 rounded-xl border border-border bg-muted/50 p-1 sm:w-auto">
-                        <TabsTrigger
-                            value="availability"
-                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:flex-none"
-                        >
+                <Tabs defaultValue="availability" className="w-full space-y-4">
+                    <TabsList>
+                        <TabsTrigger value="availability">
                             Zone availability
-                            <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
+                            <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-white tabular-nums">
                                 {zoneRules.length}
                             </span>
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="pricing"
-                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:flex-none"
-                        >
+                        <TabsTrigger value="pricing">
                             Pricing overrides
-                            <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
+                            <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-white tabular-nums">
                                 {pricingRules.length}
                             </span>
                         </TabsTrigger>

@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Eye, MoreHorizontal } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/status-badge';
-import { show } from '@/routes/admin/customers';
+import { show } from '@/routes/admin/bookings';
 import {
     type AppDataTableColumnDef,
     DataTableColumnHeader,

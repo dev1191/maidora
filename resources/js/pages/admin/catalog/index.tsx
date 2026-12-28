@@ -1,11 +1,11 @@
-import { Head, usePage } from '@inertiajs/react';
-import { FolderTree, Sparkles } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { dashboard } from '@/routes/admin';
-import { index } from '@/routes/admin/catalog';
-import { type CategoryItem, CategoryPartial } from './partials/category';
-import { type ServiceItem, ServicePartial } from './partials/service';
+import { Head, usePage } from "@inertiajs/react";
+import { FolderTree, Sparkles } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { dashboard } from "@/routes/admin";
+import { index } from "@/routes/admin/catalog";
+import { type CategoryItem, CategoryPartial } from "./partials/category";
+import { type ServiceItem, ServicePartial } from "./partials/service";
 
 type Props = {
     categories: CategoryItem[];
@@ -15,17 +15,17 @@ type Props = {
 export default function AdminCatalogIndex({ categories, services }: Props) {
     const { auth } = usePage().props;
     const permissions = new Set(auth.permissions ?? []);
-    const isSuperAdmin = (auth.roles ?? []).includes('super_admin');
-    const canManage = isSuperAdmin || permissions.has('catalog.manage');
+    const isSuperAdmin = (auth.roles ?? []).includes("super_admin");
+    const canManage = isSuperAdmin || permissions.has("catalog.manage");
 
     const activeServices = services.filter((s) => s.active).length;
     const activeCategories = categories.filter((c) => c.active).length;
 
     const summary = [
-        { label: 'Total services', value: String(services.length) },
-        { label: 'Active services', value: String(activeServices) },
-        { label: 'Total categories', value: String(categories.length) },
-        { label: 'Active categories', value: String(activeCategories) },
+        { label: "Total services", value: String(services.length) },
+        { label: "Active services", value: String(activeServices) },
+        { label: "Total categories", value: String(categories.length) },
+        { label: "Active categories", value: String(activeCategories) },
     ];
 
     return (
@@ -59,12 +59,9 @@ export default function AdminCatalogIndex({ categories, services }: Props) {
                     ))}
                 </dl>
 
-                <Tabs defaultValue="services" className="w-full space-y-6">
-                    <TabsList className="inline-flex h-auto items-center gap-1 rounded-xl border border-border bg-muted/50 p-1">
-                        <TabsTrigger
-                            value="services"
-                            className="gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-                        >
+                <Tabs defaultValue="services" className="w-full space-y-4">
+                    <TabsList>
+                        <TabsTrigger value="services">
                             <Sparkles className="size-4" />
                             Services
                             <Badge
@@ -74,10 +71,7 @@ export default function AdminCatalogIndex({ categories, services }: Props) {
                                 {services.length}
                             </Badge>
                         </TabsTrigger>
-                        <TabsTrigger
-                            value="categories"
-                            className="gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-                        >
+                        <TabsTrigger value="categories">
                             <FolderTree className="size-4" />
                             Categories
                             <Badge
@@ -112,11 +106,11 @@ export default function AdminCatalogIndex({ categories, services }: Props) {
 AdminCatalogIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Dashboard',
+            title: "Dashboard",
             href: dashboard(),
         },
         {
-            title: 'Services & Categories',
+            title: "Services & Categories",
             href: index(),
         },
     ],
