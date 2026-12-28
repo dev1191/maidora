@@ -102,6 +102,8 @@ class CatalogController extends ApiController
             'excluded_items' => $service->excluded_items ?? [],
             'requires_skill' => $service->requires_skill,
             'default_duration_minutes' => $service->default_duration_minutes,
+            'min_duration_minutes' => $service->min_duration_minutes,
+            'max_duration_minutes' => $service->max_duration_minutes,
             'pricing_model' => $service->pricing_model->value,
             'category' => $service->category ? [
                 'id' => $service->category->id,

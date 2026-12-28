@@ -61,18 +61,18 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
     ];
 
     function submitFilters(nextStatus = status) {
-        router.get(
-            index().url,
-            {
-                search,
-                status: nextStatus,
-                booking_type: bookingType,
-                zone_id: zoneId,
-                date_from: dateRange.from || undefined,
-                date_to: dateRange.to || undefined,
-            },
-            { preserveState: true, replace: true },
-        );
+        const params: Record<string, string> = {};
+        if (search.trim() !== '') params['filter[search]'] = search.trim();
+        if (nextStatus !== '') params['filter[status]'] = nextStatus;
+        if (bookingType !== '') params['filter[booking_type]'] = bookingType;
+        if (zoneId !== '') params['filter[zone_id]'] = zoneId;
+        if (dateRange.from) params['filter[date_from]'] = dateRange.from;
+        if (dateRange.to) params['filter[date_to]'] = dateRange.to;
+
+        router.get(index().url, params, {
+            preserveState: true,
+            replace: true,
+        });
     }
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {

@@ -142,10 +142,16 @@
                 <td>Subtotal</td>
                 <td class="right">{{ format_money($booking->subtotal, $booking->currency) }}</td>
             </tr>
-            @if((float) $booking->addons_total > 0)
+            @if((float) $booking->addon_total > 0)
                 <tr>
                     <td>Add-ons</td>
-                    <td class="right">{{ format_money($booking->addons_total, $booking->currency) }}</td>
+                    <td class="right">{{ format_money($booking->addon_total, $booking->currency) }}</td>
+                </tr>
+            @endif
+            @if((float) ($booking->pricing_snapshot['platform_fee'] ?? 0) > 0)
+                <tr>
+                    <td>Platform Fee</td>
+                    <td class="right">{{ format_money($booking->pricing_snapshot['platform_fee'], $booking->currency) }}</td>
                 </tr>
             @endif
             @if((float) $booking->discount_total > 0)
@@ -155,7 +161,15 @@
                 </tr>
             @endif
             <tr>
-                <td>{{ $taxLabel }}</td>
+                <td>
+                    {{ $booking->pricing_snapshot['tax_label'] ?? $taxLabel }}
+                    @if(isset($booking->pricing_snapshot['tax_rate']))
+                        ({{ $booking->pricing_snapshot['tax_rate'] }}%)
+                    @endif
+                    @if(!empty($booking->pricing_snapshot['tax_mode']))
+                        · {{ $booking->pricing_snapshot['tax_mode'] }}
+                    @endif
+                </td>
                 <td class="right">{{ format_money($booking->tax_total, $booking->currency) }}</td>
             </tr>
             <tr class="grand">

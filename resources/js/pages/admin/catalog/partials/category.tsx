@@ -1,12 +1,12 @@
-import { router, useForm } from '@inertiajs/react';
-import { Image as ImageIcon, Pencil, Plus, Save } from 'lucide-react';
-import { useState } from 'react';
-import { StatusBadge } from '@/components/admin/status-badge';
+import { useForm } from '@inertiajs/react';
+import { Plus, Save } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { AppButton } from '@/components/app-button';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppDrawer } from '@/components/app-drawer';
 import { AppInput } from '@/components/app-input';
 import { AppUploader } from '@/components/app-uploader';
 import InputError from '@/components/input-error';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
     Card,
     CardContent,
@@ -18,9 +18,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
     store as storeCategory,
-    toggle as toggleCategory,
     update as updateCategory,
 } from '@/routes/admin/catalog/categories';
+import { createCategoryColumns } from './category-columns';
 
 export type CategoryItem = {
     id: number;
@@ -54,12 +54,30 @@ export function CategoryPartial({
     canManage,
 }: CategoryPartialProps) {
     const [editingId, setEditingId] = useState<number | null>(null);
+    const [drawerOpen, setDrawerOpen] = useState(false);
     const categoryForm = useForm<CategoryFormData>(DEFAULT_CATEGORY_FORM);
+
+    const columns = useMemo(
+        () =>
+            createCategoryColumns({
+                canManage,
+                onEdit: (category) => startEdit(category),
+            }),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [canManage],
+    );
 
     const editingCategory =
         editingId !== null
             ? (categories.find((category) => category.id === editingId) ?? null)
             : null;
+
+    function openCreate() {
+        setEditingId(null);
+        categoryForm.setData(DEFAULT_CATEGORY_FORM);
+        categoryForm.clearErrors();
+        setDrawerOpen(true);
+    }
 
     function startEdit(category: CategoryItem) {
         setEditingId(category.id);
@@ -69,9 +87,11 @@ export function CategoryPartial({
             image: null,
         });
         categoryForm.clearErrors();
+        setDrawerOpen(true);
     }
 
     function cancelEdit() {
+        setDrawerOpen(false);
         setEditingId(null);
         categoryForm.setData(DEFAULT_CATEGORY_FORM);
         categoryForm.clearErrors();
@@ -109,219 +129,131 @@ export function CategoryPartial({
     }
 
     return (
-        <div
-            className={`grid items-start gap-6 ${
-                canManage ? 'lg:grid-cols-12' : ''
-            }`}
-        >
-            {canManage && (
-                <Card className="lg:col-span-4">
-                    <CardHeader>
-                        <CardTitle>
-                            {editingCategory
-                                ? `Edit ${editingCategory.name}`
-                                : 'Add Category'}
-                        </CardTitle>
-                        <CardDescription>
-                            {editingCategory
-                                ? 'Update category details or replace its cover image.'
-                                : 'Create a top-level grouping for services.'}
+        <>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between gap-4">
+                    <div>
+                        <CardTitle>Categories</CardTitle>
+                        <CardDescription className="tabular-nums">
+                            {categories.length}{' '}
+                            {categories.length === 1 ? 'category' : 'categories'}{' '}
+                            configured.
                         </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <AppInput
-                                id="category-name"
-                                label="Name"
-                                value={categoryForm.data.name}
-                                onChange={(e) =>
-                                    categoryForm.setData('name', e.target.value)
-                                }
-                                error={categoryForm.errors.name}
-                                required
-                            />
-                            <div className="grid gap-2">
-                                <Label htmlFor="category-description">
-                                    Description
-                                </Label>
-                                <Textarea
-                                    id="category-description"
-                                    rows={3}
-                                    value={categoryForm.data.description}
-                                    onChange={(e) =>
-                                        categoryForm.setData(
-                                            'description',
-                                            e.target.value,
-                                        )
-                                    }
-                                    placeholder="Optional category summary."
-                                    aria-invalid={Boolean(
-                                        categoryForm.errors.description,
-                                    )}
-                                />
-                                <InputError
-                                    message={categoryForm.errors.description}
-                                />
-                            </div>
-                            <AppUploader
-                                id="category-image"
-                                label="Image (optional)"
-                                accept="image/jpeg,image/png,image/webp"
-                                description="JPG, PNG or WEBP"
-                                maxSizeMB={2}
-                                value={
-                                    categoryForm.data.image ??
-                                    editingCategory?.image_url ??
-                                    null
-                                }
-                                onChange={(file) =>
-                                    categoryForm.setData('image', file)
-                                }
-                                error={categoryForm.errors.image}
-                            />
-                            <div className="flex flex-col gap-2">
-                                <AppButton
-                                    type="submit"
-                                    className="w-full"
-                                    loading={categoryForm.processing}
-                                    icon={editingCategory ? <Save /> : <Plus />}
-                                >
-                                    {editingCategory
-                                        ? 'Save Category'
-                                        : 'Create Category'}
-                                </AppButton>
-                                {editingCategory && (
-                                    <AppButton
-                                        type="button"
-                                        variant="outline"
-                                        className="w-full"
-                                        onClick={cancelEdit}
-                                    >
-                                        Cancel Editing
-                                    </AppButton>
-                                )}
-                            </div>
-                        </form>
-                    </CardContent>
-                </Card>
-            )}
-
-            <Card className={canManage ? 'lg:col-span-8' : ''}>
-                <CardHeader>
-                    <CardTitle>Categories</CardTitle>
-                    <CardDescription className="tabular-nums">
-                        {categories.length}{' '}
-                        {categories.length === 1 ? 'category' : 'categories'}{' '}
-                        configured.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="divide-y divide-border">
-                    {categories.length === 0 ? (
-                        <div className="py-10 text-center text-sm text-muted-foreground">
-                            No categories yet.
-                            {canManage
-                                ? ' Add a category to organize services.'
-                                : ''}
-                        </div>
-                    ) : (
-                        categories.map((category) => {
-                            const isEditing =
-                                editingCategory?.id === category.id;
-
-                            return (
-                                <div
-                                    key={category.id}
-                                    className={`flex flex-wrap items-center justify-between gap-3 py-3 text-sm ${
-                                        isEditing
-                                            ? 'rounded-[10px] bg-secondary/50 px-3'
-                                            : ''
-                                    }`}
-                                >
-                                    <div className="flex min-w-0 items-center gap-3">
-                                        <Avatar className="size-10 rounded-lg border border-border">
-                                            {category.image_url && (
-                                                <AvatarImage
-                                                    src={category.image_url}
-                                                    alt={category.name}
-                                                    className="object-cover"
-                                                />
-                                            )}
-                                            <AvatarFallback className="rounded-lg">
-                                                <ImageIcon className="size-4 text-muted-foreground" />
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <div className="min-w-0 space-y-1">
-                                            <p className="truncate font-medium">
-                                                {category.name}
-                                            </p>
-                                            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                                                <span className="font-mono">
-                                                    /{category.slug}
-                                                </span>
-                                                <span className="tabular-nums">
-                                                    {category.services_count}{' '}
-                                                    {category.services_count ===
-                                                    1
-                                                        ? 'service'
-                                                        : 'services'}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        {canManage && (
-                                            <AppButton
-                                                type="button"
-                                                size="icon"
-                                                variant={
-                                                    isEditing
-                                                        ? 'default'
-                                                        : 'ghost'
-                                                }
-                                                onClick={() =>
-                                                    startEdit(category)
-                                                }
-                                                aria-label={`Edit ${category.name}`}
-                                            >
-                                                <Pencil className="size-4" />
-                                            </AppButton>
-                                        )}
-                                        <StatusBadge
-                                            status={
-                                                category.active
-                                                    ? 'active'
-                                                    : 'offline'
-                                            }
-                                        />
-                                        {canManage && (
-                                            <AppButton
-                                                type="button"
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={() =>
-                                                    router.patch(
-                                                        toggleCategory.url(
-                                                            category.id,
-                                                        ),
-                                                        {},
-                                                        {
-                                                            preserveScroll: true,
-                                                        },
-                                                    )
-                                                }
-                                            >
-                                                {category.active
-                                                    ? 'Disable'
-                                                    : 'Enable'}
-                                            </AppButton>
-                                        )}
-                                    </div>
-                                </div>
-                            );
-                        })
+                    </div>
+                    {canManage && (
+                        <AppButton
+                            type="button"
+                            size="sm"
+                            icon={<Plus />}
+                            onClick={openCreate}
+                        >
+                            Add Category
+                        </AppButton>
                     )}
+                </CardHeader>
+                <CardContent>
+                    <AppDataTable
+                        columns={columns}
+                        data={categories}
+                        searchKey="name"
+                        searchPlaceholder="Search categories..."
+                        emptyMessage="No categories yet."
+                    />
                 </CardContent>
             </Card>
-        </div>
+
+            {canManage && (
+                <AppDrawer
+                    open={drawerOpen}
+                    onOpenChange={(open) => {
+                        if (!open) {
+                            cancelEdit();
+                        } else {
+                            setDrawerOpen(true);
+                        }
+                    }}
+                    title={
+                        editingCategory
+                            ? `Edit ${editingCategory.name}`
+                            : 'Add Category'
+                    }
+                    description={
+                        editingCategory
+                            ? 'Update category details or replace its cover image.'
+                            : 'Create a top-level grouping for services.'
+                    }
+                >
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <AppInput
+                            id="category-name"
+                            label="Name"
+                            value={categoryForm.data.name}
+                            onChange={(e) =>
+                                categoryForm.setData('name', e.target.value)
+                            }
+                            error={categoryForm.errors.name}
+                            required
+                        />
+                        <div className="grid gap-2">
+                            <Label htmlFor="category-description">
+                                Description
+                            </Label>
+                            <Textarea
+                                id="category-description"
+                                rows={3}
+                                value={categoryForm.data.description}
+                                onChange={(e) =>
+                                    categoryForm.setData(
+                                        'description',
+                                        e.target.value,
+                                    )
+                                }
+                                placeholder="Optional category summary."
+                                aria-invalid={Boolean(
+                                    categoryForm.errors.description,
+                                )}
+                            />
+                            <InputError
+                                message={categoryForm.errors.description}
+                            />
+                        </div>
+                        <AppUploader
+                            id="category-image"
+                            label="Image (optional)"
+                            accept="image/jpeg,image/png,image/webp"
+                            description="JPG, PNG or WEBP"
+                            maxSizeMB={2}
+                            value={
+                                categoryForm.data.image ??
+                                editingCategory?.image_url ??
+                                null
+                            }
+                            onChange={(file) =>
+                                categoryForm.setData('image', file)
+                            }
+                            error={categoryForm.errors.image}
+                        />
+                        <div className="flex justify-end gap-2 pt-2">
+                            <AppButton
+                                type="button"
+                                variant="outline"
+                                onClick={cancelEdit}
+                            >
+                                Cancel
+                            </AppButton>
+                            <AppButton
+                                type="submit"
+                                loading={categoryForm.processing}
+                                icon={editingCategory ? <Save /> : <Plus />}
+                            >
+                                {editingCategory
+                                    ? 'Save Category'
+                                    : 'Create Category'}
+                            </AppButton>
+                        </div>
+                    </form>
+                </AppDrawer>
+            )}
+        </>
     );
 }

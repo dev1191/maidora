@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Booking\Models\BookingItem;
 use App\Domain\Catalog\Actions\SaveAddonAction;
 use App\Domain\Catalog\Actions\SaveServiceAction;
 use App\Domain\Catalog\Actions\SaveServiceCategoryAction;
@@ -146,5 +147,31 @@ class AdminCatalogController extends Controller
         $addon->update(['active' => ! $addon->active]);
 
         return back()->with('success', 'Add-on status updated.');
+    }
+
+    public function destroyCategory(ServiceCategory $category): RedirectResponse
+    {
+        Gate::authorize('catalog.manage');
+
+        if ($category->services()->exists()) {
+            return back()->with('error', 'Cannot delete a category that has services. Disable it instead.');
+        }
+
+        $category->delete();
+
+        return back()->with('success', 'Category deleted.');
+    }
+
+    public function destroyService(Service $service): RedirectResponse
+    {
+        Gate::authorize('catalog.manage');
+
+        if (BookingItem::query()->where('service_id', $service->id)->exists()) {
+            return back()->with('error', 'Cannot delete a service with existing bookings. Disable it instead.');
+        }
+
+        $service->delete();
+
+        return back()->with('success', 'Service deleted.');
     }
 }

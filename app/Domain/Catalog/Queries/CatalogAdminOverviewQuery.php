@@ -54,6 +54,8 @@ class CatalogAdminOverviewQuery
                     'active' => $service->active,
                     'requires_skill' => $service->requires_skill,
                     'default_duration_minutes' => $service->default_duration_minutes,
+                    'min_duration_minutes' => $service->min_duration_minutes,
+                    'max_duration_minutes' => $service->max_duration_minutes,
                     'pricing_model' => $service->pricing_model->value,
                     'packages_count' => $service->packages_count,
                     'image_url' => $service->getFirstMediaUrl('image', 'thumb') ?: ($service->getFirstMediaUrl('image') ?: null),

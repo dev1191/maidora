@@ -117,10 +117,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::post('/catalog/categories', [AdminCatalogController::class, 'storeCategory'])->name('catalog.categories.store');
     Route::put('/catalog/categories/{category}', [AdminCatalogController::class, 'updateCategory'])->name('catalog.categories.update');
     Route::patch('/catalog/categories/{category}/toggle', [AdminCatalogController::class, 'toggleCategory'])->name('catalog.categories.toggle');
+    Route::delete('/catalog/categories/{category}', [AdminCatalogController::class, 'destroyCategory'])->name('catalog.categories.destroy');
     Route::post('/catalog/services', [AdminCatalogController::class, 'storeService'])->name('catalog.services.store');
     Route::put('/catalog/services/{service}', [AdminCatalogController::class, 'updateService'])->name('catalog.services.update');
     Route::post('/catalog/services/{service}/image', [AdminCatalogController::class, 'uploadServiceImage'])->name('catalog.services.image');
     Route::patch('/catalog/services/{service}/toggle', [AdminCatalogController::class, 'toggleService'])->name('catalog.services.toggle');
+    Route::delete('/catalog/services/{service}', [AdminCatalogController::class, 'destroyService'])->name('catalog.services.destroy');
 
     Route::get('/pricing', [AdminPricingController::class, 'index'])->name('pricing.index');
     Route::post('/pricing/zone-rules', [AdminPricingController::class, 'upsertZoneRule'])->name('pricing.zone-rules.upsert');

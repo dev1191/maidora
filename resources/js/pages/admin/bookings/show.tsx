@@ -1,11 +1,11 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft, Calendar, Download, MapPin, User } from 'lucide-react';
-import { StatusBadge } from '@/components/admin/status-badge';
-import { AppButton } from '@/components/app-button';
-import { AppInput } from '@/components/app-input';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { cancel, index, invoice } from '@/routes/admin/bookings';
+import { Head, Link, useForm } from "@inertiajs/react";
+import { ArrowLeft, Calendar, Download, MapPin, User } from "lucide-react";
+import { StatusBadge } from "@/components/admin/status-badge";
+import { AppButton } from "@/components/app-button";
+import { AppInput } from "@/components/app-input";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cancel, index, invoice } from "@/routes/admin/bookings";
 
 type BookingDetail = {
     id: number;
@@ -74,16 +74,16 @@ type BookingDetail = {
 
 export default function BookingShow({ booking }: { booking: BookingDetail }) {
     const cancelForm = useForm({
-        reason_code: 'ops_cancelled',
-        note: '',
+        reason_code: "ops_cancelled",
+        note: "",
     });
 
     const isCancellable = ![
-        'completed',
-        'cancelled',
-        'failed',
-        'in_progress',
-        'disputed',
+        "completed",
+        "cancelled",
+        "failed",
+        "in_progress",
+        "disputed",
     ].includes(booking.status);
 
     function handleCancel(e: React.FormEvent<HTMLFormElement>) {
@@ -97,7 +97,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
         <>
             <Head title={`Booking #${booking.booking_number}`} />
 
-            <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1.5">
                         <Link
@@ -114,11 +114,11 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                             <StatusBadge status={booking.status} />
                             <StatusBadge status={booking.payment_status} />
                             <Badge variant="outline" className="capitalize">
-                                {booking.booking_type.replace('_', ' ')}
+                                {booking.booking_type.replace("_", " ")}
                             </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground tabular-nums">
-                            Created {booking.created_at ?? '—'} — Duration{' '}
+                            Created {booking.created_at ?? "—"} — Duration{" "}
                             {booking.duration_minutes} mins
                         </p>
                     </div>
@@ -129,7 +129,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                 Total
                             </p>
                             <p className="text-2xl font-semibold text-foreground tabular-nums">
-                                {booking.currency}{' '}
+                                {booking.currency}{" "}
                                 {booking.total_amount.toFixed(2)}
                             </p>
                         </div>
@@ -162,13 +162,13 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                                     {item.name}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground capitalize tabular-nums">
-                                                    {item.item_type} —{' '}
+                                                    {item.item_type} —{" "}
                                                     {item.duration_minutes} mins
                                                     × {item.quantity}
                                                 </p>
                                             </div>
                                             <span className="text-sm font-medium text-foreground tabular-nums">
-                                                {booking.currency}{' '}
+                                                {booking.currency}{" "}
                                                 {item.total_price.toFixed(2)}
                                             </span>
                                         </div>
@@ -179,7 +179,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                     <div className="flex justify-between text-muted-foreground">
                                         <span>Subtotal</span>
                                         <span className="tabular-nums">
-                                            {booking.currency}{' '}
+                                            {booking.currency}{" "}
                                             {booking.subtotal.toFixed(2)}
                                         </span>
                                     </div>
@@ -187,7 +187,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                         <div className="flex justify-between text-muted-foreground">
                                             <span>Add-ons</span>
                                             <span className="tabular-nums">
-                                                {booking.currency}{' '}
+                                                {booking.currency}{" "}
                                                 {booking.addon_total.toFixed(2)}
                                             </span>
                                         </div>
@@ -196,24 +196,77 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                         <div className="flex justify-between text-emerald-600">
                                             <span>Discount</span>
                                             <span className="tabular-nums">
-                                                -{booking.currency}{' '}
+                                                -{booking.currency}{" "}
                                                 {booking.discount_total.toFixed(
                                                     2,
                                                 )}
                                             </span>
                                         </div>
                                     )}
+                                    {Number(
+                                        (
+                                            booking as {
+                                                pricing_snapshot?: {
+                                                    platform_fee?: number;
+                                                };
+                                            }
+                                        ).pricing_snapshot?.platform_fee ?? 0,
+                                    ) > 0 && (
+                                        <div className="flex justify-between text-muted-foreground">
+                                            <span>Platform Fee</span>
+                                            <span className="tabular-nums">
+                                                {booking.currency}{" "}
+                                                {Number(
+                                                    (
+                                                        booking as {
+                                                            pricing_snapshot?: {
+                                                                platform_fee?: number;
+                                                            };
+                                                        }
+                                                    ).pricing_snapshot
+                                                        ?.platform_fee ?? 0,
+                                                ).toFixed(2)}
+                                            </span>
+                                        </div>
+                                    )}
                                     <div className="flex justify-between text-muted-foreground">
-                                        <span>Tax</span>
+                                        <span>
+                                            {(
+                                                booking as {
+                                                    pricing_snapshot?: {
+                                                        tax_label?: string;
+                                                    };
+                                                }
+                                            ).pricing_snapshot?.tax_label ??
+                                                "Tax"}
+                                            {(
+                                                booking as {
+                                                    pricing_snapshot?: {
+                                                        tax_rate?: number;
+                                                    };
+                                                }
+                                            ).pricing_snapshot?.tax_rate != null
+                                                ? ` (${(booking as { pricing_snapshot?: { tax_rate?: number } }).pricing_snapshot?.tax_rate}%)`
+                                                : ""}
+                                            {(
+                                                booking as {
+                                                    pricing_snapshot?: {
+                                                        tax_mode?: string;
+                                                    };
+                                                }
+                                            ).pricing_snapshot?.tax_mode
+                                                ? ` · ${(booking as { pricing_snapshot?: { tax_mode?: string } }).pricing_snapshot?.tax_mode}`
+                                                : ""}
+                                        </span>
                                         <span className="tabular-nums">
-                                            {booking.currency}{' '}
+                                            {booking.currency}{" "}
                                             {booking.tax_total.toFixed(2)}
                                         </span>
                                     </div>
                                     <div className="flex justify-between border-t border-border pt-2 font-semibold text-foreground">
                                         <span>Total</span>
                                         <span className="tabular-nums">
-                                            {booking.currency}{' '}
+                                            {booking.currency}{" "}
                                             {booking.total_amount.toFixed(2)}
                                         </span>
                                     </div>
@@ -246,7 +299,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                                     by {entry.actor_type}
                                                     {entry.reason_code
                                                         ? ` (${entry.reason_code})`
-                                                        : ''}
+                                                        : ""}
                                                 </span>
                                             </div>
                                             <span className="text-xs text-muted-foreground tabular-nums">
@@ -284,16 +337,16 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                         <p className="font-medium text-foreground">
                                             {booking.address_snapshot.label ??
                                                 booking.zone.name ??
-                                                'Service Address'}
+                                                "Service Address"}
                                         </p>
                                         <p className="text-xs text-muted-foreground">
                                             {booking.address_snapshot
-                                                .address_text ?? '—'}
+                                                .address_text ?? "—"}
                                         </p>
                                         {booking.address_snapshot
                                             .instructions && (
                                             <p className="text-xs text-muted-foreground">
-                                                Note:{' '}
+                                                Note:{" "}
                                                 {
                                                     booking.address_snapshot
                                                         .instructions
@@ -306,7 +359,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                     <div className="flex items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground tabular-nums">
                                         <Calendar className="h-4 w-4 shrink-0" />
                                         <span>
-                                            Scheduled:{' '}
+                                            Scheduled:{" "}
                                             {booking.scheduled_start_at}
                                         </span>
                                     </div>
@@ -327,7 +380,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                             {
                                                 booking.active_assignment.worker
                                                     .display_name
-                                            }{' '}
+                                            }{" "}
                                             (
                                             {
                                                 booking.active_assignment.worker
@@ -336,11 +389,11 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                             )
                                         </p>
                                         <p className="text-xs text-muted-foreground tabular-nums">
-                                            Rating{' '}
+                                            Rating{" "}
                                             {booking.active_assignment.worker.rating_average.toFixed(
                                                 1,
-                                            )}{' '}
-                                            — Status{' '}
+                                            )}{" "}
+                                            — Status{" "}
                                             {booking.active_assignment.status}
                                         </p>
                                     </>
@@ -369,7 +422,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                             value={cancelForm.data.reason_code}
                                             onChange={(e) =>
                                                 cancelForm.setData(
-                                                    'reason_code',
+                                                    "reason_code",
                                                     e.target.value,
                                                 )
                                             }
@@ -383,7 +436,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                             value={cancelForm.data.note}
                                             onChange={(e) =>
                                                 cancelForm.setData(
-                                                    'note',
+                                                    "note",
                                                     e.target.value,
                                                 )
                                             }
