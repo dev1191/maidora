@@ -226,6 +226,15 @@ class NotificationTemplateSeeder extends Seeder
                 'variables' => ['documents_count'],
                 'is_active' => true,
             ],
+            [
+                'key' => 'referral.rewarded_push',
+                'name' => 'Referral Reward Credited (Push)',
+                'channel' => 'push',
+                'subject' => 'You earned {{amount}}!',
+                'body' => 'Your referral reward of {{amount}} for booking {{booking_number}} has been credited to your wallet.',
+                'variables' => ['amount', 'booking_number'],
+                'is_active' => true,
+            ],
         ];
 
         foreach ($templates as $template) {
