@@ -25,9 +25,11 @@ const PRICING_MODEL_LABELS: Record<string, string> = {
 export function createServiceColumns({
     canManage,
     onEdit,
+    onDelete,
 }: {
     canManage: boolean;
     onEdit: (service: ServiceItem) => void;
+    onDelete: (service: ServiceItem) => void;
 }): AppDataTableColumnDef<ServiceItem>[] {
     return [
         {
@@ -138,18 +140,7 @@ export function createServiceColumns({
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                     variant="destructive"
-                                    onClick={() => {
-                                        if (
-                                            window.confirm(
-                                                `Delete "${service.name}"?`,
-                                            )
-                                        ) {
-                                            router.delete(
-                                                `/admin/catalog/services/${service.id}`,
-                                                { preserveScroll: true },
-                                            );
-                                        }
-                                    }}
+                                    onClick={() => onDelete(service)}
                                 >
                                     <Trash2 className="mr-2 size-4" />
                                     Delete

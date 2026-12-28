@@ -1,6 +1,7 @@
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { Plus, Save } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
 import { AppDrawer } from '@/components/app-drawer';
@@ -55,6 +56,8 @@ export function CategoryPartial({
 }: CategoryPartialProps) {
     const [editingId, setEditingId] = useState<number | null>(null);
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState<CategoryItem | null>(null);
+    const [deleting, setDeleting] = useState(false);
     const categoryForm = useForm<CategoryFormData>(DEFAULT_CATEGORY_FORM);
 
     const columns = useMemo(
@@ -62,10 +65,23 @@ export function CategoryPartial({
             createCategoryColumns({
                 canManage,
                 onEdit: (category) => startEdit(category),
+                onDelete: (category) => setDeleteTarget(category),
             }),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [canManage],
     );
+
+    function handleConfirmDelete() {
+        if (!deleteTarget) {
+            return;
+        }
+        setDeleting(true);
+        router.delete(`/admin/catalog/categories/${deleteTarget.id}`, {
+            preserveScroll: true,
+            onSuccess: () => setDeleteTarget(null),
+            onFinish: () => setDeleting(false),
+        });
+    }
 
     const editingCategory =
         editingId !== null
@@ -254,6 +270,23 @@ export function CategoryPartial({
                     </form>
                 </AppDrawer>
             )}
+
+            <AppAlertDialog
+                open={deleteTarget !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeleteTarget(null);
+                    }
+                }}
+                title="Delete Category"
+                description={
+                    deleteTarget
+                        ? `Are you sure you want to delete "${deleteTarget.name}"? Categories with existing services cannot be deleted.`
+                        : undefined
+                }
+                loading={deleting}
+                onConfirm={handleConfirmDelete}
+            />
         </>
     );
 }

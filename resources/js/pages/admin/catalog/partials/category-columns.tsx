@@ -18,9 +18,11 @@ import type { CategoryItem } from './category';
 export function createCategoryColumns({
     canManage,
     onEdit,
+    onDelete,
 }: {
     canManage: boolean;
     onEdit: (category: CategoryItem) => void;
+    onDelete: (category: CategoryItem) => void;
 }): AppDataTableColumnDef<CategoryItem>[] {
     return [
         {
@@ -117,18 +119,7 @@ export function createCategoryColumns({
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                     variant="destructive"
-                                    onClick={() => {
-                                        if (
-                                            window.confirm(
-                                                `Delete "${category.name}"?`,
-                                            )
-                                        ) {
-                                            router.delete(
-                                                `/admin/catalog/categories/${category.id}`,
-                                                { preserveScroll: true },
-                                            );
-                                        }
-                                    }}
+                                    onClick={() => onDelete(category)}
                                 >
                                     <Trash2 className="mr-2 size-4" />
                                     Delete

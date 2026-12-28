@@ -1,6 +1,7 @@
 import { router, useForm } from "@inertiajs/react";
 import { Image as ImageIcon, Pencil, Plus, Save, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
+import { AppAlertDialog } from "@/components/app-alert-dialog";
 import { AppButton } from "@/components/app-button";
 import { AppDataTable } from "@/components/app-datatable";
 import { AppDrawer } from "@/components/app-drawer";
@@ -108,6 +109,8 @@ export function ServicePartial({
 }: ServicePartialProps) {
     const [editingId, setEditingId] = useState<number | null>(null);
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState<ServiceItem | null>(null);
+    const [deleting, setDeleting] = useState(false);
     const serviceForm = useForm<ServiceFormData>(
         defaultServiceForm(categories),
     );
@@ -117,10 +120,23 @@ export function ServicePartial({
             createServiceColumns({
                 canManage,
                 onEdit: (service) => startEdit(service),
+                onDelete: (service) => setDeleteTarget(service),
             }),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [canManage],
     );
+
+    function handleConfirmDelete() {
+        if (!deleteTarget) {
+            return;
+        }
+        setDeleting(true);
+        router.delete(`/admin/catalog/services/${deleteTarget.id}`, {
+            preserveScroll: true,
+            onSuccess: () => setDeleteTarget(null),
+            onFinish: () => setDeleting(false),
+        });
+    }
     const serviceErrors = serviceForm.errors as Record<
         string,
         string | undefined
@@ -528,6 +544,23 @@ export function ServicePartial({
                     />
                 </CardContent>
             </Card>
+
+            <AppAlertDialog
+                open={deleteTarget !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeleteTarget(null);
+                    }
+                }}
+                title="Delete Service"
+                description={
+                    deleteTarget
+                        ? `Are you sure you want to delete "${deleteTarget.name}"? Services with existing bookings cannot be deleted.`
+                        : undefined
+                }
+                loading={deleting}
+                onConfirm={handleConfirmDelete}
+            />
         </>
     );
 }
