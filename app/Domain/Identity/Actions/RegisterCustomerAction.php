@@ -61,9 +61,9 @@ class RegisterCustomerAction
                 $user = User::query()->create($attributes);
             }
 
-            CustomerProfile::query()->firstOrCreate(
+            CustomerProfile::query()->updateOrCreate(
                 ['user_id' => $user->id],
-                ['display_name' => (string) $data['name'], 'preferences' => []],
+                ['display_name' => (string) $data['name']],
             );
 
             ReferralCode::query()->firstOrCreate(
@@ -77,7 +77,7 @@ class RegisterCustomerAction
                     ->where('is_active', true)
                     ->first();
 
-                if ($referrerCode !== null && $referrerCode->user_id !== $user->id) {
+                if ($referrerCode !== null && $referrerCode->user_id !== $user->id && ! Referral::query()->where('referred_user_id', $user->id)->exists()) {
                     Referral::query()->create([
                         'referrer_user_id' => $referrerCode->user_id,
                         'referred_user_id' => $user->id,
