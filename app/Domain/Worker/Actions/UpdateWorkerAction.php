@@ -8,6 +8,7 @@ use App\Domain\Worker\Models\WorkerService;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerDocumentStatus;
 use App\Enums\WorkerServiceEligibilityStatus;
+use App\Jobs\SendTemplatedNotificationJob;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -33,7 +34,8 @@ class UpdateWorkerAction
                 $worker->user->update($userUpdates);
             }
 
-            $approvalStatus = $data['approval_status'] ?? $worker->approval_status->value;
+            $previousApprovalStatus = $worker->approval_status->value;
+            $approvalStatus = $data['approval_status'] ?? $previousApprovalStatus;
             $worker->update([
                 'display_name' => $data['display_name'],
                 'home_zone_id' => $data['home_zone_id'] ?? null,
@@ -43,6 +45,29 @@ class UpdateWorkerAction
                     ? ($worker->approved_at ?? now())
                     : null,
             ]);
+
+            if ($worker->user_id && $approvalStatus !== $previousApprovalStatus) {
+                $templateKey = match ($approvalStatus) {
+                    WorkerApprovalStatus::Approved->value => 'worker.approved',
+                    WorkerApprovalStatus::Rejected->value => 'worker.rejected',
+                    default => null,
+                };
+
+                if ($templateKey !== null) {
+                    SendTemplatedNotificationJob::dispatch(
+                        userId: $worker->user_id,
+                        templateKey: $templateKey,
+                        data: [
+                            'worker_name' => $worker->display_name,
+                            'status' => $approvalStatus,
+                        ],
+                        pushData: [
+                            'worker_id' => (string) $worker->id,
+                            'status' => $approvalStatus,
+                        ],
+                    )->afterCommit();
+                }
+            }
 
             if (array_key_exists('service_ids', $data)) {
                 WorkerService::query()->where('worker_id', $worker->id)->delete();
