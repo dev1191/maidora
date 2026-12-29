@@ -156,11 +156,10 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                     osm: {
                         type: 'raster',
                         tiles: [
-                            'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png',
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                         ],
                         tileSize: 256,
-                        attribution:
-                            '© Stadia Maps © OpenMapTiles © OpenStreetMap contributors',
+                        attribution: '© OpenStreetMap contributors',
                     },
                 },
                 layers: [
@@ -194,6 +193,25 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
         });
 
         mapRef.current = map;
+
+        // Centre on the operator's location (with permission) until
+        // worker bounds take over; denied/unavailable keeps DEFAULT_CENTER.
+        if (typeof navigator !== 'undefined' && navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    if (!fittedIdsRef.current) {
+                        mapRef.current?.setCenter([
+                            position.coords.longitude,
+                            position.coords.latitude,
+                        ]);
+                    }
+                },
+                () => {
+                    // Keep DEFAULT_CENTER when permission is denied.
+                },
+                { enableHighAccuracy: false, timeout: 8000 },
+            );
+        }
 
         const currentMarkers = markersRef.current;
 

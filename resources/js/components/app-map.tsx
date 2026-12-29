@@ -54,11 +54,10 @@ export function AppMap({
                     osm: {
                         type: 'raster',
                         tiles: [
-                            'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png',
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                         ],
                         tileSize: 256,
-                        attribution:
-                            '© Stadia Maps © OpenMapTiles © OpenStreetMap contributors',
+                        attribution: '© OpenStreetMap contributors',
                     },
                 },
                 layers: [
