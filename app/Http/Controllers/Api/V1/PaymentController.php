@@ -410,29 +410,46 @@ class PaymentController extends ApiController
 
     /**
      * Verify the Razorpay redirect callback signature and capture the payment
-     * if the webhook was missed. Razorpay signs the callback with HMAC_SHA256
-     * of "order_id|payment_id" using the key secret.
+     * if the webhook was missed.
+     *   - Orders API: HMAC_SHA256("order_id|payment_id", key_secret)
+     *   - Payment Links API: HMAC_SHA256("link_id|reference_id|link_status|payment_id", key_secret)
      */
     private function reconcileRazorpayCallback(Request $request, Payment $payment): void
     {
         $gateway = PaymentGateway::query()->where('code', 'razorpay')->first();
         $secret = (string) ($gateway?->credential('key_secret') ?? config('services.razorpay.secret', ''));
 
-        $orderId = $request->query('razorpay_order_id');
         $paymentId = $request->query('razorpay_payment_id');
         $signature = $request->query('razorpay_signature');
 
-        if (! filled($secret) || ! filled($orderId) || ! filled($paymentId) || ! filled($signature)) {
+        if (! filled($secret) || ! filled($paymentId) || ! filled($signature)) {
             return;
         }
 
-        $expectedOrderId = (string) ($payment->attempts()->latest('id')->value('provider_order_id') ?? '');
-        if (! filled($expectedOrderId) || ! hash_equals($expectedOrderId, (string) $orderId)) {
+        $paymentLinkId = $request->query('razorpay_payment_link_id');
+        $orderId = $request->query('razorpay_order_id');
+        $expectedProviderOrderId = (string) ($payment->attempts()->latest('id')->value('provider_order_id') ?? '');
+
+        if (filled($paymentLinkId)) {
+            $referenceId = (string) $request->query('razorpay_payment_link_reference_id', '');
+            $linkStatus = (string) $request->query('razorpay_payment_link_status', '');
+
+            if ($linkStatus !== 'paid' || ! filled($expectedProviderOrderId) || ! hash_equals($expectedProviderOrderId, (string) $paymentLinkId)) {
+                return;
+            }
+
+            $expected = hash_hmac('sha256', "{$paymentLinkId}|{$referenceId}|{$linkStatus}|{$paymentId}", $secret);
+        } elseif (filled($orderId)) {
+            if (! filled($expectedProviderOrderId) || ! hash_equals($expectedProviderOrderId, (string) $orderId)) {
+                return;
+            }
+
+            $expected = hash_hmac('sha256', "{$orderId}|{$paymentId}", $secret);
+        } else {
             return;
         }
 
-        $expected = hash_hmac('sha256', "{$orderId}|{$paymentId}", $secret);
-        if (! hash_equals($expected, $signature)) {
+        if (! hash_equals($expected, (string) $signature)) {
             return;
         }
 
@@ -440,7 +457,7 @@ class PaymentController extends ApiController
 
         $this->capturePayment->execute(
             $payment,
-            providerPaymentId: $paymentId,
+            providerPaymentId: (string) $paymentId,
             metadata: ['source' => 'razorpay_callback_safety_net'],
             expectedAmount: $providerAmount['amount'],
             expectedCurrency: $providerAmount['currency'],
