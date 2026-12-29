@@ -30,15 +30,16 @@ class ServicePackController extends ApiController
         $platformFeeAmount = (float) ($pricingSettings->platform_fee_amount ?? 0);
 
         $packs = collect(Cache::remember(
-            'service_packs:active',
+            'service_packs:active:v2',
             300,
             fn () => DB::table('service_packs')
                 ->where('is_active', true)
                 ->get()
+                ->map(fn ($pack): array => (array) $pack)
                 ->all(),
         ))
-            ->map(function ($pack) use ($taxRate, $platformFeeType, $platformFeeAmount): array {
-                $basePrice = (float) $pack->price;
+            ->map(function (array $pack) use ($taxRate, $platformFeeType, $platformFeeAmount): array {
+                $basePrice = (float) ($pack['price'] ?? 0);
 
                 $platformFeeComputed = $platformFeeType === 'percentage'
                     ? round($basePrice * ($platformFeeAmount / 100), 2)
