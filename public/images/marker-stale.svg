@@ -1,5 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 36 44" fill="none">
-  <path d="M18 2C9.163 2 2 9.163 2 18c0 11.25 16 24 16 24s16-12.75 16-24C34 9.163 26.837 2 18 2Z" fill="#D97706" stroke="#FFFFFF" stroke-width="2.5"/>
-  <circle cx="18" cy="18" r="7" fill="#FFFFFF"/>
-  <path d="M18 14v4.5M18 21.5h.01" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="54" viewBox="0 0 44 54" fill="none">
+  <defs>
+    <filter id="s-stale" x="0" y="0" width="44" height="54" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#B45309" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <g filter="url(#s-stale)">
+    <path d="M22 4C13.163 4 6 11.163 6 20c0 11.2 14.4 25.6 15.01 26.2a1.4 1.4 0 0 0 1.98 0C23.6 45.6 38 31.2 38 20 38 11.163 30.837 4 22 4Z" fill="#D97706" stroke="#FFFFFF" stroke-width="2.5"/>
+  </g>
+  <circle cx="22" cy="19.5" r="10" fill="#FFFFFF"/>
+  <circle cx="22" cy="19.5" r="6.5" stroke="#D97706" stroke-width="2"/>
+  <path d="M22 15.5v4.2l2.8 1.6" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32.5" cy="9.5" r="4" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.8"/>
 </svg>
