@@ -19,6 +19,7 @@ use App\Settings\PricingSettings;
 use App\Settings\ReferralSettings;
 use App\Settings\StorageSettings;
 use App\Settings\WorkerSettings;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Nnjeim\World\Models\Currency;
@@ -326,6 +327,8 @@ class AdminSettingsService
                 $this->pricing->max_surge_multiplier = (string) ($validated['max_surge_multiplier'] ?? $this->pricing->max_surge_multiplier);
                 $this->pricing->allow_coupon_stacking = (bool) ($validated['allow_coupon_stacking'] ?? $this->pricing->allow_coupon_stacking);
                 $this->pricing->save();
+
+                Cache::forget('service_packs:active:v2');
             }
 
             if (array_key_exists('push_enabled', $validated)) {

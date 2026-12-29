@@ -20,8 +20,8 @@ class ServicePack extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget('service_packs:active'));
-        static::deleted(fn () => Cache::forget('service_packs:active'));
+        static::saved(fn () => Cache::forget('service_packs:active:v2'));
+        static::deleted(fn () => Cache::forget('service_packs:active:v2'));
     }
 
     /**
