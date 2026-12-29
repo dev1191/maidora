@@ -16,6 +16,10 @@ abstract class ApiController extends Controller
         int $status = 200,
         string $message = 'Success',
     ): JsonResponse {
+        $meta = array_merge([
+            'server_time' => now()->toIso8601String(),
+        ], $meta);
+
         return response()->json([
             'message' => $message,
             'data' => $data,
@@ -24,13 +28,21 @@ abstract class ApiController extends Controller
         ], $status);
     }
 
-    protected function error(string $message, int $status = 400): JsonResponse
+    protected function error(string $message, int $status = 400, ?string $code = null): JsonResponse
     {
-        return response()->json([
+        $payload = [
             'message' => $message,
             'data' => null,
-            'meta' => (object) [],
+            'meta' => (object) [
+                'server_time' => now()->toIso8601String(),
+            ],
             'errors' => [],
-        ], $status);
+        ];
+
+        if ($code !== null) {
+            $payload['code'] = $code;
+        }
+
+        return response()->json($payload, $status);
     }
 }

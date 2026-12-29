@@ -130,6 +130,21 @@ if (! function_exists('format_duration')) {
     }
 }
 
+if (! function_exists('money_object')) {
+    /**
+     * Format a major-unit monetary amount as a v2 API Money object.
+     *
+     * @return array{amount_minor: int, currency: string}
+     */
+    function money_object(int|float|string $amount, ?string $currency = null): array
+    {
+        return [
+            'amount_minor' => (int) round(((float) $amount) * 100),
+            'currency' => strtoupper($currency ?: default_currency()),
+        ];
+    }
+}
+
 if (! function_exists('default_currency')) {
     /**
      * Resolve the platform default ISO 4217 currency code from GeneralSettings.

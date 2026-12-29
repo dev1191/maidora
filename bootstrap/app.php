@@ -62,10 +62,21 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($exception instanceof AuthenticationException && $request->is('api/*')) {
                 return response()->json([
                     'message' => 'Unauthenticated.',
+                    'code' => 'unauthenticated',
                     'data' => null,
-                    'meta' => (object) [],
+                    'meta' => (object) ['server_time' => now()->toIso8601String()],
                     'errors' => [],
                 ], 401);
+            }
+
+            if ($request->is('api/*') && $response->getStatusCode() === 404) {
+                return response()->json([
+                    'message' => 'Route not found.',
+                    'code' => 'route_not_found',
+                    'data' => null,
+                    'meta' => (object) ['server_time' => now()->toIso8601String()],
+                    'errors' => [],
+                ], 404);
             }
 
             if (! $request->is('api/*') && in_array($response->getStatusCode(), [403, 404, 500, 503], true)) {
