@@ -1,0 +1,1603 @@
+{
+  "title": "Maidora Partner app: API by screen",
+  "for": "Backend team. Walk the screens top to bottom and check that each endpoint takes this request and returns this data.",
+  "design": "Docs/partner-premium-v2.html",
+  "workflow": "Docs/api-v2/Maidora-API-Workflow-Customer-Worker.pdf (route list of 27 Dec 2026)",
+  "how_to_read": [
+    "screens: every frame in the design, in flow order. Each one lists the calls it makes.",
+    "call.status: 'live' = the route is in the 27 Dec route list. 'new' = no such route yet, please build it.",
+    "call.request: what the app sends. Path params in {braces}, then query or body.",
+    "call.response: an example of data with exactly the values that screen shows (same names and numbers as the design). Fields the screen does not use are left out, so a real response may carry more.",
+    "call.check: data the screen needs that we think is missing or wrong today. Please confirm or add it.",
+    "One endpoint used by several screens appears in each of them, with the state that screen shows.",
+    "endpoint_index at the end lists every endpoint once, with all its params and the screens that use it."
+  ],
+  "rules": {
+    "base_url": "https://{your-domain}/api",
+    "auth": "Authorization: Bearer <token> from POST /v1/auth/otp/verify with app_type=worker.",
+    "language": "Accept-Language: en or hi. Every text the server writes comes back in that language.",
+    "envelope": "{ \"message\": string, \"data\": ..., \"meta\": { \"server_time\": ISO date-time, \"pagination\"?: {...} } }. The examples below show only data.",
+    "errors": "{ \"message\": string, \"code\": string, \"errors\"?: { field: [messages] }, \"data\"?: {...} }. 422 = field errors, 409 = not allowed right now. Never send SQL, file paths or stack traces (APP_DEBUG=false).",
+    "money": "Always { \"amount_minor\": integer paise, \"currency\": \"INR\" }. Example: ₹600 = { \"amount_minor\": 60000, \"currency\": \"INR\" }.",
+    "time": "ISO 8601 with offset, e.g. 2026-12-16T09:00:00+05:30. Wall-clock hours (working hours, lunch) as HH:MM in the area's timezone.",
+    "nulls": "A value the server does not have is null, never missing.",
+    "lists": "?page=&per_page= (max 100), meta.pagination on every list.",
+    "privacy": "The partner side never gets the customer's start code, completion code or full phone number. Calls go through POST …/call (masked number).",
+    "after_any_action": "Every POST on a job returns the updated job, so the app never needs a second call."
+  },
+  "job_status": {
+    "live_values": ["pending", "searching", "assigned", "accepted", "arriving", "arrived", "in_progress", "completed", "cancelled", "failed", "disputed"],
+    "values_the_screens_also_need": {
+      "awaiting_pro": "P-02: a regular asked for her by name, she has until respond_by.",
+      "waiting_at_door": "P-05: she is at the door and the start code hasn't come.",
+      "customer_no_show": "P-05 end: marked as not home."
+    },
+    "check": "Please either add these values to status, or add a second field (for example status_detail) that carries them."
+  },
+  "screens": [
+    {
+      "id": "W-01",
+      "name": "Splash",
+      "shows": ["Logo, PARTNER, tagline"],
+      "calls": [
+        {
+          "when": "App opens. The only launch call. Cache the answer.",
+          "method": "GET",
+          "path": "/v1/config",
+          "status": "live",
+          "request": {},
+          "response": {
+            "app": { "name": "Maidora Partner", "tagline": "Work that fits your life.", "min_version": "1.0.0" },
+            "maintenance": { "enabled": false, "message": null, "ends_at": null },
+            "locales": ["en", "hi"],
+            "currency": "INR",
+            "support": { "phone": "+918000000000", "safety_phone": "+918000000111", "emergency_number": "112" },
+            "worker": {
+              "door_wait_minutes": 10,
+              "start_code_length": 4,
+              "start_code_refresh_wait_seconds": 60,
+              "start_code_refresh_limit": 3,
+              "late_minutes_options": [5, 10, 15, 20],
+              "late_reasons": [ { "code": "traffic", "label": "Traffic" }, { "code": "previous_job", "label": "Previous job ran long" }, { "code": "cant_find", "label": "Can't find the building" } ],
+              "release_reasons": [ { "code": "emergency", "label": "Family or health emergency", "counts": false }, { "code": "vehicle", "label": "Vehicle broke down", "counts": true }, { "code": "previous_job", "label": "Previous job is running over", "counts": true }, { "code": "other", "label": "Something else", "counts": true } ],
+              "chat_quick_replies": ["On my way", "I've arrived", "Running 5 min late"],
+              "sos_cancel_seconds": 5
+            },
+            "delete_reasons": []
+          },
+          "check": ["The worker block is new. It keeps every business number out of the app."]
+        }
+      ]
+    },
+    {
+      "id": "P-29",
+      "name": "Under maintenance",
+      "shows": ["Server message in quotes", "Back-by time", "Try again", "Call support", "SOS always works"],
+      "calls": [
+        {
+          "when": "Config says maintenance is on, or a call fails with code maintenance. A job already open stays on screen.",
+          "method": "GET",
+          "path": "/v1/config",
+          "status": "live",
+          "request": {},
+          "response": { "maintenance": { "enabled": true, "message": "Back by 2:00 PM. Thanks for waiting.", "ends_at": "2026-12-16T14:00:00+05:30" }, "support": { "phone": "+918000000000" } },
+          "check": ["maintenance.message and ends_at. Keep POST /v1/worker/sos working during maintenance."]
+        }
+      ]
+    },
+    {
+      "id": "W-02",
+      "name": "Choose language",
+      "shows": ["English", "हिन्दी"],
+      "calls": [
+        { "when": "After login, save to the account.", "method": "PATCH", "path": "/v1/me", "status": "live", "request": { "body": { "locale": "hi" } }, "response": { "id": 901, "locale": "hi" } }
+      ]
+    },
+    {
+      "id": "W-03",
+      "name": "Phone entry",
+      "shows": ["Flexible shifts, Weekly payouts, Jobs nearby", "Onboarding takes about 10 minutes", "+91 number", "Send code"],
+      "calls": [
+        {
+          "when": "Tap Send code.",
+          "method": "POST",
+          "path": "/v1/auth/otp/request",
+          "status": "live",
+          "request": { "body": { "phone": "+919876543210", "app_type": "worker" } },
+          "response": { "otp_length": 6, "expires_in_seconds": 300, "resend_after_seconds": 30 },
+          "errors": [ { "status": 429, "code": "rate_limited", "data": { "retry_after_seconds": 60 } } ]
+        }
+      ]
+    },
+    {
+      "id": "W-04",
+      "name": "OTP verify",
+      "shows": ["Sent to +91 98765 43210 · Edit", "Code boxes", "Resend in 0:19", "Verify", "Trouble signing in? Call support"],
+      "calls": [
+        {
+          "when": "Code typed or read from SMS.",
+          "method": "POST",
+          "path": "/v1/auth/otp/verify",
+          "status": "live",
+          "request": { "body": { "phone": "+919876543210", "code": "914022", "app_type": "worker", "device_name": "Redmi 12" } },
+          "response": { "token": "2|xyz...", "token_type": "Bearer", "is_new_user": false, "user": { "id": 901, "name": "Meera Sharma", "locale": "hi" }, "worker_profile": { "id": 31, "status": "approved" } },
+          "errors": [ { "status": 422, "code": "otp_invalid", "data": { "attempts_left": 2 } } ],
+          "check": ["worker_profile.status lets the app jump straight to W-05, W-08 or Home."]
+        }
+      ]
+    },
+    {
+      "id": "W-05",
+      "name": "Profile details",
+      "shows": ["Full name Meera Sharma", "Date of birth 12 Jun 1993", "Gender Female", "Home area HSR Layout, Bengaluru (never shown to customers)", "Emergency contact name and phone", "Save & continue"],
+      "calls": [
+        {
+          "when": "New worker: create the account first.",
+          "method": "POST",
+          "path": "/v1/auth/register/worker",
+          "status": "live",
+          "request": { "body": { "name": "Meera Sharma", "phone": "+919876543210", "display_name": "Meera S.", "email": null, "home_zone_id": 4, "referral_code": null, "device_name": "Redmi 12" } },
+          "response": { "token": "2|xyz...", "user": { "id": 901, "name": "Meera Sharma" }, "worker_profile": { "id": 31, "status": "onboarding" } }
+        },
+        {
+          "when": "Home area picker.",
+          "method": "GET",
+          "path": "/v1/zones",
+          "status": "live",
+          "request": {},
+          "response": [ { "id": 4, "name": "HSR Layout", "city": "Bengaluru" } ]
+        },
+        {
+          "when": "Save & continue.",
+          "method": "POST",
+          "path": "/v1/worker/profile",
+          "status": "live",
+          "request": { "body": { "display_name": "Meera S.", "full_name": "Meera Sharma", "date_of_birth": "1993-06-12", "gender": "female", "home_zone_id": 4 } },
+          "response": { "id": 31, "status": "onboarding", "next_step": "documents" },
+          "errors": [ { "status": 422, "errors": { "date_of_birth": ["You must be 18 or older."] } } ],
+          "check": ["full_name, date_of_birth and gender are on the screen; please accept them."]
+        },
+        {
+          "when": "Emergency contact on the same screen.",
+          "method": "POST",
+          "path": "/v1/worker/emergency-contacts",
+          "status": "live",
+          "request": { "body": { "name": "Ravi Sharma", "phone": "+919811112222", "relation": "husband", "is_primary": true } },
+          "response": { "id": 12, "name": "Ravi Sharma", "phone": "+919811112222", "is_primary": true }
+        }
+      ]
+    },
+    {
+      "id": "W-06",
+      "name": "KYC documents",
+      "shows": ["Government ID · Aadhaar · uploaded today · Done", "Address proof · Utility bill or rent agreement · In review", "Police verification · Required before first job · Upload", "Submit for review"],
+      "calls": [
+        {
+          "when": "Screen opens: which documents are needed and their state.",
+          "method": "GET",
+          "path": "/v1/worker/profile/status",
+          "status": "live",
+          "request": {},
+          "response": {
+            "status": "onboarding",
+            "documents": [
+              { "document_type_id": 1, "name": "Government ID", "hint": "Aadhaar", "status": "approved", "uploaded_at": "2026-12-16T09:00:00+05:30", "requires_expiry": false, "rejection_reason": null },
+              { "document_type_id": 2, "name": "Address proof", "hint": "Utility bill or rent agreement", "status": "in_review", "uploaded_at": "2026-12-16T09:05:00+05:30", "requires_expiry": false, "rejection_reason": null },
+              { "document_type_id": 3, "name": "Police verification", "hint": "Required before first job", "status": "missing", "uploaded_at": null, "requires_expiry": true, "rejection_reason": null }
+            ]
+          },
+          "check": ["No GET for documents exists. Please add documents[] (every required type with status missing|in_review|approved|rejected) to this status call, or build GET /v1/worker/documents."]
+        },
+        {
+          "when": "Upload one document (multipart), one call per type.",
+          "method": "POST",
+          "path": "/v1/worker/documents",
+          "status": "live",
+          "request": { "body": { "document_type_id": 3, "file": "(jpg/png/pdf ≤ 5 MB)", "document_number": "PV-55120", "issued_at": "2026-11-01", "expires_at": "2027-11-01" } },
+          "response": { "document_type_id": 3, "status": "in_review", "uploaded_at": "2026-12-16T09:10:00+05:30" },
+          "errors": [ { "status": 422, "errors": { "expires_at": ["Must be a future date."] } } ]
+        }
+      ]
+    },
+    {
+      "id": "W-07",
+      "name": "Services you offer",
+      "shows": ["Service chips (house help is the default)", "Experience < 1 yr / 1–3 yrs / 3+ yrs", "Finish onboarding"],
+      "calls": [
+        {
+          "when": "Screen opens. Must list every service, not only the selected ones.",
+          "method": "GET",
+          "path": "/v1/worker/services",
+          "status": "live",
+          "request": { "query": { "scope": "all" } },
+          "response": { "services": [ { "id": 1, "name": "House help", "selected": true, "default": true }, { "id": 2, "name": "Kitchen", "selected": false } ], "experience_levels": [ { "code": "lt_1", "label": "< 1 yr" }, { "code": "1_3", "label": "1–3 yrs" }, { "code": "3_plus", "label": "3+ yrs" } ], "experience": "1_3" },
+          "check": ["Audit 29 Dec: onboarding used GET /v1/catalog/services, which is gone. scope=all must return the full list here."]
+        },
+        {
+          "when": "Finish onboarding.",
+          "method": "PATCH",
+          "path": "/v1/worker/services",
+          "status": "live",
+          "request": { "body": { "service_ids": [1, 2], "experience": "1_3" } },
+          "response": { "services": [ { "id": 1, "selected": true }, { "id": 2, "selected": true } ], "experience": "1_3", "next_step": "review" }
+        }
+      ]
+    },
+    {
+      "id": "W-08",
+      "name": "Approval status",
+      "shows": ["You're in review · Usually 1–2 working days", "Steps: Profile submitted Today, Documents received Today, Verification in progress 1–2 days, Approved —", "Add or re-upload anytime", "Application #WP-2041"],
+      "calls": [
+        {
+          "when": "Screen opens, on resume, and on the approved push.",
+          "method": "GET",
+          "path": "/v1/worker/profile/status",
+          "status": "live",
+          "request": {},
+          "response": {
+            "status": "in_review",
+            "application_number": "WP-2041",
+            "review_eta_text": "Usually 1–2 working days",
+            "steps": [
+              { "code": "profile", "label": "Profile submitted", "done_at": "2026-12-16T09:00:00+05:30" },
+              { "code": "documents", "label": "Documents received", "done_at": "2026-12-16T09:10:00+05:30" },
+              { "code": "verification", "label": "Verification in progress", "done_at": null },
+              { "code": "approved", "label": "Approved, go online", "done_at": null }
+            ],
+            "rejection_reason": null
+          },
+          "check": ["status values: onboarding, in_review, approved, rejected, suspended. application_number and steps."]
+        }
+      ]
+    },
+    {
+      "id": "P-14",
+      "name": "Your starting plan",
+      "shows": ["You start on Bronze", "Ladder: Diamond Top pros · rating 4.9+ · ₹800/day; Gold Rating 4.7+ · on time 95% · ₹700/day; Silver 4.5+ · 90% · ₹600/day; Bronze You · ₹500/day", "Plans are reviewed on the 1st of each month."],
+      "calls": [
+        {
+          "when": "Right after approval.",
+          "method": "GET",
+          "path": "/v1/worker/plans",
+          "status": "live",
+          "request": {},
+          "response": {
+            "current_plan_code": "bronze",
+            "review_day_text": "Plans are reviewed on the 1st of each month.",
+            "plans": [
+              { "code": "diamond", "name": "Diamond", "rank": 4, "day_pay": { "amount_minor": 80000, "currency": "INR" }, "rule_text": "Top pros · rating 4.9+", "min_rating": 4.9, "min_on_time_percent": null },
+              { "code": "gold", "name": "Gold", "rank": 3, "day_pay": { "amount_minor": 70000, "currency": "INR" }, "rule_text": "Rating 4.7+ · on time 95%", "min_rating": 4.7, "min_on_time_percent": 95 },
+              { "code": "silver", "name": "Silver", "rank": 2, "day_pay": { "amount_minor": 60000, "currency": "INR" }, "rule_text": "Rating 4.5+ · on time 90%", "min_rating": 4.5, "min_on_time_percent": 90 },
+              { "code": "bronze", "name": "Bronze", "rank": 1, "day_pay": { "amount_minor": 50000, "currency": "INR" }, "rule_text": "Where everyone starts", "min_rating": null, "min_on_time_percent": null }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "P-15",
+      "name": "Attendance rules",
+      "shows": ["Your work area HSR Layout + 4 nearby areas · Hours 9:00–6:00 · lunch 1:30–2:30, set by Maidora", "4 numbered rules with money effect: 10 min late = absent, ₹100 penalty; +₹20 on time, −₹20 late; leave needs one day's notice", "I understand the attendance rules (checkbox), Got it, let's start"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/worker/attendance-rules",
+          "status": "live",
+          "request": {},
+          "response": {
+            "work_area": { "name": "HSR Layout", "extra_areas_count": 4 },
+            "hours_text": "Hours 9:00–6:00 · lunch 1:30–2:30, set by Maidora",
+            "grace_minutes": 10,
+            "absent_penalty": { "amount_minor": 10000, "currency": "INR" },
+            "on_time_bonus": { "amount_minor": 2000, "currency": "INR" },
+            "late_cut": { "amount_minor": 2000, "currency": "INR" },
+            "leave_notice_days": 1,
+            "rules": [
+              { "n": 1, "title": "Go online inside your area", "body": "You can start your day from home, but you go online only when you reach your area." },
+              { "n": 2, "title": "Reaching your area = present", "body": "Be there by your start time. More than 10 min late and the day is marked absent, with a ₹100 penalty." },
+              { "n": 3, "title": "On time at the door earns more", "body": "+₹20 for each visit you reach on time. Late visits cost −₹20." },
+              { "n": 4, "title": "Leave needs one day's notice", "body": "Mark it by the evening before. Leave on the day counts as absent." }
+            ],
+            "accepted_at": null
+          }
+        },
+        { "when": "Got it, let's start.", "method": "POST", "path": "/v1/worker/attendance-rules/accept", "status": "live", "request": {}, "response": { "accepted_at": "2026-12-16T09:20:00+05:30" } }
+      ]
+    },
+    {
+      "id": "P-01",
+      "name": "My working hours",
+      "shows": ["Set by Maidora · customers book inside them", "Day bar Mon – Fri 9:00 – 6:00, lunch 1:30–2:30, 8 hrs work · 1 hr lunch", "Rows: Mon – Fri 9:00 – 6:00 Lunch 1:30–2:30; Sat 9:00 – 2:00 No lunch; Sun Day off", "Take Help now jobs · Instant requests within 3 km while online (her only switch)", "Ask for different hours"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/worker/availability",
+          "status": "live",
+          "request": {},
+          "response": {
+            "source": "admin",
+            "week": [
+              { "days": ["mon", "tue", "wed", "thu", "fri"], "work": { "start": "09:00", "end": "18:00" }, "lunch": { "start": "13:30", "end": "14:30" } },
+              { "days": ["sat"], "work": { "start": "09:00", "end": "14:00" }, "lunch": null },
+              { "days": ["sun"], "work": null, "lunch": null }
+            ],
+            "take_help_now": true,
+            "help_now_radius_km": 3
+          },
+          "check": ["Hours and lunch are admin-set, so only take_help_now is editable."]
+        },
+        { "when": "Toggle Take Help now jobs.", "method": "PATCH", "path": "/v1/worker/availability", "status": "live", "request": { "body": { "take_help_now": false } }, "response": { "take_help_now": false } },
+        {
+          "when": "Ask for different hours.",
+          "method": "POST",
+          "path": "/v1/worker/support/tickets",
+          "status": "new",
+          "request": { "body": { "topic": "hours_change", "message": "Can I start at 10 on Mondays?" } },
+          "response": { "id": 301, "number": "T-301", "status": "open" },
+          "check": ["Workers have no support ticket route (P-01, P-26, W-24 'Partner support', P-27 'Ask support'). Either open /v1/support/tickets to workers or add this. Until then the app calls config.support.phone."]
+        }
+      ]
+    },
+    {
+      "id": "W-10",
+      "name": "Shift check-in (today's hours)",
+      "shows": ["Mon 16 Dec · 09:00–18:00", "Zone HSR Layout · 8 hours · 2 jobs assigned · 30 min break", "Check-in: Not started · Starts in 12 min", "Swipe to check in (only inside her area)", "Report a problem with this shift"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/worker/today",
+          "status": "live",
+          "request": {},
+          "response": {
+            "date": "2026-12-16",
+            "work": { "start_at": "2026-12-16T09:00:00+05:30", "end_at": "2026-12-16T18:00:00+05:30", "hours": 8 },
+            "lunch": { "start_at": "2026-12-16T13:30:00+05:30", "end_at": "2026-12-16T14:30:00+05:30", "minutes": 60 },
+            "area": { "name": "HSR Layout" },
+            "jobs_assigned": 2,
+            "attendance": { "status": "not_started", "checked_in_at": null },
+            "in_area": true
+          }
+        },
+        {
+          "when": "Swipe to check in.",
+          "method": "POST",
+          "path": "/v1/worker/attendance/check-in",
+          "status": "live",
+          "request": { "body": { "latitude": 12.9116, "longitude": 77.6474, "accuracy_m": 8 } },
+          "response": { "attendance": { "id": 7001, "status": "present", "marked_at": "2026-12-16T08:52:00+05:30", "minutes_early": 8 }, "online": true },
+          "errors": [ { "status": 422, "code": "outside_work_area", "data": { "distance_m": 1400 } } ],
+          "check": ["README note: after the cut-off this answers 200 with status absent and online false, not an error."]
+        }
+      ]
+    },
+    {
+      "id": "P-28",
+      "name": "Lunch break",
+      "shows": ["On lunch break · Set by Maidora · 22:40 left · Back online at 2:30", "Morning visit ended on time · Asha R. · 12:30 – 1:30 · ended by itself", "After lunch: 2:45 · Kavya M. · 90 min · 1.4 km · leave by 2:35", "Attendance and day pay aren't affected by lunch."],
+      "calls": [
+        {
+          "when": "At lunch start (event availability.lunch_started) and on open.",
+          "method": "GET",
+          "path": "/v1/worker/today",
+          "status": "live",
+          "request": {},
+          "response": {
+            "state": "lunch",
+            "lunch": { "start_at": "2026-12-16T13:30:00+05:30", "end_at": "2026-12-16T14:30:00+05:30", "active": true },
+            "work": { "end_at": "2026-12-16T18:00:00+05:30" },
+            "last_job": { "booking_id": 1042, "customer": { "name": "Asha R." }, "start_at": "2026-12-16T12:30:00+05:30", "end_at": "2026-12-16T13:30:00+05:30", "ended_by": "timer" },
+            "next_job": { "booking_id": 1060, "customer": { "name": "Kavya M." }, "start_at": "2026-12-16T14:45:00+05:30", "duration_minutes": 90, "distance_km": 1.4, "leave_by": "2026-12-16T14:35:00+05:30" }
+          },
+          "check": ["state (offline_at_home, on_the_way, online, lunch, absent, day_done), last_job, next_job.leave_by."]
+        }
+      ]
+    },
+    {
+      "id": "P-16",
+      "name": "Start my day",
+      "shows": ["Good morning Meera · Offline · at home", "9:00 start · HSR Layout · Home → 3.2 km · about 14 min → Your area", "Leave by 8:40 to be on time", "Present by 9:10 · lunch 1:30–2:30 · ends 6:00", "3 Visits booked, ₹600 Day pay, 14/15 Present", "Start my day", "Not working tomorrow? Mark leave"],
+      "calls": [
+        {
+          "when": "Home opens before she is online.",
+          "method": "GET",
+          "path": "/v1/worker/today",
+          "status": "live",
+          "request": { "query": { "latitude": 12.935, "longitude": 77.62 } },
+          "response": {
+            "state": "offline_at_home",
+            "worker": { "first_name": "Meera", "initials": "MS" },
+            "work": { "start_at": "2026-12-16T09:00:00+05:30", "end_at": "2026-12-16T18:00:00+05:30" },
+            "lunch": { "start_at": "2026-12-16T13:30:00+05:30", "end_at": "2026-12-16T14:30:00+05:30" },
+            "area": { "name": "HSR Layout" },
+            "trip": { "distance_km": 3.2, "minutes": 14, "leave_by": "2026-12-16T08:40:00+05:30" },
+            "present_by": "2026-12-16T09:10:00+05:30",
+            "visits_booked": 3,
+            "day_pay": { "amount_minor": 60000, "currency": "INR" },
+            "plan": { "code": "silver", "name": "Silver" },
+            "month_attendance": { "present": 14, "working_days": 15 }
+          },
+          "check": ["trip (from her location to the area), present_by, month_attendance. The app sends its location so the server can work out leave_by."]
+        },
+        {
+          "when": "Tap Start my day (works from home; check-in is fenced to the area).",
+          "method": "POST",
+          "path": "/v1/worker/day/start",
+          "status": "live",
+          "request": { "body": { "latitude": 12.935, "longitude": 77.62 } },
+          "response": { "state": "on_the_way", "started_at": "2026-12-16T08:41:00+05:30" }
+        }
+      ]
+    },
+    {
+      "id": "P-17",
+      "name": "On the way to your area",
+      "shows": ["Map with her area as a dashed green border", "1.4 km to go · 12:40 until 9:00", "Strip: Left home 8:41, Start 9:00, Absent after 9:10", "You'll go online by yourself the moment you enter HSR Layout.", "Support, I'm stuck"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/worker/today",
+          "status": "live",
+          "request": { "query": { "latitude": 12.925, "longitude": 77.635 } },
+          "response": {
+            "state": "on_the_way",
+            "started_at": "2026-12-16T08:41:00+05:30",
+            "work": { "start_at": "2026-12-16T09:00:00+05:30" },
+            "present_by": "2026-12-16T09:10:00+05:30",
+            "area": { "name": "HSR Layout", "polygon": [ [12.92, 77.63], [12.92, 77.66], [12.90, 77.66], [12.90, 77.63] ] },
+            "trip": { "distance_km": 1.4 }
+          },
+          "check": ["area.polygon for the map border (lat, lng pairs)."]
+        },
+        {
+          "when": "Every 15–30 s while on the way or online.",
+          "method": "POST",
+          "path": "/v1/worker/location",
+          "status": "live",
+          "request": { "body": { "latitude": 12.921, "longitude": 77.638, "accuracy_m": 10, "heading": 120, "speed_mps": 6.2, "recorded_at": "2026-12-16T08:47:00+05:30" } },
+          "response": { "in_area": false }
+        },
+        {
+          "when": "Phone enters the area (geofence): check in by itself.",
+          "method": "POST",
+          "path": "/v1/worker/attendance/check-in",
+          "status": "live",
+          "request": { "body": { "latitude": 12.915, "longitude": 77.64, "accuracy_m": 8, "source": "geofence" } },
+          "response": { "attendance": { "id": 7001, "status": "present", "marked_at": "2026-12-16T08:52:00+05:30", "minutes_early": 8 }, "online": true }
+        },
+        {
+          "when": "I'm stuck: log a reason before the cut-off (helps a later appeal).",
+          "method": "POST",
+          "path": "/v1/worker/day/delay",
+          "status": "live",
+          "request": { "body": { "reason": "vehicle", "note": "Flat tyre near Agara", "latitude": 12.925, "longitude": 77.635 } },
+          "response": { "logged_at": "2026-12-16T08:58:00+05:30" }
+        }
+      ]
+    },
+    {
+      "id": "P-18",
+      "name": "Present, you're online",
+      "shows": ["Present · 8:52 AM", "Attendance marked 8 minutes early. Help now offers can reach you from now.", "Day pay · Silver ₹600, Streak 6 days on time 🔥", "First visit 10:00 · Asha R. · 2.1 km", "Go to my day"],
+      "calls": [
+        {
+          "when": "Check-in answered present.",
+          "method": "POST",
+          "path": "/v1/worker/attendance/check-in",
+          "status": "live",
+          "request": { "body": { "latitude": 12.915, "longitude": 77.64 } },
+          "response": {
+            "attendance": { "id": 7001, "status": "present", "marked_at": "2026-12-16T08:52:00+05:30", "minutes_early": 8 },
+            "online": true,
+            "day_pay": { "amount_minor": 60000, "currency": "INR" },
+            "plan": { "code": "silver", "name": "Silver" },
+            "on_time_streak_days": 6,
+            "first_job": { "booking_id": 1042, "start_at": "2026-12-16T10:00:00+05:30", "customer": { "name": "Asha R." }, "distance_km": 2.1 }
+          },
+          "check": ["on_time_streak_days and first_job in the check-in answer."]
+        }
+      ]
+    },
+    {
+      "id": "W-09",
+      "name": "Duty home (online)",
+      "shows": ["You're online · Receiving offers · HSR Layout + 4 nearby areas", "Go offline", "2 Jobs today, ₹960 Earned, 4.8 Rating", "Weekly bonus · 4 days left · 3 more cleans → ₹500 bonus", "Next up · Hours 9:00–6:00 · lunch 1:30–2:30 · TODAY 10:00 Asha R. · 2.1 km · Confirmed · ₹480"],
+      "calls": [
+        {
+          "when": "Home opens while online.",
+          "method": "GET",
+          "path": "/v1/worker/today",
+          "status": "live",
+          "request": {},
+          "response": {
+            "state": "online",
+            "online": true,
+            "area": { "name": "HSR Layout", "extra_areas_count": 4 },
+            "stats": { "jobs_today": 2, "earned_today": { "amount_minor": 96000, "currency": "INR" }, "rating_average": 4.8 },
+            "weekly_bonus": { "days_left": 4, "jobs_left": 3, "reward": { "amount_minor": 50000, "currency": "INR" } },
+            "work": { "start_at": "2026-12-16T09:00:00+05:30", "end_at": "2026-12-16T18:00:00+05:30" },
+            "lunch": { "start_at": "2026-12-16T13:30:00+05:30", "end_at": "2026-12-16T14:30:00+05:30" },
+            "next_job": { "booking_id": 1042, "start_at": "2026-12-16T10:00:00+05:30", "customer": { "name": "Asha R." }, "title": "House help", "distance_km": 2.1, "area": "HSR Layout", "status": "accepted", "payout": { "amount_minor": 48000, "currency": "INR" } }
+          },
+          "check": ["weekly_bonus here (README says bonus-progress is retired; if it stays, keep GET /v1/worker/bonus-progress instead)."]
+        },
+        { "when": "Go offline.", "method": "POST", "path": "/v1/worker/availability/offline", "status": "live", "request": {}, "response": { "online": false } },
+        { "when": "Back online later in the day (inside the area).", "method": "POST", "path": "/v1/worker/availability/online", "status": "live", "request": { "body": { "latitude": 12.915, "longitude": 77.64 } }, "response": { "online": true }, "errors": [ { "status": 422, "code": "outside_work_area" }, { "status": 409, "code": "marked_absent" } ] }
+      ]
+    },
+    {
+      "id": "P-19",
+      "name": "Marked absent",
+      "shows": ["Tue 17 Dec · Marked absent · You didn't reach your area by 9:10", "Timeline: 9:00 Start, 9:10 Cut-off, 9:24 You arrived", "Today's day pay ₹600, Absent penalty −₹100, Today's visits Given to other pros", "Absences count toward your plan. One more this month and Silver is at risk.", "Appeal, OK, I understand"],
+      "calls": [
+        {
+          "when": "Event attendance.absent, then refetch.",
+          "method": "GET",
+          "path": "/v1/worker/today",
+          "status": "live",
+          "request": {},
+          "response": {
+            "state": "absent",
+            "attendance": {
+              "id": 7002,
+              "date": "2026-12-17",
+              "status": "absent",
+              "start_at": "2026-12-17T09:00:00+05:30",
+              "cutoff_at": "2026-12-17T09:10:00+05:30",
+              "arrived_at": "2026-12-17T09:24:00+05:30",
+              "day_pay": { "amount_minor": 60000, "currency": "INR" },
+              "penalty": { "amount_minor": -10000, "currency": "INR" },
+              "visits_reassigned": true,
+              "plan_warning": "Absences count toward your plan. One more this month and Silver is at risk.",
+              "can_appeal": true,
+              "can_go_online": false
+            }
+          },
+          "check": ["The business still has to decide whether an absent pro can go online later that day (shown as no)."]
+        },
+        {
+          "when": "Appeal.",
+          "method": "POST",
+          "path": "/v1/worker/attendance/{attendance}/appeal",
+          "status": "live",
+          "request": { "path": { "attendance": 7002 }, "body": { "reason": "vehicle", "note": "Flat tyre, logged at 8:58", "photo": "(file, optional)" } },
+          "response": { "appeal": { "id": 51, "status": "pending", "submitted_at": "2026-12-17T09:40:00+05:30" } }
+        }
+      ]
+    },
+    {
+      "id": "P-20",
+      "name": "Mark leave",
+      "shows": ["2 left in Dec", "Calendar: today locked, tomorrow earliest", "Reasons: Personal, Health, Family function, Travel", "2 visits on Fri 20 · We'll move them to Sunita D. and tell the customers", "Mark leave · Fri 20 – Sat 21"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/worker/leave",
+          "status": "live",
+          "request": { "query": { "month": "2026-12" } },
+          "response": {
+            "left_this_month": 2,
+            "earliest_date": "2026-12-20",
+            "locked_reason": "Leave needs one day's notice, so tomorrow is the earliest.",
+            "reasons": [ { "code": "personal", "label": "Personal" }, { "code": "health", "label": "Health" }, { "code": "family", "label": "Family function" }, { "code": "travel", "label": "Travel" } ],
+            "leaves": [ { "id": 81, "dates": ["2026-12-05"], "reason": "health", "status": "approved" } ]
+          }
+        },
+        {
+          "when": "Dates picked: show which visits move before she confirms.",
+          "method": "GET",
+          "path": "/v1/worker/leave/preview",
+          "status": "new",
+          "request": { "query": { "dates[]": ["2026-12-20", "2026-12-21"] } },
+          "response": { "affected": [ { "date": "2026-12-20", "visits": 2, "moved_to": { "name": "Sunita D." } } ] },
+          "check": ["New. Without it the screen can't say which visits move to whom."]
+        },
+        {
+          "when": "Mark leave.",
+          "method": "POST",
+          "path": "/v1/worker/leave",
+          "status": "live",
+          "request": { "body": { "dates": ["2026-12-20", "2026-12-21"], "reason": "family" } },
+          "response": { "id": 82, "dates": ["2026-12-20", "2026-12-21"], "status": "approved", "left_this_month": 0 },
+          "errors": [ { "status": 422, "code": "leave_notice_too_short", "data": { "earliest_date": "2026-12-20" } }, { "status": 422, "code": "leave_limit_reached" } ]
+        },
+        { "when": "Cancel a leave.", "method": "DELETE", "path": "/v1/worker/leave/{leave}", "status": "live", "request": { "path": { "leave": 82 } }, "response": null }
+      ]
+    },
+    {
+      "id": "P-21",
+      "name": "Attendance",
+      "shows": ["14 Present, 1 Absent, 1 Leave", "December calendar coloured by day status", "On-time bonuses · 34 visits +₹680, Late visits · 2 −₹40, Absent · 17 Dec −₹100", "Rules, Mark leave"],
+      "calls": [
+        {
+          "when": "Screen opens and month change.",
+          "method": "GET",
+          "path": "/v1/worker/attendance",
+          "status": "live",
+          "request": { "query": { "month": "2026-12" } },
+          "response": {
+            "month": "2026-12",
+            "summary": { "present": 14, "absent": 1, "leave": 1 },
+            "days": [ { "date": "2026-12-16", "status": "present", "attendance_id": 7001 }, { "date": "2026-12-17", "status": "absent", "attendance_id": 7002 }, { "date": "2026-12-05", "status": "leave" }, { "date": "2026-12-08", "status": "day_off" } ],
+            "money": [
+              { "type": "on_time_bonus", "label": "On-time bonuses", "count": 34, "amount": { "amount_minor": 68000, "currency": "INR" } },
+              { "type": "late_cut", "label": "Late visits", "count": 2, "amount": { "amount_minor": -4000, "currency": "INR" } },
+              { "type": "absent_penalty", "label": "Absent · 17 Dec", "count": 1, "amount": { "amount_minor": -10000, "currency": "INR" } }
+            ]
+          },
+          "check": ["month query param, summary, days[] with status, money[]."]
+        }
+      ]
+    },
+    {
+      "id": "W-11",
+      "name": "Incoming offer (Help now race)",
+      "shows": ["0:24 TO ACCEPT", "House help · Sat 14 Dec · 10:00–13:00 · 3 hrs", "Payout ₹480, Distance 2.1 km, HSR Layout, Bengaluru", "3BHK · customer provides supplies · Zone 4", "Accept job, Decline"],
+      "calls": [
+        {
+          "when": "Push or socket event offer.created, then load offers.",
+          "method": "GET",
+          "path": "/v1/worker/offers",
+          "status": "live",
+          "request": {},
+          "response": [
+            {
+              "id": 5501,
+              "type": "open",
+              "booking_id": 1042,
+              "expires_at": "2026-12-14T09:01:24+05:30",
+              "title": "House help",
+              "start_at": "2026-12-14T10:00:00+05:30",
+              "end_at": "2026-12-14T13:00:00+05:30",
+              "duration_minutes": 180,
+              "payout": { "amount_minor": 48000, "currency": "INR" },
+              "distance_km": 2.1,
+              "area": "HSR Layout, Bengaluru",
+              "home": { "size_label": "3BHK", "notes": ["Customer provides supplies"] },
+              "zone_label": "Zone 4"
+            }
+          ]
+        },
+        {
+          "when": "Accept job.",
+          "method": "POST",
+          "path": "/v1/worker/offers/{offer}/accept",
+          "status": "live",
+          "request": { "path": { "offer": 5501 } },
+          "response": { "booking_id": 1042, "status": "accepted" },
+          "errors": [ { "status": 409, "code": "offer_taken" }, { "status": 409, "code": "offer_expired" } ]
+        },
+        { "when": "Decline.", "method": "POST", "path": "/v1/worker/offers/{offer}/decline", "status": "live", "request": { "path": { "offer": 5501 }, "body": { "reason": null } }, "response": { "declined": true } }
+      ]
+    },
+    {
+      "id": "P-02",
+      "name": "Request from a regular",
+      "shows": ["A regular booked you · Asha asked for you", "Tomorrow · 10:30–12:00 · 90 min", "If on time +₹20, Visits together 4", "12 Palm Grove · 2.1 km · 3 BHK · pets · water & charging OK", "Reply by 6:00 PM today. If you decline, Asha is offered her next favourite.", "Accept, Can't make it"],
+      "calls": [
+        {
+          "when": "Push booking.requested_pro, then load offers.",
+          "method": "GET",
+          "path": "/v1/worker/offers",
+          "status": "live",
+          "request": {},
+          "response": [
+            {
+              "id": 5510,
+              "type": "requested_pro",
+              "booking_id": 1043,
+              "expires_at": "2026-12-14T18:00:00+05:30",
+              "start_at": "2026-12-15T10:30:00+05:30",
+              "end_at": "2026-12-15T12:00:00+05:30",
+              "duration_minutes": 90,
+              "customer": { "id": 501, "name": "Asha", "initials": "AR", "photo_url": null, "visits_together": 4 },
+              "on_time_bonus": { "amount_minor": 2000, "currency": "INR" },
+              "address_short": "12 Palm Grove",
+              "distance_km": 2.1,
+              "home": { "size_label": "3 BHK", "notes": ["pets", "water & charging OK"] },
+              "decline_effect": "If you decline, Asha is offered her next favourite."
+            }
+          ],
+          "check": ["type requested_pro, customer.visits_together, on_time_bonus, decline_effect."]
+        },
+        { "when": "Accept.", "method": "POST", "path": "/v1/worker/offers/{offer}/accept", "status": "live", "request": { "path": { "offer": 5510 } }, "response": { "booking_id": 1043, "status": "accepted" } },
+        { "when": "Can't make it (reason goes to the customer, see customer N-23).", "method": "POST", "path": "/v1/worker/offers/{offer}/decline", "status": "live", "request": { "path": { "offer": 5510 }, "body": { "reason": "She's away for a family function" } }, "response": { "declined": true } }
+      ]
+    },
+    {
+      "id": "W-12",
+      "name": "Jobs list",
+      "shows": ["Online · Tabs Today / Upcoming / Done", "In progress · Ends 13:00 · Asha R. · 2.1 km · HSR Layout · Continue", "15:00 · 2 hrs · Rohan K. · 4.4 km · Koramangala · Assigned · ₹480", "Priya M. · 09:00–10:00 · Paid · ₹240", "No more jobs today · Stay online for instant offers."],
+      "calls": [
+        {
+          "when": "Tab opens and on tab switch.",
+          "method": "GET",
+          "path": "/v1/worker/bookings",
+          "status": "live",
+          "request": { "query": { "tab": "today", "page": 1 } },
+          "response": [
+            { "id": 1042, "status": "in_progress", "title": "House help", "customer": { "name": "Asha R." }, "ends_at": "2026-12-16T13:00:00+05:30", "distance_km": 2.1, "area": "HSR Layout" },
+            { "id": 1061, "status": "accepted", "title": "House help", "customer": { "name": "Rohan K." }, "start_at": "2026-12-16T15:00:00+05:30", "duration_minutes": 120, "distance_km": 4.4, "area": "Koramangala", "payout": { "amount_minor": 48000, "currency": "INR" } },
+            { "id": 1039, "status": "completed", "title": "House help", "customer": { "name": "Priya M." }, "start_at": "2026-12-16T09:00:00+05:30", "end_at": "2026-12-16T10:00:00+05:30", "payout": { "amount_minor": 24000, "currency": "INR" }, "payout_status": "paid" }
+          ],
+          "check": ["tab=today|upcoming|done filter, distance_km, payout_status."]
+        }
+      ]
+    },
+    {
+      "id": "W-13",
+      "name": "Job detail",
+      "shows": ["Job #BK-1042 · Open in Maps · 2.1 km · 8 min", "Asha R. 4.9 · Repeat customer · +91 98•••• 3210", "Address 12 Palm Grove, 2nd floor · HSR Layout, Sector 2 · 560102", "Pills: Gate 4412, Service lift, Pets, Eco cleaner", "Time 10:00–13:00, Payout ₹480", "Steps Accepted, On the way, Arrived, Start", "I'm on my way"],
+      "calls": [
+        {
+          "when": "Screen opens; refetch on events.",
+          "method": "GET",
+          "path": "/v1/worker/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "number": "BK-1042",
+            "status": "accepted",
+            "customer": { "id": 501, "name": "Asha R.", "initials": "AR", "rating_average": 4.9, "is_repeat": true, "phone_masked": "+91 98•••• 3210" },
+            "address": { "line": "12 Palm Grove, 2nd floor", "area": "HSR Layout, Sector 2", "pincode": "560102", "latitude": 12.9116, "longitude": 77.6474 },
+            "home_notes": ["Gate 4412", "Service lift", "Pets", "Eco cleaner"],
+            "start_at": "2026-12-16T10:00:00+05:30",
+            "end_at": "2026-12-16T13:00:00+05:30",
+            "payout": { "amount_minor": 48000, "currency": "INR" },
+            "route": { "distance_km": 2.1, "minutes": 8 },
+            "steps": [ { "code": "accepted", "done": true }, { "code": "on_the_way", "done": false }, { "code": "arrived", "done": false }, { "code": "started", "done": false } ],
+            "verification": { "start_code_required": true, "completion_code_required": true },
+            "actions": { "can_mark_arriving": true, "can_report_late": true, "can_release": true, "can_call": true }
+          },
+          "check": ["phone_masked only, never the full phone. home_notes from the customer's address preferences and entry note."]
+        },
+        { "when": "I'm on my way.", "method": "POST", "path": "/v1/worker/bookings/{booking}/arriving", "status": "live", "request": { "path": { "booking": 1042 }, "body": { "latitude": 12.93, "longitude": 77.62 } }, "response": { "id": 1042, "status": "arriving", "eta_at": "2026-12-16T09:58:00+05:30" } }
+      ]
+    },
+    {
+      "id": "P-09",
+      "name": "Job cancelled by customer",
+      "shows": ["Asha cancelled today's visit · 10:12 · 60 min · 12 Palm Grove", "You were already on the way. Your day pay isn't affected.", "Counts as On time · Bonus kept +₹20", "You're free until 1:00 PM · Stay online for Help now jobs nearby", "Back to home"],
+      "calls": [
+        {
+          "when": "Event booking.cancelled, then refetch.",
+          "method": "GET",
+          "path": "/v1/worker/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "cancelled",
+            "cancelled_by": "customer",
+            "customer": { "name": "Asha" },
+            "start_at": "2026-12-16T10:12:00+05:30",
+            "duration_minutes": 60,
+            "address_short": "12 Palm Grove",
+            "effect_on_you": { "was_on_the_way": true, "day_pay_affected": false, "counts_as": "on_time", "bonus_kept": { "amount_minor": 2000, "currency": "INR" } },
+            "free_until": "2026-12-16T13:00:00+05:30"
+          },
+          "check": ["cancelled_by, effect_on_you, free_until."]
+        }
+      ]
+    },
+    {
+      "id": "P-10",
+      "name": "Job rescheduled",
+      "shows": ["Visit moved · Asha R. changed the time", "Was Tue 10:30 (struck) → Now Sat 4:30 PM", "Fits your hours. Sat is open until 8 PM, and your 6:00 PM job is 1.2 km away with 30 min to spare.", "90 min · same visit · Counts in Saturday's day pay", "Keep this visit, I can't do Saturday"],
+      "calls": [
+        {
+          "when": "Event booking.rescheduled, then refetch.",
+          "method": "GET",
+          "path": "/v1/worker/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1043 } },
+          "response": {
+            "id": 1043,
+            "status": "accepted",
+            "customer": { "name": "Asha R." },
+            "duration_minutes": 90,
+            "reschedule": { "was_start_at": "2026-12-17T10:30:00+05:30", "new_start_at": "2026-12-21T16:30:00+05:30", "fits_hours": true, "fit_text": "Sat is open until 8 PM, and your 6:00 PM job is 1.2 km away with 30 min to spare.", "needs_reply": true }
+          },
+          "check": ["reschedule block."]
+        },
+        {
+          "when": "Keep this visit / I can't do Saturday.",
+          "method": "POST",
+          "path": "/v1/worker/bookings/{booking}/reschedule-reply",
+          "status": "new",
+          "request": { "path": { "booking": 1043 }, "body": { "accept": true } },
+          "response": { "id": 1043, "status": "accepted", "reschedule": { "needs_reply": false } },
+          "check": ["New. On accept: false the customer gets N-23 (pro declined)."]
+        }
+      ]
+    },
+    {
+      "id": "P-03",
+      "name": "Running late",
+      "shows": ["Running late? Asha sees the new time right away", "+5 / +10 / +15 / +20 min", "Traffic, Previous job ran long, Can't find the building", "New arrival 10:22 (was 10:12)", "Asha still gets her full 60 minutes. Arriving late cuts ₹20 from today's pay.", "Send new time"],
+      "calls": [
+        {
+          "when": "Send new time.",
+          "method": "POST",
+          "path": "/v1/worker/bookings/{booking}/eta",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "delay_minutes": 10, "reason": "traffic" } },
+          "response": { "id": 1042, "status": "arriving", "eta_at": "2026-12-16T10:22:00+05:30", "original_eta_at": "2026-12-16T10:12:00+05:30", "late_cut": { "amount_minor": -2000, "currency": "INR" } },
+          "errors": [ { "status": 422, "code": "too_late_use_release", "message": "Late by more than 20 min? Use Can't make it." } ]
+        }
+      ]
+    },
+    {
+      "id": "P-04",
+      "name": "Can't make it",
+      "shows": ["TODAY 10:12 · Asha R. · 60 min · Help now · 2.1 km", "What happened? 4 reasons (from config)", "We'll find Asha another pro now.", "Emergencies don't count against you. Other reasons count once a month.", "Swipe to hand over this job, I can still go"],
+      "calls": [
+        {
+          "when": "Swipe to hand over.",
+          "method": "POST",
+          "path": "/v1/worker/bookings/{booking}/release",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "reason": "emergency", "note": null } },
+          "response": { "id": 1042, "status": "released", "counts_against_you": false, "releases_this_month": 0 },
+          "check": ["counts_against_you and releases_this_month in the answer."]
+        }
+      ]
+    },
+    {
+      "id": "W-14",
+      "name": "Arrival check",
+      "shows": ["You're at the address · 40 m from the pin · accuracy ±8 m", "Customer note: Gate code 4412 · use service lift", "I've arrived, Can't find the address"],
+      "calls": [
+        {
+          "when": "Tap I've arrived.",
+          "method": "POST",
+          "path": "/v1/worker/bookings/{booking}/arrived",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "latitude": 12.9119, "longitude": 77.6471, "accuracy_m": 8 } },
+          "response": { "id": 1042, "status": "arrived", "arrived_at": "2026-12-16T09:58:00+05:30", "distance_from_pin_m": 40, "on_time": true, "bonus": { "amount_minor": 2000, "currency": "INR" }, "customer_note": "Gate code 4412 · use service lift" },
+          "errors": [ { "status": 422, "code": "too_far_from_address", "data": { "distance_m": 450 } } ]
+        }
+      ]
+    },
+    {
+      "id": "P-22",
+      "name": "On time at the door",
+      "shows": ["+₹20 · On time at Asha's", "Arrived 9:58 for a 10:00 visit. Added to today's pay.", "On time today ●●○ · 2 more on-time visits today = +₹40 more", "Ask Asha for the start code"],
+      "calls": [
+        {
+          "when": "Same answer as W-14 I've arrived.",
+          "method": "POST",
+          "path": "/v1/worker/bookings/{booking}/arrived",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "latitude": 12.9119, "longitude": 77.6471, "accuracy_m": 8 } },
+          "response": { "id": 1042, "on_time": true, "arrived_at": "2026-12-16T09:58:00+05:30", "start_at": "2026-12-16T10:00:00+05:30", "bonus": { "amount_minor": 2000, "currency": "INR" }, "today": { "on_time_done": 1, "visits_total": 3, "more_bonus_possible": { "amount_minor": 4000, "currency": "INR" } } },
+          "check": ["today block. When late: on_time false and late_cut instead of bonus."]
+        }
+      ]
+    },
+    {
+      "id": "P-05",
+      "name": "Waiting at the door",
+      "shows": ["Waiting 5:28 of 10:00 · No answer at the door", "We've told Asha you're here.", "Customer bubble: I'm coming, 2 min 🙏 · just now", "Call Asha, Message", "Your day pay is safe · If Asha doesn't come, it still counts as on time", "Enter start code, Mark as not home · in 4:32"],
+      "calls": [
+        {
+          "when": "Event booking.waiting / booking.coming, then refetch.",
+          "method": "GET",
+          "path": "/v1/worker/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "waiting_at_door",
+            "customer": { "name": "Asha", "initials": "AR" },
+            "wait": { "started_at": "2026-12-16T09:58:00+05:30", "ends_at": "2026-12-16T10:08:00+05:30", "total_minutes": 10 },
+            "customer_coming": { "minutes": 2, "sent_at": "2026-12-16T10:03:00+05:30" },
+            "no_show_allowed_at": "2026-12-16T10:08:00+05:30",
+            "pay_safe_text": "If Asha doesn't come, it still counts as on time"
+          }
+        },
+        { "when": "Call Asha (masked).", "method": "POST", "path": "/v1/worker/bookings/{booking}/call", "status": "live", "request": { "path": { "booking": 1042 } }, "response": { "dial": "+918000001234", "expires_at": "2026-12-16T10:30:00+05:30" } },
+        {
+          "when": "Mark as not home (unlocks at no_show_allowed_at).",
+          "method": "POST",
+          "path": "/v1/worker/bookings/{booking}/no-show",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "latitude": 12.9119, "longitude": 77.6471 } },
+          "response": { "id": 1042, "status": "customer_no_show", "counts_as": "on_time" },
+          "errors": [ { "status": 409, "code": "wait_not_over", "data": { "wait_ends_at": "2026-12-16T10:08:00+05:30" } } ]
+        }
+      ]
+    },
+    {
+      "id": "W-15",
+      "name": "Start code",
+      "shows": ["Asha R. · House help · 12 Palm Grove · 3 hrs · Arrived 09:58", "Enter the start code · Ask Asha to read the 4-digit code from her app.", "Code not working? Ask customer to refresh", "Start job"],
+      "calls": [
+        {
+          "when": "Start job.",
+          "method": "POST",
+          "path": "/v1/worker/bookings/{booking}/start",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "start_code": "5291" } },
+          "response": { "id": 1042, "status": "in_progress", "started_at": "2026-12-16T10:00:00+05:30", "ends_at": "2026-12-16T13:00:00+05:30" },
+          "errors": [ { "status": 422, "code": "start_code_invalid", "data": { "attempts_left": 2 } }, { "status": 422, "code": "start_code_expired" } ]
+        }
+      ]
+    },
+    {
+      "id": "P-30",
+      "name": "New start code sent",
+      "shows": ["New code sent to Asha · The old code no longer works.", "Still not working? Ask again · in 0:52", "Start job"],
+      "calls": [
+        {
+          "when": "Ask customer to refresh. The new code goes to the customer only.",
+          "method": "POST",
+          "path": "/v1/worker/bookings/{booking}/start-code/refresh",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": { "sent": true, "retry_after_seconds": 60, "refreshes_left": 2 },
+          "errors": [ { "status": 429, "code": "rate_limited", "data": { "retry_after_seconds": 52, "refreshes_left": 2 } } ],
+          "check": ["Never return the code itself to the partner."]
+        }
+      ]
+    },
+    {
+      "id": "W-16",
+      "name": "Job in progress",
+      "shows": ["House help · 60 min · Asha R. · #BK-1042", "Time left 35:55 · ends by itself 11:12", "Asha's list 2 of 4: Sweep & mop all rooms, Kitchen wipe-down, Dusting living room, Fold laundry (tick boxes)", "Chat, Call, Help", "Finish early (needs Asha's code)"],
+      "calls": [
+        {
+          "when": "Screen opens; refetch on events.",
+          "method": "GET",
+          "path": "/v1/worker/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "number": "BK-1042",
+            "status": "in_progress",
+            "title": "House help",
+            "duration_minutes": 60,
+            "customer": { "name": "Asha R." },
+            "started_at": "2026-12-16T10:12:00+05:30",
+            "ends_at": "2026-12-16T11:12:00+05:30",
+            "tasks": [
+              { "id": 1, "label": "Sweep & mop all rooms", "done": true },
+              { "id": 2, "label": "Kitchen wipe-down", "done": true },
+              { "id": 3, "label": "Dusting living room", "done": false },
+              { "id": 4, "label": "Fold laundry", "done": false }
+            ],
+            "actions": { "can_finish_early": true }
+          },
+          "check": ["tasks[] is new. Where does the list come from (customer home profile, booking note)? Please decide and send it."]
+        },
+        {
+          "when": "Tick a task.",
+          "method": "PATCH",
+          "path": "/v1/worker/bookings/{booking}/tasks/{task}",
+          "status": "new",
+          "request": { "path": { "booking": 1042, "task": 3 }, "body": { "done": true } },
+          "response": { "id": 3, "done": true },
+          "check": ["New. Skip if tasks stay on the phone only."]
+        }
+      ]
+    },
+    {
+      "id": "P-12",
+      "name": "10 minutes left",
+      "shows": ["Ending soon 9:58 · ends by itself 11:12", "10 minutes left · Wrap up the current task. Asha has been told and may add time.", "Asha's list 4 of 4 · All tasks done · Mark anything missed", "Next: 1:00 PM · Kavya N. · Leave by 12:40"],
+      "calls": [
+        {
+          "when": "Push booking.ten_minutes_left, then refetch.",
+          "method": "GET",
+          "path": "/v1/worker/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "in_progress",
+            "ends_at": "2026-12-16T11:12:00+05:30",
+            "next_job": { "booking_id": 1060, "customer": { "name": "Kavya N." }, "start_at": "2026-12-16T13:00:00+05:30", "leave_by": "2026-12-16T12:40:00+05:30" }
+          },
+          "check": ["next_job with leave_by on the job detail."]
+        }
+      ]
+    },
+    {
+      "id": "P-06",
+      "name": "Visit extended",
+      "shows": ["Asha added 60 minutes", "Your visit now ends at 12:12 instead of 11:12", "Extra time pay +₹80", "Next job 1:00 PM · 1.4 km · Still on time", "Got it"],
+      "calls": [
+        {
+          "when": "Event booking.extended, then refetch.",
+          "method": "GET",
+          "path": "/v1/worker/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "in_progress",
+            "ends_at": "2026-12-16T12:12:00+05:30",
+            "extension": { "added_minutes": 60, "previous_end_at": "2026-12-16T11:12:00+05:30", "extra_pay": { "amount_minor": 8000, "currency": "INR" } },
+            "next_job": { "booking_id": 1060, "start_at": "2026-12-16T13:00:00+05:30", "distance_km": 1.4, "still_on_time": true }
+          },
+          "check": ["extension block. Extra-time pay rate is still to be decided (₹80/hour placeholder)."]
+        }
+      ]
+    },
+    {
+      "id": "W-25",
+      "name": "Chat with customer",
+      "shows": ["Asha R. · booking label · #BK-1042", "Messages with time and ticks", "Quick replies: On my way, I've arrived, Running 5 min late (from config)", "Phone numbers are masked for your safety."],
+      "calls": [
+        { "when": "Open chat.", "method": "GET", "path": "/v1/bookings/{booking}/chat", "status": "live", "request": { "path": { "booking": 1042 } }, "response": { "conversation_id": 610, "other": { "id": 501, "name": "Asha R.", "initials": "AR" }, "booking_label": "House help · #BK-1042", "can_send": true }, "check": ["The PDF says workers use GET /v1/bookings/{booking}/chat too. Make sure the worker token is allowed on it."] },
+        { "when": "Load messages.", "method": "GET", "path": "/v1/conversations/{conversation}/messages", "status": "live", "request": { "path": { "conversation": 610 }, "query": { "after_id": null } }, "response": [ { "id": 9001, "mine": true, "body": "Hi, I'm 10 minutes away. Is the gate code still 4412?", "sent_at": "2026-12-16T09:58:00+05:30", "read_at": "2026-12-16T09:58:30+05:30" } ] },
+        { "when": "Send.", "method": "POST", "path": "/v1/conversations/{conversation}/messages", "status": "live", "request": { "path": { "conversation": 610 }, "body": { "body": "On my way" } }, "response": { "id": 9010, "mine": true, "body": "On my way", "sent_at": "2026-12-16T09:50:00+05:30" } }
+      ]
+    },
+    {
+      "id": "P-07",
+      "name": "Visit ended on time",
+      "shows": ["Time's up, well done! · Asha R. · 60 min · ended automatically at 11:12", "Today so far ₹620 · Day pay ₹600 · +₹20 on time", "Next: 1:00 PM · Kavya N. · 1.4 km · leave by 12:40 · Directions", "Rate Asha"],
+      "calls": [
+        {
+          "when": "Event booking.completed (auto), then refetch.",
+          "method": "GET",
+          "path": "/v1/worker/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "completed",
+            "ended_by": "timer",
+            "ended_at": "2026-12-16T11:12:00+05:30",
+            "duration_minutes": 60,
+            "customer": { "name": "Asha R." },
+            "today_so_far": { "total": { "amount_minor": 62000, "currency": "INR" }, "day_pay": { "amount_minor": 60000, "currency": "INR" }, "bonuses": { "amount_minor": 2000, "currency": "INR" } },
+            "next_job": { "booking_id": 1060, "customer": { "name": "Kavya N." }, "start_at": "2026-12-16T13:00:00+05:30", "distance_km": 1.4, "leave_by": "2026-12-16T12:40:00+05:30", "latitude": 12.92, "longitude": 77.65 },
+            "actions": { "can_rate": true }
+          },
+          "check": ["ended_by, today_so_far, next_job."]
+        }
+      ]
+    },
+    {
+      "id": "W-17",
+      "name": "Complete job (finish early)",
+      "shows": ["Great work, Meera! · Asha R. · finished on time", "Enter the completion code", "Job payout ₹480 · Paid to Weekly payout · Fri", "Swipe to complete & get paid", "Customer can't find the code"],
+      "calls": [
+        {
+          "when": "Swipe to complete.",
+          "method": "POST",
+          "path": "/v1/worker/bookings/{booking}/complete",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "completion_code": "9173" } },
+          "response": { "id": 1042, "status": "completed", "ended_by": "code", "payout": { "amount_minor": 48000, "currency": "INR" }, "paid_in": "Weekly payout · Fri" },
+          "errors": [ { "status": 422, "code": "completion_code_invalid", "data": { "attempts_left": 2 } } ]
+        }
+      ]
+    },
+    {
+      "id": "W-18",
+      "name": "Rate customer",
+      "shows": ["How was the job? · Asha R. · 14 Dec", "Stars, Excellent! 🌟", "Home was ready, Clear instructions, Friendly, Safe environment, Good supplies", "Note", "Submit"],
+      "calls": [
+        { "when": "Screen opens.", "method": "GET", "path": "/v1/rating-tags", "status": "live", "request": { "query": { "for": "customer", "rating": 5 } }, "response": [ { "code": "home_ready", "label": "Home was ready" }, { "code": "clear", "label": "Clear instructions" }, { "code": "friendly", "label": "Friendly" }, { "code": "safe", "label": "Safe environment" }, { "code": "supplies", "label": "Good supplies" } ], "check": ["Make sure worker tokens can call this route (it is listed under the customer app)."] },
+        { "when": "Submit.", "method": "POST", "path": "/v1/worker/bookings/{booking}/rating", "status": "live", "request": { "path": { "booking": 1042 }, "body": { "rating": 5, "tags": ["home_ready", "friendly"], "comment": null } }, "response": { "id": 902, "rating": 5 } }
+      ]
+    },
+    {
+      "id": "P-23",
+      "name": "My plan",
+      "shows": ["Your plan Silver · Next review 1 Jan · ₹600 per day", "Track Bronze, Silver, Gold, Diamond", "To reach Gold · 2 of 3 done: Rating 4.7 or more (This month 4.8 ✓), On time 95% or more (93% · about 3 more on-time visits), No more than 1 absence (1 so far, 17 Dec ✓)", "Keep Silver: Stay at rating 4.5+ and on time 90%+ to month end", "See all plans & pay"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/worker/plan",
+          "status": "live",
+          "request": {},
+          "response": {
+            "current": { "code": "silver", "name": "Silver", "rank": 2, "day_pay": { "amount_minor": 60000, "currency": "INR" } },
+            "next_review_on": "2027-01-01",
+            "next_plan": {
+              "code": "gold",
+              "name": "Gold",
+              "done": 2,
+              "total": 3,
+              "checks": [
+                { "code": "rating", "label": "Rating 4.7 or more", "current_text": "This month 4.8", "met": true },
+                { "code": "on_time", "label": "On time 95% or more", "current_text": "This month 93% · about 3 more on-time visits", "current_value": 93, "met": false },
+                { "code": "absences", "label": "No more than 1 absence", "current_text": "1 so far (17 Dec)", "met": true }
+              ]
+            },
+            "keep_rule": "Stay at rating 4.5+ and on time 90%+ to month end",
+            "at_risk": null,
+            "last_change": null
+          },
+          "check": ["next_plan.checks with live numbers and keep_rule. The design names GET /partner/plan/progress: please put it here."]
+        }
+      ]
+    },
+    {
+      "id": "P-24",
+      "name": "Moved up a plan",
+      "shows": ["New plan from 1 Jan · You're Gold, Meera", "December: rating 4.8 and 95% on time. That's in the top 15% of pros in HSR Layout.", "Silver ₹600 → Gold ₹700 · +₹100 a day · about +₹2,600 a month", "Share with family, See what Gold needs to stay"],
+      "calls": [
+        {
+          "when": "Push plan.upgraded, or first open after the review.",
+          "method": "GET",
+          "path": "/v1/worker/plan",
+          "status": "live",
+          "request": {},
+          "response": {
+            "current": { "code": "gold", "name": "Gold", "day_pay": { "amount_minor": 70000, "currency": "INR" } },
+            "last_change": {
+              "direction": "up",
+              "from": { "code": "silver", "name": "Silver", "day_pay": { "amount_minor": 60000, "currency": "INR" } },
+              "to": { "code": "gold", "name": "Gold", "day_pay": { "amount_minor": 70000, "currency": "INR" } },
+              "effective_on": "2027-01-01",
+              "reason_text": "December: rating 4.8 and 95% on time. That's in the top 15% of pros in HSR Layout.",
+              "monthly_difference": { "amount_minor": 260000, "currency": "INR" },
+              "seen": false
+            }
+          },
+          "check": ["last_change with seen, so the full-screen moment shows once. Add a way to mark it seen (or the app keeps it locally)."]
+        }
+      ]
+    },
+    {
+      "id": "P-25",
+      "name": "Plan at risk",
+      "shows": ["Silver is at risk · 12 days to month end", "Rating 4.4 this month · Silver needs 4.5 or more", "What's pulling it down: 2 late arrivals · Both rated 3★ · 'came late'; 1 checklist item missed · Rohan K. · 'didn't fold laundry'", "About 6 five-star visits brings you back to 4.5. Your regulars rate you 4.9 on average.", "See my week", "If it stays below 4.5 on 31 Dec: Bronze · ₹500/day"],
+      "calls": [
+        {
+          "when": "Push plan.at_risk or the W-09 card.",
+          "method": "GET",
+          "path": "/v1/worker/plan",
+          "status": "live",
+          "request": {},
+          "response": {
+            "at_risk": {
+              "metric": "rating",
+              "current": 4.4,
+              "needed": 4.5,
+              "days_left": 12,
+              "recover_text": "About 6 five-star visits brings you back to 4.5.",
+              "regulars_average": 4.9,
+              "falls_to": { "code": "bronze", "name": "Bronze", "day_pay": { "amount_minor": 50000, "currency": "INR" } },
+              "on_date": "2026-12-31"
+            }
+          }
+        },
+        {
+          "when": "What's pulling it down.",
+          "method": "GET",
+          "path": "/v1/worker/ratings",
+          "status": "live",
+          "request": { "query": { "month": "2026-12", "low_only": true } },
+          "response": {
+            "average": 4.4,
+            "reasons": [
+              { "title": "2 late arrivals", "detail": "Both rated 3★ · “came late”" },
+              { "title": "1 checklist item missed", "detail": "Rohan K. · “didn't fold laundry”" }
+            ],
+            "items": [ { "booking_id": 1031, "rating": 3, "comment": "came late", "customer": { "name": "Priya M." }, "created_at": "2026-12-10T12:00:00+05:30" } ]
+          },
+          "check": ["month and low_only params, grouped reasons."]
+        }
+      ]
+    },
+    {
+      "id": "P-27",
+      "name": "Plan changed (down)",
+      "shows": ["From 1 Jan · You're on Bronze this month", "December's rating was 4.4, just under Silver's 4.5. Your day pay is ₹500 from 1 Jan.", "Back to Silver on 1 Feb · Almost there bar · Rating 4.5 and on time 90% in January", "Your regulars, rating history and streaks all stay with you.", "Show me how to get back, Think this is wrong? Ask support"],
+      "calls": [
+        {
+          "when": "Push plan.downgraded, or first open after the review.",
+          "method": "GET",
+          "path": "/v1/worker/plan",
+          "status": "live",
+          "request": {},
+          "response": {
+            "last_change": {
+              "direction": "down",
+              "from": { "code": "silver", "name": "Silver" },
+              "to": { "code": "bronze", "name": "Bronze", "day_pay": { "amount_minor": 50000, "currency": "INR" } },
+              "effective_on": "2027-01-01",
+              "reason_text": "December's rating was 4.4, just under Silver's 4.5.",
+              "way_back": { "plan": { "code": "silver", "name": "Silver" }, "on_date": "2027-02-01", "rule_text": "Rating 4.5 and on time 90% in January", "progress_percent": 90 },
+              "seen": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "W-19",
+      "name": "Earnings",
+      "shows": ["This week · 9 jobs · +18% · ₹4,280", "Bars M–S", "Available ₹1,940, Reserved ₹2,340", "Next payout · Fri 20 Dec · ₹1,940 to HDFC ••4412", "Daily statements, All payouts", "Days: 13 Dec · 2 jobs · Available · ₹960; 12 Dec · 1 job · Pending · ₹480"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/worker/earnings",
+          "status": "live",
+          "request": { "query": { "period": "week" } },
+          "response": {
+            "period": { "from": "2026-12-09", "to": "2026-12-15" },
+            "total": { "amount_minor": 428000, "currency": "INR" },
+            "jobs": 9,
+            "change_percent": 18,
+            "by_day": [ { "date": "2026-12-09", "amount": { "amount_minor": 60000, "currency": "INR" } } ],
+            "available": { "amount_minor": 194000, "currency": "INR" },
+            "reserved": { "amount_minor": 234000, "currency": "INR" },
+            "next_payout": { "date": "2026-12-20", "amount": { "amount_minor": 194000, "currency": "INR" }, "account_label": "HDFC ••4412" },
+            "days": [
+              { "date": "2026-12-13", "jobs": 2, "status": "available", "amount": { "amount_minor": 96000, "currency": "INR" } },
+              { "date": "2026-12-12", "jobs": 1, "status": "pending", "amount": { "amount_minor": 48000, "currency": "INR" } }
+            ]
+          },
+          "check": ["Totals from day pay ± bonuses, not per-job amounts."]
+        }
+      ]
+    },
+    {
+      "id": "P-26",
+      "name": "Day statement",
+      "shows": ["Thu 19 Dec · Present 8:52", "Today's pay ₹700 · In Friday's payout · HDFC ••4412", "Lines: Day pay · Silver · 8:52 AM – 6:05 PM in your area ₹600; On time · Asha R. · 10:00 visit · arrived 9:58 +₹20; On time · Rohan K. +₹20; Extra time · Asha R. · Visit extended 60 min +₹80; Late · Kavya M. · 3:00 visit · arrived 3:06 −₹20", "Think a line is wrong? Tap it to ask support."],
+      "calls": [
+        {
+          "when": "From W-19 Daily statements or a day in P-21.",
+          "method": "GET",
+          "path": "/v1/worker/statements/{date}",
+          "status": "live",
+          "request": { "path": { "date": "2026-12-19" } },
+          "response": {
+            "date": "2026-12-19",
+            "present_at": "2026-12-19T08:52:00+05:30",
+            "total": { "amount_minor": 70000, "currency": "INR" },
+            "payout": { "label": "In Friday's payout", "account_label": "HDFC ••4412" },
+            "lines": [
+              { "id": 1, "type": "day_pay", "title": "Day pay · Silver", "detail": "8:52 AM – 6:05 PM in your area", "amount": { "amount_minor": 60000, "currency": "INR" } },
+              { "id": 2, "type": "on_time", "title": "On time · Asha R.", "detail": "10:00 visit · arrived 9:58", "booking_id": 1042, "amount": { "amount_minor": 2000, "currency": "INR" } },
+              { "id": 3, "type": "on_time", "title": "On time · Rohan K.", "detail": "12:30 visit · arrived 12:24", "booking_id": 1061, "amount": { "amount_minor": 2000, "currency": "INR" } },
+              { "id": 4, "type": "extra_time", "title": "Extra time · Asha R.", "detail": "Visit extended 60 min", "booking_id": 1042, "amount": { "amount_minor": 8000, "currency": "INR" } },
+              { "id": 5, "type": "late", "title": "Late · Kavya M.", "detail": "3:00 visit · arrived 3:06", "booking_id": 1060, "amount": { "amount_minor": -2000, "currency": "INR" } }
+            ]
+          },
+          "check": ["Audit 29 Dec: returns 500 'Unknown column earned_on' for every date, and the error body leaks SQL and file paths. Fix the query and set APP_DEBUG=false.", "'Tap a line to ask support' needs a worker support route (see P-01)."]
+        }
+      ]
+    },
+    {
+      "id": "W-20",
+      "name": "Payout detail",
+      "shows": ["Payout #PO-2201 · Paid · 20 Dec 2026 · ₹1,940 · HDFC ••4412 · UPI transfer", "Gross earnings ₹1,980, Adjustments −₹40, Net paid ₹1,940", "Items: day pay per day, on-time bonuses, weekly bonus, adjustment (green and red)", "Need help with this payout?"],
+      "calls": [
+        { "when": "All payouts list.", "method": "GET", "path": "/v1/worker/payouts", "status": "live", "request": { "query": { "page": 1 } }, "response": [ { "id": 2201, "number": "PO-2201", "status": "paid", "paid_on": "2026-12-20", "net": { "amount_minor": 194000, "currency": "INR" } } ] },
+        {
+          "when": "Payout detail.",
+          "method": "GET",
+          "path": "/v1/worker/payouts/{payout}",
+          "status": "live",
+          "request": { "path": { "payout": 2201 } },
+          "response": {
+            "id": 2201,
+            "number": "PO-2201",
+            "status": "paid",
+            "paid_on": "2026-12-20",
+            "account_label": "HDFC ••4412",
+            "method_label": "UPI transfer",
+            "gross": { "amount_minor": 198000, "currency": "INR" },
+            "adjustments": { "amount_minor": -4000, "currency": "INR" },
+            "net": { "amount_minor": 194000, "currency": "INR" },
+            "items": [
+              { "type": "day_pay", "title": "Day pay · 13 Dec", "ref": null, "amount": { "amount_minor": 60000, "currency": "INR" } },
+              { "type": "on_time", "title": "On-time bonus · Asha R.", "ref": "BK-1042", "amount": { "amount_minor": 2000, "currency": "INR" } },
+              { "type": "weekly_bonus", "title": "Weekly bonus", "detail": "5 cleans completed", "amount": { "amount_minor": 120000, "currency": "INR" } },
+              { "type": "adjustment", "title": "Adjustment", "detail": "Supply reimbursement", "amount": { "amount_minor": -4000, "currency": "INR" } }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "W-21",
+      "name": "Performance",
+      "shows": ["Your rating 4.8 / 5 · 128 ratings · Top 20% of partners", "96% On time, 99% Completed, 68% Repeat", "Weekly bonus · 2 of 5 · 4 days left · 3 more cleans → ₹500", "Red cards: none active · You'll always get a chance to respond.", "Latest review: Very thorough and respectful. · Asha R. · ★★★★★ · 2 Nov", "Link to My regulars"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/worker/performance",
+          "status": "live",
+          "request": {},
+          "response": {
+            "rating_average": 4.8,
+            "rating_count": 128,
+            "top_percent": 20,
+            "on_time_percent": 96,
+            "completed_percent": 99,
+            "repeat_percent": 68,
+            "weekly_bonus": { "done": 2, "target": 5, "days_left": 4, "reward": { "amount_minor": 50000, "currency": "INR" } },
+            "red_cards_active": 0,
+            "latest_review": { "rating": 5, "comment": "Very thorough and respectful.", "customer": { "name": "Asha R." }, "created_at": "2026-11-02T12:00:00+05:30" }
+          },
+          "check": ["weekly_bonus and red_cards_active here, so bonus-progress and red-cards are not needed for this screen."]
+        }
+      ]
+    },
+    {
+      "id": "P-08",
+      "name": "My regulars",
+      "shows": ["Saved you as favourite · 12 homes", "Regulars booked 61% of your visits this month", "Asha R. · 4 visits · next: tomorrow 10:30 · Booked", "Kavya N. · 7 visits · usually Mon & Thu · 5★", "Rohit D. · 2 visits · last 3 Dec · 5★", "Open more morning hours and your regulars can book you directly."],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/worker/regulars",
+          "status": "live",
+          "request": {},
+          "response": {
+            "homes_count": 12,
+            "share_of_visits_percent": 61,
+            "tip_text": "Open more morning hours and your regulars can book you directly.",
+            "regulars": [
+              { "customer": { "id": 501, "name": "Asha R.", "initials": "AR" }, "visits_together": 4, "next_booking_at": "2026-12-15T10:30:00+05:30", "usual_days": null, "last_visit_on": null, "rating_given": null },
+              { "customer": { "id": 502, "name": "Kavya N.", "initials": "KN" }, "visits_together": 7, "next_booking_at": null, "usual_days": ["mon", "thu"], "last_visit_on": null, "rating_given": 5 },
+              { "customer": { "id": 503, "name": "Rohit D.", "initials": "RD" }, "visits_together": 2, "next_booking_at": null, "usual_days": null, "last_visit_on": "2026-12-03", "rating_given": 5 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "W-23",
+      "name": "Notifications",
+      "shows": ["Read all", "Today: New job offer · House help · Sat 10:00 · ₹480 · now; Job completed · ₹480 added; Weekly payout sent · ₹1,940 to HDFC ••4412", "Earlier: You hit 4.8★, Shift reminder", "New types: regular request, extension, late, attendance, plan"],
+      "calls": [
+        { "when": "Screen opens.", "method": "GET", "path": "/v1/notifications", "status": "live", "request": { "query": { "page": 1 } }, "response": [ { "id": "a1b2-…", "type": "offer.created", "title": "New job offer", "body": "House help · Sat 10:00 · ₹480", "created_at": "2026-12-16T09:00:00+05:30", "read_at": null, "link": { "screen": "offer", "id": 5501 } } ], "check": ["Ids as strings, link to the screen, the new types listed above."] },
+        { "when": "Read all.", "method": "POST", "path": "/v1/notifications/read-all", "status": "live", "request": {}, "response": { "unread": 0 } },
+        { "when": "Tap one.", "method": "POST", "path": "/v1/notifications/{notification}/read", "status": "live", "request": { "path": { "notification": "a1b2-…" } }, "response": { "id": "a1b2-…", "read_at": "2026-12-16T09:02:00+05:30" } }
+      ]
+    },
+    {
+      "id": "P-11",
+      "name": "Issue raised",
+      "shows": ["A customer raised an issue · Nothing has been decided.", "Kavya N. · 16 Dec · 60 min · Open", "“Balcony was not cleaned”", "Your side: Customer asked me to skip it, Ran out of time, It was cleaned", "Note, Add a photo", "Send my reply"],
+      "calls": [
+        {
+          "when": "From the notification.",
+          "method": "GET",
+          "path": "/v1/worker/issues/{issue}",
+          "status": "live",
+          "request": { "path": { "issue": 204 } },
+          "response": {
+            "id": 204,
+            "status": "open",
+            "booking": { "id": 1060, "date": "2026-12-16", "duration_minutes": 60 },
+            "customer": { "name": "Kavya N." },
+            "complaint": "Balcony was not cleaned",
+            "reply_options": [ { "code": "customer_asked_skip", "label": "Customer asked me to skip it" }, { "code": "ran_out_of_time", "label": "Ran out of time" }, { "code": "was_cleaned", "label": "It was cleaned" } ],
+            "my_reply": null
+          }
+        },
+        { "when": "Send my reply (multipart).", "method": "POST", "path": "/v1/worker/issues/{issue}/reply", "status": "live", "request": { "path": { "issue": 204 }, "body": { "reason_code": "customer_asked_skip", "note": "She asked me to do the kitchen instead", "photo": "(file, optional)" } }, "response": { "id": 204, "my_reply": { "reason_code": "customer_asked_skip", "sent_at": "2026-12-16T18:00:00+05:30" } } }
+      ]
+    },
+    {
+      "id": "W-22",
+      "name": "SOS",
+      "shows": ["Get help now · Your live location and job details go to the Maidora safety team.", "HOLD for 3 seconds (5 s to cancel)", "Call emergency services · 112", "Maidora safety line · 24/7", "Job #BK-1042 · Asha R. · HSR Layout"],
+      "calls": [
+        {
+          "when": "After the hold and the cancel window. Phones come from config.support.",
+          "method": "POST",
+          "path": "/v1/worker/sos",
+          "status": "live",
+          "request": { "body": { "latitude": 12.9116, "longitude": 77.6474, "accuracy_m": 8, "booking_id": 1042 } },
+          "response": { "sos_id": 77, "received_at": "2026-12-16T10:30:00+05:30", "safety_team_notified": true },
+          "check": ["Must work even during maintenance."]
+        }
+      ]
+    },
+    {
+      "id": "W-24",
+      "name": "Profile & settings",
+      "shows": ["Meera Sharma · +91 98765 43210 · HSR Layout · Verified · 4.8", "My plan Silver · ₹600/day", "Attendance & leave 14 / 15", "Documents Approved, Services 3 selected, Shift & availability, Bank & payouts HDFC ••4412", "Language हिन्दी, Partner support", "Go offline & log out, Delete account"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/me",
+          "status": "live",
+          "request": { "query": { "include": "summary" } },
+          "response": {
+            "id": 901,
+            "name": "Meera Sharma",
+            "initials": "MS",
+            "phone": "+919876543210",
+            "locale": "hi",
+            "worker": {
+              "id": 31,
+              "area": "HSR Layout",
+              "verified": true,
+              "rating_average": 4.8,
+              "plan": { "code": "silver", "name": "Silver", "day_pay": { "amount_minor": 60000, "currency": "INR" } },
+              "month_attendance": { "present": 14, "working_days": 15 },
+              "documents_status": "approved",
+              "services_selected": 3,
+              "default_payout_account_label": "HDFC ••4412"
+            }
+          },
+          "check": ["include=summary with the worker block, so this screen needs one call."]
+        },
+        { "when": "Go offline & log out.", "method": "POST", "path": "/v1/auth/logout", "status": "live", "request": {}, "response": null, "check": ["Logout should also set the worker offline."] },
+        { "when": "Register push token after login.", "method": "POST", "path": "/v1/devices", "status": "live", "request": { "body": { "token": "fcm-token", "platform": "android", "app_type": "worker", "locale": "hi" } }, "response": { "id": 56 } },
+        { "when": "Emergency contacts list (from profile).", "method": "GET", "path": "/v1/worker/emergency-contacts", "status": "live", "request": {}, "response": [ { "id": 12, "name": "Ravi Sharma", "phone": "+919811112222", "relation": "husband", "is_primary": true } ] }
+      ]
+    },
+    {
+      "id": "P-31",
+      "name": "Add payout account",
+      "shows": ["Paid to: Bank account / UPI", "Bank: Account holder name, Account number, IFSC", "UPI: UPI ID", "Name this account (e.g. My HDFC)", "Make this my payout account", "Add account · Checked by Maidora before the first payout. Only the last 4 digits are shown."],
+      "calls": [
+        { "when": "Accounts list.", "method": "GET", "path": "/v1/worker/payout-accounts", "status": "live", "request": {}, "response": [ { "id": 41, "method": "bank", "account_label": "My HDFC", "masked": "HDFC ••4412", "is_default": true, "status": "verified" } ] },
+        {
+          "when": "Add account.",
+          "method": "POST",
+          "path": "/v1/worker/payout-accounts",
+          "status": "live",
+          "request": { "body": { "method": "bank", "holder_name": "Meera Sharma", "account_number": "501002344412", "ifsc": "HDFC0001234", "upi_id": null, "account_label": "My HDFC", "is_default": true } },
+          "response": { "id": 42, "method": "bank", "account_label": "My HDFC", "masked": "HDFC ••4412", "is_default": true, "status": "pending_verification" },
+          "errors": [ { "status": 422, "errors": { "ifsc": ["This IFSC isn't valid."], "account_number": ["Too short."] } } ],
+          "check": ["Only bank and upi from the app. Never send the full account number back."]
+        },
+        { "when": "Make default / rename.", "method": "PATCH", "path": "/v1/worker/payout-accounts/{account}", "status": "live", "request": { "path": { "account": 42 }, "body": { "is_default": true } }, "response": { "id": 42, "is_default": true } },
+        { "when": "Remove.", "method": "DELETE", "path": "/v1/worker/payout-accounts/{account}", "status": "live", "request": { "path": { "account": 42 } }, "response": null }
+      ]
+    },
+    {
+      "id": "W-26",
+      "name": "Delete account",
+      "shows": ["Need a break instead? Go offline instead", "What is closed and kept (profile, documents, unpaid earnings still paid, KYC kept by law, devices signed out)", "1 job on Sat 10:00 · Complete or cancel it first.", "Type DELETE to confirm", "Keep my account, Delete my account"],
+      "calls": [
+        {
+          "when": "Screen opens: show blocking jobs before she types.",
+          "method": "GET",
+          "path": "/v1/worker/bookings",
+          "status": "live",
+          "request": { "query": { "tab": "upcoming" } },
+          "response": [ { "id": 1070, "start_at": "2026-12-21T10:00:00+05:30", "status": "accepted" } ]
+        },
+        {
+          "when": "Delete my account.",
+          "method": "DELETE",
+          "path": "/v1/worker/account",
+          "status": "live",
+          "request": { "body": { "confirm": "DELETE", "reason_code": null } },
+          "response": null,
+          "errors": [ { "status": 409, "code": "active_bookings_exist", "message": "Complete or cancel your job on Sat 10:00 first.", "data": { "booking_ids": [1070] } } ]
+        }
+      ]
+    }
+  ],
+  "events": {
+    "how": "Sent over Reverb on private-worker.{worker_profile_id} and private-booking.{booking_id}, and as the FCM data message. On every event the app refetches the screen's endpoint, so data only needs ids.",
+    "shape": { "id": "evt_456", "type": "offer.created", "occurred_at": "2026-12-16T09:00:00+05:30", "data": { "offer_id": 5501, "booking_id": 1042 }, "title": "New job offer", "body": "House help · Sat 10:00 · ₹480" },
+    "list": [
+      { "type": "offer.created", "opens": "W-11" },
+      { "type": "booking.requested_pro", "opens": "P-02" },
+      { "type": "booking.cancelled", "opens": "P-09" },
+      { "type": "booking.rescheduled", "opens": "P-10" },
+      { "type": "booking.coming", "opens": "P-05", "data_extra": { "minutes": 2 } },
+      { "type": "booking.waiting", "opens": "P-05" },
+      { "type": "booking.ten_minutes_left", "opens": "P-12" },
+      { "type": "booking.extended", "opens": "P-06" },
+      { "type": "booking.completed", "opens": "P-07", "data_extra": { "ended_by": "timer" } },
+      { "type": "message.created", "opens": "W-25", "data_extra": { "conversation_id": 610 } },
+      { "type": "attendance.present", "opens": "P-18" },
+      { "type": "attendance.absent", "opens": "P-19" },
+      { "type": "availability.lunch_started", "opens": "P-28" },
+      { "type": "availability.lunch_ended", "opens": "W-09" },
+      { "type": "plan.upgraded", "opens": "P-24" },
+      { "type": "plan.at_risk", "opens": "P-25" },
+      { "type": "plan.downgraded", "opens": "P-27" },
+      { "type": "issue.raised", "opens": "P-11", "data_extra": { "issue_id": 204 } },
+      { "type": "payout.sent", "opens": "W-20", "data_extra": { "payout_id": 2201 } },
+      { "type": "profile.approved", "opens": "P-14" }
+    ],
+    "check": ["Please confirm the event names you broadcast (broadcastAs). The app listens for exactly these."]
+  },
+  "endpoint_index": [
+    { "method": "GET", "path": "/v1/config", "status": "live", "params": {}, "screens": ["W-01", "P-29"] },
+    { "method": "POST", "path": "/v1/auth/otp/request", "status": "live", "params": { "body": ["phone*", "app_type*=worker"] }, "screens": ["W-03"] },
+    { "method": "POST", "path": "/v1/auth/otp/verify", "status": "live", "params": { "body": ["phone*", "code*", "app_type*=worker", "device_name"] }, "screens": ["W-04"] },
+    { "method": "POST", "path": "/v1/auth/register/worker", "status": "live", "params": { "body": ["name*", "phone*", "display_name", "email", "home_zone_id", "referral_code", "device_name"] }, "screens": ["W-05"] },
+    { "method": "POST", "path": "/v1/auth/logout", "status": "live", "params": {}, "screens": ["W-24"] },
+    { "method": "GET", "path": "/v1/zones", "status": "live", "params": {}, "screens": ["W-05"] },
+    { "method": "GET", "path": "/v1/me", "status": "live", "params": { "query": ["include=summary"] }, "screens": ["W-24"] },
+    { "method": "PATCH", "path": "/v1/me", "status": "live", "params": { "body": ["name", "email", "locale"] }, "screens": ["W-02"] },
+    { "method": "POST", "path": "/v1/devices", "status": "live", "params": { "body": ["token*", "platform*", "app_type*", "locale"] }, "screens": ["W-24"] },
+    { "method": "POST", "path": "/v1/worker/profile", "status": "live", "params": { "body": ["display_name*", "full_name", "date_of_birth", "gender", "home_zone_id*"] }, "screens": ["W-05"] },
+    { "method": "GET", "path": "/v1/worker/profile/status", "status": "live", "params": {}, "screens": ["W-06", "W-08"] },
+    { "method": "POST", "path": "/v1/worker/documents", "status": "live", "params": { "body (multipart)": ["document_type_id*", "file* (jpg/png/pdf ≤ 5 MB)", "document_number", "issued_at", "expires_at (types with expiry)"] }, "screens": ["W-06"] },
+    { "method": "GET", "path": "/v1/worker/services", "status": "live", "params": { "query": ["scope=all"] }, "screens": ["W-07"] },
+    { "method": "PATCH", "path": "/v1/worker/services", "status": "live", "params": { "body": ["service_ids*[]", "experience*"] }, "screens": ["W-07"] },
+    { "method": "GET", "path": "/v1/worker/emergency-contacts", "status": "live", "params": {}, "screens": ["W-24"] },
+    { "method": "POST", "path": "/v1/worker/emergency-contacts", "status": "live", "params": { "body": ["name*", "phone*", "relation", "is_primary"] }, "screens": ["W-05"] },
+    { "method": "GET", "path": "/v1/worker/plans", "status": "live", "params": {}, "screens": ["P-14"] },
+    { "method": "GET", "path": "/v1/worker/plan", "status": "live", "params": {}, "screens": ["P-23", "P-24", "P-25", "P-27"] },
+    { "method": "GET", "path": "/v1/worker/attendance-rules", "status": "live", "params": {}, "screens": ["P-15"] },
+    { "method": "POST", "path": "/v1/worker/attendance-rules/accept", "status": "live", "params": {}, "screens": ["P-15"] },
+    { "method": "GET", "path": "/v1/worker/availability", "status": "live", "params": {}, "screens": ["P-01"] },
+    { "method": "PATCH", "path": "/v1/worker/availability", "status": "live", "params": { "body": ["take_help_now"] }, "screens": ["P-01"] },
+    { "method": "POST", "path": "/v1/worker/support/tickets", "status": "new", "params": { "body": ["topic*", "message*", "booking_id", "statement_line_id"] }, "screens": ["P-01"] },
+    { "method": "GET", "path": "/v1/worker/today", "status": "live", "params": { "query": ["latitude", "longitude"] }, "screens": ["W-10", "P-28", "P-16", "P-17", "W-09", "P-19"] },
+    { "method": "POST", "path": "/v1/worker/day/start", "status": "live", "params": { "body": ["latitude", "longitude"] }, "screens": ["P-16"] },
+    { "method": "POST", "path": "/v1/worker/day/delay", "status": "live", "params": { "body": ["reason*", "note", "latitude", "longitude"] }, "screens": ["P-17"] },
+    { "method": "POST", "path": "/v1/worker/location", "status": "live", "params": { "body": ["latitude*", "longitude*", "accuracy_m", "heading", "speed_mps", "recorded_at"] }, "screens": ["P-17"] },
+    { "method": "POST", "path": "/v1/worker/attendance/check-in", "status": "live", "params": { "body": ["latitude*", "longitude*", "accuracy_m", "source=geofence|swipe"] }, "screens": ["W-10", "P-17", "P-18"] },
+    { "method": "POST", "path": "/v1/worker/availability/online", "status": "live", "params": { "body": ["latitude*", "longitude*"] }, "screens": ["W-09"] },
+    { "method": "POST", "path": "/v1/worker/availability/offline", "status": "live", "params": {}, "screens": ["W-09"] },
+    { "method": "POST", "path": "/v1/worker/attendance/{attendance}/appeal", "status": "live", "params": { "body (multipart)": ["reason*", "note", "photo"] }, "screens": ["P-19"] },
+    { "method": "GET", "path": "/v1/worker/attendance", "status": "live", "params": { "query": ["month*=YYYY-MM"] }, "screens": ["P-21"] },
+    { "method": "GET", "path": "/v1/worker/leave", "status": "live", "params": { "query": ["month"] }, "screens": ["P-20"] },
+    { "method": "GET", "path": "/v1/worker/leave/preview", "status": "new", "params": { "query": ["dates[]*"] }, "screens": ["P-20"] },
+    { "method": "POST", "path": "/v1/worker/leave", "status": "live", "params": { "body": ["dates*[]", "reason*"] }, "screens": ["P-20"] },
+    { "method": "DELETE", "path": "/v1/worker/leave/{leave}", "status": "live", "params": {}, "screens": ["P-20"] },
+    { "method": "GET", "path": "/v1/worker/offers", "status": "live", "params": {}, "screens": ["W-11", "P-02"] },
+    { "method": "POST", "path": "/v1/worker/offers/{offer}/accept", "status": "live", "params": {}, "screens": ["W-11", "P-02"] },
+    { "method": "POST", "path": "/v1/worker/offers/{offer}/decline", "status": "live", "params": { "body": ["reason"] }, "screens": ["W-11", "P-02"] },
+    { "method": "GET", "path": "/v1/worker/bookings", "status": "live", "params": { "query": ["tab=today|upcoming|done", "page"] }, "screens": ["W-12", "W-26"] },
+    { "method": "GET", "path": "/v1/worker/bookings/{booking}", "status": "live", "params": {}, "screens": ["W-13", "P-09", "P-10", "P-05", "W-16", "P-12", "P-06", "P-07"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/arriving", "status": "live", "params": { "body": ["latitude", "longitude"] }, "screens": ["W-13"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/reschedule-reply", "status": "new", "params": { "body": ["accept*"] }, "screens": ["P-10"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/eta", "status": "live", "params": { "body": ["delay_minutes*", "reason*"] }, "screens": ["P-03"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/release", "status": "live", "params": { "body": ["reason*", "note"] }, "screens": ["P-04"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/arrived", "status": "live", "params": { "body": ["latitude*", "longitude*", "accuracy_m"] }, "screens": ["W-14", "P-22"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/call", "status": "live", "params": {}, "screens": ["P-05"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/no-show", "status": "live", "params": { "body": ["latitude", "longitude"] }, "screens": ["P-05"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/start", "status": "live", "params": { "body": ["start_code*"] }, "screens": ["W-15"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/start-code/refresh", "status": "live", "params": {}, "screens": ["P-30"] },
+    { "method": "PATCH", "path": "/v1/worker/bookings/{booking}/tasks/{task}", "status": "new", "params": { "body": ["done*"] }, "screens": ["W-16"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/complete", "status": "live", "params": { "body": ["completion_code*"] }, "screens": ["W-17"] },
+    { "method": "POST", "path": "/v1/worker/bookings/{booking}/rating", "status": "live", "params": { "body": ["rating*", "tags[]", "comment"] }, "screens": ["W-18"] },
+    { "method": "GET", "path": "/v1/rating-tags", "status": "live", "params": { "query": ["for=customer", "rating"] }, "screens": ["W-18"] },
+    { "method": "GET", "path": "/v1/bookings/{booking}/chat", "status": "live", "params": {}, "screens": ["W-25"] },
+    { "method": "GET", "path": "/v1/conversations/{conversation}/messages", "status": "live", "params": { "query": ["after_id", "page"] }, "screens": ["W-25"] },
+    { "method": "POST", "path": "/v1/conversations/{conversation}/messages", "status": "live", "params": { "body (multipart)": ["body", "attachment"] }, "screens": ["W-25"] },
+    { "method": "GET", "path": "/v1/worker/ratings", "status": "live", "params": { "query": ["month", "low_only"] }, "screens": ["P-25"] },
+    { "method": "GET", "path": "/v1/worker/earnings", "status": "live", "params": { "query": ["period=week|month"] }, "screens": ["W-19"] },
+    { "method": "GET", "path": "/v1/worker/statements/{date}", "status": "live", "params": {}, "screens": ["P-26"] },
+    { "method": "GET", "path": "/v1/worker/payouts", "status": "live", "params": { "query": ["page"] }, "screens": ["W-20"] },
+    { "method": "GET", "path": "/v1/worker/payouts/{payout}", "status": "live", "params": {}, "screens": ["W-20"] },
+    { "method": "GET", "path": "/v1/worker/performance", "status": "live", "params": {}, "screens": ["W-21"] },
+    { "method": "GET", "path": "/v1/worker/regulars", "status": "live", "params": {}, "screens": ["P-08"] },
+    { "method": "GET", "path": "/v1/notifications", "status": "live", "params": { "query": ["page"] }, "screens": ["W-23"] },
+    { "method": "POST", "path": "/v1/notifications/read-all", "status": "live", "params": {}, "screens": ["W-23"] },
+    { "method": "POST", "path": "/v1/notifications/{notification}/read", "status": "live", "params": {}, "screens": ["W-23"] },
+    { "method": "GET", "path": "/v1/worker/issues/{issue}", "status": "live", "params": {}, "screens": ["P-11"] },
+    { "method": "POST", "path": "/v1/worker/issues/{issue}/reply", "status": "live", "params": { "body (multipart)": ["reason_code*", "note", "photo"] }, "screens": ["P-11"] },
+    { "method": "POST", "path": "/v1/worker/sos", "status": "live", "params": { "body": ["latitude*", "longitude*", "accuracy_m", "booking_id"] }, "screens": ["W-22"] },
+    { "method": "GET", "path": "/v1/worker/payout-accounts", "status": "live", "params": {}, "screens": ["P-31"] },
+    { "method": "POST", "path": "/v1/worker/payout-accounts", "status": "live", "params": { "body": ["method*=bank|upi", "holder_name*", "account_number (bank)", "ifsc (bank)", "upi_id (upi)", "account_label", "is_default"] }, "screens": ["P-31"] },
+    { "method": "PATCH", "path": "/v1/worker/payout-accounts/{account}", "status": "live", "params": { "body": ["account_label", "is_default"] }, "screens": ["P-31"] },
+    { "method": "DELETE", "path": "/v1/worker/payout-accounts/{account}", "status": "live", "params": {}, "screens": ["P-31"] },
+    { "method": "DELETE", "path": "/v1/worker/account", "status": "live", "params": { "body": ["confirm*=DELETE", "reason_code"] }, "screens": ["W-26"] }
+  ],
+  "live_routes_no_v2_screen": [
+    "GET /v1/worker/shifts, POST /v1/worker/shifts/{shift}/check-in, POST /v1/worker/shifts/{shift}/check-out (W-10 now uses attendance check-in)",
+    "GET/POST /v1/worker/time-off (replaced by leave)",
+    "GET /v1/worker/bonus-progress, GET /v1/worker/red-cards (W-09 and W-21 read these from today and performance)",
+    "GET /v1/worker/statements/monthly, GET /v1/worker/statements/tax-certificate (no v2 frame)",
+    "PATCH/DELETE /v1/worker/emergency-contacts/{contact} (profile menu, no v2 frame)",
+    "GET /v1/content/faqs, GET /v1/content/pages/{slug} (help menu, no v2 frame)"
+  ]
+}

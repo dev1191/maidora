@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Booking\Actions\GenerateScheduledSlotsAction;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Catalog\Models\Addon;
+use App\Domain\Catalog\Models\Service;
 use App\Domain\Catalog\Models\ServicePackage;
 use App\Domain\Zone\Models\ServiceZone;
 use Illuminate\Http\JsonResponse;
@@ -46,7 +47,8 @@ class BookingSlotController extends ApiController
             ? (int) Addon::query()->where('active', true)->whereIn('id', $addonIds)->sum('duration_delta_minutes')
             : 0;
 
-        $service = $package?->service;
+        $service = $package?->service
+            ?? Service::query()->where('active', true)->orderBy('id')->first();
         $durationMinutes = isset($validated['duration_minutes'])
             ? (int) $validated['duration_minutes'] + $addonDuration
             : ($package->duration_minutes ?? 60) + $addonDuration;

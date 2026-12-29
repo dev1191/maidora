@@ -1,0 +1,1865 @@
+{
+  "title": "Maidora Customer app: API by screen",
+  "for": "Backend team. Walk the screens top to bottom and check that each endpoint takes this request and returns this data.",
+  "design": "Docs/customer-premium-v2.html",
+  "workflow": "Docs/api-v2/Maidora-API-Workflow-Customer-Worker.pdf (route list of 27 Dec 2026)",
+  "how_to_read": [
+    "screens: every frame in the design, in flow order. Each one lists the calls it makes.",
+    "call.status: 'live' = the route is in the 27 Dec route list. 'new' = no such route yet, please build it.",
+    "call.request: what the app sends. Path params in {braces}, then query or body.",
+    "call.response: an example of data with exactly the values that screen shows (same names and numbers as the design). Fields the screen does not use are left out, so a real response may carry more.",
+    "call.check: data the screen needs that we think is missing or wrong today. Please confirm or add it.",
+    "One endpoint used by several screens appears in each of them, with the state that screen shows (for example GET /v1/bookings/{booking} while searching, while waiting at the door, after the visit).",
+    "endpoint_index at the end lists every endpoint once, with all its params and the screens that use it."
+  ],
+  "rules": {
+    "base_url": "https://{your-domain}/api",
+    "auth": "Authorization: Bearer <token> from POST /v1/auth/otp/verify, on every call except splash, OTP and register.",
+    "language": "Accept-Language: en or hi. Every text the server writes (reasons, labels, notifications) comes back in that language.",
+    "envelope": "{ \"message\": string, \"data\": ..., \"meta\": { \"server_time\": ISO date-time, \"pagination\"?: {...} } }. The examples below show only data.",
+    "errors": "{ \"message\": string, \"code\": string, \"errors\"?: { field: [messages] }, \"data\"?: {...} }. 422 = field errors, 409 = not allowed right now. The app acts on code and shows message. Never send SQL, file paths or stack traces (APP_DEBUG=false).",
+    "money": "Always { \"amount_minor\": integer paise, \"currency\": \"INR\" }. Example: ₹199 = { \"amount_minor\": 19900, \"currency\": \"INR\" }. Never rupee decimals or formatted text.",
+    "time": "ISO 8601 with offset, e.g. 2026-12-14T10:00:00+05:30. Dates alone as YYYY-MM-DD.",
+    "nulls": "A value the server does not have is null, never missing. The app hides null values.",
+    "lists": "?page=&per_page= (max 100), meta.pagination on every list.",
+    "idempotency": "Header Idempotency-Key: <uuid> on every call that creates a booking or moves money. A repeat within 24 h returns the first result.",
+    "after_any_action": "Every POST on a booking returns the updated booking, so the app never needs a second call."
+  },
+  "booking_status": {
+    "live_values": ["pending", "searching", "assigned", "accepted", "arriving", "arrived", "in_progress", "completed", "cancelled", "failed", "disputed"],
+    "values_the_screens_also_need": {
+      "awaiting_pro": "N-22: a named pro was asked and has not answered yet.",
+      "pro_declined": "N-23: the named pro said no or did not answer by respond_by.",
+      "no_match": "N-15: Help now search ran out with nobody accepting.",
+      "waiting_at_door": "N-18: pro is at the door, start code not given within the first minutes, wait clock runs.",
+      "customer_no_show": "N-18 end: the wait ran out.",
+      "pending_payment": "C-16: online booking waiting for payment, slot held."
+    },
+    "check": "Please either add these values to status, or add a second field (for example status_detail) that carries them. The app needs to tell each of these screens apart."
+  },
+  "screens": [
+    {
+      "id": "C-01",
+      "name": "Splash",
+      "shows": ["Logo and tagline only"],
+      "calls": [
+        {
+          "when": "App opens. The only launch call. Cache the answer.",
+          "method": "GET",
+          "path": "/v1/config",
+          "status": "live",
+          "request": {},
+          "response": {
+            "app": { "name": "Maidora", "tagline": "A spotless home, without the mental load.", "min_version": "1.0.0", "latest_version": "1.0.0" },
+            "maintenance": { "enabled": false, "message": null, "ends_at": null },
+            "locales": ["en", "hi"],
+            "currency": "INR",
+            "support": { "phone": "+918000000000", "email": "support@your-domain.com", "chat_reply_minutes": 3 },
+            "booking": {
+              "lengths_minutes": [30, 45, 60, 90, 120, 180, 240],
+              "booking_window_days": 7,
+              "service_hours": { "start": "08:00", "end": "20:00" },
+              "door_wait_minutes": 10,
+              "search_timeout_seconds": 180,
+              "free_cancel_rule": "Free to cancel until your pro arrives.",
+              "late_cancel_fee": { "amount_minor": 4900, "currency": "INR" }
+            },
+            "tip_amounts": [
+              { "amount_minor": 5000, "currency": "INR" },
+              { "amount_minor": 10000, "currency": "INR", "most_given": true },
+              { "amount_minor": 15000, "currency": "INR" }
+            ],
+            "tip_days_after_visit": 7,
+            "cancel_reasons": [
+              { "code": "plans_changed", "label": "Plans changed" },
+              { "code": "found_other", "label": "Found another service" },
+              { "code": "too_expensive", "label": "Price is too high" },
+              { "code": "mistake", "label": "Booked by mistake" }
+            ],
+            "issue": { "categories": [ { "code": "damage", "label": "Damage" }, { "code": "not_completed", "label": "Not completed" }, { "code": "behaviour", "label": "Behaviour" }, { "code": "billing", "label": "Billing" } ], "max_photos": 5, "max_photo_mb": 10 },
+            "delete_reasons": [ { "code": "too_expensive", "label": "Too expensive" }, { "code": "not_needed", "label": "No longer needed" }, { "code": "service_issue", "label": "Service issue" }, { "code": "other", "label": "Other" } ],
+            "referral": { "give": { "amount_minor": 20000, "currency": "INR" }, "get": { "amount_minor": 20000, "currency": "INR" } },
+            "links": { "terms_url": "https://your-domain.com/terms", "privacy_url": "https://your-domain.com/privacy" }
+          },
+          "check": [
+            "Audit 29 Dec: service_hours, booking_window_days, referral reward and issue limits are not sent.",
+            "support_email is a placeholder (support@maidora.local) and logos are relative paths. Send full URLs.",
+            "maintenance needs message and ends_at for N-27."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N-27",
+      "name": "Under maintenance",
+      "shows": ["Server message in quotes (hidden when null)", "Back-by time", "Try again (reloads config)", "Call support (hidden when no phone)"],
+      "calls": [
+        {
+          "when": "Config says maintenance is on, or any call fails with code maintenance.",
+          "method": "GET",
+          "path": "/v1/config",
+          "status": "live",
+          "request": {},
+          "response": {
+            "maintenance": { "enabled": true, "message": "Back by 2:00 PM. Thanks for waiting.", "ends_at": "2026-12-14T14:00:00+05:30" },
+            "support": { "phone": "+918000000000" }
+          },
+          "check": ["maintenance.message and maintenance.ends_at are not in the contract yet. Also return 503 with code maintenance on other calls while it is on."]
+        }
+      ]
+    },
+    {
+      "id": "C-02",
+      "name": "Choose language",
+      "shows": ["English", "हिन्दी"],
+      "calls": [
+        {
+          "when": "Before login: saved on the phone only. After login: saved to the account.",
+          "method": "PATCH",
+          "path": "/v1/me",
+          "status": "live",
+          "request": { "body": { "locale": "hi" } },
+          "response": { "id": 501, "locale": "hi" }
+        }
+      ]
+    },
+    {
+      "id": "C-03",
+      "name": "Phone entry",
+      "shows": ["+91 and number", "Send code"],
+      "calls": [
+        {
+          "when": "Tap Send code.",
+          "method": "POST",
+          "path": "/v1/auth/otp/request",
+          "status": "live",
+          "request": { "body": { "phone": "+919876543210", "app_type": "customer" } },
+          "response": { "otp_length": 6, "expires_in_seconds": 300, "resend_after_seconds": 30 },
+          "errors": [ { "status": 429, "code": "rate_limited", "data": { "retry_after_seconds": 60 } } ]
+        }
+      ]
+    },
+    {
+      "id": "C-04",
+      "name": "OTP verify",
+      "shows": ["Sent to +91 98765 43210", "6-digit code", "That code doesn't match. 2 tries left.", "Resend in 0:24"],
+      "calls": [
+        {
+          "when": "Code typed or read from SMS.",
+          "method": "POST",
+          "path": "/v1/auth/otp/verify",
+          "status": "live",
+          "request": { "body": { "phone": "+919876543210", "code": "482113", "app_type": "customer", "device_name": "Pixel 8" } },
+          "response": { "token": "1|abc...", "token_type": "Bearer", "is_new_user": false, "user": { "id": 501, "name": "Asha Rao", "phone": "+919876543210", "locale": "en" } },
+          "errors": [ { "status": 422, "code": "otp_invalid", "message": "That code doesn't match.", "data": { "attempts_left": 2 } }, { "status": 422, "code": "otp_expired" } ],
+          "check": ["is_new_user must always be a boolean.", "attempts_left in the error data drives '2 tries left'."]
+        },
+        {
+          "when": "Tap Resend after the countdown.",
+          "method": "POST",
+          "path": "/v1/auth/otp/request",
+          "status": "live",
+          "request": { "body": { "phone": "+919876543210", "app_type": "customer" } },
+          "response": { "resend_after_seconds": 30 }
+        }
+      ]
+    },
+    {
+      "id": "C-05",
+      "name": "Create account",
+      "shows": ["Verified phone", "Full name", "Email", "Referral code: Unlock ₹200 credit after your first clean"],
+      "calls": [
+        {
+          "when": "Tap Create account (only when is_new_user was true).",
+          "method": "POST",
+          "path": "/v1/auth/register/customer",
+          "status": "live",
+          "request": { "body": { "name": "Asha Rao", "phone": "+919876543210", "email": "asha@example.com", "referral_code": "PRIYA200", "device_name": "Pixel 8" } },
+          "response": {
+            "token": "1|abc...",
+            "user": { "id": 501, "name": "Asha Rao", "email": "asha@example.com" },
+            "referral": { "applied": true, "reward": { "amount_minor": 20000, "currency": "INR" }, "message": "₹200 credit unlocks after your first clean." }
+          },
+          "errors": [ { "status": 422, "code": "validation_failed", "errors": { "email": ["This email is already used. Sign in instead."] } }, { "status": 422, "errors": { "referral_code": ["This code isn't valid."] } } ],
+          "check": ["referral block in the response so the app can confirm the credit."]
+        }
+      ]
+    },
+    {
+      "id": "C-06",
+      "name": "Zone check",
+      "shows": ["Map pin", "We clean here! / You're in our service area", "HSR Layout, Bengaluru · Sector 2 · 560102", "Use this location", "Out of area: Notify me"],
+      "calls": [
+        {
+          "when": "GPS or the dragged pin is ready. Address text comes from the phone's geocoder, not the server.",
+          "method": "GET",
+          "path": "/v1/zones/check",
+          "status": "live",
+          "request": { "query": { "latitude": 12.9116, "longitude": 77.6474 } },
+          "response": { "serviceable": true, "zone": { "id": 4, "name": "HSR Layout", "city": "Bengaluru", "timezone": "Asia/Kolkata" } }
+        },
+        {
+          "when": "Not served: tap Notify me.",
+          "method": "POST",
+          "path": "/v1/zones/waitlist",
+          "status": "live",
+          "request": { "body": { "phone": "+919876543210", "pincode": "560102", "latitude": 12.9116, "longitude": 77.6474 } },
+          "response": { "joined": true, "message": "We'll tell you when we reach your area." }
+        }
+      ]
+    },
+    {
+      "id": "C-12",
+      "name": "Add address & preferences",
+      "shows": ["Label Home / Work / Other", "Address line, landmark, pincode", "Pets at home, Parking available, I'll provide supplies", "Gate code or entry note"],
+      "calls": [
+        {
+          "when": "Tap Save address. Zone is worked out by the server from the pin.",
+          "method": "POST",
+          "path": "/v1/addresses",
+          "status": "live",
+          "request": {
+            "body": {
+              "label": "home",
+              "address_line": "12 Palm Grove, 2nd floor",
+              "landmark": "Near park",
+              "area": "HSR Layout",
+              "city": "Bengaluru",
+              "pincode": "560102",
+              "latitude": 12.9116,
+              "longitude": 77.6474,
+              "is_default": true,
+              "preferences": { "pets": true, "parking": true, "own_supplies": false, "water_and_charging_ok": true },
+              "entry_note": "Gate 4412, use service lift"
+            }
+          },
+          "response": { "id": 77, "label": "home", "address_line": "12 Palm Grove, 2nd floor", "area": "HSR Layout", "pincode": "560102", "zone_id": 4, "is_default": true, "in_zone": true, "preferences": { "pets": true, "parking": true, "own_supplies": false, "water_and_charging_ok": true }, "entry_note": "Gate 4412, use service lift" },
+          "errors": [ { "status": 422, "code": "outside_service_area" } ],
+          "check": ["N-08 shows 'Water & charging point allowed' and the partner job shows it as a pill, so preferences needs water_and_charging_ok."]
+        }
+      ]
+    },
+    {
+      "id": "N-01",
+      "name": "About your home",
+      "shows": ["Home size 1 RK / 1 BHK / 2 BHK / 3 BHK / 4+", "People 4, Bathrooms 2, Balconies 2", "Suggested visit 90 min · 90 min covers a 3 BHK · Floors, dusting, 2 bathrooms, kitchen wipe-down"],
+      "calls": [
+        {
+          "when": "Each change (to refresh the suggestion) and on Continue.",
+          "method": "PATCH",
+          "path": "/v1/addresses/{address}/home-profile",
+          "status": "live",
+          "request": { "path": { "address": 77 }, "body": { "home_size": "3bhk", "people": 4, "bathrooms": 2, "balconies": 2 } },
+          "response": {
+            "address_id": 77,
+            "home_profile": { "home_size": "3bhk", "people": 4, "bathrooms": 2, "balconies": 2 },
+            "suggested_duration_minutes": 90,
+            "suggestion_text": "90 min covers a 3 BHK",
+            "suggestion_covers": "Floors, dusting, 2 bathrooms, kitchen wipe-down"
+          },
+          "check": ["suggested_duration_minutes, suggestion_text and suggestion_covers are needed. N-07 also shows 'Suggested for 3 BHK'."]
+        }
+      ]
+    },
+    {
+      "id": "N-02",
+      "name": "Home · new customer",
+      "shows": ["Avatar, address label 'Home · 12 Palm Grove', Hi Asha", "Bell with unread dot", "Help now: 9 min away, 6 pros free nearby, 3 pro faces", "Book later", "Starter offer: Ends in 59:02, 3 visits · ₹99, 60 min each, use within 30 days", "What a pro can do: Floors, Kitchen, Bathroom, Dusting, Laundry"],
+      "calls": [
+        {
+          "when": "Home opens, on resume and on pull to refresh. One call draws every Home state (N-02, N-05, N-20, N-19, N-13).",
+          "method": "GET",
+          "path": "/v1/home",
+          "status": "live",
+          "request": { "query": { "address_id": 77 } },
+          "response": {
+            "state": "new_customer",
+            "customer": { "first_name": "Asha", "initials": "AR", "photo_url": null },
+            "address": { "id": 77, "label": "Home", "short": "12 Palm Grove" },
+            "unread_notifications": 3,
+            "help_now": {
+              "available": true,
+              "eta_minutes": 9,
+              "nearby_pros_count": 6,
+              "nearby_pros": [ { "initials": "MS", "photo_url": null }, { "initials": "PK", "photo_url": null }, { "initials": "LR", "photo_url": null } ],
+              "covered_by_pack": false,
+              "from_price": { "duration_minutes": 60, "price": { "amount_minor": 19900, "currency": "INR" } },
+              "closed_reason": null
+            },
+            "starter_offer": {
+              "pack_id": 1,
+              "visits": 3,
+              "minutes_per_visit": 60,
+              "valid_days": 30,
+              "price": { "amount_minor": 9900, "currency": "INR" },
+              "offer_ends_at": "2026-12-14T10:59:02+05:30"
+            },
+            "service_info": [ { "code": "floors", "label": "Floors" }, { "code": "kitchen", "label": "Kitchen" }, { "code": "bathroom", "label": "Bathroom" }, { "code": "dusting", "label": "Dusting" }, { "code": "laundry", "label": "Laundry" } ],
+            "active_pack": null,
+            "next_visit": null,
+            "live_visit": null,
+            "favorite_next_slot": null,
+            "used_up_pack": null,
+            "recommended_pack": null
+          },
+          "check": [
+            "Audit 29 Dec: help_now.eta_minutes is null and nearby_pros_count is 0 in a served zone.",
+            "state tells the app which Home to draw: new_customer, pack_active, visit_booked, visit_live, pack_used_up.",
+            "nearby_pros (faces for the radar), service_info and starter_offer.offer_ends_at are needed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N-03",
+      "name": "Starter pack offer",
+      "shows": ["Countdown 57:50", "3 visits, 60 minutes each", "You pay ₹99, Per visit ₹33, You save ₹798", "Valid for 30 days", "Get 3 visits · ₹99", "One per home · taxes shown at checkout"],
+      "calls": [
+        {
+          "when": "Sheet opens.",
+          "method": "GET",
+          "path": "/v1/offers/starter-pack",
+          "status": "live",
+          "request": {},
+          "response": {
+            "pack_id": 1,
+            "name": "Maidora starter pack",
+            "visits": 3,
+            "minutes_per_visit": 60,
+            "valid_days": 30,
+            "price": { "amount_minor": 9900, "currency": "INR" },
+            "per_visit": { "amount_minor": 3300, "currency": "INR" },
+            "you_save": { "amount_minor": 79800, "currency": "INR" },
+            "platform_fee": { "amount_minor": 495, "currency": "INR" },
+            "tax": { "amount_minor": 495, "currency": "INR" },
+            "total_price": { "amount_minor": 10890, "currency": "INR" },
+            "offer_ends_at": "2026-12-14T10:57:50+05:30",
+            "eligible": true,
+            "one_per_home": true
+          },
+          "check": ["Audit 29 Dec: this endpoint and home.starter_offer send only price 99. GET /v1/packs already sends platform_fee, tax, total_price (108.90). Send the same three here so Home and checkout agree.", "per_visit and you_save are needed."]
+        },
+        {
+          "when": "Tap Get 3 visits. Goes to C-14 Review & pay.",
+          "method": "POST",
+          "path": "/v1/packs/{pack}/purchase",
+          "status": "live",
+          "request": { "path": { "pack": 1 }, "headers": { "Idempotency-Key": "uuid" }, "body": { "coupon_code": null, "payment": { "method": "online", "gateway": "razorpay" } } },
+          "response": { "customer_pack_id": 3001, "status": "pending_payment", "payment": { "id": 9101, "status": "pending", "amount": { "amount_minor": 10890, "currency": "INR" } } },
+          "errors": [ { "status": 409, "code": "starter_already_used" } ]
+        }
+      ]
+    },
+    {
+      "id": "C-14",
+      "name": "Review & pay",
+      "shows": ["What is paid for (pack, visit or top-up) with its lines", "Coupon MAID200 applied · You save ₹200 · Remove", "Subtotal, Coupon, Taxes & fees, Total", "Payment method UPI · Google Pay · Change", "Pay ₹1,878"],
+      "calls": [
+        {
+          "when": "Customer types a coupon.",
+          "method": "POST",
+          "path": "/v1/coupons/validate",
+          "status": "live",
+          "request": { "body": { "code": "MAID200", "pack_id": null, "quote_id": "q_8f21" } },
+          "response": {
+            "valid": true,
+            "code": "MAID200",
+            "discount": { "amount_minor": 20000, "currency": "INR" },
+            "message": "You save ₹200 on this clean",
+            "price": {
+              "lines": [
+                { "label": "Visit · 90 min", "amount": { "amount_minor": 27900, "currency": "INR" } },
+                { "label": "Coupon MAID200", "amount": { "amount_minor": -20000, "currency": "INR" } }
+              ],
+              "subtotal": { "amount_minor": 27900, "currency": "INR" },
+              "taxes_and_fees": { "amount_minor": 3100, "currency": "INR" },
+              "total": { "amount_minor": 11000, "currency": "INR" }
+            }
+          },
+          "errors": [ { "status": 422, "code": "coupon_invalid", "message": "This coupon has expired." } ],
+          "check": ["Return the recalculated price so the screen never adds up money itself."]
+        },
+        {
+          "when": "Screen opens: list of payment methods.",
+          "method": "GET",
+          "path": "/v1/payment-gateways",
+          "status": "live",
+          "request": {},
+          "response": [ { "code": "razorpay", "name": "Razorpay", "methods": ["upi", "card", "netbanking"] } ]
+        },
+        {
+          "when": "Tap Pay. Booking flows send payment in POST /v1/bookings (N-08); a pack sends it in POST /v1/packs/{pack}/purchase (N-03). Then start the hosted page.",
+          "method": "POST",
+          "path": "/v1/payments/checkout",
+          "status": "live",
+          "request": { "headers": { "Idempotency-Key": "uuid" }, "body": { "payment_id": 9101, "gateway": "razorpay" } },
+          "response": { "payment_id": 9101, "checkout_url": "https://pay.your-domain.com/c/9101", "return_url_prefix": "https://your-domain.com/pay/return", "expires_at": "2026-12-14T10:10:00+05:30" }
+        }
+      ]
+    },
+    {
+      "id": "C-15",
+      "name": "Hosted checkout",
+      "shows": ["Paying Maidora ₹1,878", "Booking #1042 · Deep clean · Sat 14 Dec", "Payment provider Razorpay"],
+      "calls": [
+        {
+          "when": "While the gateway page is open and after it returns. Poll until paid or failed.",
+          "method": "GET",
+          "path": "/v1/payments/{payment}",
+          "status": "live",
+          "request": { "path": { "payment": 9101 } },
+          "response": { "id": 9101, "status": "pending", "amount": { "amount_minor": 187800, "currency": "INR" }, "for": { "type": "booking", "id": 1042, "label": "Booking #1042 · Visit · Sat 14 Dec" }, "gateway": { "code": "razorpay", "name": "Razorpay" } },
+          "check": ["for.label lets the page say what is being paid for (booking or pack)."]
+        }
+      ]
+    },
+    {
+      "id": "C-16",
+      "name": "Payment failed",
+      "shows": ["Your bank declined the payment.", "No money has been taken", "Amount ₹1,878, Reference PAY-8F21C, Booking slot Held for 10 min", "Try again", "Pay after service", "Chat with support"],
+      "calls": [
+        {
+          "when": "Payment poll returns failed.",
+          "method": "GET",
+          "path": "/v1/payments/{payment}",
+          "status": "live",
+          "request": { "path": { "payment": 9101 } },
+          "response": { "id": 9101, "status": "failed", "reference": "PAY-8F21C", "amount": { "amount_minor": 187800, "currency": "INR" }, "failure_reason": "Your bank declined the payment.", "money_taken": false, "slot_held_until": "2026-12-14T10:10:00+05:30", "can_pay_after_service": true },
+          "check": ["failure_reason, reference, money_taken, slot_held_until and can_pay_after_service are needed."]
+        },
+        {
+          "when": "Try again (same or other gateway), or Pay after service (switch to cash).",
+          "method": "POST",
+          "path": "/v1/payments/{payment}/retry",
+          "status": "live",
+          "request": { "path": { "payment": 9101 }, "headers": { "Idempotency-Key": "uuid" }, "body": { "method": "online", "gateway": "razorpay" } },
+          "response": { "payment_id": 9102, "checkout_url": "https://pay.your-domain.com/c/9102" },
+          "check": ["Pay after service: accept { \"method\": \"cash\" } here and return the booking as confirmed, with no checkout. Please confirm this is how you want it."]
+        }
+      ]
+    },
+    {
+      "id": "N-04",
+      "name": "Pack ready",
+      "shows": ["Your 3 visits are ready", "Starter pack is active until 17 Jan. Paid ₹116.40 via UPI.", "Right now: A pro can be here in 9 min", "Later: Choose a day, time and pro"],
+      "calls": [
+        {
+          "when": "After the pack payment is paid.",
+          "method": "GET",
+          "path": "/v1/me/packs/{customerPack}",
+          "status": "live",
+          "request": { "path": { "customerPack": 3001 } },
+          "response": { "id": 3001, "name": "Starter pack", "status": "active", "visits_total": 3, "visits_left": 3, "active_until": "2027-01-17", "paid": { "amount_minor": 11640, "currency": "INR" }, "paid_via": "UPI" },
+          "check": ["paid and paid_via for the 'Paid ₹116.40 via UPI' line."]
+        },
+        {
+          "when": "For the Right now ETA, reuse GET /v1/home help_now.eta_minutes.",
+          "method": "GET",
+          "path": "/v1/home",
+          "status": "live",
+          "request": { "query": { "address_id": 77 } },
+          "response": { "help_now": { "eta_minutes": 9 } }
+        }
+      ]
+    },
+    {
+      "id": "N-05",
+      "name": "Home · pack active",
+      "shows": ["Good morning, Asha", "Help now 9 min away · Covered by your pack", "Pack ring: 2 of 3 left, Starter pack 2 visits left, ₹166 saved so far · till 17 Jan", "Your favourite: Meera is free tomorrow, 10:30 · Book Meera · 60 min · Other times"],
+      "calls": [
+        {
+          "when": "Home opens.",
+          "method": "GET",
+          "path": "/v1/home",
+          "status": "live",
+          "request": { "query": { "address_id": 77 } },
+          "response": {
+            "state": "pack_active",
+            "customer": { "first_name": "Asha", "initials": "AR" },
+            "address": { "id": 77, "label": "Home", "short": "12 Palm Grove" },
+            "help_now": { "available": true, "eta_minutes": 9, "nearby_pros_count": 6, "covered_by_pack": true },
+            "active_pack": { "customer_pack_id": 3001, "name": "Starter pack", "visits_total": 3, "visits_left": 2, "visits_booked": 0, "saved_so_far": { "amount_minor": 16600, "currency": "INR" }, "expires_at": "2027-01-17" },
+            "favorite_next_slot": {
+              "worker": { "id": 31, "name": "Meera S.", "initials": "MS", "photo_url": null },
+              "start_at": "2026-12-15T10:30:00+05:30",
+              "duration_minutes": 60
+            }
+          },
+          "check": ["favorite_next_slot only when a favourite is free in the next 48 hours, else null.", "saved_so_far on the pack."]
+        }
+      ]
+    },
+    {
+      "id": "N-20",
+      "name": "Home · visit booked",
+      "shows": ["Next visit · tomorrow · Confirmed", "10:30 – 12:00 · 90 min", "Meera S. ★ 4.9 · pack visit", "Change, Details", "Help now 9 min away, Book later", "Starter pack 2 visits left · 1 booked · Till 17 Jan", "While waiting: card says 'Waiting for Meera'"],
+      "calls": [
+        {
+          "when": "Home opens.",
+          "method": "GET",
+          "path": "/v1/home",
+          "status": "live",
+          "request": { "query": { "address_id": 77 } },
+          "response": {
+            "state": "visit_booked",
+            "next_visit": {
+              "booking_id": 1043,
+              "status": "accepted",
+              "start_at": "2026-12-15T10:30:00+05:30",
+              "end_at": "2026-12-15T12:00:00+05:30",
+              "duration_minutes": 90,
+              "worker": { "id": 31, "name": "Meera S.", "initials": "MS", "rating_average": 4.9 },
+              "paid_with": "pack",
+              "can_change": true
+            },
+            "help_now": { "available": true, "eta_minutes": 9 },
+            "active_pack": { "customer_pack_id": 3001, "name": "Starter pack", "visits_left": 2, "visits_booked": 1, "expires_at": "2027-01-17" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "N-19",
+      "name": "Home · pack used up",
+      "shows": ["Help now 9 min · ₹199 for 60 min", "Starter pack used up · 3 visits · you saved ₹798 (or 'expired on 17 Jan')", "Picked for you: Everyday pack · 10 visits · ₹129/visit · save ₹700 · 60 days · View", "Keep Meera coming: Weekday pack: Mon–Fri, same pro"],
+      "calls": [
+        {
+          "when": "Home opens.",
+          "method": "GET",
+          "path": "/v1/home",
+          "status": "live",
+          "request": { "query": { "address_id": 77 } },
+          "response": {
+            "state": "pack_used_up",
+            "help_now": { "available": true, "eta_minutes": 9, "covered_by_pack": false, "from_price": { "duration_minutes": 60, "price": { "amount_minor": 19900, "currency": "INR" } } },
+            "used_up_pack": { "name": "Starter pack", "visits_total": 3, "reason": "used_up", "expired_on": null, "saved": { "amount_minor": 79800, "currency": "INR" } },
+            "recommended_pack": { "pack_id": 5, "name": "Everyday pack", "visits": 10, "per_visit": { "amount_minor": 12900, "currency": "INR" }, "you_save": { "amount_minor": 70000, "currency": "INR" }, "valid_days": 60 },
+            "favorite_pack_hint": { "worker": { "id": 31, "name": "Meera", "initials": "MS" }, "pack_id": 6, "title": "Weekday pack: Mon–Fri, same pro" }
+          },
+          "check": ["The design names GET /packs/recommended. No such route: please put recommended_pack (picked from how often they book) and favorite_pack_hint inside GET /v1/home."]
+        }
+      ]
+    },
+    {
+      "id": "N-06",
+      "name": "Help now",
+      "shows": ["6 pros free nearby, 9 min to your door, Fastest pro accepts in under a minute", "How long? ruler 30m–4h, Done by 11:12", "Covered by 1 pack visit. Longer than 60 min adds ₹89 per 30 min.", "Who should come? Fastest 9 min, Meera 14 min, Sunita Busy till 1 pm (greyed)", "60 min · pack visit ₹0", "Find my pro"],
+      "calls": [
+        {
+          "when": "Screen opens and when the length or the pro changes. Preview only, no quote is created.",
+          "method": "GET",
+          "path": "/v1/instant/quote",
+          "status": "live",
+          "request": { "query": { "address_id": 77, "duration_minutes": 60, "worker_id": null } },
+          "response": {
+            "zone": { "id": 4, "open": true, "closes_at": "2026-12-14T20:00:00+05:30" },
+            "nearby_pros_count": 6,
+            "eta_minutes": 9,
+            "accept_hint": "Fastest pro accepts in under a minute",
+            "pack": { "customer_pack_id": 3001, "covers_minutes": 60, "extra_per_30_min": { "amount_minor": 8900, "currency": "INR" } },
+            "lengths": [
+              { "duration_minutes": 30, "available": true, "reason": null, "ends_by": "2026-12-14T10:42:00+05:30", "to_pay": { "amount_minor": 0, "currency": "INR" }, "covered_by_pack": true },
+              { "duration_minutes": 60, "available": true, "reason": null, "ends_by": "2026-12-14T11:12:00+05:30", "to_pay": { "amount_minor": 0, "currency": "INR" }, "covered_by_pack": true, "recommended": true },
+              { "duration_minutes": 90, "available": true, "reason": null, "ends_by": "2026-12-14T11:42:00+05:30", "to_pay": { "amount_minor": 8900, "currency": "INR" }, "covered_by_pack": true }
+            ],
+            "pros": [
+              { "option": "fastest", "eta_minutes": 9 },
+              { "option": "worker", "worker": { "id": 31, "name": "Meera", "initials": "MS", "is_favorite": true }, "eta_minutes": 14, "state": "free", "busy_until": null, "max_duration_minutes": null },
+              { "option": "worker", "worker": { "id": 32, "name": "Sunita", "initials": "SD", "is_favorite": true }, "eta_minutes": null, "state": "busy", "busy_until": "2026-12-14T13:00:00+05:30", "max_duration_minutes": null }
+            ]
+          },
+          "errors": [ { "status": 409, "code": "zone_closed", "data": { "opens_at": "2026-12-15T08:00:00+05:30" } } ],
+          "check": ["Each length needs ends_by, to_pay and covered_by_pack.", "pros needs the customer's favourites with their own ETA or busy_until.", "accept_hint text."]
+        },
+        {
+          "when": "Tap Find my pro: get the firm quote, then N-08 Confirm.",
+          "method": "POST",
+          "path": "/v1/bookings/quote",
+          "status": "live",
+          "request": { "body": { "booking_type": "instant", "address_id": 77, "duration_minutes": 60, "preferred_worker_id": null, "customer_pack_id": 3001, "coupon_code": null, "idempotency_key": "uuid" } },
+          "response": { "quote_id": "q_8f21", "expires_at": "2026-12-14T10:22:00+05:30", "booking_type": "instant", "duration_minutes": 60 },
+          "errors": [ { "status": 422, "code": "hourly_not_offered", "message": "Hourly booking is not currently offered in your zone." } ],
+          "check": ["Audit 29 Dec: this answers 422 'Hourly booking is not currently offered in your zone.' in New Delhi, while GET /v1/instant/quote lists prices. Nobody can book until this is fixed."]
+        }
+      ]
+    },
+    {
+      "id": "N-25",
+      "name": "Help now · length limited",
+      "shows": ["Meera can come now, 14 min away · arrives 12:24, 4.9", "Lengths past 60 min struck through, amber zone", "Meera can stay up to 60 min. Her break starts at 1:30 PM.", "Sunita: On break", "Book Meera"],
+      "calls": [
+        {
+          "when": "Customer picks a named pro.",
+          "method": "GET",
+          "path": "/v1/instant/quote",
+          "status": "live",
+          "request": { "query": { "address_id": 77, "duration_minutes": 60, "worker_id": 31 } },
+          "response": {
+            "eta_minutes": 14,
+            "arrives_at": "2026-12-14T12:24:00+05:30",
+            "selected_worker": { "id": 31, "name": "Meera", "initials": "MS", "rating_average": 4.9, "max_duration_minutes": 60, "limit_reason": "lunch_break", "limit_at": "2026-12-14T13:30:00+05:30" },
+            "lengths": [
+              { "duration_minutes": 60, "available": true, "reason": null, "ends_by": "2026-12-14T13:24:00+05:30" },
+              { "duration_minutes": 90, "available": false, "reason": "lunch_break" },
+              { "duration_minutes": 120, "available": false, "reason": "lunch_break" }
+            ],
+            "pros": [
+              { "option": "fastest", "eta_minutes": 9, "max_duration_minutes": null },
+              { "option": "worker", "worker": { "id": 31, "name": "Meera" }, "eta_minutes": 14, "state": "free", "max_duration_minutes": 60 },
+              { "option": "worker", "worker": { "id": 32, "name": "Sunita" }, "state": "on_break" }
+            ]
+          },
+          "check": ["worker_id query param, lengths[].available=false with reason lunch_break or closing_time, and pros[].state on_break are new."]
+        }
+      ]
+    },
+    {
+      "id": "N-21",
+      "name": "Help now · pay per visit",
+      "shows": ["90 min, Done by 11:42", "Visit · 90 min ₹279, Platform fee ₹15, Taxes ₹16, To pay ₹310", "Pay ₹129/visit with a pack: This visit would cost ₹194 · save ₹116 · See packs", "Pay & find pro"],
+      "calls": [
+        {
+          "when": "No active pack.",
+          "method": "GET",
+          "path": "/v1/instant/quote",
+          "status": "live",
+          "request": { "query": { "address_id": 77, "duration_minutes": 90 } },
+          "response": {
+            "eta_minutes": 9,
+            "nearby_pros_count": 6,
+            "pack": null,
+            "lengths": [
+              {
+                "duration_minutes": 90,
+                "available": true,
+                "ends_by": "2026-12-14T11:42:00+05:30",
+                "price": {
+                  "lines": [ { "label": "Visit · 90 min", "amount": { "amount_minor": 27900, "currency": "INR" } }, { "label": "Platform fee", "amount": { "amount_minor": 1500, "currency": "INR" } }, { "label": "Taxes", "amount": { "amount_minor": 1600, "currency": "INR" } } ],
+                  "total": { "amount_minor": 31000, "currency": "INR" }
+                }
+              }
+            ],
+            "pack_compare": { "per_visit": { "amount_minor": 12900, "currency": "INR" }, "this_visit_with_pack": { "amount_minor": 19400, "currency": "INR" }, "you_save": { "amount_minor": 11600, "currency": "INR" } }
+          },
+          "check": ["Full price lines per length, and pack_compare."]
+        },
+        {
+          "when": "Pay & find pro: quote, then POST /v1/bookings with payment online, then C-14 / C-15.",
+          "method": "POST",
+          "path": "/v1/bookings/quote",
+          "status": "live",
+          "request": { "body": { "booking_type": "instant", "address_id": 77, "duration_minutes": 90, "idempotency_key": "uuid" } },
+          "response": { "quote_id": "q_9a10", "expires_at": "2026-12-14T10:22:00+05:30", "price": { "total": { "amount_minor": 31000, "currency": "INR" } } }
+        }
+      ]
+    },
+    {
+      "id": "N-07",
+      "name": "Book later · pro & length",
+      "shows": ["Who would you like? Meera S. 4.9, Favourite · 3 visits with you, Next free: Tomorrow 10:30, Sat 9:00, Sat 4:30", "Sunita D. 4.8 Favourite · free Fri afternoon", "Any top-rated pro · Most slots available", "How long? Suggested for 3 BHK: 45 min / 60 / 90 / 2 hrs / 3 hrs"],
+      "calls": [
+        {
+          "when": "Screen opens and when the length changes.",
+          "method": "GET",
+          "path": "/v1/favorites/workers/next-slots",
+          "status": "live",
+          "request": { "query": { "address_id": 77, "duration_minutes": 90, "limit": 3 } },
+          "response": [
+            { "worker": { "id": 31, "name": "Meera S.", "initials": "MS", "rating_average": 4.9, "visits_together": 3 }, "next_slots": ["2026-12-15T10:30:00+05:30", "2026-12-19T09:00:00+05:30", "2026-12-19T16:30:00+05:30"], "free_hint": null },
+            { "worker": { "id": 32, "name": "Sunita D.", "initials": "SD", "rating_average": 4.8, "visits_together": 2 }, "next_slots": ["2026-12-18T14:00:00+05:30"], "free_hint": "free Fri afternoon" }
+          ],
+          "check": ["visits_together per favourite, and free_hint text."]
+        },
+        {
+          "when": "Suggested length comes from the address home profile.",
+          "method": "GET",
+          "path": "/v1/addresses",
+          "status": "live",
+          "request": {},
+          "response": [ { "id": 77, "home_profile": { "home_size": "3bhk" }, "suggested_duration_minutes": 90, "suggestion_label": "Suggested for 3 BHK" } ]
+        }
+      ]
+    },
+    {
+      "id": "C-13",
+      "name": "Date & time",
+      "shows": ["December 2026, days FRI 13 – TUE 17", "Morning 8:00 9:00 10:00, Afternoon 12:00 1:00 2:00, Evening 4:00 5:00 6:00", "Struck-out slots are taken. Prices stay the same all day.", "Continue · Sat 10:00"],
+      "calls": [
+        {
+          "when": "Screen opens and each day tap. Only the chosen pro's free times, never inside her break or outside her hours.",
+          "method": "GET",
+          "path": "/v1/bookings/slots",
+          "status": "live",
+          "request": { "query": { "zone_id": 4, "address_id": 77, "date": "2026-12-14", "duration_minutes": 90, "worker_id": 31 } },
+          "response": {
+            "date": "2026-12-14",
+            "timezone": "Asia/Kolkata",
+            "days": [ { "date": "2026-12-13", "has_slots": true }, { "date": "2026-12-14", "has_slots": true }, { "date": "2026-12-15", "has_slots": false } ],
+            "slots": [
+              { "start_at": "2026-12-14T08:00:00+05:30", "part": "morning", "available": false, "max_duration_minutes": null, "limit_reason": null },
+              { "start_at": "2026-12-14T10:00:00+05:30", "part": "morning", "available": true, "max_duration_minutes": null, "limit_reason": null },
+              { "start_at": "2026-12-14T12:30:00+05:30", "part": "afternoon", "available": true, "max_duration_minutes": 60, "limit_reason": "lunch_break", "ends_by": "2026-12-14T13:30:00+05:30" }
+            ],
+            "same_price_all_day": true
+          },
+          "check": ["Audit 29 Dec: returns [] for every day, so Book later shows 'No times'.", "days[] (which dates have slots, for the date strip), part, available, max_duration_minutes, limit_reason."]
+        }
+      ]
+    },
+    {
+      "id": "N-24",
+      "name": "Slot ends before the break",
+      "shows": ["12:30 can be up to 60 min. Meera's break starts at 1:30 PM", "Her day bar: Your visit 12:30–1:30, Break 1:30–2:30, Free again till 6:00", "12:30 – 1:30 · 60 min · 1 pack visit · ends before her break", "Keep 2 hrs, start after her break: 2:30 PM, 3:00 PM, 4:00 PM", "Book 12:30 · 60 min"],
+      "calls": [
+        {
+          "when": "Customer taps a slot whose max_duration_minutes is shorter than the chosen length. Same call as C-13, slot data is enough.",
+          "method": "GET",
+          "path": "/v1/bookings/slots",
+          "status": "live",
+          "request": { "query": { "zone_id": 4, "date": "2026-12-14", "duration_minutes": 120, "worker_id": 31 } },
+          "response": {
+            "worker_day": { "work": { "start": "09:00", "end": "18:00" }, "break": { "start_at": "2026-12-14T13:30:00+05:30", "end_at": "2026-12-14T14:30:00+05:30" } },
+            "slots": [
+              { "start_at": "2026-12-14T12:30:00+05:30", "available": true, "max_duration_minutes": 60, "limit_reason": "lunch_break", "ends_by": "2026-12-14T13:30:00+05:30" },
+              { "start_at": "2026-12-14T14:30:00+05:30", "available": true, "max_duration_minutes": null },
+              { "start_at": "2026-12-14T15:00:00+05:30", "available": true, "max_duration_minutes": null },
+              { "start_at": "2026-12-14T16:00:00+05:30", "available": true, "max_duration_minutes": null }
+            ]
+          },
+          "check": ["worker_day (work hours and break) when worker_id is given, for the day bar."]
+        }
+      ]
+    },
+    {
+      "id": "C-11",
+      "name": "Choose address",
+      "shows": ["Home · Default · 12 Palm Grove, 2nd floor, HSR Layout, Bengaluru 560102 · Edit", "Work · 4th Block, Koramangala, Bengaluru 560034", "Add a new address"],
+      "calls": [
+        {
+          "when": "Only when there is more than one saved address.",
+          "method": "GET",
+          "path": "/v1/addresses",
+          "status": "live",
+          "request": {},
+          "response": [
+            { "id": 77, "label": "home", "is_default": true, "address_line": "12 Palm Grove, 2nd floor", "area": "HSR Layout", "city": "Bengaluru", "pincode": "560102", "in_zone": true },
+            { "id": 78, "label": "work", "is_default": false, "address_line": "4th Block", "area": "Koramangala", "city": "Bengaluru", "pincode": "560034", "in_zone": true }
+          ]
+        },
+        { "when": "Edit an address.", "method": "PATCH", "path": "/v1/addresses/{address}", "status": "live", "request": { "path": { "address": 78 }, "body": { "address_line": "4th Block, 2nd floor" } }, "response": { "id": 78, "address_line": "4th Block, 2nd floor" } },
+        { "when": "Delete an address.", "method": "DELETE", "path": "/v1/addresses/{address}", "status": "live", "request": { "path": { "address": 78 } }, "response": null }
+      ]
+    },
+    {
+      "id": "N-08",
+      "name": "Confirm with a pack",
+      "shows": ["Help now · 60 min, Arrives in about 9 min · done by 11:12", "12 Palm Grove, HSR Layout · Change", "Fastest available pro", "Water & charging point allowed · Edit", "Paying with Starter pack: 1 visit will be used, 2 left after this one", "Visit · 60 min ₹199 → ₹0, Platform fee Free, To pay ₹0", "Free to cancel until your pro arrives. The visit goes back into your pack.", "Confirm & find my pro"],
+      "calls": [
+        {
+          "when": "Screen opens with the quote from N-06 / C-13.",
+          "method": "POST",
+          "path": "/v1/bookings/quote",
+          "status": "live",
+          "request": { "body": { "booking_type": "instant", "address_id": 77, "duration_minutes": 60, "customer_pack_id": 3001, "preferred_worker_id": null, "idempotency_key": "uuid" } },
+          "response": {
+            "quote_id": "q_8f21",
+            "expires_at": "2026-12-14T10:22:00+05:30",
+            "booking_type": "instant",
+            "duration_minutes": 60,
+            "eta_minutes": 9,
+            "ends_by": "2026-12-14T11:12:00+05:30",
+            "address": { "id": 77, "short": "12 Palm Grove, HSR Layout" },
+            "home_notes": ["Water & charging point allowed"],
+            "pro": { "option": "fastest" },
+            "pack_use": { "customer_pack_id": 3001, "pack_name": "Starter pack", "visits_used": 1, "visits_left_after": 2 },
+            "price": {
+              "lines": [ { "label": "Visit · 60 min", "amount": { "amount_minor": 19900, "currency": "INR" }, "after_pack": { "amount_minor": 0, "currency": "INR" } }, { "label": "Platform fee", "amount": { "amount_minor": 0, "currency": "INR" }, "free": true } ],
+              "total": { "amount_minor": 0, "currency": "INR" }
+            },
+            "cancel_rule": "Free to cancel until your pro arrives. The visit goes back into your pack.",
+            "payment_needed": false
+          },
+          "check": ["pack_use, home_notes, cancel_rule, payment_needed. When payment_needed is true the app goes to C-14."]
+        },
+        {
+          "when": "Tap Confirm & find my pro. For Book later also send scheduled_start_at.",
+          "method": "POST",
+          "path": "/v1/bookings",
+          "status": "live",
+          "request": { "headers": { "Idempotency-Key": "uuid" }, "body": { "quote_id": "q_8f21", "address_id": 77, "customer_pack_id": 3001, "preferred_worker_id": null, "scheduled_start_at": null, "payment": { "method": "pack", "customer_pack_id": 3001 }, "idempotency_key": "uuid" } },
+          "response": { "id": 1042, "status": "searching", "booking_type": "instant", "payment": { "method": "pack", "status": "paid" } },
+          "errors": [ { "status": 422, "code": "quote_expired" }, { "status": 409, "code": "slot_taken" }, { "status": 422, "code": "address_required" } ]
+        }
+      ]
+    },
+    {
+      "id": "N-22",
+      "name": "Waiting for the pro to confirm",
+      "shows": ["Request sent to Meera. She usually replies within an hour. Your slot is held until she does.", "Timeline: Request sent 4:12 PM, Meera confirms by 6:00 PM", "Tomorrow 10:30 · 90 min · pack visit", "If Meera can't come, we'll offer you Sunita (your other favourite) or a top-rated pro, at the same time.", "Done, Cancel request"],
+      "calls": [
+        {
+          "when": "After creating a Book later booking with a named pro; refetch on events.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1043 } },
+          "response": {
+            "id": 1043,
+            "status": "awaiting_pro",
+            "booking_type": "scheduled",
+            "scheduled_start_at": "2026-12-15T10:30:00+05:30",
+            "duration_minutes": 90,
+            "paid_with": "pack",
+            "worker": { "id": 31, "name": "Meera", "initials": "MS" },
+            "request": { "sent_at": "2026-12-14T16:12:00+05:30", "respond_by": "2026-12-14T18:00:00+05:30", "usual_reply_text": "She usually replies within an hour." },
+            "backup_plan": { "worker": { "id": 32, "name": "Sunita" }, "text": "If Meera can't come, we'll offer you Sunita (your other favourite) or a top-rated pro, at the same time." },
+            "actions": { "can_cancel": true }
+          },
+          "check": ["status awaiting_pro, request.respond_by, backup_plan."]
+        },
+        { "when": "Cancel request.", "method": "POST", "path": "/v1/bookings/{booking}/cancel", "status": "live", "request": { "path": { "booking": 1043 }, "body": { "reason_code": "plans_changed" } }, "response": { "id": 1043, "status": "cancelled", "pack_use": { "returned": true } } }
+      ]
+    },
+    {
+      "id": "N-23",
+      "name": "Pro declined",
+      "shows": ["Tomorrow, 10:30", "Meera can't make it tomorrow · She's away for a family function", "Same time, another pro: Sunita D. 4.8, Your favourite · 2 visits with you", "Any top-rated pro · Confirmed straight away", "Or wait for Meera: Her next free Sat 9:00, Sat 4:30, Mon 10:30", "Book Sunita for 10:30 · Nothing is charged until a pro confirms"],
+      "calls": [
+        {
+          "when": "Event booking.pro_declined, then refetch.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1043 } },
+          "response": {
+            "id": 1043,
+            "status": "pro_declined",
+            "scheduled_start_at": "2026-12-15T10:30:00+05:30",
+            "declined": { "worker": { "id": 31, "name": "Meera", "initials": "MS" }, "reason": "She's away for a family function" },
+            "alternatives": {
+              "same_time": [ { "worker": { "id": 32, "name": "Sunita D.", "initials": "SD", "rating_average": 4.8, "is_favorite": true, "visits_together": 2 } } ],
+              "any_top_rated": true,
+              "same_pro_next_free": ["2026-12-19T09:00:00+05:30", "2026-12-19T16:30:00+05:30", "2026-12-21T10:30:00+05:30"]
+            }
+          },
+          "check": ["declined.reason and alternatives (same time with other pros, or same pro at other times)."]
+        },
+        {
+          "when": "Pick Sunita, any pro, or a new time for Meera.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/alternative",
+          "status": "live",
+          "request": { "path": { "booking": 1043 }, "body": { "worker_id": 32, "any_pro": false, "scheduled_start_at": null } },
+          "response": { "id": 1043, "status": "awaiting_pro", "worker": { "id": 32, "name": "Sunita" } },
+          "check": ["Accept any_pro: true, and scheduled_start_at to keep the same pro at another time."]
+        }
+      ]
+    },
+    {
+      "id": "C-17",
+      "name": "Finding a pro",
+      "shows": ["Orbit of real pros nearby", "Finding your pro… Usually under 2 minutes. Checking 6 pros near HSR Layout.", "Visit · length, date and time, price", "Cancel booking · No cancellation fee while we're still searching."],
+      "calls": [
+        {
+          "when": "After POST /v1/bookings for Help now; refetch on events and every few seconds as backup.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "searching",
+            "booking_type": "instant",
+            "duration_minutes": 60,
+            "scheduled_start_at": null,
+            "price": { "total": { "amount_minor": 0, "currency": "INR" } },
+            "search": { "started_at": "2026-12-14T10:01:00+05:30", "gives_up_at": "2026-12-14T10:04:00+05:30", "pros_checked": 6, "area": "HSR Layout", "nearby_pros": [ { "initials": "LR" }, { "initials": "AD" }, { "initials": "PK" } ] },
+            "actions": { "can_cancel": true, "cancel_fee": { "amount_minor": 0, "currency": "INR" } }
+          },
+          "check": ["search block for the orbit and the count."]
+        },
+        { "when": "Cancel booking.", "method": "POST", "path": "/v1/bookings/{booking}/cancel", "status": "live", "request": { "path": { "booking": 1042 }, "body": { "reason_code": "plans_changed" } }, "response": { "id": 1042, "status": "cancelled" } }
+      ]
+    },
+    {
+      "id": "N-15",
+      "name": "No pro available",
+      "shows": ["Every pro nearby is busy right now. We looked for 3 minutes. Nothing was booked and your pack visit is untouched.", "Earliest: today 12:30 · Meera, your favourite, is free then", "Tell me when someone's free · We'll notify you within the next hour", "Book 12:30 with Meera, See other times"],
+      "calls": [
+        {
+          "when": "Event booking.no_match, then refetch.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "no_match",
+            "searched_minutes": 3,
+            "pack_use": { "returned": true },
+            "earliest": { "start_at": "2026-12-14T12:30:00+05:30", "worker": { "id": 31, "name": "Meera", "is_favorite": true } }
+          },
+          "check": ["status no_match and earliest (design names GET /slots/earliest; please put it in the booking instead)."]
+        },
+        {
+          "when": "Tell me when someone's free.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/notify-when-free",
+          "status": "new",
+          "request": { "path": { "booking": 1042 } },
+          "response": { "subscribed": true, "until": "2026-12-14T11:04:00+05:30" },
+          "check": ["New. Sends a push when a pro is free within the next hour."]
+        },
+        {
+          "when": "Book 12:30 with Meera.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/alternative",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "worker_id": 31, "scheduled_start_at": "2026-12-14T12:30:00+05:30" } },
+          "response": { "id": 1042, "status": "awaiting_pro" }
+        }
+      ]
+    },
+    {
+      "id": "C-18",
+      "name": "Booking confirmed",
+      "shows": ["You're booked, Asha!", "Sat, 14 Dec · 10:00–13:00", "Meera S. 4.9 · 320 cleans · Hindi, English · Verified", "12 Palm Grove, HSR Layout", "What and price ₹1,878 · Paid via UPI · Paid", "Track booking, Add to calendar"],
+      "calls": [
+        {
+          "when": "Status becomes accepted (event booking.accepted).",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "accepted",
+            "scheduled_start_at": "2026-12-14T10:00:00+05:30",
+            "scheduled_end_at": "2026-12-14T13:00:00+05:30",
+            "eta_minutes": 9,
+            "worker": { "id": 31, "name": "Meera S.", "initials": "MS", "photo_url": null, "rating_average": 4.9, "visits_completed": 320, "languages": ["Hindi", "English"], "verified": true },
+            "address": { "id": 77, "short": "12 Palm Grove, HSR Layout" },
+            "title": "Visit · 3 hrs",
+            "price": { "total": { "amount_minor": 187800, "currency": "INR" } },
+            "payment": { "method": "online", "method_label": "UPI", "status": "paid" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "C-21",
+      "name": "Live tracking",
+      "shows": ["8 min · 2.1 km · updated 3s ago", "Map with pro's position", "Meera is on the way · 4.9 · 320 cleans · Hindi, English", "Message, Call", "Steps: Accepted 10:02, On the way now, Arrived —, Cleaning —"],
+      "calls": [
+        {
+          "when": "Screen open: every few seconds and on booking events.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}/tracking",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "status": "arriving",
+            "eta_minutes": 8,
+            "distance_km": 2.1,
+            "worker_location": { "latitude": 12.9201, "longitude": 77.6402, "updated_at": "2026-12-14T10:04:57+05:30" },
+            "destination": { "latitude": 12.9116, "longitude": 77.6474 },
+            "worker": { "id": 31, "name": "Meera", "initials": "MS", "rating_average": 4.9, "visits_completed": 320, "languages": ["Hindi", "English"] },
+            "steps": [ { "code": "accepted", "at": "2026-12-14T10:02:00+05:30" }, { "code": "on_the_way", "at": "2026-12-14T10:05:00+05:30" }, { "code": "arrived", "at": null }, { "code": "in_progress", "at": null } ]
+          }
+        },
+        {
+          "when": "Tap Call.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/call",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": { "dial": "+918000001234", "expires_at": "2026-12-14T10:20:00+05:30" },
+          "check": ["A masked number. Never the pro's own phone."]
+        },
+        {
+          "when": "Help in the top bar: share the live visit.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/share",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": { "url": "https://your-domain.com/t/ab12cd", "expires_at": "2026-12-14T14:00:00+05:30" }
+        }
+      ]
+    },
+    {
+      "id": "N-16",
+      "name": "Pro changed",
+      "shows": ["MS → SD faces", "Sunita is coming instead. Meera had a family emergency and can't make it.", "Sunita D. 4.8 · 410 visits · Hindi, Kannada · Verified", "Arrives in 12 min (was 9)", "Your visit 60 min · pack", "Okay, track Sunita, Cancel for free"],
+      "calls": [
+        {
+          "when": "Event booking.reassigned, then refetch.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "accepted",
+            "duration_minutes": 60,
+            "paid_with": "pack",
+            "worker": { "id": 32, "name": "Sunita D.", "initials": "SD", "rating_average": 4.8, "visits_completed": 410, "languages": ["Hindi", "Kannada"], "verified": true },
+            "reassigned": { "from_worker": { "id": 31, "name": "Meera", "initials": "MS" }, "reason": "Meera had a family emergency and can't make it." },
+            "eta_minutes": 12,
+            "original_eta_minutes": 9,
+            "actions": { "can_cancel": true, "cancel_fee": { "amount_minor": 0, "currency": "INR" } }
+          },
+          "check": ["reassigned block and original_eta_minutes."]
+        }
+      ]
+    },
+    {
+      "id": "N-17",
+      "name": "Pro running late",
+      "shows": ["Running 12 min late", "Meera is stuck in traffic", "New arrival 10:24 (was 10:12)", "You still get the full 60 minutes, and ₹50 has been added to your wallet.", "Call Meera, Faster pro, Cancel for free"],
+      "calls": [
+        {
+          "when": "Event booking.eta_changed, then refetch.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "arriving",
+            "late": { "minutes": 12, "reason": "Meera is stuck in traffic", "eta_at": "2026-12-14T10:24:00+05:30", "original_eta_at": "2026-12-14T10:12:00+05:30", "full_length_kept": true, "credit_given": { "amount_minor": 5000, "currency": "INR" } },
+            "actions": { "can_cancel": true, "cancel_fee": { "amount_minor": 0, "currency": "INR" }, "can_get_faster_pro": true }
+          },
+          "check": ["late block. The ₹50 credit is added by the server (no app call; the design's POST /wallet/credit is server-side)."]
+        },
+        {
+          "when": "Faster pro.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/alternative",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "any_pro": true, "reason": "faster" } },
+          "response": { "id": 1042, "status": "searching" }
+        }
+      ]
+    },
+    {
+      "id": "N-09",
+      "name": "Arrived · start code",
+      "shows": ["At your door · Meera has arrived", "Give her this code to start your 60 minutes", "Start code 5 2 9 1", "Someone else at home? Send them the code · Share"],
+      "calls": [
+        {
+          "when": "Event booking.arrived, then refetch. Share uses the phone's share sheet.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "arrived",
+            "duration_minutes": 60,
+            "arrived_at": "2026-12-14T10:11:00+05:30",
+            "worker": { "id": 31, "name": "Meera", "initials": "MS" },
+            "verification": { "start_code": "5291", "start_expires_at": "2026-12-14T10:41:00+05:30" }
+          },
+          "check": ["start_code in the customer view only, never in the worker view."]
+        }
+      ]
+    },
+    {
+      "id": "N-18",
+      "name": "Pro waiting at the door",
+      "shows": ["Countdown ring 5:28", "Meera is waiting at your door. She rang twice. She can wait 10 minutes, then the visit is marked as missed.", "Send them the start code · Share", "If missed, the pack visit is used. Cancel now instead and only a ₹49 fee applies.", "I'm coming · 2 min, Cancel visit"],
+      "calls": [
+        {
+          "when": "Event booking.waiting, then refetch.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "waiting_at_door",
+            "worker": { "id": 31, "name": "Meera", "initials": "MS" },
+            "wait": { "started_at": "2026-12-14T10:11:00+05:30", "ends_at": "2026-12-14T10:21:00+05:30", "total_minutes": 10, "rings": 2 },
+            "verification": { "start_code": "5291" },
+            "if_missed": "If missed, the pack visit is used.",
+            "actions": { "can_cancel": true, "cancel_fee": { "amount_minor": 4900, "currency": "INR" }, "can_say_coming": true }
+          },
+          "check": ["status waiting_at_door, wait block, cancel_fee at this moment. Wait length and fee are still to be decided by the business."]
+        },
+        {
+          "when": "I'm coming · 2 min.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/coming",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "minutes": 2 } },
+          "response": { "id": 1042, "status": "waiting_at_door", "coming": { "minutes": 2, "sent_at": "2026-12-14T10:16:00+05:30" } }
+        },
+        { "when": "Cancel visit (with the fee).", "method": "POST", "path": "/v1/bookings/{booking}/cancel", "status": "live", "request": { "path": { "booking": 1042 }, "body": { "reason_code": "not_home" } }, "response": { "id": 1042, "status": "cancelled", "fee": { "amount_minor": 4900, "currency": "INR" } } }
+      ]
+    },
+    {
+      "id": "N-10",
+      "name": "Trust passport",
+      "shows": ["Maidora pro Meera Sharma · ID MD-20417 · since Mar 2025", "4.9 Rating, 320 Visits, 98% On time", "VERIFIED", "Identity: Aadhaar & PAN matched · Mar 2025", "Police verification: No records found · Mar 2025", "Maidora training: Cleaning, safety, etiquette · Apr 2025", "Re-checked: Every 6 months · Nov 2026", "See full profile"],
+      "calls": [
+        {
+          "when": "Tap Verified on any pro.",
+          "method": "GET",
+          "path": "/v1/workers/{worker}/verification-certificate",
+          "status": "live",
+          "request": { "path": { "worker": 31 } },
+          "response": {
+            "worker": { "id": 31, "full_name": "Meera Sharma", "photo_url": null, "pro_code": "MD-20417", "member_since": "2025-03-01" },
+            "stats": { "rating_average": 4.9, "visits_completed": 320, "on_time_percent": 98 },
+            "verified": true,
+            "checks": [
+              { "code": "identity", "title": "Identity", "detail": "Aadhaar & PAN matched", "done_on": "2025-03-10" },
+              { "code": "police", "title": "Police verification", "detail": "No records found", "done_on": "2025-03-20" },
+              { "code": "training", "title": "Maidora training", "detail": "Cleaning, safety, etiquette", "done_on": "2025-04-02" },
+              { "code": "recheck", "title": "Re-checked", "detail": "Every 6 months", "done_on": "2026-11-05" }
+            ]
+          },
+          "check": ["pro_code, on_time_percent and the checks list with dates."]
+        }
+      ]
+    },
+    {
+      "id": "C-36",
+      "name": "Pro profile",
+      "shows": ["Meera S. · Background checked · Top rated", "4.9 Rating, 320 Cleans, 68% Repeat", "Police verification · Valid to Jun 2027 · Since Jan 2022 · View", "Review: 'Kitchen looked brand new...' Asha R. · 2 Nov ★★★★★", "Book Meera again"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/workers/{worker}/profile",
+          "status": "live",
+          "request": { "path": { "worker": 31 } },
+          "response": { "id": 31, "name": "Meera S.", "initials": "MS", "photo_url": null, "badges": ["background_checked", "top_rated"], "rating_average": 4.9, "visits_completed": 320, "repeat_percent": 68, "police_verification": { "valid_to": "2027-06-30", "since": "2022-01-15" }, "is_favorite": true }
+        },
+        {
+          "when": "Reviews list.",
+          "method": "GET",
+          "path": "/v1/workers/{worker}/reviews",
+          "status": "live",
+          "request": { "path": { "worker": 31 }, "query": { "page": 1 } },
+          "response": [ { "id": 801, "rating": 5, "comment": "Kitchen looked brand new. Very careful with our things.", "author": { "name": "Asha R.", "initials": "AR" }, "created_at": "2026-11-02T12:00:00+05:30" } ]
+        }
+      ]
+    },
+    {
+      "id": "C-22",
+      "name": "Chat",
+      "shows": ["Meera S. · Online · booking label", "Messages with time and read ticks ✓✓", "Image attachment kitchen-before.jpg", "Messages are monitored for safety."],
+      "calls": [
+        {
+          "when": "Open chat: get the conversation for this booking.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}/chat",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": { "conversation_id": 610, "other": { "id": 31, "name": "Meera S.", "initials": "MS", "online": true }, "booking_label": "Visit · 60 min", "can_send": true }
+        },
+        {
+          "when": "Load messages, then on each message event.",
+          "method": "GET",
+          "path": "/v1/conversations/{conversation}/messages",
+          "status": "live",
+          "request": { "path": { "conversation": 610 }, "query": { "after_id": null, "page": 1 } },
+          "response": [
+            { "id": 9001, "mine": false, "body": "Hi Asha, I'm 10 minutes away. Is the gate code still 4412?", "sent_at": "2026-12-14T10:04:00+05:30", "read_at": "2026-12-14T10:04:30+05:30", "attachments": [] },
+            { "id": 9002, "mine": true, "body": "Yes! Please use the service lift 🙏", "sent_at": "2026-12-14T10:05:00+05:30", "read_at": "2026-12-14T10:05:10+05:30", "attachments": [] },
+            { "id": 9005, "mine": false, "body": null, "sent_at": "2026-12-14T10:11:00+05:30", "read_at": null, "attachments": [ { "id": 51, "name": "kitchen-before.jpg", "mime": "image/jpeg", "size_bytes": 184000 } ] }
+          ]
+        },
+        { "when": "Send text or a photo (multipart).", "method": "POST", "path": "/v1/conversations/{conversation}/messages", "status": "live", "request": { "path": { "conversation": 610 }, "body": { "body": "Perfect. The supplies are under the sink.", "attachment": "(file, optional)" } }, "response": { "id": 9004, "mine": true, "body": "Perfect. The supplies are under the sink.", "sent_at": "2026-12-14T10:10:00+05:30", "read_at": null } },
+        { "when": "Open an attachment.", "method": "GET", "path": "/v1/chat/messages/{message}/attachments/{attachment}", "status": "live", "request": { "path": { "message": 9005, "attachment": 51 } }, "response": "(the file, or a short-lived signed URL)" }
+      ]
+    },
+    {
+      "id": "C-25",
+      "name": "Reschedule",
+      "shows": ["Current: Sat 14 Dec · 10:00–13:00 · Meera S. · ₹1,878", "New date SUN 15 – THU 19, New time 9:00 – 2:00", "Free to reschedule until 24 hours before. Your pro may change.", "Sat 14 · 10:00 → Mon 16 · 10:00", "Confirm new time"],
+      "calls": [
+        {
+          "when": "Load free times for the same pro and length.",
+          "method": "GET",
+          "path": "/v1/bookings/slots",
+          "status": "live",
+          "request": { "query": { "zone_id": 4, "date": "2026-12-16", "duration_minutes": 180, "worker_id": 31, "reschedule_booking_id": 1042 } },
+          "response": { "days": [ { "date": "2026-12-16", "has_slots": true } ], "slots": [ { "start_at": "2026-12-16T10:00:00+05:30", "available": true } ] }
+        },
+        {
+          "when": "Rule text for the screen comes with the booking.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": { "actions": { "can_reschedule": true, "reschedule_rule": "Free to reschedule until 24 hours before. Your pro may change.", "reschedule_fee": { "amount_minor": 0, "currency": "INR" } } }
+        },
+        {
+          "when": "Confirm new time. The pro confirms on her side (partner P-10).",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/reschedule",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "scheduled_start_at": "2026-12-16T10:00:00+05:30" } },
+          "response": { "id": 1042, "status": "accepted", "scheduled_start_at": "2026-12-16T10:00:00+05:30", "reschedule": { "pending_pro_ok": true } },
+          "errors": [ { "status": 409, "code": "slot_taken" }, { "status": 409, "code": "reschedule_not_allowed" } ]
+        }
+      ]
+    },
+    {
+      "id": "C-26",
+      "name": "Cancel booking",
+      "shows": ["Visit · Sat 14 Dec · 10:00 · Meera S. · Paid ₹1,878", "Full refund of ₹1,878 to your UPI in 3–5 days. You're more than 24 hours away.", "Why are you cancelling? 4 reasons (from config)", "Keep my booking, Cancel booking"],
+      "calls": [
+        {
+          "when": "Screen opens: what cancelling costs right now.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "price": { "total": { "amount_minor": 187800, "currency": "INR" } },
+            "cancellation": { "fee": { "amount_minor": 0, "currency": "INR" }, "refund": { "amount_minor": 187800, "currency": "INR" }, "refund_to": "UPI", "refund_days": "3–5 days", "pack_visit_returned": false, "rule_text": "You're more than 24 hours away." }
+          },
+          "check": ["cancellation preview block. Today only POST cancel exists, so the screen can't show the refund before the tap."]
+        },
+        { "when": "Tap Cancel booking.", "method": "POST", "path": "/v1/bookings/{booking}/cancel", "status": "live", "request": { "path": { "booking": 1042 }, "body": { "reason_code": "plans_changed", "note": null } }, "response": { "id": 1042, "status": "cancelled", "refund": { "amount_minor": 187800, "currency": "INR" } } }
+      ]
+    },
+    {
+      "id": "C-20",
+      "name": "Booking detail (visit live)",
+      "shows": ["Visit with Meera · 60 min · Help now · In progress", "35:55 left · ends by itself at 11:12", "Extend, Finish early", "Meera S. 4.9 · Verified · 320 visits", "Completion code 9 1 7 3 · Only to finish early", "Timeline: Assigned to Meera 10:01, Arrived · start code 10:12, Visit in progress 10:12, Ends automatically 11:12", "Invoice, Report issue, Get help now"],
+      "calls": [
+        {
+          "when": "Screen opens; refetch on events.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "query": { "include": "worker,actions" } },
+          "response": {
+            "id": 1042,
+            "number": "1042",
+            "status": "in_progress",
+            "booking_type": "instant",
+            "duration_minutes": 60,
+            "started_at": "2026-12-14T10:12:00+05:30",
+            "ends_at": "2026-12-14T11:12:00+05:30",
+            "worker": { "id": 31, "name": "Meera S.", "initials": "MS", "rating_average": 4.9, "visits_completed": 320, "verified": true },
+            "verification": { "completion_code": "9173" },
+            "timeline": [
+              { "code": "assigned", "label": "Assigned to Meera", "at": "2026-12-14T10:01:00+05:30" },
+              { "code": "arrived", "label": "Arrived · start code", "at": "2026-12-14T10:12:00+05:30" },
+              { "code": "in_progress", "label": "Visit in progress", "at": "2026-12-14T10:12:00+05:30" },
+              { "code": "ends", "label": "Ends automatically", "at": "2026-12-14T11:12:00+05:30" }
+            ],
+            "actions": { "can_extend": true, "can_finish_early": true, "can_view_invoice": false, "can_report_issue": true, "can_reschedule": false, "can_cancel": false }
+          },
+          "check": ["ends_at, completion_code (customer only), timeline with labels, and actions."]
+        }
+      ]
+    },
+    {
+      "id": "N-13",
+      "name": "Home · visit live",
+      "shows": ["Visit in progress · Meera · 27:47 left · ends 11:12", "Extend, Open visit", "Book later · Tomorrow onward", "Extra help now · Another pro · 9 min", "2 visits left after today · Starter pack · till 17 Jan"],
+      "calls": [
+        {
+          "when": "Home opens while a visit runs.",
+          "method": "GET",
+          "path": "/v1/home",
+          "status": "live",
+          "request": { "query": { "address_id": 77 } },
+          "response": {
+            "state": "visit_live",
+            "live_visit": { "booking_id": 1042, "worker": { "id": 31, "name": "Meera", "initials": "MS" }, "started_at": "2026-12-14T10:12:00+05:30", "ends_at": "2026-12-14T11:12:00+05:30", "can_extend": true },
+            "help_now": { "available": true, "eta_minutes": 9 },
+            "active_pack": { "customer_pack_id": 3001, "name": "Starter pack", "visits_left": 2, "expires_at": "2027-01-17" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "C-23",
+      "name": "Extend booking",
+      "shows": ["Need more time? Meera is free until 1:00 PM, so she can stay on.", "+30 minutes · New finish 11:42 · ₹89", "+60 minutes · Best value · New finish 12:12 · ₹149", "Use 1 pack visit instead · Covers +60 min · 2 left", "Confirm extension · ₹149 · Paid by UPI now. Can't be cancelled once added."],
+      "calls": [
+        {
+          "when": "Tap Extend.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}/extend-options",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "available": true,
+            "reason": null,
+            "worker_free_until": "2026-12-14T13:00:00+05:30",
+            "options": [
+              { "minutes": 30, "new_end_at": "2026-12-14T11:42:00+05:30", "price": { "amount_minor": 8900, "currency": "INR" }, "best_value": false },
+              { "minutes": 60, "new_end_at": "2026-12-14T12:12:00+05:30", "price": { "amount_minor": 14900, "currency": "INR" }, "best_value": true }
+            ],
+            "pack_option": { "customer_pack_id": 3001, "covers_minutes": 60, "visits_left": 2 },
+            "rule_text": "Can't be cancelled once added."
+          }
+        },
+        {
+          "when": "Confirm extension.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/extend",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "headers": { "Idempotency-Key": "uuid" }, "body": { "minutes": 60, "payment": { "method": "online", "gateway": "razorpay" } } },
+          "response": { "id": 1042, "status": "in_progress", "ends_at": "2026-12-14T12:12:00+05:30", "checkout": { "payment_id": 9120, "checkout_url": "https://pay.your-domain.com/c/9120" } },
+          "errors": [ { "status": 409, "code": "next_slot_booked" }, { "status": 409, "code": "lunch_break" } ]
+        }
+      ]
+    },
+    {
+      "id": "N-11",
+      "name": "Extend not possible",
+      "shows": ["Booking #1042 · Meera can't stay longer · Your visit still ends at 11:12", "Meera's day: Your visit 10:12–11:12, travel, Next booking 11:30–12:30", "She needs 18 minutes to reach her next home.", "Another pro for 30 min · Can arrive at 11:15 · ₹89", "Book Meera again · Next free: tomorrow 10:30", "Got it"],
+      "calls": [
+        {
+          "when": "Tap Extend when the pro's next slot is taken.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}/extend-options",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "available": false,
+            "reason": "next_slot_booked",
+            "ends_at": "2026-12-14T11:12:00+05:30",
+            "worker_day": [
+              { "type": "your_visit", "start_at": "2026-12-14T10:12:00+05:30", "end_at": "2026-12-14T11:12:00+05:30" },
+              { "type": "next_booking", "start_at": "2026-12-14T11:30:00+05:30", "end_at": "2026-12-14T12:30:00+05:30" }
+            ],
+            "travel_minutes": 18,
+            "alternatives": {
+              "another_pro": { "minutes": 30, "arrives_at": "2026-12-14T11:15:00+05:30", "price": { "amount_minor": 8900, "currency": "INR" } },
+              "same_pro_next_free": "2026-12-15T10:30:00+05:30"
+            }
+          },
+          "check": ["worker_day blocks, travel_minutes and alternatives when available is false. Never show the other customer's details."]
+        }
+      ]
+    },
+    {
+      "id": "N-26",
+      "name": "Extend not possible · break",
+      "shows": ["Meera's break starts at 1:30 · Your visit ends at 1:30 and can't run longer", "Day bar: Your visit 12:30–1:30, Break 1:30–2:30, Next 2:30–3:30", "Another pro from 1:30 · 30 or 60 min · arrives about 1:35", "Meera again after her break · Today 2:30 PM or later"],
+      "calls": [
+        {
+          "when": "Tap Extend when the visit ends at the pro's break.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}/extend-options",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "available": false,
+            "reason": "lunch_break",
+            "ends_at": "2026-12-14T13:30:00+05:30",
+            "worker_day": [
+              { "type": "your_visit", "start_at": "2026-12-14T12:30:00+05:30", "end_at": "2026-12-14T13:30:00+05:30" },
+              { "type": "break", "start_at": "2026-12-14T13:30:00+05:30", "end_at": "2026-12-14T14:30:00+05:30" },
+              { "type": "next_booking", "start_at": "2026-12-14T14:30:00+05:30", "end_at": "2026-12-14T15:30:00+05:30" }
+            ],
+            "alternatives": {
+              "another_pro": { "minutes_options": [30, 60], "arrives_at": "2026-12-14T13:35:00+05:30" },
+              "same_pro_next_free": "2026-12-14T14:30:00+05:30"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "N-12",
+      "name": "Finish early",
+      "shows": ["24 min left", "Give Meera the completion code. The 24 minutes left won't be carried over.", "Code 9 1 7 3", "If no one ends it, the visit closes by itself at 11:12.", "Keep going, Code shared"],
+      "calls": [
+        {
+          "when": "Code and minutes come from GET /v1/bookings/{booking} (C-20). Tap Code shared.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/finish-early",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": { "id": 1042, "status": "in_progress", "minutes_left": 24, "unused_minutes_rule": "The 24 minutes left won't be carried over.", "verification": { "completion_code": "9173" } },
+          "check": ["unused_minutes_rule: the business still has to decide lost, carried over or refunded. Send the rule text so the app doesn't hard-code it."]
+        }
+      ]
+    },
+    {
+      "id": "N-14",
+      "name": "Visit ended on time",
+      "shows": ["All done, Asha · The visit ended on time at 11:12. No code needed.", "Meera S. · 60 min · 10:12 – 11:12 · Completed", "1 pack visit used · 2 left · Saved ₹199", "Stars to rate, View invoice"],
+      "calls": [
+        {
+          "when": "Event booking.completed (auto), then refetch.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "id": 1042,
+            "status": "completed",
+            "ended_by": "timer",
+            "started_at": "2026-12-14T10:12:00+05:30",
+            "ended_at": "2026-12-14T11:12:00+05:30",
+            "duration_minutes": 60,
+            "worker": { "id": 31, "name": "Meera S.", "initials": "MS" },
+            "pack_use": { "pack_name": "Starter pack", "visits_used": 1, "visits_left_after": 2, "saved": { "amount_minor": 19900, "currency": "INR" } },
+            "actions": { "can_rate": true, "can_tip": true, "can_view_invoice": true }
+          },
+          "check": ["ended_by: timer, code or support. pack_use.saved."]
+        }
+      ]
+    },
+    {
+      "id": "C-27",
+      "name": "Rate & review",
+      "shows": ["How was your clean? · Meera S. · Sat 14 Dec", "Stars, Great! 😊", "What went well? On time, Thorough, Friendly, Respectful, Great with kitchen, Bathroom shine", "Comment", "Save Meera to favourites", "Submit rating"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/rating-tags",
+          "status": "live",
+          "request": { "query": { "for": "worker", "rating": 5 } },
+          "response": [ { "code": "on_time", "label": "On time" }, { "code": "thorough", "label": "Thorough" }, { "code": "friendly", "label": "Friendly" }, { "code": "respectful", "label": "Respectful" }, { "code": "kitchen", "label": "Great with kitchen" }, { "code": "bathroom", "label": "Bathroom shine" } ]
+        },
+        {
+          "when": "Submit rating. The favourite switch is sent in the same call.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/rating",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "rating": 5, "tags": ["on_time", "thorough"], "comment": "Lovely work", "add_to_favorites": true } },
+          "response": { "id": 801, "rating": 5, "worker_is_favorite": true },
+          "check": ["add_to_favorites in the body (saves a second call to POST /v1/workers/{worker}/favorite)."]
+        }
+      ]
+    },
+    {
+      "id": "C-24",
+      "name": "Tip your pro",
+      "shows": ["Say thanks to Meera · 100% of your tip goes to her", "₹50, ₹100 Most given, ₹150, Other amount", "Paid with UPI ···4412 · Change", "Add ₹100 tip", "You can tip any time until 7 days after the clean."],
+      "calls": [
+        {
+          "when": "Tap Add tip. Amounts come from config.tip_amounts.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/tip",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "headers": { "Idempotency-Key": "uuid" }, "body": { "amount": { "amount_minor": 10000, "currency": "INR" }, "payment": { "method": "online", "gateway": "razorpay" } } },
+          "response": { "tip_id": 77, "status": "pending_payment", "checkout": { "payment_id": 9130, "checkout_url": "https://pay.your-domain.com/c/9130" } },
+          "errors": [ { "status": 409, "code": "tip_window_closed" } ],
+          "check": ["The 'UPI ···4412' line needs the last method used: add last_payment_method to GET /v1/payments or GET /v1/me, or we hide the line."]
+        }
+      ]
+    },
+    {
+      "id": "C-29",
+      "name": "Invoice",
+      "shows": ["GST invoice INV-1042 · Asha Rao · HSR Layout · 14 Dec 2026", "Lines and Coupon MAID200 −₹200, Taxes ₹180, Total paid ₹1,878", "UPI · 14 Dec 2026, 09:58", "INV-1042.pdf · PDF · 84 KB", "Email, Download PDF"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/bookings/{booking}/invoice",
+          "status": "live",
+          "request": { "path": { "booking": 1042 } },
+          "response": {
+            "number": "INV-1042",
+            "type": "GST invoice",
+            "issued_on": "2026-12-14",
+            "customer": { "name": "Asha Rao", "area": "HSR Layout" },
+            "lines": [ { "label": "Visit · 3 hrs", "amount": { "amount_minor": 149900, "currency": "INR" } }, { "label": "Extra time · 1 hr", "amount": { "amount_minor": 39900, "currency": "INR" } }, { "label": "Coupon MAID200", "amount": { "amount_minor": -20000, "currency": "INR" } } ],
+            "taxes": { "amount_minor": 18000, "currency": "INR" },
+            "total_paid": { "amount_minor": 187800, "currency": "INR" },
+            "paid_via": "UPI",
+            "paid_at": "2026-12-14T09:58:00+05:30",
+            "pdf": { "url": "https://your-domain.com/invoices/INV-1042.pdf", "file_name": "INV-1042.pdf", "size_bytes": 86000 }
+          }
+        },
+        { "when": "Email.", "method": "POST", "path": "/v1/bookings/{booking}/invoice/email", "status": "live", "request": { "path": { "booking": 1042 } }, "response": { "sent_to": "asha@example.com" } }
+      ]
+    },
+    {
+      "id": "C-28",
+      "name": "Report an issue",
+      "shows": ["What went wrong? Damage, Not completed, Behaviour, Billing (from config)", "Description", "Up to 5 photos, 10 MB each", "Submit report"],
+      "calls": [
+        {
+          "when": "Submit report (multipart). The pro answers on partner P-11.",
+          "method": "POST",
+          "path": "/v1/bookings/{booking}/issues",
+          "status": "live",
+          "request": { "path": { "booking": 1042 }, "body": { "category": "damage", "description": "The kitchen counter was missed and a glass was broken.", "photos[]": "(up to 5 files)" } },
+          "response": { "issue_id": 204, "ticket_id": 204, "ticket_number": "T-204", "status": "open", "reply_within_hours": 24 },
+          "errors": [ { "status": 422, "errors": { "photos.0": ["Max 10 MB."] } } ]
+        }
+      ]
+    },
+    {
+      "id": "C-19",
+      "name": "Bookings list",
+      "shows": ["Tabs Upcoming / Past", "In progress · Ends 13:00 · Visit · 3 hrs · Sat 14 Dec · Meera S. · Track · 10:08 started · 1h 12m left", "Mon 16 · 09:00 · 2 hrs · ₹699 · Confirmed", "Sat 21 · 11:00 · 1 hr · ₹449 · Finding a pro", "Book Meera again · Last clean · 2 Nov · Repeat"],
+      "calls": [
+        {
+          "when": "Tab opens and on tab switch.",
+          "method": "GET",
+          "path": "/v1/bookings",
+          "status": "live",
+          "request": { "query": { "tab": "upcoming", "page": 1 } },
+          "response": [
+            { "id": 1042, "status": "in_progress", "title": "Visit · 3 hrs", "scheduled_start_at": "2026-12-14T10:00:00+05:30", "started_at": "2026-12-14T10:08:00+05:30", "ends_at": "2026-12-14T13:00:00+05:30", "worker": { "id": 31, "name": "Meera S." } },
+            { "id": 1050, "status": "accepted", "title": "Visit · 2 hrs", "scheduled_start_at": "2026-12-16T09:00:00+05:30", "duration_minutes": 120, "price": { "total": { "amount_minor": 69900, "currency": "INR" } } },
+            { "id": 1051, "status": "searching", "title": "Visit · 1 hr", "scheduled_start_at": "2026-12-21T11:00:00+05:30", "duration_minutes": 60, "price": { "total": { "amount_minor": 44900, "currency": "INR" } } }
+          ],
+          "check": ["tab=upcoming|past filter. The 'Book Meera again' card: add rebook { worker, last_visit_on } to the list meta, or we take it from GET /v1/favorites/workers."]
+        }
+      ]
+    },
+    {
+      "id": "C-30",
+      "name": "Packs store",
+      "shows": ["Clean more, pay less · Save up to 20% · Buy a pack once, book anytime for 6 months", "Each pack: name, Popular / Best value badge, per-visit price, regular price, total, Save ₹500, Buy pack"],
+      "calls": [
+        {
+          "when": "Packs tab opens.",
+          "method": "GET",
+          "path": "/v1/packs",
+          "status": "live",
+          "request": {},
+          "response": {
+            "headline": { "save_up_to_percent": 20, "valid_months": 6 },
+            "packs": [
+              { "id": 5, "name": "Everyday pack", "visits": 5, "minutes_per_visit": 60, "badge": "popular", "per_visit": { "amount_minor": 139900, "currency": "INR" }, "regular_per_visit": { "amount_minor": 149900, "currency": "INR" }, "price": { "amount_minor": 699900, "currency": "INR" }, "platform_fee": { "amount_minor": 0, "currency": "INR" }, "tax": { "amount_minor": 0, "currency": "INR" }, "total_price": { "amount_minor": 699900, "currency": "INR" }, "you_save": { "amount_minor": 50000, "currency": "INR" }, "valid_days": 180 }
+            ]
+          },
+          "check": ["The design still says 'Deep clean pack'. v2 has no services, so name packs by visits and minutes. badge, regular_per_visit and you_save are needed."]
+        }
+      ]
+    },
+    {
+      "id": "C-31",
+      "name": "Buy a pack",
+      "shows": ["Pack name, 5 visits", "Per visit ₹1,399, You save ₹500, Valid for 6 months, Per booking 1 visit", "Pack price, Taxes Included, Total ₹6,999", "Balance added instantly. Unused visits refundable for 7 days.", "Buy pack · ₹6,999"],
+      "calls": [
+        {
+          "when": "Data from the GET /v1/packs item (no detail route). Tap Buy pack goes to C-14.",
+          "method": "POST",
+          "path": "/v1/packs/{pack}/purchase",
+          "status": "live",
+          "request": { "path": { "pack": 5 }, "headers": { "Idempotency-Key": "uuid" }, "body": { "coupon_code": null, "payment": { "method": "online", "gateway": "razorpay" } } },
+          "response": { "customer_pack_id": 3010, "status": "pending_payment", "payment": { "id": 9140, "status": "pending", "amount": { "amount_minor": 699900, "currency": "INR" } } },
+          "check": ["Add refund_rule text ('Unused visits refundable for 7 days.') to each pack in GET /v1/packs."]
+        }
+      ]
+    },
+    {
+      "id": "C-32",
+      "name": "My packs",
+      "shows": ["Pack · Active · ring 3 of 5 left · Expires 14 Jun 2027 · ₹1,399 / visit · Book with pack", "Pack · Expires soon · 1 of 3 left · expires 2 May", "Pack · Used up · 4 of 4 used"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/me/packs",
+          "status": "live",
+          "request": {},
+          "response": [
+            { "id": 3010, "name": "Everyday pack", "status": "active", "visits_total": 5, "visits_left": 3, "expires_at": "2027-06-14", "per_visit": { "amount_minor": 139900, "currency": "INR" } },
+            { "id": 3011, "name": "Weekday pack", "status": "expiring_soon", "visits_total": 3, "visits_left": 1, "expires_at": "2027-05-02" },
+            { "id": 3001, "name": "Starter pack", "status": "used_up", "visits_total": 4, "visits_left": 0, "expires_at": "2027-01-17" }
+          ],
+          "check": ["status values: active, expiring_soon, used_up, expired."]
+        }
+      ]
+    },
+    {
+      "id": "C-35",
+      "name": "Favourite pros",
+      "shows": ["Each: Meera S. · 4.9 · 320 cleans · Hindi, English · Profile · Book again", "Pros you rate 5★ are saved here automatically."],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/favorites/workers",
+          "status": "live",
+          "request": {},
+          "response": [ { "id": 31, "name": "Meera S.", "initials": "MS", "photo_url": null, "rating_average": 4.9, "visits_completed": 320, "languages": ["Hindi", "English"] } ]
+        },
+        { "when": "Remove (or add from C-36).", "method": "DELETE", "path": "/v1/workers/{worker}/favorite", "status": "live", "request": { "path": { "worker": 31 } }, "response": { "is_favorite": false } },
+        { "when": "Add.", "method": "POST", "path": "/v1/workers/{worker}/favorite", "status": "live", "request": { "path": { "worker": 31 } }, "response": { "is_favorite": true } }
+      ]
+    },
+    {
+      "id": "C-33",
+      "name": "Referrals",
+      "shows": ["Give ₹200, get ₹200 · When a friend completes their first clean", "Code ASHA200 · Copy · Share invite", "4 Invited, 2 Joined, ₹400 Earned", "List: Priya M. · Credited 12 Nov · +₹200; Rohan K. · First clean on 18 Dec · Pending", "Rewards land as booking credit, not cash."],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/referrals",
+          "status": "live",
+          "request": {},
+          "response": {
+            "code": "ASHA200",
+            "share_text": "Get ₹200 off your first Maidora visit with my code ASHA200: https://your-domain.com/r/ASHA200",
+            "give": { "amount_minor": 20000, "currency": "INR" },
+            "get": { "amount_minor": 20000, "currency": "INR" },
+            "stats": { "invited": 4, "joined": 2, "earned": { "amount_minor": 40000, "currency": "INR" } },
+            "referrals": [
+              { "name": "Priya M.", "initials": "PM", "status": "credited", "status_date": "2026-11-12", "reward": { "amount_minor": 20000, "currency": "INR" } },
+              { "name": "Rohan K.", "initials": "RK", "status": "pending", "status_text": "First clean on 18 Dec", "reward": null }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "C-34",
+      "name": "Offers & campaigns",
+      "shows": ["Monsoon special ₹200 OFF · Ends in 15 days · Auto-applied at checkout · Book now", "20% OFF First clean offer", "₹100 OFF Weekend kitchen · Sat & Sun only"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/campaigns",
+          "status": "live",
+          "request": {},
+          "response": [
+            { "id": 11, "title": "Monsoon special", "subtitle": "Monsoon deep clean", "discount_label": "₹200 OFF", "discount": { "type": "flat", "amount": { "amount_minor": 20000, "currency": "INR" } }, "ends_at": "2026-12-29T23:59:00+05:30", "auto_applied": true, "image_url": null },
+            { "id": 12, "title": "First clean offer", "subtitle": "20% off your first booking", "discount_label": "20% OFF", "discount": { "type": "percent", "percent": 20 }, "ends_at": null, "auto_applied": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C-37",
+      "name": "Notifications",
+      "shows": ["Mark all read", "Today 3: Meera is on the way · ETA 8 min · 2m; Payment received · ₹1,878 · Invoice ready · 1h; Rate your clean · 3h", "Earlier: offers, referral", "You're all caught up."],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/notifications",
+          "status": "live",
+          "request": { "query": { "page": 1 } },
+          "response": [
+            { "id": "9f1c-…", "type": "booking.on_the_way", "title": "Meera is on the way", "body": "ETA 8 min · Visit · 10:00", "created_at": "2026-12-14T10:03:00+05:30", "read_at": null, "link": { "screen": "booking", "id": 1042 } },
+            { "id": "9f1d-…", "type": "payment.received", "title": "Payment received", "body": "₹1,878 · Invoice ready", "created_at": "2026-12-14T09:05:00+05:30", "read_at": null, "link": { "screen": "invoice", "id": 1042 } }
+          ],
+          "check": ["Ids are strings everywhere. link tells the app which screen to open. Add the 'pro has arrived' type."]
+        },
+        { "when": "Mark all read.", "method": "POST", "path": "/v1/notifications/read-all", "status": "live", "request": {}, "response": { "unread": 0 } },
+        { "when": "Tap one.", "method": "POST", "path": "/v1/notifications/{notification}/read", "status": "live", "request": { "path": { "notification": "9f1c-…" } }, "response": { "id": "9f1c-…", "read_at": "2026-12-14T10:06:00+05:30" } },
+        { "when": "Notification settings (Account).", "method": "GET", "path": "/v1/notifications/preferences", "status": "live", "request": {}, "response": { "push": { "bookings": true, "offers": false }, "sms": { "bookings": true } } },
+        { "when": "Change a setting.", "method": "PATCH", "path": "/v1/notifications/preferences", "status": "live", "request": { "body": { "push": { "offers": true } } }, "response": { "push": { "bookings": true, "offers": true } } }
+      ]
+    },
+    {
+      "id": "C-38",
+      "name": "Help & support",
+      "shows": ["Support faces · Online · Chat with support · Usually replies in about 3 minutes · Start a chat", "Your tickets: Broken glass in kitchen · #T-204 · 2 messages · Open; Refund for cancellation · #T-198 · 5 messages · Resolved", "Quick help: Cancellation, Payments, Safety", "Contact us"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/support/tickets",
+          "status": "live",
+          "request": { "query": { "page": 1 } },
+          "response": [
+            { "id": 204, "number": "T-204", "subject": "Broken glass in kitchen", "status": "open", "messages_count": 2, "updated_at": "2026-12-14T11:08:00+05:30" },
+            { "id": 198, "number": "T-198", "subject": "Refund for cancellation", "status": "resolved", "messages_count": 5, "updated_at": "2026-12-10T15:00:00+05:30" }
+          ]
+        },
+        {
+          "when": "Online state and reply time for the chat card.",
+          "method": "GET",
+          "path": "/v1/config",
+          "status": "live",
+          "request": {},
+          "response": { "support": { "online": true, "chat_reply_minutes": 3, "agents": [ { "initials": "RS" }, { "initials": "NP" }, { "initials": "KJ" } ], "phone": "+918000000000" } },
+          "check": ["support.online and agents are new. Without them the card shows only 'Start a chat'."]
+        },
+        { "when": "Start a chat.", "method": "POST", "path": "/v1/support/tickets", "status": "live", "request": { "body": { "subject": "Help with a booking", "message": "Hi, I need help", "booking_id": 1042 } }, "response": { "id": 205, "number": "T-205", "status": "open" } },
+        { "when": "Quick help topic.", "method": "GET", "path": "/v1/content/faqs", "status": "live", "request": { "query": { "category": "cancellation" } }, "response": [ { "id": 1, "category": "cancellation", "question": "Can I cancel for free?", "answer": "Yes, until your pro arrives." } ] }
+      ]
+    },
+    {
+      "id": "C-39",
+      "name": "Ticket thread",
+      "shows": ["Broken glass · Ticket #T-204 · Open · We usually reply in under 10 minutes", "Messages with sender name 'Riya · Support', times, ticks", "glass.jpg uploaded"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/support/tickets/{ticket}",
+          "status": "live",
+          "request": { "path": { "ticket": 204 } },
+          "response": {
+            "id": 204, "number": "T-204", "subject": "Broken glass", "status": "open", "reply_hint": "We usually reply in under 10 minutes.",
+            "messages": [
+              { "id": 1, "mine": true, "body": "A glass broke during today's clean. Can you help?", "sent_at": "2026-12-14T11:02:00+05:30", "read_at": "2026-12-14T11:03:00+05:30", "attachments": [] },
+              { "id": 2, "mine": false, "author": { "name": "Riya", "role": "Support", "initials": "RS" }, "body": "I'm sorry about that, Asha...", "sent_at": "2026-12-14T11:04:00+05:30", "attachments": [] },
+              { "id": 3, "mine": true, "body": "No one was hurt. Photo attached.", "sent_at": "2026-12-14T11:06:00+05:30", "attachments": [ { "id": 7, "name": "glass.jpg", "url": "https://…" } ] }
+            ]
+          }
+        },
+        { "when": "Send (multipart).", "method": "POST", "path": "/v1/support/tickets/{ticket}/messages", "status": "live", "request": { "path": { "ticket": 204 }, "body": { "body": "Thanks", "attachment": "(file, optional)" } }, "response": { "id": 5, "mine": true, "body": "Thanks", "sent_at": "2026-12-14T11:10:00+05:30" } }
+      ]
+    },
+    {
+      "id": "C-40",
+      "name": "Account & settings",
+      "shows": ["Asha Rao · +91 98765 43210 · Edit", "2 Packs, ₹400 Credit, 3 Fav pros", "Saved addresses 2, Refer & earn ₹400, Notifications, Language English, Terms & privacy", "Log out, Delete account, app version"],
+      "calls": [
+        {
+          "when": "Screen opens.",
+          "method": "GET",
+          "path": "/v1/me",
+          "status": "live",
+          "request": { "query": { "include": "summary" } },
+          "response": {
+            "id": 501, "name": "Asha Rao", "initials": "AR", "photo_url": null, "phone": "+919876543210", "email": "asha@example.com", "locale": "en",
+            "summary": { "active_packs": 2, "credit": { "amount_minor": 40000, "currency": "INR" }, "favorite_pros": 3, "addresses": 2, "referral_earned": { "amount_minor": 40000, "currency": "INR" } }
+          },
+          "check": ["include=summary with the five counts, so the screen needs one call instead of five."]
+        },
+        { "when": "Edit profile.", "method": "PATCH", "path": "/v1/me", "status": "live", "request": { "body": { "name": "Asha Rao", "email": "asha@example.com" } }, "response": { "id": 501, "name": "Asha Rao" } },
+        { "when": "Credit detail.", "method": "GET", "path": "/v1/customer/credits", "status": "live", "request": {}, "response": { "balance": { "amount_minor": 40000, "currency": "INR" }, "entries": [ { "label": "Referral · Priya M.", "amount": { "amount_minor": 20000, "currency": "INR" }, "created_at": "2026-11-12T10:00:00+05:30" } ] } },
+        { "when": "Terms & privacy.", "method": "GET", "path": "/v1/content/pages/{slug}", "status": "live", "request": { "path": { "slug": "privacy" } }, "response": { "slug": "privacy", "title": "Privacy Policy", "html": "<p>…</p>", "updated_at": "2026-12-01" } },
+        { "when": "Log out (also removes this device's push token).", "method": "POST", "path": "/v1/auth/logout", "status": "live", "request": {}, "response": null },
+        { "when": "Register push token after login (and when it changes).", "method": "POST", "path": "/v1/devices", "status": "live", "request": { "body": { "token": "fcm-token", "platform": "android", "app_type": "customer", "locale": "en" } }, "response": { "id": 55 } }
+      ]
+    },
+    {
+      "id": "C-41",
+      "name": "Delete account",
+      "shows": ["This can't be undone: Profile, addresses, saved pros and pack balances are removed. Completed bookings and invoices are kept for tax records. Active bookings must be completed or cancelled first.", "Why are you leaving? (from config)", "Type DELETE to confirm", "Keep my account, Delete my account"],
+      "calls": [
+        {
+          "when": "Tap Delete my account.",
+          "method": "DELETE",
+          "path": "/v1/me",
+          "status": "live",
+          "request": { "body": { "confirm": "DELETE", "reason_code": "not_needed" } },
+          "response": null,
+          "errors": [ { "status": 409, "code": "active_bookings_exist", "message": "Complete or cancel your 1 upcoming booking first.", "data": { "booking_ids": [1050] } } ]
+        }
+      ]
+    }
+  ],
+  "events": {
+    "how": "Sent over Reverb on private-customer.{user_id} and private-booking.{booking_id}, and as the FCM data message. On every event the app refetches the screen's endpoint, so data only needs ids.",
+    "shape": { "id": "evt_123", "type": "booking.arrived", "occurred_at": "2026-12-14T10:11:00+05:30", "data": { "booking_id": 1042 }, "title": "Meera has arrived", "body": "Give her your start code" },
+    "list": [
+      { "type": "booking.accepted", "opens": "C-18" },
+      { "type": "booking.pro_declined", "opens": "N-23" },
+      { "type": "booking.no_match", "opens": "N-15" },
+      { "type": "booking.reassigned", "opens": "N-16" },
+      { "type": "booking.eta_changed", "opens": "N-17", "data_extra": { "late_minutes": 12 } },
+      { "type": "booking.on_the_way", "opens": "C-21" },
+      { "type": "booking.arrived", "opens": "N-09" },
+      { "type": "booking.waiting", "opens": "N-18" },
+      { "type": "booking.started", "opens": "C-20" },
+      { "type": "booking.ten_minutes_left", "opens": "C-20 (Need more time? prompt)" },
+      { "type": "booking.extended", "opens": "C-20" },
+      { "type": "booking.completed", "opens": "N-14", "data_extra": { "ended_by": "timer" } },
+      { "type": "booking.cancelled", "opens": "C-20" },
+      { "type": "booking.rescheduled", "opens": "C-20" },
+      { "type": "message.created", "opens": "C-22", "data_extra": { "conversation_id": 610 } },
+      { "type": "payment.paid", "opens": "N-04 or C-18" },
+      { "type": "payment.failed", "opens": "C-16" },
+      { "type": "ticket.replied", "opens": "C-39", "data_extra": { "ticket_id": 204 } }
+    ],
+    "check": ["Please confirm the event names you broadcast (broadcastAs). The app listens for exactly these."]
+  },
+  "endpoint_index": [
+    { "method": "GET", "path": "/v1/config", "status": "live", "params": {}, "screens": ["C-01", "N-27", "C-38"] },
+    { "method": "POST", "path": "/v1/auth/otp/request", "status": "live", "params": { "body": ["phone*", "app_type*=customer"] }, "screens": ["C-03", "C-04"] },
+    { "method": "POST", "path": "/v1/auth/otp/verify", "status": "live", "params": { "body": ["phone*", "code*", "app_type*=customer", "device_name"] }, "screens": ["C-04"] },
+    { "method": "POST", "path": "/v1/auth/register/customer", "status": "live", "params": { "body": ["name*", "phone*", "email*", "referral_code", "device_name"] }, "screens": ["C-05"] },
+    { "method": "POST", "path": "/v1/auth/logout", "status": "live", "params": {}, "screens": ["C-40"] },
+    { "method": "GET", "path": "/v1/zones/check", "status": "live", "params": { "query": ["latitude*", "longitude*"] }, "screens": ["C-06"] },
+    { "method": "POST", "path": "/v1/zones/waitlist", "status": "live", "params": { "body": ["phone*", "pincode", "latitude", "longitude"] }, "screens": ["C-06"] },
+    { "method": "GET", "path": "/v1/me", "status": "live", "params": { "query": ["include=summary"] }, "screens": ["C-40"] },
+    { "method": "PATCH", "path": "/v1/me", "status": "live", "params": { "body": ["name", "email", "locale"] }, "screens": ["C-02", "C-40"] },
+    { "method": "DELETE", "path": "/v1/me", "status": "live", "params": { "body": ["confirm*=DELETE", "reason_code"] }, "screens": ["C-41"] },
+    { "method": "POST", "path": "/v1/devices", "status": "live", "params": { "body": ["token*", "platform*", "app_type*", "locale"] }, "screens": ["C-40"] },
+    { "method": "GET", "path": "/v1/addresses", "status": "live", "params": {}, "screens": ["C-11", "N-07"] },
+    { "method": "POST", "path": "/v1/addresses", "status": "live", "params": { "body": ["label*", "address_line*", "landmark", "area", "city", "pincode*", "latitude*", "longitude*", "is_default", "preferences{pets,parking,own_supplies,water_and_charging_ok}", "entry_note"] }, "screens": ["C-12"] },
+    { "method": "PATCH", "path": "/v1/addresses/{address}", "status": "live", "params": { "body": ["same as POST, all optional"] }, "screens": ["C-11"] },
+    { "method": "DELETE", "path": "/v1/addresses/{address}", "status": "live", "params": {}, "screens": ["C-11"] },
+    { "method": "PATCH", "path": "/v1/addresses/{address}/home-profile", "status": "live", "params": { "body": ["home_size*=1rk|1bhk|2bhk|3bhk|4plus", "people", "bathrooms", "balconies"] }, "screens": ["N-01"] },
+    { "method": "GET", "path": "/v1/home", "status": "live", "params": { "query": ["address_id"] }, "screens": ["N-02", "N-04", "N-05", "N-20", "N-19", "N-13"] },
+    { "method": "GET", "path": "/v1/offers/starter-pack", "status": "live", "params": {}, "screens": ["N-03"] },
+    { "method": "GET", "path": "/v1/packs", "status": "live", "params": {}, "screens": ["C-30"] },
+    { "method": "POST", "path": "/v1/packs/{pack}/purchase", "status": "live", "params": { "header": ["Idempotency-Key*"], "body": ["coupon_code", "payment{method*,gateway}"] }, "screens": ["N-03", "C-31"] },
+    { "method": "GET", "path": "/v1/me/packs", "status": "live", "params": {}, "screens": ["C-32"] },
+    { "method": "GET", "path": "/v1/me/packs/{customerPack}", "status": "live", "params": {}, "screens": ["N-04"] },
+    { "method": "POST", "path": "/v1/coupons/validate", "status": "live", "params": { "body": ["code*", "pack_id or quote_id"] }, "screens": ["C-14"] },
+    { "method": "GET", "path": "/v1/payment-gateways", "status": "live", "params": {}, "screens": ["C-14"] },
+    { "method": "POST", "path": "/v1/payments/checkout", "status": "live", "params": { "header": ["Idempotency-Key*"], "body": ["payment_id*", "gateway*"] }, "screens": ["C-14"] },
+    { "method": "GET", "path": "/v1/payments/{payment}", "status": "live", "params": {}, "screens": ["C-15", "C-16"] },
+    { "method": "POST", "path": "/v1/payments/{payment}/retry", "status": "live", "params": { "header": ["Idempotency-Key*"], "body": ["method*=online|cash", "gateway"] }, "screens": ["C-16"] },
+    { "method": "GET", "path": "/v1/customer/credits", "status": "live", "params": {}, "screens": ["C-40"] },
+    { "method": "GET", "path": "/v1/instant/quote", "status": "live", "params": { "query": ["address_id or latitude+longitude or zone_id", "duration_minutes", "worker_id (new)"] }, "screens": ["N-06", "N-25", "N-21"] },
+    { "method": "GET", "path": "/v1/favorites/workers/next-slots", "status": "live", "params": { "query": ["address_id", "duration_minutes", "limit"] }, "screens": ["N-07"] },
+    { "method": "GET", "path": "/v1/bookings/slots", "status": "live", "params": { "query": ["zone_id*", "date*", "duration_minutes*", "address_id", "worker_id", "reschedule_booking_id (new)"] }, "screens": ["C-13", "N-24", "C-25"] },
+    { "method": "POST", "path": "/v1/bookings/quote", "status": "live", "params": { "body": ["booking_type*=instant|scheduled", "address_id or latitude+longitude", "duration_minutes*", "preferred_worker_id", "customer_pack_id", "coupon_code", "scheduled_start_at (scheduled)", "idempotency_key"] }, "screens": ["N-06", "N-21", "N-08"] },
+    { "method": "POST", "path": "/v1/bookings", "status": "live", "params": { "header": ["Idempotency-Key*"], "body": ["quote_id*", "address_id", "scheduled_start_at (scheduled only)", "customer_pack_id", "preferred_worker_id", "payment{method*=cash|online|pack|credit,gateway,customer_pack_id,use_credit}"] }, "screens": ["N-08"] },
+    { "method": "GET", "path": "/v1/bookings", "status": "live", "params": { "query": ["tab=upcoming|past", "page", "per_page"] }, "screens": ["C-19"] },
+    { "method": "GET", "path": "/v1/bookings/{booking}", "status": "live", "params": { "query": ["include=worker,actions"] }, "screens": ["N-22", "N-23", "C-17", "N-15", "C-18", "N-16", "N-17", "N-09", "N-18", "C-20", "C-25", "C-26", "N-14"] },
+    { "method": "GET", "path": "/v1/bookings/{booking}/tracking", "status": "live", "params": {}, "screens": ["C-21"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/cancel", "status": "live", "params": { "body": ["reason_code", "note"] }, "screens": ["N-22", "C-17", "N-18", "C-26"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/reschedule", "status": "live", "params": { "body": ["scheduled_start_at*"] }, "screens": ["C-25"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/alternative", "status": "live", "params": { "body": ["worker_id", "any_pro", "scheduled_start_at", "reason"] }, "screens": ["N-23", "N-15", "N-17"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/notify-when-free", "status": "new", "params": {}, "screens": ["N-15"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/call", "status": "live", "params": {}, "screens": ["C-21"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/share", "status": "live", "params": {}, "screens": ["C-21"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/coming", "status": "live", "params": { "body": ["minutes"] }, "screens": ["N-18"] },
+    { "method": "GET", "path": "/v1/bookings/{booking}/extend-options", "status": "live", "params": {}, "screens": ["C-23", "N-11", "N-26"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/extend", "status": "live", "params": { "header": ["Idempotency-Key*"], "body": ["minutes*", "payment{method*,gateway,customer_pack_id}"] }, "screens": ["C-23"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/finish-early", "status": "live", "params": {}, "screens": ["N-12"] },
+    { "method": "GET", "path": "/v1/rating-tags", "status": "live", "params": { "query": ["for=worker", "rating"] }, "screens": ["C-27"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/rating", "status": "live", "params": { "body": ["rating*", "tags[]", "comment", "add_to_favorites"] }, "screens": ["C-27"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/tip", "status": "live", "params": { "header": ["Idempotency-Key*"], "body": ["amount*", "payment{method*,gateway}"] }, "screens": ["C-24"] },
+    { "method": "GET", "path": "/v1/bookings/{booking}/invoice", "status": "live", "params": {}, "screens": ["C-29"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/invoice/email", "status": "live", "params": {}, "screens": ["C-29"] },
+    { "method": "POST", "path": "/v1/bookings/{booking}/issues", "status": "live", "params": { "body (multipart)": ["category*", "description*", "photos[] (max 5, 10 MB)"] }, "screens": ["C-28"] },
+    { "method": "GET", "path": "/v1/bookings/{booking}/chat", "status": "live", "params": {}, "screens": ["C-22"] },
+    { "method": "GET", "path": "/v1/conversations/{conversation}/messages", "status": "live", "params": { "query": ["after_id", "page"] }, "screens": ["C-22"] },
+    { "method": "POST", "path": "/v1/conversations/{conversation}/messages", "status": "live", "params": { "body (multipart)": ["body", "attachment"] }, "screens": ["C-22"] },
+    { "method": "GET", "path": "/v1/chat/messages/{message}/attachments/{attachment}", "status": "live", "params": {}, "screens": ["C-22"] },
+    { "method": "GET", "path": "/v1/workers/{worker}/verification-certificate", "status": "live", "params": {}, "screens": ["N-10"] },
+    { "method": "GET", "path": "/v1/workers/{worker}/profile", "status": "live", "params": {}, "screens": ["C-36"] },
+    { "method": "GET", "path": "/v1/workers/{worker}/reviews", "status": "live", "params": { "query": ["page"] }, "screens": ["C-36"] },
+    { "method": "GET", "path": "/v1/favorites/workers", "status": "live", "params": {}, "screens": ["C-35"] },
+    { "method": "POST", "path": "/v1/workers/{worker}/favorite", "status": "live", "params": {}, "screens": ["C-35"] },
+    { "method": "DELETE", "path": "/v1/workers/{worker}/favorite", "status": "live", "params": {}, "screens": ["C-35"] },
+    { "method": "GET", "path": "/v1/referrals", "status": "live", "params": {}, "screens": ["C-33"] },
+    { "method": "GET", "path": "/v1/campaigns", "status": "live", "params": {}, "screens": ["C-34"] },
+    { "method": "GET", "path": "/v1/notifications", "status": "live", "params": { "query": ["page"] }, "screens": ["C-37"] },
+    { "method": "POST", "path": "/v1/notifications/read-all", "status": "live", "params": {}, "screens": ["C-37"] },
+    { "method": "POST", "path": "/v1/notifications/{notification}/read", "status": "live", "params": {}, "screens": ["C-37"] },
+    { "method": "GET", "path": "/v1/notifications/preferences", "status": "live", "params": {}, "screens": ["C-37"] },
+    { "method": "PATCH", "path": "/v1/notifications/preferences", "status": "live", "params": { "body": ["push{...}", "sms{...}"] }, "screens": ["C-37"] },
+    { "method": "GET", "path": "/v1/support/tickets", "status": "live", "params": { "query": ["page"] }, "screens": ["C-38"] },
+    { "method": "POST", "path": "/v1/support/tickets", "status": "live", "params": { "body": ["subject*", "message*", "booking_id"] }, "screens": ["C-38"] },
+    { "method": "GET", "path": "/v1/support/tickets/{ticket}", "status": "live", "params": {}, "screens": ["C-39"] },
+    { "method": "POST", "path": "/v1/support/tickets/{ticket}/messages", "status": "live", "params": { "body (multipart)": ["body*", "attachment"] }, "screens": ["C-39"] },
+    { "method": "GET", "path": "/v1/content/faqs", "status": "live", "params": { "query": ["category"] }, "screens": ["C-38"] },
+    { "method": "GET", "path": "/v1/content/pages/{slug}", "status": "live", "params": {}, "screens": ["C-40"] },
+    { "method": "POST", "path": "/broadcasting/auth", "status": "live", "params": { "body": ["socket_id*", "channel_name*"] }, "screens": ["all live screens (realtime)"] }
+  ],
+  "live_routes_no_v2_screen": [
+    "GET /v1/campaigns/{campaign}",
+    "GET /v1/payments (payment history: no design frame)",
+    "GET/POST/PATCH/DELETE /v1/me/emergency-contacts (customer side has no frame in v2)",
+    "GET /v1/me/privacy, POST /v1/me/data-export, GET /v1/me/data-export/download (Account menu, no v2 frame)",
+    "GET /v1/content/pages, GET /v1/devices, DELETE /v1/devices/{device}, POST /v1/notifications/test-push",
+    "GET /v1/health (uptime only, never from the app)"
+  ]
+}
