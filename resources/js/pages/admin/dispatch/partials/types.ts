@@ -35,6 +35,7 @@ export type OnlineWorker = {
     current_latitude: number | null;
     current_longitude: number | null;
     location_updated_at: string | null;
+    is_stale?: boolean;
 };
 
 export type RankedCandidate = {

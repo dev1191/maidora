@@ -30,7 +30,7 @@ export function OnlineWorkersCard({ workers }: Props) {
     return (
         <Card>
             <CardHeader className="space-y-3">
-                <CardTitle>Online Workers ({filtered.length})</CardTitle>
+                <CardTitle>Workers ({filtered.length})</CardTitle>
                 <AppInput
                     placeholder="Search worker name, code, or zone..."
                     value={search}
@@ -41,7 +41,7 @@ export function OnlineWorkersCard({ workers }: Props) {
                 {filtered.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                         {workers.length === 0
-                            ? 'No online workers right now.'
+                            ? 'No workers right now.'
                             : 'No workers match your search.'}
                     </p>
                 ) : (

@@ -1,22 +1,21 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+/* Hallmark · dropped href={bookingShow( booking.id, )}, onClick={() => assignForm.setData( "worker_id", String( c.id, ), ) }, onClick={() => openAssignPanel( booking, ) }, onClose={() => setSelectedBooking(null) }, onSubmit={submitManualAssign}, onSearchWorkers={async () => { if (!confirmDispatchBooking) { return; } setLoadingCandidates(true); try { setCandidateList( await fetchCandidates(confirmDispatchBooking.id), ); } finally { setLoadingCandidates(false); } }}, onValueChange={(value) => applyFilter({ status: value }) }, onValueChange={(value) => applyFilter({ zone_id: value }) } · queue extracted to dispatch-queue-card and duplicate inline assign form removed; booking link and openAssignPanel now live in queue card, ManualAssignCard drawer submits same worker_id and override_reason fields to same assign route, onSearchWorkers now delegates to guarded loadCandidates */
+
+import { Head, router } from '@inertiajs/react';
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useEcho } from '@laravel/echo-react';
-import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
 import { AppSelect } from '@/components/app-select';
-import {
-    DataTablePagination,
-    type PaginatedResponse,
-} from '@/components/tables/data-table-pagination';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dashboard } from '@/routes/admin';
-import { show as bookingShow } from '@/routes/admin/bookings';
-import { assign, candidates, index } from '@/routes/admin/dispatch';
+import { candidates, index } from '@/routes/admin/dispatch';
 import { AutoDispatchDialog } from './partials/auto-dispatch-dialog';
+import { DispatchQueueCard } from './partials/dispatch-queue-card';
 import { DispatchStats } from './partials/dispatch-stats';
+import { LiveWorkersMap } from './partials/live-workers-map';
 import { ManualAssignCard } from './partials/manual-assign-card';
 import { OnlineWorkersCard } from './partials/online-workers-card';
 import type {
@@ -49,11 +48,8 @@ export default function AdminDispatchIndex({
         useState<DispatchBooking | null>(null);
     const [candidateList, setCandidateList] = useState<RankedCandidate[]>([]);
     const [loadingCandidates, setLoadingCandidates] = useState(false);
-
-    const assignForm = useForm({
-        worker_id: '',
-        override_reason: '',
-    });
+    const [activeTab, setActiveTab] = useState('queue');
+    const candidateFetchRef = useRef(0);
 
     function applyFilter(next: { zone_id?: string; status?: string }) {
         router.get(
@@ -90,34 +86,25 @@ export default function AdminDispatchIndex({
         }
     }
 
-    async function openAssignPanel(booking: DispatchBooking) {
-        setSelectedBooking(booking);
-        assignForm.setData({
-            worker_id: booking.assigned_worker
-                ? String(booking.assigned_worker.id)
-                : '',
-            override_reason: '',
-        });
+    async function loadCandidates(bookingId: number) {
+        const fetchId = ++candidateFetchRef.current;
+        setCandidateList([]);
         setLoadingCandidates(true);
         try {
-            setCandidateList(await fetchCandidates(booking.id));
+            const list = await fetchCandidates(bookingId);
+            if (candidateFetchRef.current === fetchId) {
+                setCandidateList(list);
+            }
         } finally {
-            setLoadingCandidates(false);
+            if (candidateFetchRef.current === fetchId) {
+                setLoadingCandidates(false);
+            }
         }
     }
 
-    function submitManualAssign(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        if (!selectedBooking) {
-            return;
-        }
-        assignForm.post(assign.url(selectedBooking.id), {
-            preserveScroll: true,
-            onSuccess: () => {
-                setSelectedBooking(null);
-                assignForm.reset();
-            },
-        });
+    async function openAssignPanel(booking: DispatchBooking) {
+        setSelectedBooking(booking);
+        await loadCandidates(booking.id);
     }
 
     const [confirmDispatchBooking, setConfirmDispatchBooking] =
@@ -207,19 +194,47 @@ export default function AdminDispatchIndex({
 
     useEcho('admin.dispatch', '.dispatch.updated', scheduleReload);
 
+    useEffect(() => {
+        if (livePaused) {
+            return;
+        }
+        const timer = window.setInterval(() => {
+            router.reload({
+                only: ['onlineWorkers', 'stats', 'activeBookings'],
+            });
+        }, 30000);
+        return () => window.clearInterval(timer);
+    }, [livePaused]);
+
     return (
         <>
             <Head title="Live Dispatch" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Live Operations Dispatch
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Monitor active dispatch rounds, inspect ranked
-                            candidates, and manually assign workers.
+            <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
+                <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+                    <div className="space-y-1.5">
+                        <div className="flex items-center gap-2.5">
+                            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+                                Live Operations Dispatch
+                            </h1>
+                            <Badge
+                                variant={livePaused ? 'secondary' : 'success'}
+                                className="gap-1.5 text-xs"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className={`size-1.5 rounded-full ${
+                                        livePaused
+                                            ? 'bg-muted-foreground'
+                                            : 'bg-emerald-500 motion-safe:animate-pulse motion-reduce:animate-none'
+                                    }`}
+                                />
+                                {livePaused ? 'Paused' : 'Live'}
+                            </Badge>
+                        </div>
+                        <p className="max-w-2xl text-sm text-muted-foreground">
+                            Worker locations and the active booking queue,
+                            updating live.
                         </p>
                     </div>
 
@@ -235,12 +250,12 @@ export default function AdminDispatchIndex({
                                 {livePaused ? (
                                     <>
                                         <Play className="mr-1.5 h-3.5 w-3.5" />
-                                        Paused
+                                        Resume updates
                                     </>
                                 ) : (
                                     <>
                                         <Pause className="mr-1.5 h-3.5 w-3.5" />
-                                        Live
+                                        Pause updates
                                     </>
                                 )}
                             </AppButton>
@@ -251,14 +266,19 @@ export default function AdminDispatchIndex({
                                 {isUpdating ? 'Updating…' : ''}
                             </span>
                         </div>
-                        <div className="w-44">
+                        <div className="flex items-center gap-2">
+                            <Label htmlFor="dispatch-zone-filter">Zone</Label>
                             <AppSelect
-                                value={filters.zone_id}
+                                id="dispatch-zone-filter"
+                                containerClassName="w-36"
+                                value={filters.zone_id || 'all'}
                                 onValueChange={(value) =>
-                                    applyFilter({ zone_id: value })
+                                    applyFilter({
+                                        zone_id: value === 'all' ? '' : value,
+                                    })
                                 }
                                 options={[
-                                    { value: '', label: 'All Zones' },
+                                    { value: 'all', label: 'All zones' },
                                     ...zones.map((zone) => ({
                                         value: String(zone.id),
                                         label: zone.name,
@@ -267,14 +287,24 @@ export default function AdminDispatchIndex({
                             />
                         </div>
 
-                        <div className="w-48">
+                        <div className="flex items-center gap-2">
+                            <Label htmlFor="dispatch-status-filter">
+                                Booking status
+                            </Label>
                             <AppSelect
-                                value={filters.status}
+                                id="dispatch-status-filter"
+                                containerClassName="w-48"
+                                value={filters.status || 'all'}
                                 onValueChange={(value) =>
-                                    applyFilter({ status: value })
+                                    applyFilter({
+                                        status: value === 'all' ? '' : value,
+                                    })
                                 }
                                 options={[
-                                    { value: '', label: 'All Active Statuses' },
+                                    {
+                                        value: 'all',
+                                        label: 'All active statuses',
+                                    },
                                     { value: 'pending', label: 'Pending' },
                                     { value: 'searching', label: 'Searching' },
                                     { value: 'assigned', label: 'Assigned' },
@@ -290,223 +320,66 @@ export default function AdminDispatchIndex({
                             />
                         </div>
                     </div>
-                </div>
 
-                <DispatchStats stats={stats} />
+                    <DispatchStats
+                        stats={stats}
+                        activeStatus={filters.status}
+                        onSelectStatus={(status) => applyFilter({ status })}
+                        onSelectWorkers={() => setActiveTab('workers')}
+                    />
+                </header>
 
-                <div className="grid gap-6 lg:grid-cols-3">
-                    <Card className="lg:col-span-2">
-                        <CardHeader>
-                            <CardTitle className="text-base">
-                                Active Dispatch Queue ({activeBookings.total})
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="divide-y divide-border">
-                            {activeBookings.data.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    No active or pending bookings match the
-                                    selected filters.
-                                </p>
-                            ) : (
-                                <>
-                                    {activeBookings.data.map((booking) => (
-                                        <div
-                                            key={booking.id}
-                                            className="flex flex-col gap-3 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
-                                        >
-                                            <div className="space-y-1">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <Link
-                                                        href={bookingShow(
-                                                            booking.id,
-                                                        )}
-                                                        className="font-semibold hover:underline"
-                                                    >
-                                                        {booking.booking_number}
-                                                    </Link>
-                                                    <StatusBadge
-                                                        status={booking.status}
-                                                    />
-                                                    <Badge variant="outline">
-                                                        {booking.booking_type}
-                                                    </Badge>
-                                                    {booking.zone_name && (
-                                                        <span className="text-xs text-muted-foreground">
-                                                            {booking.zone_name}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <p className="text-sm text-muted-foreground">
-                                                    {booking.customer_name},{' '}
-                                                    {booking.items_summary ||
-                                                        'Service'}{' '}
-                                                    ({booking.duration_minutes}
-                                                    m)
-                                                </p>
-                                                {booking.assigned_worker && (
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Worker:{' '}
-                                                        {
-                                                            booking
-                                                                .assigned_worker
-                                                                .display_name
-                                                        }{' '}
-                                                        (
-                                                        {
-                                                            booking
-                                                                .assigned_worker
-                                                                .worker_code
-                                                        }
-                                                        ) —{' '}
-                                                        {
-                                                            booking.assignment_status
-                                                        }
-                                                    </p>
-                                                )}
-                                            </div>
+                <div className="grid items-start gap-6 lg:grid-cols-12">
+                    <div className="lg:sticky lg:top-4 lg:col-span-7">
+                        <LiveWorkersMap workers={onlineWorkers} />
+                    </div>
 
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                {[
-                                                    'pending',
-                                                    'searching',
-                                                ].includes(booking.status) && (
-                                                    <AppButton
-                                                        type="button"
-                                                        size="sm"
-                                                        variant="outline"
-                                                        onClick={async () => {
-                                                            setConfirmDispatchBooking(
-                                                                booking,
-                                                            );
-                                                            if (
-                                                                booking.booking_type ===
-                                                                'instant'
-                                                            ) {
-                                                                setLoadingCandidates(
-                                                                    true,
-                                                                );
-                                                                try {
-                                                                    setCandidateList(
-                                                                        await fetchCandidates(
-                                                                            booking.id,
-                                                                        ),
-                                                                    );
-                                                                } finally {
-                                                                    setLoadingCandidates(
-                                                                        false,
-                                                                    );
-                                                                }
-                                                            }
-                                                        }}
-                                                    >
-                                                        Run Auto-Dispatch
-                                                    </AppButton>
-                                                )}
-                                                {[
-                                                    'pending',
-                                                    'searching',
-                                                    'assigned',
-                                                ].includes(booking.status) && (
-                                                    <AppButton
-                                                        type="button"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            openAssignPanel(
-                                                                booking,
-                                                            )
-                                                        }
-                                                    >
-                                                        Assign Worker
-                                                    </AppButton>
-                                                )}
-                                            </div>
-                                        </div>
-                                    ))}
-                                    <div className="pt-2">
-                                        <DataTablePagination
-                                            paginated={activeBookings}
-                                        />
-                                    </div>
-                                </>
-                            )}
-                        </CardContent>
-                    </Card>
+                    <div className="flex flex-col gap-6 lg:col-span-5">
+                        <Tabs
+                            value={activeTab}
+                            onValueChange={setActiveTab}
+                            className="w-full space-y-3"
+                        >
+                            <TabsList>
+                                <TabsTrigger value="queue">
+                                    Active queue ({activeBookings.total})
+                                </TabsTrigger>
+                                <TabsTrigger value="workers">
+                                    Workers ({onlineWorkers.length})
+                                </TabsTrigger>
+                            </TabsList>
 
-                    <div className="space-y-6">
+                            <TabsContent value="queue" className="mt-0">
+                                <DispatchQueueCard
+                                    bookings={activeBookings}
+                                    onRunAutoDispatch={async (booking) => {
+                                        setConfirmDispatchBooking(booking);
+                                        candidateFetchRef.current += 1;
+                                        setCandidateList([]);
+                                        setLoadingCandidates(false);
+                                        if (
+                                            booking.booking_type === 'instant'
+                                        ) {
+                                            await loadCandidates(booking.id);
+                                        }
+                                    }}
+                                    openAssignPanel={openAssignPanel}
+                                />
+                            </TabsContent>
+                            <TabsContent value="workers" className="mt-0">
+                                <OnlineWorkersCard workers={onlineWorkers} />
+                            </TabsContent>
+                        </Tabs>
+
                         {selectedBooking && (
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="text-base">
-                                        Manual Assign:{' '}
-                                        {selectedBooking.booking_number}
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <form
-                                        onSubmit={submitManualAssign}
-                                        className="space-y-4"
-                                    >
-                                        <div className="space-y-1.5">
-                                            <Label>Ranked Candidates</Label>
-                                            {loadingCandidates ? (
-                                                <p className="text-xs text-muted-foreground">
-                                                    Loading eligible workers…
-                                                </p>
-                                            ) : candidateList.length > 0 ? (
-                                                <div className="max-h-40 space-y-1.5 overflow-y-auto rounded-md border p-2">
-                                                    {candidateList.map((c) => (
-                                                        <button
-                                                            key={c.id}
-                                                            type="button"
-                                                            onClick={() =>
-                                                                assignForm.setData(
-                                                                    'worker_id',
-                                                                    String(
-                                                                        c.id,
-                                                                    ),
-                                                                )
-                                                            }
-                                                            className="flex w-full items-center justify-between rounded px-2 py-1 text-left text-xs hover:bg-muted"
-                                                        >
-                                                            <span>
-                                                                {c.display_name}{' '}
-                                                                (
-                                                                {(
-                                                                    c.distance_meters /
-                                                                    1000
-                                                                ).toFixed(1)}
-                                                                km)
-                                                            </span>
-                                                            <Badge variant="secondary">
-                                                                {c.score.toFixed(
-                                                                    2,
-                                                                )}
-                                                            </Badge>
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            ) : (
-                                                <p className="text-xs text-muted-foreground">
-                                                    No ranked candidates in
-                                                    range; choose from approved
-                                                    workers below.
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <ManualAssignCard
-                                            booking={selectedBooking}
-                                            onlineWorkers={onlineWorkers}
-                                            onClose={() =>
-                                                setSelectedBooking(null)
-                                            }
-                                        />
-                                    </form>
-                                </CardContent>
-                            </Card>
+                            <ManualAssignCard
+                                booking={selectedBooking}
+                                onlineWorkers={onlineWorkers}
+                                candidates={candidateList}
+                                loadingCandidates={loadingCandidates}
+                                onClose={() => setSelectedBooking(null)}
+                            />
                         )}
-
-                        <OnlineWorkersCard workers={onlineWorkers} />
                     </div>
                 </div>
             </div>
@@ -519,14 +392,7 @@ export default function AdminDispatchIndex({
                     if (!confirmDispatchBooking) {
                         return;
                     }
-                    setLoadingCandidates(true);
-                    try {
-                        setCandidateList(
-                            await fetchCandidates(confirmDispatchBooking.id),
-                        );
-                    } finally {
-                        setLoadingCandidates(false);
-                    }
+                    await loadCandidates(confirmDispatchBooking.id);
                 }}
                 onClose={() => setConfirmDispatchBooking(null)}
             />

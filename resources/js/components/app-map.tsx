@@ -54,10 +54,11 @@ export function AppMap({
                     osm: {
                         type: 'raster',
                         tiles: [
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png',
                         ],
                         tileSize: 256,
-                        attribution: '© OpenStreetMap contributors',
+                        attribution:
+                            '© Stadia Maps © OpenMapTiles © OpenStreetMap contributors',
                     },
                 },
                 layers: [
@@ -73,6 +74,22 @@ export function AppMap({
         });
 
         map.addControl(new NavigationControl(), 'top-right');
+
+        let fellBackToOsm = false;
+        map.on('error', () => {
+            if (fellBackToOsm) {
+                return;
+            }
+            const source = map.getSource('osm') as
+                | { setTiles?: (tiles: string[]) => void }
+                | undefined;
+            if (source?.setTiles) {
+                fellBackToOsm = true;
+                source.setTiles([
+                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                ]);
+            }
+        });
 
         const el = document.createElement('img');
         el.src = '/images/map-marker.svg';

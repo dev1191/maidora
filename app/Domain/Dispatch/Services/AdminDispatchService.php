@@ -11,6 +11,7 @@ use App\Enums\BookingStatus;
 use App\Enums\UserStatus;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
+use App\Settings\WorkerSettings;
 
 class AdminDispatchService
 {
@@ -75,6 +76,8 @@ class AdminDispatchService
                 ];
             });
 
+        $freshnessSeconds = app(WorkerSettings::class)->location_freshness_seconds;
+
         $onlineWorkers = WorkerProfile::query()
             ->with(['homeZone:id,name', 'user:id,status,phone', 'user.media'])
             ->where('approval_status', WorkerApprovalStatus::Approved)
@@ -84,19 +87,25 @@ class AdminDispatchService
             ->orderByDesc('rating_average')
             ->limit(100)
             ->get()
-            ->map(fn (WorkerProfile $worker): array => [
-                'id' => $worker->id,
-                'worker_code' => $worker->worker_code,
-                'display_name' => $worker->display_name,
-                'phone' => $worker->user?->phone,
-                'avatar_url' => $worker->user->avatar,
-                'availability_status' => $worker->availability_status->value,
-                'rating_average' => (float) $worker->rating_average,
-                'home_zone_name' => $worker->homeZone?->name,
-                'current_latitude' => $worker->current_latitude !== null ? (float) $worker->current_latitude : null,
-                'current_longitude' => $worker->current_longitude !== null ? (float) $worker->current_longitude : null,
-                'location_updated_at' => format_datetime($worker->location_updated_at),
-            ])
+            ->map(function (WorkerProfile $worker) use ($freshnessSeconds): array {
+                $isStale = $worker->location_updated_at !== null
+                    && $worker->location_updated_at->lt(now()->subSeconds($freshnessSeconds));
+
+                return [
+                    'id' => $worker->id,
+                    'worker_code' => $worker->worker_code,
+                    'display_name' => $worker->display_name,
+                    'phone' => $worker->user?->phone,
+                    'avatar_url' => $worker->user->avatar,
+                    'availability_status' => $worker->availability_status->value,
+                    'rating_average' => (float) $worker->rating_average,
+                    'home_zone_name' => $worker->homeZone?->name,
+                    'current_latitude' => $worker->current_latitude !== null ? (float) $worker->current_latitude : null,
+                    'current_longitude' => $worker->current_longitude !== null ? (float) $worker->current_longitude : null,
+                    'location_updated_at' => format_datetime($worker->location_updated_at),
+                    'is_stale' => $isStale,
+                ];
+            })
             ->values()
             ->all();
 
@@ -133,6 +142,7 @@ class AdminDispatchService
                 'online_workers' => WorkerProfile::query()
                     ->where('approval_status', WorkerApprovalStatus::Approved)
                     ->where('availability_status', WorkerAvailabilityStatus::Online)
+                    ->whereHas('user', fn ($query) => $query->where('status', UserStatus::Active))
                     ->count(),
             ],
         ];

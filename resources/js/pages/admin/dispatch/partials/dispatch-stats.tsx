@@ -1,5 +1,3 @@
-import { Card, CardContent } from '@/components/ui/card';
-
 type Props = {
     stats: {
         searching: number;
@@ -7,39 +5,87 @@ type Props = {
         in_flight: number;
         online_workers: number;
     };
+    activeStatus: string;
+    onSelectStatus: (status: string) => void;
+    onSelectWorkers: () => void;
 };
 
-export function DispatchStats({ stats }: Props) {
+const focusRing =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
+
+export function DispatchStats({
+    stats,
+    activeStatus,
+    onSelectStatus,
+    onSelectWorkers,
+}: Props) {
     const figures = [
-        { label: 'Searching', value: stats.searching },
-        { label: 'Failed Dispatch', value: stats.failed },
-        { label: 'In Flight', value: stats.in_flight },
-        { label: 'Online Workers', value: stats.online_workers },
-    ];
+        { label: 'Searching', value: stats.searching, status: 'searching' },
+        { label: 'Failed dispatch', value: stats.failed, status: 'failed' },
+        { label: 'In flight', value: stats.in_flight, status: null },
+        {
+            label: 'Online workers',
+            value: stats.online_workers,
+            status: 'workers',
+        },
+    ] as const;
 
     return (
-        <Card>
-            <CardContent className="grid grid-cols-2 gap-0 px-0 py-0 lg:grid-cols-4">
-                {figures.map((figure, index) => (
+        <div className="flex basis-full flex-wrap items-center gap-x-6 gap-y-2">
+            {figures.map((figure) => {
+                const content = (
+                    <>
+                        <span className="text-sm text-muted-foreground">
+                            {figure.label}
+                        </span>
+                        <span className="text-base font-semibold tabular-nums">
+                            {figure.value}
+                        </span>
+                    </>
+                );
+
+                if (figure.status === 'workers') {
+                    return (
+                        <button
+                            key={figure.label}
+                            type="button"
+                            className={`inline-flex items-baseline gap-2 rounded px-1 py-0.5 ${focusRing} hover:bg-muted/50`}
+                            onClick={onSelectWorkers}
+                        >
+                            {content}
+                        </button>
+                    );
+                }
+
+                if (figure.status) {
+                    return (
+                        <button
+                            key={figure.label}
+                            type="button"
+                            aria-pressed={activeStatus === figure.status}
+                            className={`inline-flex items-baseline gap-2 rounded px-1 py-0.5 ${focusRing} hover:bg-muted/50 aria-pressed:bg-muted`}
+                            onClick={() =>
+                                onSelectStatus(
+                                    activeStatus === figure.status
+                                        ? ''
+                                        : figure.status,
+                                )
+                            }
+                        >
+                            {content}
+                        </button>
+                    );
+                }
+
+                return (
                     <div
                         key={figure.label}
-                        className={[
-                            'border-border px-5 py-4',
-                            index > 0 ? 'border-l' : '',
-                            index >= 2 ? 'border-t lg:border-t-0' : '',
-                        ]
-                            .filter(Boolean)
-                            .join(' ')}
+                        className="inline-flex items-baseline gap-2"
                     >
-                        <p className="text-sm text-muted-foreground">
-                            {figure.label}
-                        </p>
-                        <p className="mt-1 text-2xl font-semibold tabular-nums">
-                            {figure.value}
-                        </p>
+                        {content}
                     </div>
-                ))}
-            </CardContent>
-        </Card>
+                );
+            })}
+        </div>
     );
 }
