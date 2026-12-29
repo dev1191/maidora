@@ -6,6 +6,7 @@ use App\Domain\Booking\Models\BookingQuote;
 use App\Domain\Catalog\Actions\ValidateCouponAction;
 use App\Domain\Catalog\Models\Addon;
 use App\Domain\Catalog\Models\PricingRule;
+use App\Domain\Catalog\Models\Service;
 use App\Domain\Catalog\Models\ServicePackage;
 use App\Domain\Catalog\Models\ZoneServiceRule;
 use App\Domain\Customer\Models\UserAddress;
@@ -15,6 +16,7 @@ use App\Enums\BookingQuoteStatus;
 use App\Enums\BookingType;
 use App\Models\User;
 use App\Settings\BookingSettings;
+use App\Settings\GeneralSettings;
 use App\Settings\PricingSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -59,6 +61,7 @@ class CreateQuoteAction
         [$zone, $resolvedAddress] = $this->resolveZone($customer, $addressId, $latitude, $longitude);
 
         $isHourly = $packageId === null;
+        $package = null;
 
         if ($isHourly) {
             if ($durationMinutesRequested === null) {
@@ -67,10 +70,7 @@ class CreateQuoteAction
                 ]);
             }
 
-            // Hourly mode: price prorated from a reference package of a service
-            // offered in this zone for the requested booking type.
-            $package = $this->resolveHourlyReferencePackage($zone, $bookingType, $durationMinutesRequested);
-            $service = $package->service;
+            $service = $this->resolveHourlyService($zone, $bookingType, $durationMinutesRequested);
             $zoneRule = ZoneServiceRule::query()
                 ->where('zone_id', $zone->id)
                 ->where('service_id', $service->id)
@@ -119,15 +119,20 @@ class CreateQuoteAction
         }
 
         $uniqueAddonIds = array_values(array_unique(array_map('intval', $addonIds)));
-        $selectedAddons = $package->addons
-            ->where('active', true)
-            ->whereIn('id', $uniqueAddonIds)
-            ->values();
 
-        if (count($uniqueAddonIds) !== $selectedAddons->count()) {
-            throw ValidationException::withMessages([
-                'addon_ids' => ['One or more selected add-ons are invalid or inactive for this package.'],
-            ]);
+        if ($isHourly) {
+            $selectedAddons = collect();
+        } else {
+            $selectedAddons = $package->addons
+                ->where('active', true)
+                ->whereIn('id', $uniqueAddonIds)
+                ->values();
+
+            if (count($uniqueAddonIds) !== $selectedAddons->count()) {
+                throw ValidationException::withMessages([
+                    'addon_ids' => ['One or more selected add-ons are invalid or inactive for this package.'],
+                ]);
+            }
         }
 
         $baseDurationMinutes = $isHourly ? (int) $durationMinutesRequested : $package->duration_minutes;
@@ -136,11 +141,13 @@ class CreateQuoteAction
         $rule = $this->resolveEffectivePricingRule($zone->id, $service->id);
         $pricingSettings = app(PricingSettings::class);
         $bookingSettings = app(BookingSettings::class);
+        $currency = $package?->currency ?? app(GeneralSettings::class)->default_currency;
 
-        $baseCents = $this->toCents($package->base_price);
-
-        if ($isHourly && $package->duration_minutes > 0) {
-            $baseCents = (int) round($baseCents * $baseDurationMinutes / $package->duration_minutes);
+        if ($isHourly) {
+            $hourlyRateCents = $this->toCents($pricingSettings->base_hourly_rate);
+            $baseCents = (int) round($hourlyRateCents * $baseDurationMinutes / 60);
+        } else {
+            $baseCents = $this->toCents($package->base_price);
         }
         $zoneAdjustmentCents = 0;
 
@@ -202,8 +209,8 @@ class CreateQuoteAction
                 'slug' => $service->slug,
             ],
             'package' => [
-                'id' => $package->id,
-                'name' => $package->name,
+                'id' => $package?->id,
+                'name' => $package?->name ?? $baseDurationMinutes.' min visit',
                 'duration_minutes' => $baseDurationMinutes,
                 'base_price' => $this->fromCents($baseCents),
             ],
@@ -234,7 +241,7 @@ class CreateQuoteAction
             'address_id' => $resolvedAddress?->id,
             'zone_id' => $zone->id,
             'booking_type' => $bookingType,
-            'currency' => $package->currency,
+            'currency' => $currency,
             'items_snapshot' => $itemsSnapshot,
             'pricing_snapshot' => $pricingSnapshot,
             'duration_minutes' => $durationMinutes,
@@ -249,7 +256,7 @@ class CreateQuoteAction
         ]));
     }
 
-    private function resolveHourlyReferencePackage(ServiceZone $zone, BookingType $bookingType, int $durationMinutesRequested): ServicePackage
+    private function resolveHourlyService(ServiceZone $zone, BookingType $bookingType, int $durationMinutesRequested): Service
     {
         $rules = ZoneServiceRule::query()
             ->where('zone_id', $zone->id)
@@ -272,15 +279,7 @@ class CreateQuoteAction
                 continue;
             }
 
-            $package = $service->packages()
-                ->where('active', true)
-                ->with(['service.category', 'addons'])
-                ->orderBy('sort_order')
-                ->first();
-
-            if ($package !== null) {
-                return $package;
-            }
+            return $service;
         }
 
         throw ValidationException::withMessages([

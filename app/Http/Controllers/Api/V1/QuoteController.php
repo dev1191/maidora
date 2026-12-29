@@ -47,13 +47,15 @@ class QuoteController extends ApiController
         $packId = isset($validated['customer_pack_id']) ? (int) $validated['customer_pack_id'] : 0;
         if ($packId > 0) {
             $packApplied = DB::table('customer_packs')
-                ->where('id', $packId)
-                ->where('customer_id', $customer->id)
-                ->where('status', 'active')
-                ->where('remaining_visits', '>', 0)
+                ->join('service_packs', 'customer_packs.service_pack_id', '=', 'service_packs.id')
+                ->where('customer_packs.id', $packId)
+                ->where('customer_packs.customer_id', $customer->id)
+                ->where('customer_packs.status', 'active')
+                ->where('customer_packs.remaining_visits', '>', 0)
+                ->where('service_packs.duration_minutes', '>=', $quote->duration_minutes)
                 ->where(function ($query): void {
-                    $query->whereNull('expires_at')
-                        ->orWhere('expires_at', '>', now());
+                    $query->whereNull('customer_packs.expires_at')
+                        ->orWhere('customer_packs.expires_at', '>', now());
                 })
                 ->exists();
         }

@@ -86,8 +86,16 @@ class CreateBookingAction
 
             if ($customerPackId !== null) {
                 $pack = DB::table('customer_packs')
-                    ->where('id', $customerPackId)
-                    ->where('customer_id', $customer->id)
+                    ->join('service_packs', 'customer_packs.service_pack_id', '=', 'service_packs.id')
+                    ->where('customer_packs.id', $customerPackId)
+                    ->where('customer_packs.customer_id', $customer->id)
+                    ->select([
+                        'customer_packs.id',
+                        'customer_packs.status',
+                        'customer_packs.remaining_visits',
+                        'customer_packs.expires_at',
+                        'service_packs.duration_minutes as pack_duration_minutes',
+                    ])
                     ->lockForUpdate()
                     ->first();
 
@@ -97,6 +105,10 @@ class CreateBookingAction
 
                 if ($pack->expires_at !== null && now()->greaterThan($pack->expires_at)) {
                     return ['ok' => false, 'field' => 'customer_pack_id', 'message' => 'Selected pack has expired.'];
+                }
+
+                if ((int) $pack->pack_duration_minutes < (int) $quote->duration_minutes) {
+                    return ['ok' => false, 'field' => 'customer_pack_id', 'message' => 'Selected pack does not cover the requested booking duration.'];
                 }
 
                 $newRemaining = (int) $pack->remaining_visits - 1;
