@@ -2,6 +2,8 @@
 
 namespace App\Domain\Worker\Actions;
 
+use App\Domain\Compensation\Models\WorkerCompensationPlan;
+use App\Domain\Compensation\Models\WorkerCompensationPlanAssignment;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
@@ -25,10 +27,14 @@ class UpsertWorkerOnboardingProfileAction
                     'home_zone_id' => $homeZoneId ?? $existing->home_zone_id,
                 ]);
 
+                if (! WorkerCompensationPlanAssignment::query()->where('worker_profile_id', $existing->id)->exists()) {
+                    $this->assignDefaultCompensationPlan($existing);
+                }
+
                 return $existing->refresh();
             }
 
-            return WorkerProfile::query()->create([
+            $worker = WorkerProfile::query()->create([
                 'user_id' => $user->id,
                 'worker_code' => $this->generateUniqueCode(),
                 'display_name' => $displayName,
@@ -36,7 +42,38 @@ class UpsertWorkerOnboardingProfileAction
                 'availability_status' => WorkerAvailabilityStatus::Offline,
                 'home_zone_id' => $homeZoneId,
             ]);
+
+            $this->assignDefaultCompensationPlan($worker);
+
+            return $worker;
         });
+    }
+
+    private function assignDefaultCompensationPlan(WorkerProfile $worker): void
+    {
+        $defaultPlan = WorkerCompensationPlan::query()
+            ->where('active', true)
+            ->whereRaw('LOWER(name) = ?', ['silver'])
+            ->first()
+            ?? WorkerCompensationPlan::query()
+                ->where('active', true)
+                ->orderBy('id')
+                ->first();
+
+        if ($defaultPlan === null) {
+            return;
+        }
+
+        WorkerCompensationPlanAssignment::query()->firstOrCreate(
+            [
+                'worker_profile_id' => $worker->id,
+                'compensation_plan_id' => $defaultPlan->id,
+            ],
+            [
+                'effective_from' => now()->toDateString(),
+                'notes' => 'Auto-assigned default plan on worker registration.',
+            ],
+        );
     }
 
     private function generateUniqueCode(): string
