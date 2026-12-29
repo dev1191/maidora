@@ -4,16 +4,16 @@ import {
     NavigationControl,
     Popup,
     setWorkerUrl,
-} from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppSelect } from '@/components/app-select';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { show as workerShow } from '@/routes/admin/workers';
-import type { OnlineWorker } from './types';
+} from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AppSelect } from "@/components/app-select";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { show as workerShow } from "@/routes/admin/workers";
+import type { OnlineWorker } from "./types";
 
 setWorkerUrl(workerUrl);
 
@@ -21,20 +21,20 @@ const DEFAULT_CENTER: [number, number] = [77.045744, 28.63256];
 
 function getMarkerImage(worker: OnlineWorker): string {
     if (worker.is_stale) {
-        return '/images/marker-stale.svg';
+        return "/images/marker-stale.svg";
     }
-    if (worker.availability_status === 'online') {
-        return '/images/marker-online.svg';
+    if (worker.availability_status === "online") {
+        return "/images/marker-online.svg";
     }
-    if (worker.availability_status === 'busy') {
-        return '/images/marker-busy.svg';
+    if (worker.availability_status === "busy") {
+        return "/images/marker-busy.svg";
     }
-    return '/images/marker-offline.svg';
+    return "/images/marker-offline.svg";
 }
 
 function getStatusLabel(worker: OnlineWorker): string {
     if (worker.is_stale) {
-        return 'Stale GPS';
+        return "Stale GPS";
     }
     return worker.availability_status;
 }
@@ -44,60 +44,60 @@ function markerLabel(worker: OnlineWorker): string {
 }
 
 function createMarkerElement(worker: OnlineWorker): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.type = 'button';
+    const button = document.createElement("button");
+    button.type = "button";
     button.className =
-        'block cursor-pointer border-0 bg-transparent p-0 leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-    button.setAttribute('aria-label', markerLabel(worker));
+        "block cursor-pointer border-0 bg-transparent p-0 leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+    button.setAttribute("aria-label", markerLabel(worker));
 
-    const img = document.createElement('img');
+    const img = document.createElement("img");
     img.src = getMarkerImage(worker);
-    img.alt = '';
-    img.className = 'block h-11 w-9';
-    img.style.opacity = worker.is_stale ? '0.85' : '1';
+    img.alt = "";
+    img.className = "block h-11 w-9";
+    img.style.opacity = worker.is_stale ? "0.85" : "1";
     button.append(img);
 
     return button;
 }
 
 function buildPopupContent(worker: OnlineWorker): HTMLDivElement {
-    const popupContent = document.createElement('div');
+    const popupContent = document.createElement("div");
     popupContent.className =
-        'min-w-[170px] text-xs leading-relaxed text-foreground';
+        "min-w-[170px] text-xs leading-relaxed text-foreground";
 
-    const name = document.createElement('div');
-    name.className = 'font-semibold';
+    const name = document.createElement("div");
+    name.className = "font-semibold";
     name.textContent = worker.display_name;
     popupContent.append(name);
 
-    const code = document.createElement('div');
-    code.className = 'text-muted-foreground tabular-nums';
+    const code = document.createElement("div");
+    code.className = "text-muted-foreground tabular-nums";
     code.textContent = worker.worker_code;
     popupContent.append(code);
 
-    const status = document.createElement('div');
-    status.className = 'mt-1 capitalize';
+    const status = document.createElement("div");
+    status.className = "mt-1 capitalize";
     status.textContent = `Status: ${getStatusLabel(worker)}`;
     popupContent.append(status);
 
     if (worker.home_zone_name) {
-        const zone = document.createElement('div');
+        const zone = document.createElement("div");
         zone.textContent = `Zone: ${worker.home_zone_name}`;
         popupContent.append(zone);
     }
 
     if (worker.location_updated_at) {
-        const ping = document.createElement('div');
-        ping.className = 'mt-0.5 text-muted-foreground tabular-nums';
+        const ping = document.createElement("div");
+        ping.className = "mt-0.5 text-muted-foreground tabular-nums";
         ping.textContent = `Last ping: ${worker.location_updated_at}`;
         popupContent.append(ping);
     }
 
-    const profileLink = document.createElement('a');
+    const profileLink = document.createElement("a");
     profileLink.href = workerShow(worker.id).url;
     profileLink.className =
-        'mt-1.5 inline-block font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-    profileLink.textContent = 'View worker';
+        "mt-1.5 inline-block font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    profileLink.textContent = "View worker";
     popupContent.append(profileLink);
 
     return popupContent;
@@ -107,15 +107,15 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const mapRef = useRef<MapLibreMap | null>(null);
     const markersRef = useRef<Map<number, Marker>>(new Map());
-    const fittedIdsRef = useRef('');
-    const [statusFilter, setStatusFilter] = useState('all');
+    const fittedIdsRef = useRef("");
+    const [statusFilter, setStatusFilter] = useState("all");
 
     const filteredWorkers = useMemo(() => {
         return workers.filter((w) => {
-            if (statusFilter === 'stale') {
+            if (statusFilter === "stale") {
                 return Boolean(w.is_stale);
             }
-            if (statusFilter !== 'all') {
+            if (statusFilter !== "all") {
                 return w.availability_status === statusFilter;
             }
             return true;
@@ -135,8 +135,8 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
         () =>
             workers.filter(
                 (w) =>
-                    (w.availability_status === 'online' ||
-                        w.availability_status === 'busy') &&
+                    (w.availability_status === "online" ||
+                        w.availability_status === "busy") &&
                     (w.current_latitude === null ||
                         w.current_longitude === null),
             ).length,
@@ -154,19 +154,19 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                 version: 8,
                 sources: {
                     osm: {
-                        type: 'raster',
+                        type: "raster",
                         tiles: [
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                         ],
                         tileSize: 256,
-                        attribution: '© OpenStreetMap contributors',
+                        attribution: "© OpenStreetMap contributors",
                     },
                 },
                 layers: [
                     {
-                        id: 'osm-tiles',
-                        type: 'raster',
-                        source: 'osm',
+                        id: "osm-tiles",
+                        type: "raster",
+                        source: "osm",
                     },
                 ],
             },
@@ -174,20 +174,20 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
             zoom: 12,
         });
 
-        map.addControl(new NavigationControl(), 'top-right');
+        map.addControl(new NavigationControl(), "top-right");
 
         let fellBackToOsm = false;
-        map.on('error', () => {
+        map.on("error", () => {
             if (fellBackToOsm) {
                 return;
             }
-            const source = map.getSource('osm') as
+            const source = map.getSource("osm") as
                 | { setTiles?: (tiles: string[]) => void }
                 | undefined;
             if (source?.setTiles) {
                 fellBackToOsm = true;
                 source.setTiles([
-                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 ]);
             }
         });
@@ -196,7 +196,7 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
 
         // Centre on the operator's location (with permission) until
         // worker bounds take over; denied/unavailable keeps DEFAULT_CENTER.
-        if (typeof navigator !== 'undefined' && navigator.geolocation) {
+        if (typeof navigator !== "undefined" && navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     if (!fittedIdsRef.current) {
@@ -247,15 +247,15 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                 );
 
                 const element = existing.getElement();
-                element.setAttribute('aria-label', markerLabel(worker));
+                element.setAttribute("aria-label", markerLabel(worker));
 
-                const image = element.querySelector('img');
+                const image = element.querySelector("img");
                 if (image) {
                     const src = getMarkerImage(worker);
                     if (!image.src.endsWith(src)) {
                         image.src = src;
                     }
-                    image.style.opacity = worker.is_stale ? '0.85' : '1';
+                    image.style.opacity = worker.is_stale ? "0.85" : "1";
                 }
 
                 return;
@@ -285,7 +285,7 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
         const plottedKey = plottedWorkers
             .map((plottedWorker) => plottedWorker.id)
             .sort((a, b) => a - b)
-            .join(',');
+            .join(",");
 
         if (plottedKey && fittedIdsRef.current !== plottedKey) {
             fittedIdsRef.current = plottedKey;
@@ -347,10 +347,10 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                         value={statusFilter}
                         onValueChange={setStatusFilter}
                         options={[
-                            { value: 'all', label: 'All workers' },
-                            { value: 'online', label: 'Online (Idle)' },
-                            { value: 'busy', label: 'Busy' },
-                            { value: 'stale', label: 'Stale GPS' },
+                            { value: "all", label: "All workers" },
+                            { value: "online", label: "Online (Idle)" },
+                            { value: "busy", label: "Busy" },
+                            { value: "stale", label: "Stale GPS" },
                         ]}
                     />
                 </div>
@@ -370,48 +370,48 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                                 <p className="mt-1 text-xs text-muted-foreground">
                                     {onlineWithoutGpsCount > 0
                                         ? `${onlineWithoutGpsCount} online without a GPS fix — see the Workers tab.`
-                                        : 'No workers are online right now.'}
+                                        : "No workers are online right now."}
                                 </p>
                             </div>
                         </div>
                     )}
-                </div>
-                <div
-                    className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground"
-                    aria-label="Marker legend"
-                >
-                    <span className="inline-flex items-center gap-1.5">
-                        <img
-                            src="/images/marker-online.svg"
-                            alt=""
-                            className="h-5 w-4"
-                        />
-                        Online (idle)
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                        <img
-                            src="/images/marker-busy.svg"
-                            alt=""
-                            className="h-5 w-4"
-                        />
-                        Busy
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                        <img
-                            src="/images/marker-stale.svg"
-                            alt=""
-                            className="h-5 w-4"
-                        />
-                        Stale GPS
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                        <img
-                            src="/images/marker-offline.svg"
-                            alt=""
-                            className="h-5 w-4"
-                        />
-                        Offline
-                    </span>
+                    <div
+                        className="absolute top-2 left-2 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border bg-background/95 px-3 py-2 text-xs text-muted-foreground shadow-sm"
+                        aria-label="Marker legend"
+                    >
+                        <span className="inline-flex items-center gap-1.5">
+                            <img
+                                src="/images/marker-online.svg"
+                                alt=""
+                                className="h-5 w-4"
+                            />
+                            Online (idle)
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                            <img
+                                src="/images/marker-busy.svg"
+                                alt=""
+                                className="h-5 w-4"
+                            />
+                            Busy
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                            <img
+                                src="/images/marker-stale.svg"
+                                alt=""
+                                className="h-5 w-4"
+                            />
+                            Stale GPS
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                            <img
+                                src="/images/marker-offline.svg"
+                                alt=""
+                                className="h-5 w-4"
+                            />
+                            Offline
+                        </span>
+                    </div>
                 </div>
             </CardContent>
         </Card>
