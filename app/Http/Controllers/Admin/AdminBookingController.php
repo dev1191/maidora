@@ -153,7 +153,7 @@ class AdminBookingController extends Controller
                     'status' => $booking->activeAssignment->status->value,
                     'assignment_type' => $booking->activeAssignment->assignment_type->value,
                     'offer_round' => $booking->activeAssignment->offer_round,
-                    'assigned_at' => $booking->activeAssignment->assigned_at?->toIso8601String(),
+                    'assigned_at' => format_datetime($booking->activeAssignment->assigned_at),
                     'override_reason' => $booking->activeAssignment->override_reason,
                     'worker' => $booking->activeAssignment->worker !== null ? [
                         'id' => $booking->activeAssignment->worker->id,
@@ -163,12 +163,12 @@ class AdminBookingController extends Controller
                     ] : null,
                 ] : null,
                 'execution' => $booking->execution !== null ? [
-                    'arrival_at' => $booking->execution->arrival_at?->toIso8601String(),
-                    'start_at' => $booking->execution->start_at?->toIso8601String(),
-                    'finish_at' => $booking->execution->finish_at?->toIso8601String(),
+                    'arrival_at' => format_datetime($booking->execution->arrival_at),
+                    'start_at' => format_datetime($booking->execution->start_at),
+                    'finish_at' => format_datetime($booking->execution->finish_at),
                     'arrival_verification_method' => $booking->execution->arrival_verification_method,
                 ] : null,
-                'created_at' => $booking->created_at?->toDateTimeString(),
+                'created_at' => format_datetime($booking->created_at),
             ],
         ]);
     }
