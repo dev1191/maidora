@@ -1,12 +1,10 @@
 import { Head, router } from '@inertiajs/react';
-import { Download, HardDriveDownload, Search, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { HardDriveDownload, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
-import {
-    AppDataTable,
-    type AppDataTableColumnDef,
-} from '@/components/app-datatable';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppInput } from '@/components/app-input';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -16,23 +14,8 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { type BackupRow, getBackupColumns } from './partials/backup-columns';
 import { RunBackupDialog } from './partials/run-backup-dialog';
-
-type BackupRow = {
-    path: string;
-    name: string;
-    size_bytes: number;
-    created_at: string;
-};
-
-function formatBytes(bytes: number): string {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i] ?? 'B'}`;
-}
 
 export default function AdminBackupsIndex({
     backups,
@@ -49,6 +32,11 @@ export default function AdminBackupsIndex({
     const [deleteTarget, setDeleteTarget] = useState<BackupRow | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [search, setSearch] = useState(filters.search ?? '');
+
+    const columns = useMemo(
+        () => getBackupColumns((backup) => setDeleteTarget(backup)),
+        [],
+    );
 
     const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -72,56 +60,6 @@ export default function AdminBackupsIndex({
             onFinish: () => setDeleting(false),
         });
     };
-
-    const columns: AppDataTableColumnDef<BackupRow>[] = [
-        {
-            accessorKey: 'name',
-            header: 'Filename',
-            cell: ({ row }) => (
-                <span className="font-mono text-xs">{row.original.name}</span>
-            ),
-        },
-        {
-            accessorKey: 'size_bytes',
-            header: 'Size',
-            cell: ({ row }) => (
-                <span className="tabular-nums">
-                    {formatBytes(row.original.size_bytes)}
-                </span>
-            ),
-        },
-        {
-            accessorKey: 'created_at',
-            header: 'Created At',
-            cell: ({ row }) => (
-                <span className="tabular-nums">{row.original.created_at}</span>
-            ),
-        },
-        {
-            id: 'actions',
-            header: () => <div className="text-right">Actions</div>,
-            cell: ({ row }) => (
-                <div className="flex items-center justify-end gap-2">
-                    <a
-                        href={`/admin/backups/download?path=${encodeURIComponent(row.original.path)}`}
-                        className="inline-flex h-8 items-center rounded-md border border-input bg-background px-3 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
-                    >
-                        <Download className="mr-1.5 size-3.5" />
-                        Download
-                    </a>
-                    <AppButton
-                        type="button"
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => setDeleteTarget(row.original)}
-                    >
-                        <Trash2 className="mr-1.5 size-3.5" />
-                        Delete
-                    </AppButton>
-                </div>
-            ),
-        },
-    ];
 
     return (
         <>
@@ -172,18 +110,18 @@ export default function AdminBackupsIndex({
                                     onSubmit={handleSearch}
                                     className="relative w-full min-w-[260px] sm:max-w-xs"
                                 >
-                                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                                    <Input
+                                    <Search className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+                                    <AppInput
                                         value={search}
                                         onChange={(e) =>
                                             setSearch(e.target.value)
                                         }
                                         placeholder="Search archives..."
-                                        className="h-10 rounded-[10px] bg-background pl-9"
+                                        className="pl-9"
                                     />
                                 </form>
                             }
-                            emptyMessage="No backups found yet. Click &ldquo;Run Backup Now&rdquo; to create one."
+                            emptyMessage="No backups found yet. Click “Run Backup Now” to create one."
                         />
                     </CardContent>
                 </Card>
