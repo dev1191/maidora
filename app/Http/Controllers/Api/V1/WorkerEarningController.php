@@ -206,10 +206,22 @@ class WorkerEarningController extends ApiController
             'method' => ['required', Rule::enum(PayoutMethod::class)],
             'account_label' => ['required', 'string', 'max:120'],
             'holder_name' => ['required', 'string', 'max:120'],
-            'account_identifier_encrypted' => ['required', 'string'],
-            'account_last4' => ['required', 'string', 'max:4'],
+            'account_number' => ['required_without:account_identifier_encrypted', 'nullable', 'string', 'max:64'],
+            'ifsc' => ['sometimes', 'nullable', 'string', 'max:32'],
+            'account_identifier_encrypted' => ['required_without:account_number', 'nullable', 'string'],
+            'account_last4' => ['required_with:account_identifier_encrypted', 'nullable', 'string', 'max:4'],
             'is_default' => ['sometimes', 'boolean'],
         ]);
+
+        if (! empty($validated['account_number'])) {
+            $rawIdentifier = trim((string) $validated['account_number']);
+            $validated['account_identifier_encrypted'] = ! empty($validated['ifsc'])
+                ? $rawIdentifier.'|'.strtoupper(trim((string) $validated['ifsc']))
+                : $rawIdentifier;
+            $validated['account_last4'] = substr($rawIdentifier, -4);
+        }
+
+        unset($validated['account_number'], $validated['ifsc']);
 
         $account = $action->execute($worker, $validated);
 
