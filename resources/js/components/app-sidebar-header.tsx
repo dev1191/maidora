@@ -1,3 +1,4 @@
+import { AppOptimize } from '@/components/app-optimize';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { NotificationBell } from '@/components/notification-bell';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -14,7 +15,10 @@ export function AppSidebarHeader({
                 <SidebarTrigger className="-ml-1" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
-            <NotificationBell />
+            <div className="flex items-center gap-1">
+                <AppOptimize />
+                <NotificationBell />
+            </div>
         </header>
     );
 }

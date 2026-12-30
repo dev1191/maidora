@@ -114,7 +114,7 @@ class ReconcilePaymentJob implements ShouldQueue
                     payment: $payment,
                     providerPaymentId: is_string($providerPaymentId) ? $providerPaymentId : null,
                     metadata: ['webhook_event_id' => $event->id],
-                    expectedAmount: $this->extractExpectedAmount($payload),
+                    expectedAmount: $this->extractExpectedAmount($payload, (float) $payment->amount),
                     expectedCurrency: $this->extractExpectedCurrency($payload),
                 );
             } elseif (in_array($event->event_type, ['payment.failed', 'payment_intent.payment_failed', 'PAYMENT.CAPTURE.DENIED', 'PAYMENT.CAPTURE.DECLINED'], true)) {
@@ -223,7 +223,7 @@ class ReconcilePaymentJob implements ShouldQueue
      *
      * @param  array<string, mixed>  $payload
      */
-    private function extractExpectedAmount(array $payload): ?float
+    private function extractExpectedAmount(array $payload, ?float $dbAmount = null): ?float
     {
         if (isset($payload['amount']) && is_numeric($payload['amount'])) {
             return (float) $payload['amount'];
@@ -236,7 +236,14 @@ class ReconcilePaymentJob implements ShouldQueue
 
         $razorpayAmount = $payload['payload']['payment']['entity']['amount'] ?? null;
         if (is_numeric($razorpayAmount)) {
-            return ((float) $razorpayAmount) / 100;
+            $gross = ((float) $razorpayAmount) / 100;
+            $fee = ((float) ($payload['payload']['payment']['entity']['fee'] ?? 0)) / 100;
+            $net = $gross - $fee;
+
+            // Customer fee bearer adds Razorpay's fee on top of the order amount.
+            return ($dbAmount !== null && abs($gross - $dbAmount) > 0.01 && abs($net - $dbAmount) <= 0.01)
+                ? $net
+                : $gross;
         }
 
         $paypalAmount = $payload['resource']['purchase_units'][0]['payments']['captures'][0]['amount']['value'] ?? null;

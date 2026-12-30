@@ -279,4 +279,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::put('/content/pages/{page}', [AdminContentController::class, 'updatePage'])->name('content.pages.update');
     Route::patch('/content/submissions/{submission}', [AdminContentController::class, 'updateSubmissionStatus'])
         ->name('content.submissions.update');
+
+    Route::post('/system/optimize', \App\Http\Controllers\Admin\AdminOptimizeController::class)
+        ->name('system.optimize');
 });

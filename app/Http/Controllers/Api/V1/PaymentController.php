@@ -453,7 +453,7 @@ class PaymentController extends ApiController
             return;
         }
 
-        $providerAmount = $this->fetchRazorpayCapturedAmount($gateway, (string) $paymentId);
+        $providerAmount = $this->fetchRazorpayCapturedAmount($gateway, (string) $paymentId, (float) $payment->amount);
 
         $this->capturePayment->execute(
             $payment,
@@ -576,7 +576,7 @@ class PaymentController extends ApiController
      *
      * @return array{amount: float|null, currency: string|null}
      */
-    private function fetchRazorpayCapturedAmount(?PaymentGateway $gateway, string $paymentId): array
+    private function fetchRazorpayCapturedAmount(?PaymentGateway $gateway, string $paymentId, float $dbAmount): array
     {
         $keyId = (string) ($gateway?->credential('key_id') ?? config('services.razorpay.key', ''));
         $keySecret = (string) ($gateway?->credential('key_secret') ?? config('services.razorpay.secret', ''));
@@ -587,11 +587,18 @@ class PaymentController extends ApiController
 
         try {
             new Api($keyId, $keySecret);
-            $providerPayment = (new RazorpayPayment)->fetch($paymentId);
+            $rp = (new RazorpayPayment)->fetch($paymentId);
+            $gross = isset($rp['amount']) ? ((float) $rp['amount']) / 100 : null;
+            $net = $gross !== null ? $gross - (((float) ($rp['fee'] ?? 0)) / 100) : null;
+
+            // Customer fee bearer adds Razorpay's fee on top of the order amount.
+            $amount = ($gross !== null && abs($gross - $dbAmount) > 0.01 && abs($net - $dbAmount) <= 0.01)
+                ? $net
+                : $gross;
 
             return [
-                'amount' => isset($providerPayment['amount']) ? ((float) $providerPayment['amount']) / 100 : null,
-                'currency' => isset($providerPayment['currency']) ? strtoupper((string) $providerPayment['currency']) : null,
+                'amount' => $amount,
+                'currency' => isset($rp['currency']) ? strtoupper((string) $rp['currency']) : null,
             ];
         } catch (\Throwable) {
             return ['amount' => null, 'currency' => null];
