@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\AdminIssueController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminNotificationTemplateController;
 use App\Http\Controllers\Admin\AdminOperationsController;
+use App\Http\Controllers\Admin\AdminOptimizeController;
 use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminPaymentGatewayController;
 use App\Http\Controllers\Admin\AdminPayoutController;
@@ -92,6 +93,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
     Route::get('/customers/{customer}/bookings', [AdminCustomerController::class, 'bookings'])->name('customers.bookings');
     Route::get('/customers/{customer}/servicepacks', [AdminCustomerController::class, 'servicePacks'])->name('customers.servicepacks');
+    Route::post('/customers/{customer}/servicepacks/{customerPack}/cancel', [AdminCustomerController::class, 'cancelServicePack'])->name('customers.servicepacks.cancel');
+    Route::delete('/customers/{customer}/servicepacks/{customerPack}', [AdminCustomerController::class, 'destroyServicePack'])->name('customers.servicepacks.destroy');
     Route::put('/customers/{customer}', [AdminCustomerController::class, 'update'])->name('customers.update');
     Route::delete('/customers/{customer}', [AdminCustomerController::class, 'destroy'])->name('customers.destroy');
     Route::patch('/customers/{customer}/status', [AdminCustomerController::class, 'updateStatus'])
@@ -280,6 +283,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::patch('/content/submissions/{submission}', [AdminContentController::class, 'updateSubmissionStatus'])
         ->name('content.submissions.update');
 
-    Route::post('/system/optimize', \App\Http\Controllers\Admin\AdminOptimizeController::class)
+    Route::post('/system/optimize', AdminOptimizeController::class)
         ->name('system.optimize');
 });

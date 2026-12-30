@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppDataTable } from '@/components/app-datatable';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,11 @@ export default function CustomerServicepacksIndex({
 }) {
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
+    const [cancelTarget, setCancelTarget] =
+        useState<CustomerServicepackRow | null>(null);
+    const [deleteTarget, setDeleteTarget] =
+        useState<CustomerServicepackRow | null>(null);
+    const [processing, setProcessing] = useState(false);
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -41,7 +47,47 @@ export default function CustomerServicepacksIndex({
         );
     }
 
-    const columns = useMemo(() => getCustomerServicepackColumns(), []);
+    function handleConfirmCancel() {
+        if (!cancelTarget) {
+            return;
+        }
+
+        setProcessing(true);
+        router.post(
+            `/admin/customers/${customer.id}/servicepacks/${cancelTarget.id}/cancel`,
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => setCancelTarget(null),
+                onFinish: () => setProcessing(false),
+            },
+        );
+    }
+
+    function handleConfirmDelete() {
+        if (!deleteTarget) {
+            return;
+        }
+
+        setProcessing(true);
+        router.delete(
+            `/admin/customers/${customer.id}/servicepacks/${deleteTarget.id}`,
+            {
+                preserveScroll: true,
+                onSuccess: () => setDeleteTarget(null),
+                onFinish: () => setProcessing(false),
+            },
+        );
+    }
+
+    const columns = useMemo(
+        () =>
+            getCustomerServicepackColumns({
+                onCancel: (pack) => setCancelTarget(pack),
+                onDelete: (pack) => setDeleteTarget(pack),
+            }),
+        [],
+    );
 
     return (
         <>
@@ -108,6 +154,9 @@ export default function CustomerServicepacksIndex({
                                             <SelectItem value="exhausted">
                                                 Exhausted
                                             </SelectItem>
+                                            <SelectItem value="cancelled">
+                                                Cancelled
+                                            </SelectItem>
                                         </SelectContent>
                                     </Select>
                                     <Button
@@ -123,6 +172,42 @@ export default function CustomerServicepacksIndex({
                     </CardContent>
                 </Card>
             </div>
+
+            <AppAlertDialog
+                open={cancelTarget !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setCancelTarget(null);
+                    }
+                }}
+                title="Cancel Service Pack"
+                description={
+                    cancelTarget
+                        ? `Cancel "${cancelTarget.pack_name}" and set remaining visits to 0?`
+                        : undefined
+                }
+                confirmLabel="Cancel Pack"
+                variant="destructive"
+                loading={processing}
+                onConfirm={handleConfirmCancel}
+            />
+
+            <AppAlertDialog
+                open={deleteTarget !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeleteTarget(null);
+                    }
+                }}
+                title="Delete Service Pack"
+                description={
+                    deleteTarget
+                        ? `Permanently delete "${deleteTarget.pack_name}"? This action cannot be undone.`
+                        : undefined
+                }
+                loading={processing}
+                onConfirm={handleConfirmDelete}
+            />
         </>
     );
 }

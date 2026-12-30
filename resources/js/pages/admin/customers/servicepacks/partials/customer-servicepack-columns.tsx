@@ -1,8 +1,17 @@
+import { Ban, MoreHorizontal, Trash2 } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { AppButton } from '@/components/app-button';
 import {
     type AppDataTableColumnDef,
     DataTableColumnHeader,
 } from '@/components/app-datatable';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export type CustomerServicepackRow = {
     id: number;
@@ -17,7 +26,10 @@ export type CustomerServicepackRow = {
     created_at_formatted: string | null;
 };
 
-export function getCustomerServicepackColumns(): AppDataTableColumnDef<CustomerServicepackRow>[] {
+export function getCustomerServicepackColumns(actions: {
+    onCancel: (pack: CustomerServicepackRow) => void;
+    onDelete: (pack: CustomerServicepackRow) => void;
+}): AppDataTableColumnDef<CustomerServicepackRow>[] {
     return [
         {
             accessorKey: 'pack_name',
@@ -84,6 +96,58 @@ export function getCustomerServicepackColumns(): AppDataTableColumnDef<CustomerS
                     {row.original.created_at_formatted ?? '—'}
                 </span>
             ),
+        },
+        {
+            id: 'actions',
+            enableSorting: false,
+            enableHiding: false,
+            header: () => <div className="text-right">Actions</div>,
+            cell: ({ row }) => {
+                const pack = row.original;
+                const canCancel = ['active', 'pending_payment'].includes(
+                    pack.status,
+                );
+
+                return (
+                    <div className="flex justify-end">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <AppButton
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="size-8"
+                                    aria-label="Open service pack actions"
+                                >
+                                    <MoreHorizontal className="size-4" />
+                                </AppButton>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-40">
+                                {canCancel && (
+                                    <>
+                                        <DropdownMenuItem
+                                            onSelect={() =>
+                                                actions.onCancel(pack)
+                                            }
+                                        >
+                                            <Ban className="mr-2 size-4" />
+                                            Cancel Pack
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                    </>
+                                )}
+                                <DropdownMenuItem
+                                    onSelect={() => actions.onDelete(pack)}
+                                    className="text-destructive focus:text-destructive"
+                                >
+                                    <Trash2 className="mr-2 size-4" />
+                                    Delete
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+                );
+            },
         },
     ];
 }

@@ -8,7 +8,10 @@ use App\Domain\Customer\Actions\UpdateAddressAction;
 use App\Domain\Customer\Actions\UpdateCustomerAction;
 use App\Domain\Customer\Models\CustomerProfile;
 use App\Domain\Customer\Models\UserAddress;
+use App\Domain\Payment\Actions\CreditCustomerWalletAction;
+use App\Domain\Payment\Models\Payment;
 use App\Domain\Support\Models\CustomerReview;
+use App\Enums\PaymentStatus;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Queries\CustomerBookingListQuery;
@@ -317,5 +320,102 @@ class AdminCustomerController extends Controller
             'packs' => $query->paginate($request),
             'filters' => $query->filters($request, ['search', 'status']),
         ]);
+    }
+
+    public function cancelServicePack(
+        Request $request,
+        CustomerProfile $customer,
+        int $customerPack,
+        CreditCustomerWalletAction $creditWallet,
+    ): RedirectResponse {
+        Gate::authorize('customers.manage');
+
+        $refundedAmount = DB::transaction(function () use ($request, $customer, $customerPack, $creditWallet): ?float {
+            $pack = DB::table('customer_packs')
+                ->join('service_packs', 'service_packs.id', '=', 'customer_packs.service_pack_id')
+                ->where('customer_packs.id', $customerPack)
+                ->where('customer_packs.customer_id', $customer->user_id)
+                ->whereIn('customer_packs.status', ['active', 'pending_payment'])
+                ->lockForUpdate()
+                ->first([
+                    'customer_packs.id',
+                    'customer_packs.status',
+                    'customer_packs.remaining_visits',
+                    'customer_packs.expires_at',
+                    'service_packs.name as pack_name',
+                    'service_packs.visit_count',
+                ]);
+
+            if ($pack === null) {
+                return -1.0;
+            }
+
+            $isNotExpired = $pack->expires_at === null || now()->lessThanOrEqualTo($pack->expires_at);
+            $isUnusedPaidPack = $pack->status === 'active'
+                && $isNotExpired
+                && (int) $pack->remaining_visits >= (int) $pack->visit_count;
+
+            DB::table('customer_packs')
+                ->where('id', $customerPack)
+                ->update([
+                    'status' => 'cancelled',
+                    'remaining_visits' => 0,
+                    'updated_at' => now(),
+                ]);
+
+            if (! $isUnusedPaidPack) {
+                return null;
+            }
+
+            $paidPayment = Payment::query()
+                ->where('customer_id', $customer->user_id)
+                ->where('status', PaymentStatus::Paid)
+                ->where('metadata->customer_pack_id', $customerPack)
+                ->latest('id')
+                ->first();
+
+            if ($paidPayment === null || (float) $paidPayment->amount <= 0) {
+                return null;
+            }
+
+            $creditWallet->execute(
+                customer: $customer->user,
+                amount: (float) $paidPayment->amount,
+                sourceType: 'service_pack_refund',
+                sourceId: $customerPack,
+                description: "Refund for unused service pack: {$pack->pack_name}",
+                idempotencyKey: "pack-cancel-refund-{$customerPack}",
+                actor: $request->user(),
+                currency: $paidPayment->currency,
+            );
+
+            return (float) $paidPayment->amount;
+        });
+
+        if ($refundedAmount === -1.0) {
+            return back()->with('error', 'Service pack cannot be cancelled.');
+        }
+
+        if ($refundedAmount !== null && $refundedAmount > 0) {
+            return back()->with('success', 'Service pack cancelled and '.number_format($refundedAmount, 2).' refunded to customer wallet.');
+        }
+
+        return back()->with('success', 'Service pack cancelled.');
+    }
+
+    public function destroyServicePack(CustomerProfile $customer, int $customerPack): RedirectResponse
+    {
+        Gate::authorize('customers.manage');
+
+        $deleted = DB::table('customer_packs')
+            ->where('id', $customerPack)
+            ->where('customer_id', $customer->user_id)
+            ->delete();
+
+        if (! $deleted) {
+            return back()->with('error', 'Service pack not found.');
+        }
+
+        return back()->with('success', 'Service pack deleted.');
     }
 }
