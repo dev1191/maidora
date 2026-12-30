@@ -233,14 +233,28 @@ class V2HomeController extends ApiController
                 ->all();
         }
 
-        $options = array_map(function (int $minutes) use ($hourlyRate, $currency, $isOpen, $closesAt, $now, $etaMinutes, $activePackDurations): array {
+        $platformFeeType = (string) ($pricingSettings->platform_fee_type ?? 'fixed_fee');
+        $platformFeeAmount = (float) ($pricingSettings->platform_fee_amount ?? 0);
+        $taxRate = (float) ($pricingSettings->default_tax_rate ?? 0);
+
+        $options = array_map(function (int $minutes) use ($hourlyRate, $platformFeeType, $platformFeeAmount, $taxRate, $currency, $isOpen, $closesAt, $now, $etaMinutes, $activePackDurations): array {
             $available = $isOpen && ($closesAt === null || $now->copy()->addMinutes($minutes)->lessThanOrEqualTo($closesAt));
             $coveredByPack = in_array($minutes, $activePackDurations, true);
+            $subtotal = round(($minutes / 60) * $hourlyRate, 2);
+            $platformFee = $platformFeeType === 'percentage'
+                ? round($subtotal * ($platformFeeAmount / 100), 2)
+                : round($platformFeeAmount, 2);
+            $taxable = max(0.0, $subtotal + $platformFee);
+            $taxAmount = $taxRate > 0 ? round($taxable * ($taxRate / 100), 2) : 0.0;
+            $total = round($taxable + $taxAmount, 2);
 
             return [
                 'duration_minutes' => $minutes,
                 'eta_minutes' => $available ? $etaMinutes : null,
-                'price' => $coveredByPack ? 0.0 : round(($minutes / 60) * $hourlyRate, 2),
+                'price' => $coveredByPack ? 0.0 : $total,
+                'subtotal' => $coveredByPack ? 0.0 : $subtotal,
+                'platform_fee' => $coveredByPack ? 0.0 : $platformFee,
+                'tax_amount' => $coveredByPack ? 0.0 : $taxAmount,
                 'currency' => $currency,
                 'available' => $available,
                 'unavailable_reason' => $available ? null : 'closing_time',
