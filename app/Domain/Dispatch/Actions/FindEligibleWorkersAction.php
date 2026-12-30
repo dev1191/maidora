@@ -29,7 +29,12 @@ class FindEligibleWorkersAction
     {
         $booking->loadMissing('items');
 
-        $serviceIds = $booking->items->pluck('service_id')->unique()->values()->all();
+        $serviceIds = $booking->items
+            ->whereNotNull('package_id')
+            ->pluck('service_id')
+            ->unique()
+            ->values()
+            ->all();
         $bookingLat = (float) ($booking->address_snapshot['latitude'] ?? 0);
         $bookingLng = (float) ($booking->address_snapshot['longitude'] ?? 0);
 
@@ -57,8 +62,8 @@ class FindEligibleWorkersAction
             ->where('approval_status', WorkerApprovalStatus::Approved)
             ->whereHas('user', fn ($q) => $q->where('status', UserStatus::Active))
             ->when($excludedWorkerIds !== [], fn ($q) => $q->whereNotIn('id', $excludedWorkerIds))
-            ->when($nearbyMap !== null, fn ($q) => $q->whereIn('id', array_keys($nearbyMap) ?: [0]))
-            ->when($nearbyMap === null && ($bookingLat !== 0.0 || $bookingLng !== 0.0), function ($q) use ($bookingLat, $bookingLng, $radiusKm): void {
+            ->when(! empty($nearbyMap), fn ($q) => $q->whereIn('id', array_keys($nearbyMap)))
+            ->when(empty($nearbyMap) && ($bookingLat !== 0.0 || $bookingLng !== 0.0), function ($q) use ($bookingLat, $bookingLng, $radiusKm): void {
                 $latDelta = $radiusKm / 111.0;
                 $lngDelta = $radiusKm / (111.0 * max(0.1, cos(deg2rad($bookingLat))));
                 $q->whereBetween('current_latitude', [$bookingLat - $latDelta, $bookingLat + $latDelta])

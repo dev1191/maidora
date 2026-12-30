@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Catalog\Models\Service;
 use App\Domain\Compensation\Models\WorkerCompensationPlan;
 use App\Domain\Compensation\Models\WorkerShift;
 use App\Domain\Worker\Actions\CreateWorkerAction;
@@ -102,14 +103,21 @@ class AdminWorkerController extends Controller
             ->values()
             ->all();
 
-        $workerServices = WorkerService::query()
+        $workerServiceStatuses = WorkerService::query()
             ->where('worker_id', $worker->id)
-            ->with('service:id,name')
-            ->get()
-            ->map(fn (WorkerService $ws): array => [
-                'id' => $ws->service_id,
-                'name' => $ws->service->name,
-                'eligibility_status' => $ws->eligibility_status->value,
+            ->pluck('eligibility_status', 'service_id');
+
+        $allServices = Service::query()
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (Service $service): array => [
+                'id' => $service->id,
+                'name' => $service->name,
+                'eligibility_status' => isset($workerServiceStatuses[$service->id])
+                    ? ($workerServiceStatuses[$service->id] instanceof WorkerServiceEligibilityStatus
+                        ? $workerServiceStatuses[$service->id]->value
+                        : (string) $workerServiceStatuses[$service->id])
+                    : null,
             ]);
 
         return Inertia::render('admin/workers/edit', [
@@ -125,7 +133,7 @@ class AdminWorkerController extends Controller
                 'availability_status' => $worker->availability_status->value,
                 'service_ids' => $serviceIds,
             ],
-            'services' => $workerServices,
+            'services' => $allServices,
             'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
             'compensationPlans' => WorkerCompensationPlan::query()->orderBy('id')->get(['id', 'name']),
             'documentTypes' => WorkerDocumentType::query()->orderBy('name')->get(['id', 'name']),
