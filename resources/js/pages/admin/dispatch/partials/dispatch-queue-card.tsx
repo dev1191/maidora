@@ -115,9 +115,11 @@ export function DispatchQueueCard({
                                 </div>
 
                                 <div className="flex shrink-0 flex-wrap items-center gap-2">
-                                    {['pending', 'searching'].includes(
-                                        booking.status,
-                                    ) && (
+                                    {[
+                                        'pending',
+                                        'searching',
+                                        'failed',
+                                    ].includes(booking.status) && (
                                         <AppButton
                                             type="button"
                                             size="sm"
@@ -127,13 +129,16 @@ export function DispatchQueueCard({
                                                 onRunAutoDispatch(booking)
                                             }
                                         >
-                                            Run auto-dispatch
+                                            {booking.status === 'failed'
+                                                ? 'Try again'
+                                                : 'Run auto-dispatch'}
                                         </AppButton>
                                     )}
                                     {[
                                         'pending',
                                         'searching',
                                         'assigned',
+                                        'failed',
                                     ].includes(booking.status) && (
                                         <AppButton
                                             type="button"
