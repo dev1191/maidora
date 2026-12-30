@@ -6,10 +6,13 @@ use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Booking\States\BookingStateMachine;
 use App\Domain\Dispatch\Models\BookingAssignment;
+use App\Domain\Payment\Actions\CreditCustomerWalletAction;
+use App\Domain\Payment\Models\Payment;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingStatus;
 use App\Enums\BookingType;
+use App\Enums\PaymentStatus;
 use App\Enums\WorkerAvailabilityStatus;
 use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
@@ -40,17 +43,21 @@ class CancelBookingAction
 
             $fromStatus = $locked->status;
             $withinCutoff = false;
+            $pricingSettings = app(PricingSettings::class);
+            $cancellationFeeAmount = '0.00';
 
-            if ($actorType === 'customer'
-                && $locked->booking_type === BookingType::Scheduled
-                && $locked->scheduled_start_at !== null) {
-                $cutoffMinutes = app(BookingSettings::class)->cancellation_cutoff_minutes;
-                $withinCutoff = now()->addMinutes($cutoffMinutes)->gt($locked->scheduled_start_at);
+            if ($actorType === 'customer') {
+                if ($locked->booking_type === BookingType::Scheduled && $locked->scheduled_start_at !== null) {
+                    $cutoffMinutes = app(BookingSettings::class)->cancellation_cutoff_minutes;
+                    $withinCutoff = now()->addMinutes($cutoffMinutes)->gt($locked->scheduled_start_at);
+                    $cancellationFeeAmount = $withinCutoff ? $pricingSettings->cancellation_fee_amount : '0.00';
+                } elseif (
+                    $locked->booking_type === BookingType::Instant
+                    && in_array($fromStatus, [BookingStatus::Assigned, BookingStatus::Accepted, BookingStatus::Arriving, BookingStatus::Arrived], true)
+                ) {
+                    $cancellationFeeAmount = $pricingSettings->instant_cancel_fee_amount;
+                }
             }
-
-            $cancellationFeeAmount = $withinCutoff
-                ? app(PricingSettings::class)->cancellation_fee_amount
-                : '0.00';
 
             $locked->update([
                 'status' => BookingStatus::Cancelled,
@@ -62,6 +69,7 @@ class CancelBookingAction
             ]);
 
             $this->refundPackVisit($locked);
+            $this->refundBookingPaymentToWallet($locked, $actor, $cancellationFeeAmount, $pricingSettings);
 
             $affectedAssignments = BookingAssignment::query()
                 ->where('booking_id', $locked->id)
@@ -159,5 +167,91 @@ class CancelBookingAction
 
         $snapshot['pack_visit_refunded_at'] = now()->toIso8601String();
         $booking->update(['pricing_snapshot' => $snapshot]);
+    }
+
+    private function refundBookingPaymentToWallet(
+        Booking $booking,
+        User $actor,
+        string $cancellationFeeAmount,
+        PricingSettings $pricingSettings,
+    ): void {
+        if (! $pricingSettings->auto_refund_cancelled_booking_to_wallet || ! $booking->customer_id) {
+            return;
+        }
+
+        $paidPayment = Payment::query()
+            ->where('booking_id', $booking->id)
+            ->where('status', PaymentStatus::Paid)
+            ->latest('id')
+            ->first();
+
+        if ($paidPayment === null || (float) $paidPayment->amount <= 0) {
+            return;
+        }
+
+        $netRefund = max(0.0, round((float) $paidPayment->amount - (float) $cancellationFeeAmount, 2));
+
+        if ($netRefund <= 0) {
+            return;
+        }
+
+        $customer = $booking->customer;
+        if ($customer === null) {
+            return;
+        }
+
+        app(CreditCustomerWalletAction::class)->execute(
+            customer: $customer,
+            amount: $netRefund,
+            sourceType: 'booking_cancel_refund',
+            sourceId: $booking->id,
+            description: "Refund for cancelled booking #{$booking->booking_number}",
+            idempotencyKey: "booking-cancel-refund-{$booking->id}",
+            actor: $actor,
+            currency: $paidPayment->currency,
+        );
+    }
+
+    private function refundBookingPaymentToWallet(
+        Booking $booking,
+        User $actor,
+        string $cancellationFeeAmount,
+        PricingSettings $pricingSettings,
+    ): void {
+        if (! $pricingSettings->auto_refund_cancelled_booking_to_wallet || ! $booking->customer_id) {
+            return;
+        }
+
+        $paidPayment = Payment::query()
+            ->where('booking_id', $booking->id)
+            ->where('status', PaymentStatus::Paid)
+            ->latest('id')
+            ->first();
+
+        if ($paidPayment === null || (float) $paidPayment->amount <= 0) {
+            return;
+        }
+
+        $netRefund = max(0.0, round((float) $paidPayment->amount - (float) $cancellationFeeAmount, 2));
+
+        if ($netRefund <= 0) {
+            return;
+        }
+
+        $customer = $booking->customer;
+        if ($customer === null) {
+            return;
+        }
+
+        app(CreditCustomerWalletAction::class)->execute(
+            customer: $customer,
+            amount: $netRefund,
+            sourceType: 'booking_cancel_refund',
+            sourceId: $booking->id,
+            description: "Refund for cancelled booking #{$booking->booking_number}",
+            idempotencyKey: "booking-cancel-refund-{$booking->id}",
+            actor: $actor,
+            currency: $paidPayment->currency,
+        );
     }
 }

@@ -17,6 +17,7 @@ use App\Http\Controllers\Controller;
 use App\Queries\CustomerBookingListQuery;
 use App\Queries\CustomerListQuery;
 use App\Queries\CustomerPackListQuery;
+use App\Settings\PricingSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -378,9 +379,16 @@ class AdminCustomerController extends Controller
                 return null;
             }
 
+            $refundFee = (float) app(PricingSettings::class)->pack_refund_fee_amount;
+            $netRefund = max(0.0, round((float) $paidPayment->amount - $refundFee, 2));
+
+            if ($netRefund <= 0) {
+                return null;
+            }
+
             $creditWallet->execute(
                 customer: $customer->user,
-                amount: (float) $paidPayment->amount,
+                amount: $netRefund,
                 sourceType: 'service_pack_refund',
                 sourceId: $customerPack,
                 description: "Refund for unused service pack: {$pack->pack_name}",
@@ -389,7 +397,7 @@ class AdminCustomerController extends Controller
                 currency: $paidPayment->currency,
             );
 
-            return (float) $paidPayment->amount;
+            return $netRefund;
         });
 
         if ($refundedAmount === -1.0) {

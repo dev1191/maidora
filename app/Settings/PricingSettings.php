@@ -18,6 +18,12 @@ class PricingSettings extends Settings
 
     public string $cancellation_fee_amount;
 
+    public string $instant_cancel_fee_amount = '0.00';
+
+    public string $pack_refund_fee_amount = '0.00';
+
+    public bool $auto_refund_cancelled_booking_to_wallet = true;
+
     public string $rounding_mode;
 
     public string $minimum_booking_amount;

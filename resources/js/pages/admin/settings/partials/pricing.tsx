@@ -17,6 +17,9 @@ export type PricingSettingsData = {
     platform_fee_type: string;
     platform_fee_amount: string;
     cancellation_fee_amount: string;
+    instant_cancel_fee_amount: string;
+    pack_refund_fee_amount: string;
+    auto_refund_cancelled_booking_to_wallet: boolean;
     rounding_mode: string;
     minimum_booking_amount: string;
     base_hourly_rate: string;
@@ -70,6 +73,20 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                             }
                         />
                         Allow coupon stacking
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                            checked={
+                                data.auto_refund_cancelled_booking_to_wallet
+                            }
+                            onCheckedChange={(checked) =>
+                                onChange(
+                                    'auto_refund_cancelled_booking_to_wallet',
+                                    checked === true,
+                                )
+                            }
+                        />
+                        Auto-refund cancelled bookings to wallet
                     </label>
                 </div>
 
@@ -139,6 +156,31 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                             onChange('cancellation_fee_amount', e.target.value)
                         }
                         error={errors.cancellation_fee_amount}
+                    />
+                    <AppInput
+                        label="Instant Cancel Fee Amount"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={data.instant_cancel_fee_amount}
+                        onChange={(e) =>
+                            onChange(
+                                'instant_cancel_fee_amount',
+                                e.target.value,
+                            )
+                        }
+                        error={errors.instant_cancel_fee_amount}
+                    />
+                    <AppInput
+                        label="Pack Refund Fee Amount"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={data.pack_refund_fee_amount}
+                        onChange={(e) =>
+                            onChange('pack_refund_fee_amount', e.target.value)
+                        }
+                        error={errors.pack_refund_fee_amount}
                     />
                     <AppSelect
                         label="Rounding Mode"

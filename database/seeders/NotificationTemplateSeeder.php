@@ -235,6 +235,15 @@ class NotificationTemplateSeeder extends Seeder
                 'variables' => ['amount', 'booking_number'],
                 'is_active' => true,
             ],
+            [
+                'key' => 'wallet.refund_credited_push',
+                'name' => 'Wallet Refund Credited (Push)',
+                'channel' => 'push',
+                'subject' => 'Refund Credited to Wallet',
+                'body' => '{{amount}} has been added to your wallet. {{description}}',
+                'variables' => ['amount', 'description'],
+                'is_active' => true,
+            ],
         ];
 
         foreach ($templates as $template) {

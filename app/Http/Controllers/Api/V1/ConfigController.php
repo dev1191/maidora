@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Settings\GeneralSettings;
+use App\Settings\PricingSettings;
 use Illuminate\Http\JsonResponse;
 
 class ConfigController extends ApiController
@@ -11,7 +12,7 @@ class ConfigController extends ApiController
      * Public client configuration, including the currency format the mobile
      * and web clients should apply when rendering amounts.
      */
-    public function show(GeneralSettings $settings): JsonResponse
+    public function show(GeneralSettings $settings, PricingSettings $pricingSettings): JsonResponse
     {
         $code = default_currency('INR');
 
@@ -43,6 +44,9 @@ class ConfigController extends ApiController
                 'grace_time_minutes' => $settings->grace_time_minutes,
                 'door_wait_minutes' => $settings->door_wait_minutes,
                 'late_cancel_fee_minor' => $settings->late_cancel_fee_minor,
+                'cancellation_fee_amount' => (float) $pricingSettings->cancellation_fee_amount,
+                'instant_cancel_fee_amount' => (float) $pricingSettings->instant_cancel_fee_amount,
+                'pack_refund_fee_amount' => (float) $pricingSettings->pack_refund_fee_amount,
             ],
         ]);
     }

@@ -5,6 +5,7 @@ namespace App\Domain\Payment\Actions;
 use App\Domain\Payment\Models\CustomerWallet;
 use App\Domain\Payment\Models\CustomerWalletTransaction;
 use App\Enums\LedgerDirection;
+use App\Jobs\SendTemplatedNotificationJob;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -75,7 +76,7 @@ class CreditCustomerWalletAction
                 'balance' => number_format($after, 2, '.', ''),
             ]);
 
-            return CustomerWalletTransaction::query()->create([
+            $transaction = CustomerWalletTransaction::query()->create([
                 'wallet_id' => $wallet->id,
                 'customer_id' => $customer->id,
                 'direction' => LedgerDirection::Credit,
@@ -88,6 +89,24 @@ class CreditCustomerWalletAction
                 'description' => $description,
                 'created_by' => $actor?->id,
             ]);
+
+            if (in_array($sourceType, ['booking_cancel_refund', 'service_pack_refund'], true)) {
+                $formattedAmount = $wallet->currency.' '.number_format($amount, 2);
+                SendTemplatedNotificationJob::dispatch(
+                    userId: $customer->id,
+                    templateKey: 'wallet.refund_credited_push',
+                    data: [
+                        'amount' => $formattedAmount,
+                        'description' => $description,
+                    ],
+                    pushData: [
+                        'type' => $sourceType,
+                        'source_id' => (string) ($sourceId ?? ''),
+                    ],
+                )->afterCommit();
+            }
+
+            return $transaction;
         });
     }
 }
