@@ -61,6 +61,8 @@ class CancelBookingAction
                 'version' => $locked->version + 1,
             ]);
 
+            $this->refundPackVisit($locked);
+
             $affectedAssignments = BookingAssignment::query()
                 ->where('booking_id', $locked->id)
                 ->whereIn('status', [
@@ -124,5 +126,38 @@ class CancelBookingAction
         }
 
         return $cancelled;
+    }
+
+    private function refundPackVisit(Booking $booking): void
+    {
+        $snapshot = $booking->pricing_snapshot ?? [];
+        $customerPackId = isset($snapshot['pack_customer_pack_id']) ? (int) $snapshot['pack_customer_pack_id'] : 0;
+
+        if ($customerPackId <= 0 || ! empty($snapshot['pack_visit_refunded_at'])) {
+            return;
+        }
+
+        $pack = DB::table('customer_packs')
+            ->where('id', $customerPackId)
+            ->lockForUpdate()
+            ->first(['id', 'status', 'remaining_visits', 'expires_at']);
+
+        if ($pack === null) {
+            return;
+        }
+
+        $isExpired = $pack->expires_at !== null && now()->greaterThan($pack->expires_at);
+        $nextStatus = ($pack->status === 'exhausted' && ! $isExpired) ? 'active' : $pack->status;
+
+        DB::table('customer_packs')
+            ->where('id', $customerPackId)
+            ->update([
+                'remaining_visits' => (int) $pack->remaining_visits + 1,
+                'status' => $nextStatus,
+                'updated_at' => now(),
+            ]);
+
+        $snapshot['pack_visit_refunded_at'] = now()->toIso8601String();
+        $booking->update(['pricing_snapshot' => $snapshot]);
     }
 }

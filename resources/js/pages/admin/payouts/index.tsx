@@ -3,10 +3,10 @@ import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
+import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { index } from '@/routes/admin/payouts';
 import { createAccountColumns } from './partials/account-columns';
@@ -102,8 +102,8 @@ export default function AdminPayoutsIndex({
                                     toolbar={
                                         <div className="flex flex-wrap items-center gap-2">
                                             <div className="relative w-64">
-                                                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                                                <Input
+                                                <Search className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+                                                <AppInput
                                                     placeholder="Search payout #, worker, period..."
                                                     value={payoutSearch}
                                                     onChange={(e) =>
@@ -111,7 +111,7 @@ export default function AdminPayoutsIndex({
                                                             e.target.value,
                                                         )
                                                     }
-                                                    className="h-10 rounded-[10px] pl-9"
+                                                    className="pl-9"
                                                 />
                                             </div>
                                             <AppSelect
@@ -161,8 +161,8 @@ export default function AdminPayoutsIndex({
                                     emptyMessage="No payout accounts found."
                                     toolbar={
                                         <div className="relative w-64">
-                                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                                            <Input
+                                            <Search className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+                                            <AppInput
                                                 placeholder="Search worker, label, holder..."
                                                 value={accountSearch}
                                                 onChange={(e) =>
@@ -170,7 +170,7 @@ export default function AdminPayoutsIndex({
                                                         e.target.value,
                                                     )
                                                 }
-                                                className="h-10 rounded-[10px] pl-9"
+                                                className="pl-9"
                                             />
                                         </div>
                                     }

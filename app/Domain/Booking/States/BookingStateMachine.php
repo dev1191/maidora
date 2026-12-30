@@ -47,7 +47,11 @@ final class BookingStateMachine
                 BookingStatus::Disputed,
             ],
             BookingStatus::Cancelled->value => [],
-            BookingStatus::Failed->value => [],
+            BookingStatus::Failed->value => [
+                BookingStatus::Searching,
+                BookingStatus::Assigned,
+                BookingStatus::Cancelled,
+            ],
             BookingStatus::Disputed->value => [],
         ];
     }
