@@ -211,47 +211,4 @@ class CancelBookingAction
             currency: $paidPayment->currency,
         );
     }
-
-    private function refundBookingPaymentToWallet(
-        Booking $booking,
-        User $actor,
-        string $cancellationFeeAmount,
-        PricingSettings $pricingSettings,
-    ): void {
-        if (! $pricingSettings->auto_refund_cancelled_booking_to_wallet || ! $booking->customer_id) {
-            return;
-        }
-
-        $paidPayment = Payment::query()
-            ->where('booking_id', $booking->id)
-            ->where('status', PaymentStatus::Paid)
-            ->latest('id')
-            ->first();
-
-        if ($paidPayment === null || (float) $paidPayment->amount <= 0) {
-            return;
-        }
-
-        $netRefund = max(0.0, round((float) $paidPayment->amount - (float) $cancellationFeeAmount, 2));
-
-        if ($netRefund <= 0) {
-            return;
-        }
-
-        $customer = $booking->customer;
-        if ($customer === null) {
-            return;
-        }
-
-        app(CreditCustomerWalletAction::class)->execute(
-            customer: $customer,
-            amount: $netRefund,
-            sourceType: 'booking_cancel_refund',
-            sourceId: $booking->id,
-            description: "Refund for cancelled booking #{$booking->booking_number}",
-            idempotencyKey: "booking-cancel-refund-{$booking->id}",
-            actor: $actor,
-            currency: $paidPayment->currency,
-        );
-    }
 }
