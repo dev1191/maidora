@@ -552,6 +552,17 @@ test('step 16: booking issue opens ticket, support tickets CRUD + messages', fun
     $this->getJson("/api/v1/support/tickets/{$issue->json('data.ticket_id')}")->assertOk();
 });
 
+test('support ticket defaults priority to normal when priority is omitted', function () {
+    $customer = User::factory()->phoneOnly()->create(['phone' => '+9779800999030']);
+    Sanctum::actingAs($customer);
+
+    $this->postJson('/api/v1/support/tickets', [
+        'subject' => 'payment issue',
+        'category' => 'payment',
+        'description' => 'payment not confirmed but amount is deducted',
+    ])->assertCreated()->assertJsonPath('data.priority', 'normal');
+});
+
 test('step 17: referrals, privacy, data-export + download, logout revokes token', function () {
     $user = User::factory()->phoneOnly()->create(['phone' => '+9779800999021']);
     $token = $user->createToken('app')->plainTextToken;

@@ -64,14 +64,17 @@ class SupportTicketController extends ApiController
             'attachments.*' => ['string', 'max:255'],
         ]);
 
+        $priority = $validated['priority'] ?? SupportTicketPriority::Normal;
+        $priority = $priority instanceof SupportTicketPriority
+            ? $priority
+            : SupportTicketPriority::from((string) $priority);
+
         $ticket = $action->execute(
             user: $user,
             subject: $validated['subject'],
             category: $validated['category'],
             description: $validated['description'],
-            priority: ($validated['priority'] ?? SupportTicketPriority::Normal) instanceof SupportTicketPriority
-                ? $validated['priority']
-                : SupportTicketPriority::from((string) $validated['priority']),
+            priority: $priority,
             attachments: $validated['attachments'] ?? null,
         );
 
