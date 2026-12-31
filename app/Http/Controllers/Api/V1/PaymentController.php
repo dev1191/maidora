@@ -7,6 +7,7 @@ use App\Domain\Payment\Actions\CapturePaymentAction;
 use App\Domain\Payment\Actions\CreateCheckoutAction;
 use App\Domain\Payment\Actions\DebitCustomerWalletAction;
 use App\Domain\Payment\Actions\ResolvePaymentMethodAction;
+use App\Domain\Payment\Actions\VerifyAndCapturePaymentAction;
 use App\Domain\Payment\Models\CustomerWalletTransaction;
 use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentGateway;
@@ -17,6 +18,7 @@ use App\Settings\GeneralSettings;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -373,9 +375,9 @@ class PaymentController extends ApiController
             }
 
             if ($payment->status === PaymentStatus::Pending && in_array($payment->provider, ['razorpay', 'stripe', 'paypal'], true) && $payment->created_at->lt(now()->subSeconds(60))) {
-                if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
+                if (Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
                     try {
-                        app(\App\Domain\Payment\Actions\VerifyAndCapturePaymentAction::class)->execute($payment);
+                        app(VerifyAndCapturePaymentAction::class)->execute($payment);
                     } catch (\Throwable) {
                         // Leave payment pending if gateway isn't paid yet or unreachable.
                     }
@@ -383,10 +385,51 @@ class PaymentController extends ApiController
                 }
             }
 
-            return $this->success([
-                'id' => $payment->id,
-                'status' => $payment->status->value,
-            ]);
+            // Gateway redirect callbacks reach here from the customer's browser
+            // (WebView or external browser) with no Sanctum session. Return an
+            // HTML page the app can render instead of raw JSON, so the post-pay
+            // redirect shows a proper success/cancel screen instead of
+            // "something went wrong".
+            $status = $payment->status->value;
+            $paymentId = $payment->id;
+            $isPaid = $status === 'paid';
+            $icon = $isPaid ? '✓' : '✗';
+            $heading = $isPaid ? 'Payment Successful' : 'Payment Cancelled';
+            $message = "Your payment for booking #{$paymentId} has been {$status}.";
+            $badgeColor = $isPaid ? '#ecfdf5' : '#fef2f2';
+            $badgeTextColor = $isPaid ? '#15803d' : '#dc2626';
+            $badgeBorder = $isPaid ? '#bbf7d0' : '#fecaca';
+            $iconColor = $isPaid ? '#15803d' : '#dc2626';
+
+            $html = <<<HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payment {$status}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; text-align: center; }
+        .card { background: #ffffff; border-radius: 16px; padding: 40px 28px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); max-width: 420px; width: 100%; }
+        .icon { font-size: 48px; margin-bottom: 16px; color: {$iconColor}; }
+        h1 { font-size: 20px; font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+        p { color: #64748b; font-size: 15px; line-height: 1.5; margin-bottom: 20px; }
+        .badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; background: {$badgeColor}; color: {$badgeTextColor}; border: 1px solid {$badgeBorder}; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon">{$icon}</div>
+        <h1>{$heading}</h1>
+        <p>{$message}</p>
+        <div class="badge">{$status}</div>
+    </div>
+</body>
+</html>
+HTML;
+
+            return response($html, 200, ['Content-Type' => 'text/html; charset=utf-8']);
         }
 
         if ($payment->customer_id !== $user->id && ! $user->can('payments.view')) {
@@ -394,9 +437,9 @@ class PaymentController extends ApiController
         }
 
         if ($payment->status === PaymentStatus::Pending && in_array($payment->provider, ['razorpay', 'stripe', 'paypal'], true)) {
-            if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
+            if (Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
                 try {
-                    app(\App\Domain\Payment\Actions\VerifyAndCapturePaymentAction::class)->execute($payment);
+                    app(VerifyAndCapturePaymentAction::class)->execute($payment);
                 } catch (\Throwable) {
                     // Leave payment pending if gateway isn't paid yet or unreachable.
                 }
@@ -416,7 +459,7 @@ class PaymentController extends ApiController
      */
     private function reconcilePendingRazorpayPaymentLink(Payment $payment): void
     {
-        if (! \Illuminate\Support\Facades\Cache::add("rzp_poll_lock:{$payment->id}", true, 10)) {
+        if (! Cache::add("rzp_poll_lock:{$payment->id}", true, 10)) {
             return;
         }
 
