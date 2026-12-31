@@ -373,7 +373,7 @@ class PaymentController extends ApiController
             }
 
             if ($payment->status === PaymentStatus::Pending && in_array($payment->provider, ['razorpay', 'stripe', 'paypal'], true)) {
-                if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 10)) {
+                if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
                     try {
                         app(\App\Domain\Payment\Actions\VerifyAndCapturePaymentAction::class)->execute($payment);
                     } catch (\Throwable) {
@@ -394,7 +394,7 @@ class PaymentController extends ApiController
         }
 
         if ($payment->status === PaymentStatus::Pending && in_array($payment->provider, ['razorpay', 'stripe', 'paypal'], true)) {
-            if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 10)) {
+            if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
                 try {
                     app(\App\Domain\Payment\Actions\VerifyAndCapturePaymentAction::class)->execute($payment);
                 } catch (\Throwable) {
