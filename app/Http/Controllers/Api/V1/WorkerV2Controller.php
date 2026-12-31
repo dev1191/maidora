@@ -560,7 +560,7 @@ class WorkerV2Controller extends ApiController
 
         $entries = WorkerEarningEntry::query()
             ->where('worker_profile_id', $worker->id)
-            ->whereDate('earned_on', $targetDate)
+            ->whereDate('earned_at', $targetDate)
             ->get(['id', 'source_type', 'amount_minor', 'currency', 'notes']);
 
         $shift = WorkerShift::query()
