@@ -1,27 +1,19 @@
-import { Head, router } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
-import { StatusBadge } from '@/components/admin/status-badge';
-import { AppButton } from '@/components/app-button';
-import { AppDateRangePicker } from '@/components/app-date-range';
-import { AppInput } from '@/components/app-input';
-import { AppSelect } from '@/components/app-select';
-import { AppDataTable } from '@/components/app-datatable';
-import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
-import { Badge } from '@/components/ui/badge';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { index } from '@/routes/admin/payments';
-import { createPaymentColumns } from './partials/payment-columns';
-import type { PaymentRow } from './partials/payment-types';
-import {
-    PAYMENT_STATUSES,
-    type PaymentTab,
-} from './partials/payment-types';
+import { Head, router } from "@inertiajs/react";
+import { useMemo, useState } from "react";
+import { StatusBadge } from "@/components/admin/status-badge";
+import { AppButton } from "@/components/app-button";
+import { AppDateRangePicker } from "@/components/app-date-range";
+import { AppInput } from "@/components/app-input";
+import { AppSelect } from "@/components/app-select";
+import { AppDataTable } from "@/components/app-datatable";
+import type { PaginatedResponse } from "@/components/tables/data-table-pagination";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { index } from "@/routes/admin/payments";
+import { createPaymentColumns } from "./partials/payment-columns";
+import type { PaymentRow } from "./partials/payment-types";
+import { PAYMENT_STATUSES, type PaymentTab } from "./partials/payment-types";
 
 export default function AdminPaymentsIndex({
     payments,
@@ -44,19 +36,16 @@ export default function AdminPaymentsIndex({
         servicepacks_count: number;
     };
 }) {
-    const [search, setSearch] = useState(filters.search ?? '');
+    const [search, setSearch] = useState(filters.search ?? "");
     const [dateRange, setDateRange] = useState({
-        from: filters.date_from ?? '',
-        to: filters.date_to ?? '',
+        from: filters.date_from ?? "",
+        to: filters.date_to ?? "",
     });
     const [activeTab, setActiveTab] = useState<PaymentTab>(
-        filters.type === 'servicepacks' ? 'servicepacks' : 'bookings',
+        filters.type === "servicepacks" ? "servicepacks" : "bookings",
     );
 
-    const columns = useMemo(
-        () => createPaymentColumns(activeTab),
-        [activeTab],
-    );
+    const columns = useMemo(() => createPaymentColumns(activeTab), [activeTab]);
 
     const navigateFilters = (overrides: {
         search?: string;
@@ -74,14 +63,14 @@ export default function AdminPaymentsIndex({
         router.get(
             index.url({
                 query: {
-                    'filter[search]': nextSearch || undefined,
-                    'filter[status]':
-                        !nextStatus || nextStatus === 'all'
+                    "filter[search]": nextSearch || undefined,
+                    "filter[status]":
+                        !nextStatus || nextStatus === "all"
                             ? undefined
                             : nextStatus,
-                    'filter[type]': nextType,
-                    'filter[date_from]': nextFrom || undefined,
-                    'filter[date_to]': nextTo || undefined,
+                    "filter[type]": nextType,
+                    "filter[date_from]": nextFrom || undefined,
+                    "filter[date_to]": nextTo || undefined,
                 },
             }),
             {},
@@ -95,7 +84,7 @@ export default function AdminPaymentsIndex({
         navigateFilters({ type: tab });
     };
 
-    const statusFilter = filters.status ?? 'all';
+    const statusFilter = filters.status ?? "all";
 
     return (
         <>
@@ -183,7 +172,6 @@ export default function AdminPaymentsIndex({
                                                 options={PAYMENT_STATUSES}
                                             />
                                             <AppDateRangePicker
-                                                label="Date range"
                                                 value={dateRange}
                                                 onChange={(next) => {
                                                     setDateRange(next);
@@ -199,15 +187,15 @@ export default function AdminPaymentsIndex({
                                                 size="sm"
                                                 variant="outline"
                                                 onClick={() => {
-                                                    setSearch('');
+                                                    setSearch("");
                                                     setDateRange({
-                                                        from: '',
-                                                        to: '',
+                                                        from: "",
+                                                        to: "",
                                                     });
                                                     router.get(
                                                         index.url({
                                                             query: {
-                                                                'filter[type]':
+                                                                "filter[type]":
                                                                     activeTab,
                                                             },
                                                         }),
@@ -265,7 +253,6 @@ export default function AdminPaymentsIndex({
                                                 options={PAYMENT_STATUSES}
                                             />
                                             <AppDateRangePicker
-                                                label="Date range"
                                                 value={dateRange}
                                                 onChange={(next) => {
                                                     setDateRange(next);
@@ -281,15 +268,15 @@ export default function AdminPaymentsIndex({
                                                 size="sm"
                                                 variant="outline"
                                                 onClick={() => {
-                                                    setSearch('');
+                                                    setSearch("");
                                                     setDateRange({
-                                                        from: '',
-                                                        to: '',
+                                                        from: "",
+                                                        to: "",
                                                     });
                                                     router.get(
                                                         index.url({
                                                             query: {
-                                                                'filter[type]':
+                                                                "filter[type]":
                                                                     activeTab,
                                                             },
                                                         }),
