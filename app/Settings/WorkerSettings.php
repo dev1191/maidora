@@ -12,6 +12,12 @@ class WorkerSettings extends Settings
 
     public bool $auto_approve_documents;
 
+    public bool $auto_approve_clean_shifts = true;
+
+    public int $missed_checkout_grace_minutes = 120;
+
+    public int $checkout_reminder_minutes = 15;
+
     public int $location_freshness_seconds;
 
     public int $inactivity_offline_minutes;

@@ -71,6 +71,27 @@ class AdminShiftController extends Controller
         return back()->with('success', 'Worker shift scheduled.');
     }
 
+    public function bulkApprove(Request $request): RedirectResponse
+    {
+        Gate::authorize('compensation.manage');
+
+        $validated = $request->validate([
+            'shift_ids' => ['required', 'array', 'min:1'],
+            'shift_ids.*' => ['integer', 'exists:worker_shifts,id'],
+        ]);
+
+        /** @var User $actor */
+        $actor = $request->user();
+        $count = count($validated['shift_ids']);
+
+        \App\Domain\Compensation\Jobs\BulkApproveShiftsJob::dispatch(
+            shiftIds: array_map('intval', $validated['shift_ids']),
+            approverId: $actor->id,
+        );
+
+        return back()->with('success', "Queued bulk approval for {$count} shift(s).");
+    }
+
     public function approve(
         Request $request,
         WorkerShift $shift,

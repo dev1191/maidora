@@ -15,8 +15,9 @@ class RecordShiftCheckOutAction
         ?float $latitude = null,
         ?float $longitude = null,
         ?CarbonInterface $checkOutAt = null,
+        bool $autoApprove = true,
     ): WorkerShift {
-        return DB::transaction(function () use ($shift, $latitude, $longitude, $checkOutAt): WorkerShift {
+        $checkedOut = DB::transaction(function () use ($shift, $latitude, $longitude, $checkOutAt): WorkerShift {
             $locked = WorkerShift::query()
                 ->with('zone')
                 ->whereKey($shift->id)
@@ -48,6 +49,21 @@ class RecordShiftCheckOutAction
 
             return $locked->fresh();
         });
+
+        if ($autoApprove && $checkedOut->eligible_minutes > 0 && app(\App\Settings\WorkerSettings::class)->auto_approve_clean_shifts) {
+            $systemApprover = \App\Models\User::query()->orderBy('id')->first();
+            if ($systemApprover !== null) {
+                app(ApproveShiftAttendanceAction::class)->execute(
+                    shift: $checkedOut,
+                    approver: $systemApprover,
+                    approved: true,
+                );
+
+                return $checkedOut->fresh();
+            }
+        }
+
+        return $checkedOut;
     }
 
     /**

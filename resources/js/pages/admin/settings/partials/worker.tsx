@@ -23,6 +23,9 @@ export type WorkerSettingsData = {
     onboarding_enabled: boolean;
     require_training: boolean;
     auto_approve_documents: boolean;
+    auto_approve_clean_shifts: boolean;
+    missed_checkout_grace_minutes: number;
+    checkout_reminder_minutes: number;
     location_freshness_seconds: number;
     inactivity_offline_minutes: number;
     default_lunch_start: string;
@@ -90,6 +93,18 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                         />
                         Auto-approve documents
                     </label>
+                    <label className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                            checked={data.auto_approve_clean_shifts}
+                            onCheckedChange={(checked) =>
+                                onChange(
+                                    'auto_approve_clean_shifts',
+                                    checked === true,
+                                )
+                            }
+                        />
+                        Auto-approve clean shifts
+                    </label>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -120,6 +135,36 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                             )
                         }
                         error={errors.inactivity_offline_minutes}
+                    />
+                    <AppInput
+                        label="Check-out Reminder Delay (Minutes)"
+                        type="number"
+                        min="0"
+                        max="240"
+                        value={String(data.checkout_reminder_minutes ?? 15)}
+                        onChange={(e) =>
+                            onChange(
+                                'checkout_reminder_minutes',
+                                Number(e.target.value) || 0,
+                            )
+                        }
+                        error={errors.checkout_reminder_minutes}
+                    />
+                    <AppInput
+                        label="Missed Check-out Auto-Close Grace (Minutes)"
+                        type="number"
+                        min="15"
+                        max="720"
+                        value={String(
+                            data.missed_checkout_grace_minutes ?? 120,
+                        )}
+                        onChange={(e) =>
+                            onChange(
+                                'missed_checkout_grace_minutes',
+                                Number(e.target.value) || 15,
+                            )
+                        }
+                        error={errors.missed_checkout_grace_minutes}
                     />
                 </div>
 

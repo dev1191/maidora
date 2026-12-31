@@ -13,6 +13,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $id
  * @property string $code
  * @property string $name
+ * @property string|null $description
  * @property CompensationModel $pay_model
  * @property string $currency
  * @property int $hourly_rate_minor
@@ -22,6 +23,9 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $overtime_multiplier_bps
  * @property array<string, mixed>|null $rules
  * @property bool $active
+ * @property int $tier_rank
+ * @property int|null $min_bookings_30d
+ * @property float|null $min_rating
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -32,6 +36,7 @@ class WorkerCompensationPlan extends Model
     protected $fillable = [
         'code',
         'name',
+        'description',
         'pay_model',
         'currency',
         'hourly_rate_minor',
@@ -41,6 +46,9 @@ class WorkerCompensationPlan extends Model
         'overtime_multiplier_bps',
         'rules',
         'active',
+        'tier_rank',
+        'min_bookings_30d',
+        'min_rating',
     ];
 
     /**
@@ -57,6 +65,9 @@ class WorkerCompensationPlan extends Model
             'overtime_multiplier_bps' => 'integer',
             'rules' => 'array',
             'active' => 'boolean',
+            'tier_rank' => 'integer',
+            'min_bookings_30d' => 'integer',
+            'min_rating' => 'float',
         ];
     }
 

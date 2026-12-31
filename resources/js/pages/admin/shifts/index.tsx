@@ -1,6 +1,8 @@
 import { Head, router } from '@inertiajs/react';
-import { Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { CheckCheck, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AppAlertDialog } from '@/components/app-alert-dialog';
+import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
 import { AppDateRangePicker } from '@/components/app-date-range';
 import { AppSelect } from '@/components/app-select';
@@ -8,6 +10,7 @@ import type { PaginatedResponse } from '@/components/tables/data-table-paginatio
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { index } from '@/routes/admin/shifts';
 import { ScheduleShiftForm } from './partials/schedule-shift-form';
 import { createShiftColumns, type ShiftRow } from './partials/shift-columns';
@@ -37,6 +40,59 @@ export default function AdminShiftsIndex({
     const [dateFrom, setDateFrom] = useState(filters.date_from);
     const [dateTo, setDateTo] = useState(filters.date_to);
     const [tableLoading, setTableLoading] = useState(false);
+    const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false);
+    const [bulkApproving, setBulkApproving] = useState(false);
+
+    useEffect(() => {
+        setStatus(filters.status);
+    }, [filters.status]);
+
+    const reviewableShiftIds = useMemo(
+        () =>
+            shifts.data
+                .filter((s) =>
+                    ['checked_out', 'checked_in'].includes(s.status),
+                )
+                .map((s) => s.id),
+        [shifts.data],
+    );
+
+    function handleBulkApprove() {
+        if (reviewableShiftIds.length === 0) {
+            return;
+        }
+        setBulkApproving(true);
+        router.post(
+            '/admin/shifts/bulk-approve',
+            { shift_ids: reviewableShiftIds },
+            {
+                preserveScroll: true,
+                onSuccess: () => setBulkConfirmOpen(false),
+                onFinish: () => setBulkApproving(false),
+            },
+        );
+    }
+
+    function handleTabChange(nextStatus: string) {
+        const value = nextStatus === 'all' ? '' : nextStatus;
+        setStatus(value);
+        const params = new URLSearchParams();
+        if (search !== '') params.set('filter[search]', search);
+        if (value !== '') params.set('filter[status]', value);
+        if (zoneId !== '') params.set('filter[zone_id]', zoneId);
+        if (dateFrom !== '') params.set('filter[date_from]', dateFrom);
+        if (dateTo !== '') params.set('filter[date_to]', dateTo);
+        setTableLoading(true);
+        router.get(
+            params.size ? `${index().url}?${params}` : index().url,
+            {},
+            {
+                preserveState: true,
+                replace: true,
+                onFinish: () => setTableLoading(false),
+            },
+        );
+    }
     const hasFilters =
         search !== '' ||
         status !== '' ||
@@ -98,6 +154,36 @@ export default function AdminShiftsIndex({
                 </div>
 
                 <ScheduleShiftForm workers={workers} zones={zones} />
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Tabs
+                        value={status || 'all'}
+                        onValueChange={handleTabChange}
+                    >
+                        <TabsList className="flex h-auto flex-wrap justify-start">
+                            <TabsTrigger value="all">All</TabsTrigger>
+                            <TabsTrigger value="checked_out">
+                                Needs Review
+                            </TabsTrigger>
+                            <TabsTrigger value="checked_in">
+                                Checked In
+                            </TabsTrigger>
+                            <TabsTrigger value="approved">Approved</TabsTrigger>
+                            <TabsTrigger value="rejected">Rejected</TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+
+                    {reviewableShiftIds.length > 0 && (
+                        <AppButton
+                            type="button"
+                            size="sm"
+                            onClick={() => setBulkConfirmOpen(true)}
+                        >
+                            <CheckCheck className="mr-1.5 size-4" />
+                            Bulk Approve ({reviewableShiftIds.length})
+                        </AppButton>
+                    )}
+                </div>
 
                 <Card>
                     <CardHeader>
@@ -200,6 +286,16 @@ export default function AdminShiftsIndex({
                     </CardContent>
                 </Card>
             </div>
+
+            <AppAlertDialog
+                open={bulkConfirmOpen}
+                onOpenChange={setBulkConfirmOpen}
+                title={`Bulk approve ${reviewableShiftIds.length} shift(s)?`}
+                description="All checked-out / checked-in shifts on this page will be marked approved and shift earnings will be calculated immediately."
+                confirmLabel="Approve All"
+                loading={bulkApproving}
+                onConfirm={handleBulkApprove}
+            />
         </>
     );
 }
