@@ -44,6 +44,7 @@ export default function AdminPaymentsIndex({
     const [activeTab, setActiveTab] = useState<PaymentTab>(
         filters.type === "servicepacks" ? "servicepacks" : "bookings",
     );
+    const [tableLoading, setTableLoading] = useState(false);
 
     const columns = useMemo(() => createPaymentColumns(activeTab), [activeTab]);
 
@@ -60,6 +61,7 @@ export default function AdminPaymentsIndex({
         const nextFrom = overrides.date_from ?? dateRange.from;
         const nextTo = overrides.date_to ?? dateRange.to;
 
+        setTableLoading(true);
         router.get(
             index.url({
                 query: {
@@ -74,7 +76,12 @@ export default function AdminPaymentsIndex({
                 },
             }),
             {},
-            { preserveState: true, replace: true },
+            {
+                preserveState: true,
+                replace: true,
+                onSuccess: () => setTableLoading(false),
+                onError: () => setTableLoading(false),
+            },
         );
     };
 
@@ -147,6 +154,7 @@ export default function AdminPaymentsIndex({
                                     data={payments.data}
                                     paginated={payments}
                                     emptyMessage="No booking payments found."
+                                    loading={tableLoading}
                                     toolbar={
                                         <div className="flex flex-wrap items-center gap-3">
                                             <div className="relative w-72">
@@ -192,6 +200,7 @@ export default function AdminPaymentsIndex({
                                                         from: "",
                                                         to: "",
                                                     });
+                                                    setTableLoading(true);
                                                     router.get(
                                                         index.url({
                                                             query: {
@@ -203,6 +212,14 @@ export default function AdminPaymentsIndex({
                                                         {
                                                             preserveState: true,
                                                             replace: true,
+                                                            onSuccess: () =>
+                                                                setTableLoading(
+                                                                    false,
+                                                                ),
+                                                            onError: () =>
+                                                                setTableLoading(
+                                                                    false,
+                                                                ),
                                                         },
                                                     );
                                                 }}
@@ -228,6 +245,7 @@ export default function AdminPaymentsIndex({
                                     data={payments.data}
                                     paginated={payments}
                                     emptyMessage="No service pack payments found."
+                                    loading={tableLoading}
                                     toolbar={
                                         <div className="flex flex-wrap items-center gap-3">
                                             <div className="relative w-72">
@@ -273,6 +291,7 @@ export default function AdminPaymentsIndex({
                                                         from: "",
                                                         to: "",
                                                     });
+                                                    setTableLoading(true);
                                                     router.get(
                                                         index.url({
                                                             query: {
@@ -284,6 +303,14 @@ export default function AdminPaymentsIndex({
                                                         {
                                                             preserveState: true,
                                                             replace: true,
+                                                            onSuccess: () =>
+                                                                setTableLoading(
+                                                                    false,
+                                                                ),
+                                                            onError: () =>
+                                                                setTableLoading(
+                                                                    false,
+                                                                ),
                                                         },
                                                     );
                                                 }}

@@ -40,6 +40,7 @@ import {
 import { DataTableViewOptions } from '@/components/tables/data-table-view-options';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
     Table,
     TableBody,
@@ -96,6 +97,7 @@ export type AppDataTableProps<TData extends RowData> = {
     enablePagination?: boolean;
     pageSize?: number;
     emptyMessage?: React.ReactNode;
+    loading?: boolean;
     className?: string;
 };
 
@@ -111,6 +113,7 @@ export function AppDataTable<TData extends RowData>({
     enablePagination = true,
     pageSize = 10,
     emptyMessage = 'No results.',
+    loading = false,
     className,
 }: AppDataTableProps<TData>) {
     const [sorting, setSorting] = useState<SortingState>([]);
@@ -196,7 +199,22 @@ export function AppDataTable<TData extends RowData>({
                         ))}
                     </TableHeader>
                     <TableBody>
-                        {table.getRowModel().rows.length > 0 ? (
+                        {loading ? (
+                            Array.from({ length: 6 }).map((_, i) => (
+                                <TableRow key={`skeleton-${i}`}>
+                                    {columns.map((col) => (
+                                        <TableCell key={col.id}>
+                                            <Skeleton
+                                                className="h-8 w-3/4"
+                                                style={{
+                                                    animationDelay: `${i * 100}ms`,
+                                                }}
+                                            />
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))
+                        ) : table.getRowModel().rows.length > 0 ? (
                             table.getRowModel().rows.map((row) => (
                                 <TableRow
                                     key={row.id}
