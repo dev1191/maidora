@@ -26,6 +26,7 @@ class AdminCompensationPlanService
                 'id' => $plan->id,
                 'code' => $plan->code,
                 'name' => $plan->name,
+                'description' => $plan->description,
                 'pay_model' => $plan->pay_model->value,
                 'currency' => $plan->currency,
                 'hourly_rate_minor' => $plan->hourly_rate_minor,
@@ -33,6 +34,9 @@ class AdminCompensationPlanService
                 'per_booking_percent_bps' => $plan->per_booking_percent_bps,
                 'per_shift_flat_minor' => $plan->per_shift_flat_minor,
                 'active' => $plan->active,
+                'tier_rank' => $plan->tier_rank,
+                'min_bookings_30d' => $plan->min_bookings_30d,
+                'min_rating' => $plan->min_rating,
                 'assignments_count' => $plan->assignments_count,
             ]);
 
@@ -123,7 +127,7 @@ class AdminCompensationPlanService
         return WorkerCompensationPlan::query()->create([
             ...$validated,
             'currency' => strtoupper((string) $validated['currency']),
-            'active' => true,
+            'active' => (bool) ($validated['active'] ?? true),
         ]);
     }
 

@@ -62,12 +62,17 @@ class AdminCompensationPlanController extends Controller
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:60', 'unique:worker_compensation_plans,code'],
             'name' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:1000'],
             'pay_model' => ['required', Rule::enum(CompensationModel::class)],
             'currency' => ['required', 'string', 'size:3'],
             'hourly_rate_minor' => ['required', 'integer', 'min:0'],
             'per_booking_flat_minor' => ['required', 'integer', 'min:0'],
             'per_booking_percent_bps' => ['required', 'integer', 'min:0', 'max:10000'],
             'per_shift_flat_minor' => ['required', 'integer', 'min:0'],
+            'tier_rank' => ['sometimes', 'integer', 'min:0'],
+            'min_bookings_30d' => ['nullable', 'integer', 'min:0'],
+            'min_rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
+            'active' => ['sometimes', 'boolean'],
         ]);
 
         $this->planService->createPlan($validated);
@@ -111,12 +116,16 @@ class AdminCompensationPlanController extends Controller
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:60', 'unique:worker_compensation_plans,code,'.$plan->id],
             'name' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:1000'],
             'pay_model' => ['required', Rule::enum(CompensationModel::class)],
             'currency' => ['required', 'string', 'size:3'],
             'hourly_rate_minor' => ['required', 'integer', 'min:0'],
             'per_booking_flat_minor' => ['required', 'integer', 'min:0'],
             'per_booking_percent_bps' => ['required', 'integer', 'min:0', 'max:10000'],
             'per_shift_flat_minor' => ['required', 'integer', 'min:0'],
+            'tier_rank' => ['sometimes', 'integer', 'min:0'],
+            'min_bookings_30d' => ['nullable', 'integer', 'min:0'],
+            'min_rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
             'active' => ['sometimes', 'boolean'],
         ]);
 
