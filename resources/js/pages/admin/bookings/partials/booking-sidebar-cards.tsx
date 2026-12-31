@@ -1,4 +1,4 @@
-import { useForm } from "@inertiajs/react";
+import { useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
     Calendar,
@@ -7,27 +7,29 @@ import {
     Star,
     User,
     UserCheck,
-} from "lucide-react";
-import { useState } from "react";
-import { StatusBadge } from "@/components/admin/status-badge";
-import { AppAlertDialog } from "@/components/app-alert-dialog";
-import { AppButton } from "@/components/app-button";
-import { AppInput } from "@/components/app-input";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cancel } from "@/routes/admin/bookings";
+} from 'lucide-react';
+import { useState } from 'react';
+import { StatusBadge } from '@/components/admin/status-badge';
+import { AppAlertDialog } from '@/components/app-alert-dialog';
+import { AppButton } from '@/components/app-button';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cancel } from '@/routes/admin/bookings';
 import {
     type BookingDetail,
+    CANCELLATION_REASON_OPTIONS,
     getInitials,
     humanizeLabel,
     isBookingCancellable,
-} from "./booking-types";
+} from './booking-types';
 
 export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const cancelForm = useForm({
-        reason_code: "ops_cancelled",
-        note: "",
+        reason_code: 'ops_cancelled',
+        note: '',
     });
 
     const cancellable = isBookingCancellable(booking.status);
@@ -76,7 +78,7 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                                     <p className="font-medium text-foreground">
                                         {booking.address_snapshot.label ??
                                             booking.zone.name ??
-                                            "Service Address"}
+                                            'Service Address'}
                                     </p>
                                     {booking.zone.code && (
                                         <Badge
@@ -89,7 +91,7 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                                 </div>
                                 <p className="text-xs text-muted-foreground">
                                     {booking.address_snapshot.address_text ??
-                                        "—"}
+                                        '—'}
                                 </p>
                                 {booking.address_snapshot.instructions && (
                                     <p className="rounded-md bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground">
@@ -111,7 +113,7 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                                     {booking.scheduled_start_at}
                                     {booking.scheduled_end_at
                                         ? ` → ${booking.scheduled_end_at}`
-                                        : ""}
+                                        : ''}
                                 </p>
                                 {booking.zone.timezone && (
                                     <p className="text-[11px]">
@@ -143,7 +145,7 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                                         {worker.display_name}
                                     </p>
                                     <p className="text-xs text-muted-foreground tabular-nums">
-                                        {worker.worker_code} ·{" "}
+                                        {worker.worker_code} ·{' '}
                                         <span className="inline-flex items-center gap-0.5">
                                             <Star className="inline h-3 w-3 fill-amber-400 text-amber-400" />
                                             {worker.rating_average.toFixed(1)}
@@ -156,7 +158,10 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                                 <Badge variant="outline">
                                     {humanizeLabel(assignment.assignment_type)}
                                 </Badge>
-                                <Badge variant="outline" className="tabular-nums">
+                                <Badge
+                                    variant="outline"
+                                    className="tabular-nums"
+                                >
                                     Round {assignment.offer_round}
                                 </Badge>
                             </div>
@@ -188,7 +193,7 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                         </p>
                         {booking.cancellation_reason_code && (
                             <p>
-                                Reason:{" "}
+                                Reason:{' '}
                                 <span className="font-medium text-foreground">
                                     {humanizeLabel(
                                         booking.cancellation_reason_code,
@@ -209,15 +214,14 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        <AppInput
+                        <AppSelect
                             label="Reason Code"
                             value={cancelForm.data.reason_code}
-                            onChange={(e) =>
-                                cancelForm.setData(
-                                    "reason_code",
-                                    e.target.value,
-                                )
+                            onValueChange={(value) =>
+                                cancelForm.setData('reason_code', value)
                             }
+                            options={CANCELLATION_REASON_OPTIONS}
+                            placeholder="Select a reason"
                             error={cancelForm.errors.reason_code}
                             required
                         />
@@ -225,7 +229,7 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                             label="Note (optional)"
                             value={cancelForm.data.note}
                             onChange={(e) =>
-                                cancelForm.setData("note", e.target.value)
+                                cancelForm.setData('note', e.target.value)
                             }
                             error={cancelForm.errors.note}
                         />

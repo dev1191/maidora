@@ -19,9 +19,22 @@ use App\Models\User;
 use App\Settings\BookingSettings;
 use App\Settings\PricingSettings;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CancelBookingAction
 {
+    /** @var array<string, string> */
+    private const array REASON_LABELS = [
+        'ops_cancelled' => 'Operations cancelled',
+        'customer_requested' => 'Customer requested',
+        'changed_plans' => 'Customer changed plans',
+        'no_worker_available' => 'No worker available',
+        'worker_unavailable' => 'Worker unavailable',
+        'duplicate_booking' => 'Duplicate booking',
+        'incorrect_booking_details' => 'Incorrect booking details',
+        'payment_issue' => 'Payment issue',
+    ];
+
     public function execute(
         Booking $booking,
         User $actor,
@@ -125,7 +138,9 @@ class CancelBookingAction
             $data = [
                 'customer_name' => $cancelled->customer->name ?? 'Customer',
                 'booking_number' => $cancelled->booking_number,
-                'reason' => $note ?? $reasonCode,
+                'reason' => filled($note)
+                    ? $note
+                    : (self::REASON_LABELS[$reasonCode] ?? Str::headline($reasonCode)),
             ];
             $pushData = ['booking_id' => (string) $cancelled->id];
 

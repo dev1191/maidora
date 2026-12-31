@@ -186,8 +186,8 @@ class NotificationTemplateSeeder extends Seeder
                 'name' => 'Booking Cancelled (Push)',
                 'channel' => 'push',
                 'subject' => 'Booking #{{booking_number}} cancelled',
-                'body' => 'Your booking #{{booking_number}} has been cancelled.',
-                'variables' => ['booking_number'],
+                'body' => "Your booking #{{booking_number}} has been cancelled.\nReason: {{reason}}",
+                'variables' => ['booking_number', 'reason'],
                 'is_active' => true,
             ],
             [

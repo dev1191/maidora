@@ -79,11 +79,22 @@ export type BookingDetail = {
 };
 
 const NON_CANCELLABLE_STATUSES = [
-    "completed",
-    "cancelled",
-    "failed",
-    "in_progress",
-    "disputed",
+    'completed',
+    'cancelled',
+    'failed',
+    'in_progress',
+    'disputed',
+];
+
+export const CANCELLATION_REASON_OPTIONS = [
+    { value: 'ops_cancelled', label: 'Operations cancelled' },
+    { value: 'customer_requested', label: 'Customer requested' },
+    { value: 'changed_plans', label: 'Customer changed plans' },
+    { value: 'no_worker_available', label: 'No worker available' },
+    { value: 'worker_unavailable', label: 'Worker unavailable' },
+    { value: 'duplicate_booking', label: 'Duplicate booking' },
+    { value: 'incorrect_booking_details', label: 'Incorrect booking details' },
+    { value: 'payment_issue', label: 'Payment issue' },
 ];
 
 export function isBookingCancellable(status: string): boolean {
@@ -100,7 +111,7 @@ export function formatBookingMoney(currency: string, amount: number): string {
 export function getInitials(name: string): string {
     const parts = name.trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) {
-        return "?";
+        return '?';
     }
     if (parts.length === 1) {
         return parts[0].slice(0, 2).toUpperCase();
@@ -109,30 +120,30 @@ export function getInitials(name: string): string {
 }
 
 export function humanizeLabel(value: string): string {
-    if (value.toLowerCase() === "gps") {
-        return "GPS";
+    if (value.toLowerCase() === 'gps') {
+        return 'GPS';
     }
-    if (value.toLowerCase() === "otp") {
-        return "OTP";
+    if (value.toLowerCase() === 'otp') {
+        return 'OTP';
     }
     return value
-        .replaceAll("_", " ")
+        .replaceAll('_', ' ')
         .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 export function formatDisplayDateTime(value: string | null): string {
     if (!value) {
-        return "—";
+        return '—';
     }
     const parsed = new Date(value);
     if (Number.isNaN(parsed.getTime())) {
         return value;
     }
     return parsed.toLocaleString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
     });
 }

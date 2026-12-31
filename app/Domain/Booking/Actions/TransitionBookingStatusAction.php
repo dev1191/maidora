@@ -10,6 +10,7 @@ use App\Enums\BookingStatus;
 use App\Events\DashboardMetricsUpdated;
 use App\Jobs\SendTemplatedNotificationJob;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class TransitionBookingStatusAction
 {
@@ -89,7 +90,7 @@ class TransitionBookingStatusAction
             'scheduled_at' => $booking->scheduled_start_at?->format('M d, Y H:i') ?? '',
             'total_amount' => (string) $booking->total_amount,
             'address' => (string) ($booking->address_snapshot['address_line'] ?? ''),
-            'reason' => $reasonCode ?? 'Cancelled',
+            'reason' => filled($reasonCode) ? Str::headline($reasonCode) : 'Cancelled',
         ];
 
         $pushData = ['booking_id' => (string) $booking->id];
