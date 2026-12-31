@@ -100,6 +100,7 @@ class PaymentListQuery extends ListQuery
             'booking_number' => $model->booking?->booking_number,
             'booking_status' => $model->booking?->status->value,
             'customer_name' => $model->customer->name ?? $model->customer->phone ?? 'Customer',
+            'customer_phone' => $model->customer->phone ?? null,
             'payment_method' => $model->payment_method->value,
             'provider' => $model->provider,
             'amount' => (float) $model->amount,
