@@ -382,9 +382,15 @@ class PaymentController extends ApiController
             abort(403, 'Unauthorized to view this payment.');
         }
 
-        if ($payment->status === PaymentStatus::Pending && $payment->provider === 'razorpay') {
-            $this->reconcilePendingRazorpayPaymentLink($payment);
-            $payment->refresh();
+        if ($payment->status === PaymentStatus::Pending && in_array($payment->provider, ['razorpay', 'stripe', 'paypal'], true)) {
+            if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 10)) {
+                try {
+                    app(\App\Domain\Payment\Actions\VerifyAndCapturePaymentAction::class)->execute($payment);
+                } catch (\Throwable) {
+                    // Leave payment pending if gateway isn't paid yet or unreachable.
+                }
+                $payment->refresh();
+            }
         }
 
         $payment->load(['attempts', 'refunds']);
