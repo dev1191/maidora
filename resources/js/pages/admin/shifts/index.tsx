@@ -36,6 +36,7 @@ export default function AdminShiftsIndex({
     const [zoneId, setZoneId] = useState(filters.zone_id);
     const [dateFrom, setDateFrom] = useState(filters.date_from);
     const [dateTo, setDateTo] = useState(filters.date_to);
+    const [tableLoading, setTableLoading] = useState(false);
     const hasFilters =
         search !== '' ||
         status !== '' ||
@@ -46,10 +47,16 @@ export default function AdminShiftsIndex({
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         const params = new URLSearchParams(filterParams());
+        setTableLoading(true);
         router.get(
             params.size ? `${index().url}?${params}` : index().url,
             {},
-            { preserveState: true, replace: true },
+            {
+                preserveState: true,
+                replace: true,
+                onSuccess: () => setTableLoading(false),
+                onError: () => setTableLoading(false),
+            },
         );
     }
 
@@ -69,6 +76,7 @@ export default function AdminShiftsIndex({
         setZoneId('');
         setDateFrom('');
         setDateTo('');
+        setTableLoading(true);
         router.get(index().url, {}, { preserveState: true, replace: true });
     }
 
@@ -102,6 +110,7 @@ export default function AdminShiftsIndex({
                             paginated={shifts}
                             emptyMessage="No shifts found."
                             showColumnToggle
+                            loading={tableLoading}
                             toolbar={
                                 <form
                                     onSubmit={applyFilters}
