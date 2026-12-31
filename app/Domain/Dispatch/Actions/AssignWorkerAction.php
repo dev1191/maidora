@@ -199,6 +199,20 @@ class AssignWorkerAction
             );
         }
 
+        if ($worker->user_id) {
+            SendTemplatedNotificationJob::dispatch(
+                userId: $worker->user_id,
+                templateKey: 'worker.offer_received',
+                data: [
+                    'booking_number' => $result['booking']->booking_number,
+                ],
+                pushData: [
+                    'assignment_id' => (string) $result['assignment']->id,
+                    'booking_id' => (string) $result['booking']->id,
+                ],
+            );
+        }
+
         return $result['booking'];
     }
 }
