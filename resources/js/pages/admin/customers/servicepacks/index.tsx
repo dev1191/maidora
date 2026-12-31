@@ -1,18 +1,12 @@
 import { Head, router } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
+import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
+import { AppInput } from '@/components/app-input';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dashboard, index } from '@/routes/admin';
 import { servicepacks as customerServicepacksRoute } from '@/routes/admin/customers';
 import {
@@ -20,6 +14,14 @@ import {
     type CustomerServicepackRow,
 } from './partials/customer-servicepack-columns';
 import type { CustomerRow } from '../partials/types';
+
+const STATUS_TABS = [
+    { value: 'all', label: 'All' },
+    { value: 'active', label: 'Active' },
+    { value: 'pending_payment', label: 'Pending Payment' },
+    { value: 'exhausted', label: 'Exhausted' },
+    { value: 'cancelled', label: 'Cancelled' },
+];
 
 export default function CustomerServicepacksIndex({
     customer,
@@ -30,8 +32,8 @@ export default function CustomerServicepacksIndex({
     packs: PaginatedResponse<CustomerServicepackRow>;
     filters: { search: string; status: string };
 }) {
-    const [search, setSearch] = useState(filters.search);
-    const [status, setStatus] = useState(filters.status);
+    const [search, setSearch] = useState(filters.search ?? '');
+    const [status, setStatus] = useState(filters.status || 'all');
     const [cancelTarget, setCancelTarget] =
         useState<CustomerServicepackRow | null>(null);
     const [deleteTarget, setDeleteTarget] =
@@ -39,12 +41,22 @@ export default function CustomerServicepacksIndex({
     const [processing, setProcessing] = useState(false);
     const [tableLoading, setTableLoading] = useState(false);
 
-    function applyFilters(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
+    useEffect(() => {
+        setStatus(filters.status || 'all');
+    }, [filters.status]);
+
+    function navigateFilters(overrides: { search?: string; status?: string }) {
+        const nextSearch = overrides.search ?? search;
+        const nextStatus = overrides.status ?? status;
+
         setTableLoading(true);
         router.get(
             customerServicepacksRoute(customer.id).url,
-            { search, status },
+            {
+                'filter[search]': nextSearch.trim() || undefined,
+                'filter[status]':
+                    nextStatus && nextStatus !== 'all' ? nextStatus : undefined,
+            },
             {
                 preserveState: true,
                 replace: true,
@@ -52,6 +64,11 @@ export default function CustomerServicepacksIndex({
                 onError: () => setTableLoading(false),
             },
         );
+    }
+
+    function applyFilters(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        navigateFilters({ search });
     }
 
     function handleConfirmCancel() {
@@ -113,6 +130,23 @@ export default function CustomerServicepacksIndex({
                     </div>
                 </div>
 
+                <Tabs
+                    value={status}
+                    onValueChange={(value) => {
+                        setStatus(value);
+                        navigateFilters({ status: value });
+                    }}
+                    className="w-full space-y-4"
+                >
+                    <TabsList className="flex h-auto flex-wrap justify-start">
+                        {STATUS_TABS.map((tab) => (
+                            <TabsTrigger key={tab.value} value={tab.value}>
+                                {tab.label}
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                </Tabs>
+
                 <Card>
                     <CardHeader>
                         <CardTitle>Purchased Packs</CardTitle>
@@ -130,50 +164,36 @@ export default function CustomerServicepacksIndex({
                                     onSubmit={applyFilters}
                                     className="flex flex-wrap items-center gap-2"
                                 >
-                                    <Input
+                                    <AppInput
                                         placeholder="Search pack name..."
                                         value={search}
                                         onChange={(e) =>
                                             setSearch(e.target.value)
                                         }
-                                        className="h-9 w-64"
+                                        className="w-64"
                                     />
-                                    <Select
-                                        value={status || '__all'}
-                                        onValueChange={(value) =>
-                                            setStatus(
-                                                value === '__all' ? '' : value,
-                                            )
-                                        }
-                                    >
-                                        <SelectTrigger className="h-9 w-48">
-                                            <SelectValue placeholder="All statuses" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="__all">
-                                                All statuses
-                                            </SelectItem>
-                                            <SelectItem value="active">
-                                                Active
-                                            </SelectItem>
-                                            <SelectItem value="pending_payment">
-                                                Pending Payment
-                                            </SelectItem>
-                                            <SelectItem value="exhausted">
-                                                Exhausted
-                                            </SelectItem>
-                                            <SelectItem value="cancelled">
-                                                Cancelled
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <Button
+                                    <AppButton
                                         type="submit"
                                         size="sm"
                                         variant="secondary"
                                     >
-                                        Filter
-                                    </Button>
+                                        Search
+                                    </AppButton>
+                                    <AppButton
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => {
+                                            setSearch('');
+                                            setStatus('all');
+                                            navigateFilters({
+                                                search: '',
+                                                status: 'all',
+                                            });
+                                        }}
+                                    >
+                                        Reset
+                                    </AppButton>
                                 </form>
                             }
                         />
