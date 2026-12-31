@@ -1,6 +1,7 @@
 export type TicketMessageRow = {
     id: number;
     sender_name: string;
+    sender_avatar: string | null;
     sender_role: string;
     body: string;
     is_internal_note: boolean;

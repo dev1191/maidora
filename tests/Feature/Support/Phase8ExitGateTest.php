@@ -247,3 +247,34 @@ it('redacts sensitive PII/OTPs in structured logging context and renders admin i
 
     $this->actingAs($admin)->get('/admin/issues')->assertOk();
 });
+
+it('includes customer and worker reply history in admin support tickets', function (): void {
+    $customer = User::factory()->create();
+    $staff = User::factory()->create(['email_verified_at' => now()]);
+    $staff->givePermissionTo(['admin.access', 'issues.manage']);
+
+    Sanctum::actingAs($customer);
+    $ticketId = $this->postJson('/api/v1/support/tickets', [
+        'subject' => 'payment issue',
+        'category' => 'payment',
+        'description' => 'payment not confirmed but amount is deducted',
+    ])->assertCreated()->json('data.id');
+
+    $this->postJson("/api/v1/support/tickets/{$ticketId}/messages", [
+        'body' => 'Any update on my refund?',
+    ])->assertCreated();
+
+    $this->actingAs($staff)
+        ->get('/admin/issues')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('admin/issues/index')
+            ->has('supportTickets.0.messages', 2)
+            ->where('supportTickets.0.messages.0.sender_role', 'customer')
+            ->where('supportTickets.0.messages.0.body', 'payment not confirmed but amount is deducted')
+            ->where('supportTickets.0.messages.1.sender_role', 'customer')
+            ->where('supportTickets.0.messages.1.body', 'Any update on my refund?')
+            ->where('supportTickets.0.messages.0.sender_avatar', null)
+            ->where('supportTickets.0.assignee_avatar', null)
+        );
+});

@@ -48,6 +48,10 @@ export default function AdminIssuesIndex({
         ? (issues.data.find((i) => i.id === activeIssue.id) ?? activeIssue)
         : null;
 
+    const syncedTicket = activeTicket
+        ? (supportTickets.find((t) => t.id === activeTicket.id) ?? activeTicket)
+        : null;
+
     return (
         <>
             <Head title="Issues & Support" />
@@ -145,7 +149,7 @@ export default function AdminIssuesIndex({
             />
 
             <SupportTicketReplyDrawer
-                ticket={activeTicket}
+                ticket={syncedTicket}
                 onClose={() => setActiveTicket(null)}
             />
         </>

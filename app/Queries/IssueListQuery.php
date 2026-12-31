@@ -27,6 +27,7 @@ class IssueListQuery extends ListQuery
                 'refund:id,refund_reference,status,amount',
                 'payout:id,payout_number,status,net_minor,currency',
                 'ticket.messages.sender:id,name',
+                'ticket.messages.sender.media',
             ]);
     }
 
@@ -96,6 +97,7 @@ class IssueListQuery extends ListQuery
                 'messages' => $model->ticket->messages->map(fn (SupportTicketMessage $msg): array => [
                     'id' => $msg->id,
                     'sender_name' => $msg->sender->name ?? 'User',
+                    'sender_avatar' => $msg->sender?->avatar,
                     'sender_role' => $msg->sender_role,
                     'body' => $msg->body,
                     'is_internal_note' => $msg->is_internal_note,

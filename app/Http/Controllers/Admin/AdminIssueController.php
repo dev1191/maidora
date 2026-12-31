@@ -8,6 +8,7 @@ use App\Domain\Support\Actions\ReplySupportTicketAction;
 use App\Domain\Support\Actions\ResolveBookingIssueAction;
 use App\Domain\Support\Models\BookingIssue;
 use App\Domain\Support\Models\SupportTicket;
+use App\Domain\Support\Models\SupportTicketMessage;
 use App\Enums\BookingIssueStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -26,7 +27,12 @@ class AdminIssueController extends Controller
         Gate::authorize('issues.manage');
 
         $supportTickets = SupportTicket::query()
-            ->with('assignee:id,name')
+            ->with([
+                'assignee:id,name',
+                'assignee.media',
+                'messages.sender:id,name',
+                'messages.sender.media',
+            ])
             ->latest('id')
             ->limit(50)
             ->get(['id', 'ticket_number', 'subject', 'priority', 'status', 'assigned_to', 'created_at'])
@@ -37,7 +43,17 @@ class AdminIssueController extends Controller
                 'priority' => $ticket->priority,
                 'status' => $ticket->status,
                 'assignee_name' => $ticket->assignee?->name,
+                'assignee_avatar' => $ticket->assignee?->avatar,
                 'created_at' => format_datetime($ticket->created_at),
+                'messages' => $ticket->messages->map(fn (SupportTicketMessage $msg): array => [
+                    'id' => $msg->id,
+                    'sender_name' => $msg->sender->name ?? 'User',
+                    'sender_avatar' => $msg->sender?->avatar,
+                    'sender_role' => $msg->sender_role,
+                    'body' => $msg->body,
+                    'is_internal_note' => $msg->is_internal_note,
+                    'created_at_formatted' => format_datetime($msg->created_at),
+                ])->values()->all(),
             ]);
 
         return Inertia::render('admin/issues/index', [
