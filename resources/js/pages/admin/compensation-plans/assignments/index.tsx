@@ -220,7 +220,7 @@ export default function AdminCompensationPlanAssignments({
                             Worker Compensation Assignments
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Assign compensation plans to workers with
+                            Assign worker plans to workers with
                             non-overlapping effective dates.
                         </p>
                     </div>
@@ -290,7 +290,7 @@ export default function AdminCompensationPlanAssignments({
                             />
                             <AppSelect
                                 id="compensation_plan_id"
-                                label="Compensation Plan"
+                                label="Worker Plan"
                                 placeholder="Select plan"
                                 value={assignForm.data.compensation_plan_id}
                                 onValueChange={(value) =>

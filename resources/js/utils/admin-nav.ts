@@ -224,7 +224,7 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
         permission: 'refunds.manage',
     },
     {
-        title: 'Compensation Plans',
+        title: 'Worker Plans',
         group: 'Finance',
         href: compensationPlansIndex(),
         icon: SlidersHorizontal,

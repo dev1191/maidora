@@ -37,13 +37,13 @@ export default function AdminCompensationPlansIndex({
 
     return (
         <>
-            <Head title="Compensation Plans" />
+            <Head title="Worker Plans" />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Compensation Plans
+                            Worker Plans
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             Configure hourly, per-shift, per-booking, and hybrid
@@ -75,7 +75,7 @@ export default function AdminCompensationPlansIndex({
                         <AppDataTable
                             columns={columns}
                             data={plans}
-                            emptyMessage="No compensation plans configured yet."
+                            emptyMessage="No worker plans configured yet."
                         />
                     </CardContent>
                 </Card>

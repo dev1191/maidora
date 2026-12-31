@@ -28,7 +28,7 @@ export function PayModelGuide() {
                     How Worker Earnings Are Calculated
                 </CardTitle>
                 <CardDescription>
-                    Every worker follows one active compensation plan. Use{" "}
+                    Every worker follows one active worker plan. Use{" "}
                     <strong>hybrid</strong> (shift base pay + per-booking
                     bonus).
                 </CardDescription>

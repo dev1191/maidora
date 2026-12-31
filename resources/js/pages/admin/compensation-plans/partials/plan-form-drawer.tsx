@@ -91,7 +91,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                 }
             }}
             title={
-                plan ? `Edit Plan · ${plan.name}` : "Create Compensation Plan"
+                plan ? `Edit Plan · ${plan.name}` : "Create Worker Plan"
             }
             description="Amounts are in minor units (1000 = 10.00). Percentages are in basis points (1000 bps = 10%)."
             className="w-full sm:max-w-2xl!"
