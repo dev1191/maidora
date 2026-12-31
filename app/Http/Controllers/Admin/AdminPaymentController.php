@@ -32,10 +32,7 @@ class AdminPaymentController extends Controller
                     PaymentStatus::Refunded->value,
                 ])->count(),
                 'bookings_count' => Payment::query()->whereNotNull('booking_id')->count(),
-                'servicepacks_count' => Payment::query()
-                    ->whereNull('booking_id')
-                    ->where('payment_method', PaymentMethod::Pack->value)
-                    ->count(),
+                'servicepacks_count' => Payment::query()->whereNull('booking_id')->count(),
             ],
         ]);
     }

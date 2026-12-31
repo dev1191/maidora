@@ -93,12 +93,21 @@ class PaymentListQuery extends ListQuery
      */
     protected function transform(Model $model): array
     {
+        $servicePackId = $model->metadata['service_pack_id'] ?? null;
+        $servicePackName = null;
+        if ($model->booking_id === null && is_numeric($servicePackId)) {
+            $servicePackName = \Illuminate\Support\Facades\DB::table('service_packs')
+                ->where('id', (int) $servicePackId)
+                ->value('name');
+        }
+
         return [
             'id' => $model->id,
             'payment_reference' => $model->payment_reference,
             'booking_id' => $model->booking_id,
             'booking_number' => $model->booking?->booking_number,
             'booking_status' => $model->booking?->status->value,
+            'service_pack_name' => $servicePackName,
             'customer_name' => $model->customer->name ?? $model->customer->phone ?? 'Customer',
             'customer_phone' => $model->customer->phone ?? null,
             'payment_method' => $model->payment_method->value,

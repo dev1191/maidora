@@ -41,7 +41,17 @@ export function createPaymentColumns(
                     ),
                 },
             ]
-            : []),
+            : [
+                {
+                    accessorKey: 'service_pack_name',
+                    header: 'Service Pack',
+                    cell: ({ row }: CellArg) => (
+                        <span className="font-medium">
+                            {row.original.service_pack_name ?? '—'}
+                        </span>
+                    ),
+                },
+            ]),
         {
             accessorKey: 'customer_name',
             header: 'Customer',

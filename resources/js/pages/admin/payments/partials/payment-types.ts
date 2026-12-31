@@ -4,6 +4,7 @@ export type PaymentRow = {
     booking_id: number | null;
     booking_number: string | null;
     booking_status: string | null;
+    service_pack_name?: string | null;
     customer_name: string;
     customer_phone: string | null;
     payment_method: string;
