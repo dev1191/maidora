@@ -77,6 +77,15 @@ export function createBookingColumns(): AppDataTableColumnDef<BookingRow>[] {
             ),
         },
         {
+            accessorKey: 'created_at',
+            header: 'Created At',
+            cell: ({ row }) => (
+                <span className="text-xs text-muted-foreground tabular-nums">
+                    {row.original.created_at ?? '—'}
+                </span>
+            ),
+        },
+        {
             id: 'actions',
             enableSorting: false,
             enableHiding: false,
