@@ -25,8 +25,24 @@ class AdminIssueController extends Controller
     {
         Gate::authorize('issues.manage');
 
+        $supportTickets = SupportTicket::query()
+            ->with('assignee:id,name')
+            ->latest('id')
+            ->limit(50)
+            ->get(['id', 'ticket_number', 'subject', 'priority', 'status', 'assigned_to', 'created_at'])
+            ->map(fn (SupportTicket $ticket): array => [
+                'id' => $ticket->id,
+                'ticket_number' => $ticket->ticket_number,
+                'subject' => $ticket->subject,
+                'priority' => $ticket->priority,
+                'status' => $ticket->status,
+                'assignee_name' => $ticket->assignee?->name,
+                'created_at' => format_datetime($ticket->created_at),
+            ]);
+
         return Inertia::render('admin/issues/index', [
             'issues' => $query->paginate($request, 20),
+            'supportTickets' => $supportTickets,
             'statusFilter' => trim((string) $request->string('status', 'all')),
             'statuses' => array_map(fn (BookingIssueStatus $s): string => $s->value, BookingIssueStatus::cases()),
             'recentRefunds' => Refund::query()->latest('id')->limit(20)->get(['id', 'refund_reference']),

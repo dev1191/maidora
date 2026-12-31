@@ -4,28 +4,43 @@ import { AppDataTable } from '@/components/app-datatable';
 import { AppSelect } from '@/components/app-select';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { index } from '@/routes/admin/issues';
 import { createIssueColumns } from './partials/issue-columns';
 import { IssueManageDrawer } from './partials/issue-manage-drawer';
 import type { IssueRow } from './partials/issue-types';
+import {
+    createSupportTicketColumns,
+    type SupportTicketRow,
+} from './partials/support-ticket-columns';
+import { SupportTicketReplyDrawer } from './partials/support-ticket-reply-drawer';
 
 export default function AdminIssuesIndex({
     issues,
+    supportTickets = [],
     statusFilter,
     statuses,
     recentRefunds,
     recentPayouts,
 }: {
     issues: PaginatedResponse<IssueRow>;
+    supportTickets?: SupportTicketRow[];
     statusFilter: string;
     statuses: string[];
     recentRefunds: { id: number; refund_reference: string }[];
     recentPayouts: { id: number; payout_number: string }[];
 }) {
     const [activeIssue, setActiveIssue] = useState<IssueRow | null>(null);
+    const [activeTicket, setActiveTicket] = useState<SupportTicketRow | null>(
+        null,
+    );
 
     const columns = useMemo(
         () => createIssueColumns((issue) => setActiveIssue(issue)),
+        [],
+    );
+    const ticketColumns = useMemo(
+        () => createSupportTicketColumns((ticket) => setActiveTicket(ticket)),
         [],
     );
 
@@ -41,7 +56,7 @@ export default function AdminIssuesIndex({
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Issues & Support Tickets
+                            Issues &amp; Support Tickets
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             Investigate booking incidents, post public replies
@@ -51,41 +66,74 @@ export default function AdminIssuesIndex({
                     </div>
                 </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Incident Queue</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <AppDataTable
-                            columns={columns}
-                            data={issues.data}
-                            paginated={issues}
-                            showColumnToggle
-                            emptyMessage="No booking issues reported."
-                            toolbar={
-                                <AppSelect
-                                    containerClassName="w-44"
-                                    value={statusFilter}
-                                    onValueChange={(value) =>
-                                        router.get(
-                                            index.url({
-                                                query: { status: value },
-                                            }),
-                                        )
+                <Tabs defaultValue="issues" className="w-full space-y-4">
+                    <TabsList>
+                        <TabsTrigger value="issues">
+                            Booking Issues ({issues.total})
+                        </TabsTrigger>
+                        <TabsTrigger value="tickets">
+                            Support Tickets ({supportTickets.length})
+                        </TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="issues">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Incident Queue</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <AppDataTable
+                                    columns={columns}
+                                    data={issues.data}
+                                    paginated={issues}
+                                    showColumnToggle
+                                    emptyMessage="No booking issues reported."
+                                    toolbar={
+                                        <AppSelect
+                                            containerClassName="w-44"
+                                            value={statusFilter}
+                                            onValueChange={(value) =>
+                                                router.get(
+                                                    index.url({
+                                                        query: {
+                                                            status: value,
+                                                        },
+                                                    }),
+                                                )
+                                            }
+                                            placeholder="All statuses"
+                                            options={[
+                                                {
+                                                    value: 'all',
+                                                    label: 'All statuses',
+                                                },
+                                                ...statuses.map((s) => ({
+                                                    value: s,
+                                                    label: s,
+                                                })),
+                                            ]}
+                                        />
                                     }
-                                    placeholder="All statuses"
-                                    options={[
-                                        { value: 'all', label: 'All statuses' },
-                                        ...statuses.map((s) => ({
-                                            value: s,
-                                            label: s,
-                                        })),
-                                    ]}
                                 />
-                            }
-                        />
-                    </CardContent>
-                </Card>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+
+                    <TabsContent value="tickets">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Support Tickets</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <AppDataTable
+                                    columns={ticketColumns}
+                                    data={supportTickets}
+                                    emptyMessage="No support tickets found."
+                                />
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
             </div>
 
             <IssueManageDrawer
@@ -94,6 +142,11 @@ export default function AdminIssuesIndex({
                 recentRefunds={recentRefunds}
                 recentPayouts={recentPayouts}
                 onClose={() => setActiveIssue(null)}
+            />
+
+            <SupportTicketReplyDrawer
+                ticket={activeTicket}
+                onClose={() => setActiveTicket(null)}
             />
         </>
     );

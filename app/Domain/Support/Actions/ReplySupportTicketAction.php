@@ -2,6 +2,7 @@
 
 namespace App\Domain\Support\Actions;
 
+use App\Domain\Notification\Actions\SendUserPushAction;
 use App\Domain\Support\Models\SupportTicket;
 use App\Domain\Support\Models\SupportTicketMessage;
 use App\Enums\SupportTicketStatus;
@@ -43,6 +44,35 @@ class ReplySupportTicketAction
                     'status' => $nextStatus,
                     'last_reply_at' => now(),
                 ]);
+
+                if ($senderRole === 'staff' && $ticket->user_id) {
+                    $recipientId = $ticket->user_id;
+                    $ticketId = $ticket->id;
+                    $ticketNumber = $ticket->ticket_number;
+
+                    DB::afterCommit(function () use ($recipientId, $ticketId, $ticketNumber, $body): void {
+                        $recipient = User::query()->find($recipientId);
+                        if ($recipient === null) {
+                            return;
+                        }
+
+                        try {
+                            app(SendUserPushAction::class)->execute(
+                                user: $recipient,
+                                eventType: 'support_ticket_reply',
+                                title: "Reply on Ticket #{$ticketNumber}",
+                                body: str($body)->limit(120)->toString(),
+                                data: [
+                                    'type' => 'support_ticket_reply',
+                                    'ticket_id' => (string) $ticketId,
+                                    'ticket_number' => $ticketNumber,
+                                ],
+                            );
+                        } catch (\Throwable) {
+                            // Never block saving the reply if push delivery fails.
+                        }
+                    });
+                }
             }
 
             return $message;
