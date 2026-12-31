@@ -24,16 +24,23 @@ export default function WorkersIndex({ workers, zones, filters }: Props) {
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [zoneId, setZoneId] = useState(filters.zone_id);
+    const [tableLoading, setTableLoading] = useState(false);
 
     function submitFilters(nextStatus = status) {
         const params = new URLSearchParams();
         if (search !== "") params.set("filter[search]", search);
         if (nextStatus !== "") params.set("filter[status]", nextStatus);
         if (zoneId !== "") params.set("filter[zone_id]", zoneId);
+        setTableLoading(true);
         router.get(
             params.size ? `${index().url}?${params}` : index().url,
             {},
-            { preserveState: true, replace: true },
+            {
+                preserveState: true,
+                replace: true,
+                onSuccess: () => setTableLoading(false),
+                onError: () => setTableLoading(false),
+            },
         );
     }
 
@@ -102,6 +109,7 @@ export default function WorkersIndex({ workers, zones, filters }: Props) {
                             data={workers.data}
                             paginated={workers}
                             emptyMessage="No workers found."
+                            loading={tableLoading}
                             toolbar={
                                 <form
                                     onSubmit={applyFilters}

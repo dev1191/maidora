@@ -37,13 +37,20 @@ export default function CustomerServicepacksIndex({
     const [deleteTarget, setDeleteTarget] =
         useState<CustomerServicepackRow | null>(null);
     const [processing, setProcessing] = useState(false);
+    const [tableLoading, setTableLoading] = useState(false);
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        setTableLoading(true);
         router.get(
             customerServicepacksRoute(customer.id).url,
             { search, status },
-            { preserveState: true, replace: true },
+            {
+                preserveState: true,
+                replace: true,
+                onSuccess: () => setTableLoading(false),
+                onError: () => setTableLoading(false),
+            },
         );
     }
 
@@ -117,6 +124,7 @@ export default function CustomerServicepacksIndex({
                             paginated={packs}
                             showColumnToggle
                             emptyMessage="No service packs found."
+                            loading={tableLoading}
                             toolbar={
                                 <form
                                     onSubmit={applyFilters}

@@ -22,13 +22,20 @@ export default function CustomersIndex({
     const [status, setStatus] = useState(filters.status);
     const [deletingCustomer, setDeletingCustomer] =
         useState<CustomerRow | null>(null);
+    const [tableLoading, setTableLoading] = useState(false);
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        setTableLoading(true);
         router.get(
             index().url,
             { search, status },
-            { preserveState: true, replace: true },
+            {
+                preserveState: true,
+                replace: true,
+                onSuccess: () => setTableLoading(false),
+                onError: () => setTableLoading(false),
+            },
         );
     }
 
@@ -72,6 +79,7 @@ export default function CustomersIndex({
                             paginated={customers}
                             showColumnToggle
                             emptyMessage="No customers found."
+                            loading={tableLoading}
                             toolbar={
                                 <form
                                     onSubmit={applyFilters}

@@ -32,13 +32,20 @@ export default function CustomerBookingsIndex({
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [bookingType, setBookingType] = useState(filters.booking_type);
+    const [tableLoading, setTableLoading] = useState(false);
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        setTableLoading(true);
         router.get(
             customerBookingsRoute(customer.id).url,
             { search, status, booking_type: bookingType },
-            { preserveState: true, replace: true },
+            {
+                preserveState: true,
+                replace: true,
+                onSuccess: () => setTableLoading(false),
+                onError: () => setTableLoading(false),
+            },
         );
     }
 
@@ -74,6 +81,7 @@ export default function CustomerBookingsIndex({
                             paginated={bookings}
                             showColumnToggle
                             emptyMessage="No bookings found."
+                            loading={tableLoading}
                             toolbar={
                                 <form
                                     onSubmit={applyFilters}
