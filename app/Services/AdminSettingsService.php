@@ -136,6 +136,9 @@ class AdminSettingsService
                 'onboarding_enabled' => $this->worker->onboarding_enabled,
                 'require_training' => $this->worker->require_training,
                 'auto_approve_documents' => $this->worker->auto_approve_documents,
+                'auto_approve_clean_shifts' => $this->worker->auto_approve_clean_shifts,
+                'missed_checkout_grace_minutes' => $this->worker->missed_checkout_grace_minutes,
+                'checkout_reminder_minutes' => $this->worker->checkout_reminder_minutes,
                 'location_freshness_seconds' => $this->worker->location_freshness_seconds,
                 'inactivity_offline_minutes' => $this->worker->inactivity_offline_minutes,
                 'default_lunch_start' => $this->worker->default_lunch_start,
@@ -289,6 +292,9 @@ class AdminSettingsService
                 $this->worker->onboarding_enabled = (bool) $validated['onboarding_enabled'];
                 $this->worker->require_training = (bool) ($validated['require_training'] ?? $this->worker->require_training);
                 $this->worker->auto_approve_documents = (bool) ($validated['auto_approve_documents'] ?? $this->worker->auto_approve_documents);
+                $this->worker->auto_approve_clean_shifts = (bool) ($validated['auto_approve_clean_shifts'] ?? $this->worker->auto_approve_clean_shifts);
+                $this->worker->missed_checkout_grace_minutes = (int) ($validated['missed_checkout_grace_minutes'] ?? $this->worker->missed_checkout_grace_minutes);
+                $this->worker->checkout_reminder_minutes = (int) ($validated['checkout_reminder_minutes'] ?? $this->worker->checkout_reminder_minutes);
                 $this->worker->location_freshness_seconds = (int) ($validated['location_freshness_seconds'] ?? $this->worker->location_freshness_seconds);
                 $this->worker->inactivity_offline_minutes = (int) ($validated['inactivity_offline_minutes'] ?? $this->worker->inactivity_offline_minutes);
                 if (array_key_exists('default_lunch_start', $validated)) {
