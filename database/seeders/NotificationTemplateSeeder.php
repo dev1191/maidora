@@ -244,6 +244,24 @@ class NotificationTemplateSeeder extends Seeder
                 'variables' => ['amount', 'description'],
                 'is_active' => true,
             ],
+            [
+                'key' => 'booking.arriving_push',
+                'name' => 'Worker On The Way (Push)',
+                'channel' => 'push',
+                'subject' => '{{worker_name}} is on the way!',
+                'body' => '{{worker_name}} is heading to your location for booking {{booking_number}}.',
+                'variables' => ['worker_name', 'booking_number'],
+                'is_active' => true,
+            ],
+            [
+                'key' => 'booking.arrived_push',
+                'name' => 'Worker Arrived (Push)',
+                'channel' => 'push',
+                'subject' => '{{worker_name}} has arrived!',
+                'body' => '{{worker_name}} has arrived at your location for booking {{booking_number}}.',
+                'variables' => ['worker_name', 'booking_number'],
+                'is_active' => true,
+            ],
         ];
 
         foreach ($templates as $template) {

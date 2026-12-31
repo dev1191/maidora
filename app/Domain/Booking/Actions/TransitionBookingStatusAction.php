@@ -7,6 +7,7 @@ use App\Domain\Booking\Models\BookingStatusHistory;
 use App\Domain\Booking\States\BookingStateMachine;
 use App\Domain\Customer\Actions\RewardReferralOnBookingCompletedAction;
 use App\Enums\BookingStatus;
+use App\Events\BookingStatusUpdated;
 use App\Events\DashboardMetricsUpdated;
 use App\Jobs\SendTemplatedNotificationJob;
 use Illuminate\Support\Facades\DB;
@@ -67,6 +68,17 @@ class TransitionBookingStatusAction
 
         event(new DashboardMetricsUpdated);
 
+        try {
+            event(new BookingStatusUpdated(
+                bookingId: $updated->id,
+                customerId: $updated->customer_id,
+                status: $toStatus->value,
+                reasonCode: $reasonCode,
+            ));
+        } catch (\Throwable) {
+            // Never block booking transition if Reverb is unreachable.
+        }
+
         return $updated;
     }
 
@@ -97,6 +109,8 @@ class TransitionBookingStatusAction
 
         $keys = match ($toStatus) {
             BookingStatus::Assigned => ['booking.confirmed', 'booking.confirmed_push'],
+            BookingStatus::Arriving => ['booking.arriving_push'],
+            BookingStatus::Arrived => ['booking.arrived_push'],
             BookingStatus::InProgress => ['booking.started_push'],
             BookingStatus::Completed => ['booking.completed', 'booking.completed_push'],
             BookingStatus::Cancelled => ['booking.cancelled', 'booking.cancelled_push'],
