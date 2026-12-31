@@ -48,6 +48,17 @@ class PaymentListQuery extends ListQuery
                     $query->where('status', $status);
                 }
             }),
+            AllowedFilter::callback('type', function (Builder $query, mixed $value): void {
+                $type = trim((string) $value);
+                if ($type === '' || $type === 'all') {
+                    return;
+                }
+                if ($type === 'bookings') {
+                    $query->whereNotNull('booking_id');
+                } elseif ($type === 'servicepacks') {
+                    $query->whereNull('booking_id')->where('payment_method', 'pack');
+                }
+            }),
             AllowedFilter::callback('date_from', function (Builder $query, mixed $value): void {
                 $date = trim((string) $value);
                 if ($date !== '') {
