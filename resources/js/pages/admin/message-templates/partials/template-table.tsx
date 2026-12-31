@@ -1,4 +1,4 @@
-﻿import {
+import {
     AppDataTable,
     type AppDataTableColumnDef,
 } from '@/components/app-datatable';
@@ -8,9 +8,10 @@ import { useMemo } from 'react';
 type Row = NotificationTemplateItem;
 type Props = {
     templates: Row[];
+    loading?: boolean;
 };
 
-export function TemplateTable({ templates }: Props) {
+export function TemplateTable({ templates, loading = false }: Props) {
     const columns: AppDataTableColumnDef<Row>[] = useMemo(
         () => [
             {
@@ -37,5 +38,5 @@ export function TemplateTable({ templates }: Props) {
         [],
     );
 
-    return <AppDataTable<Row> columns={columns} data={templates} />;
+    return <AppDataTable<Row> columns={columns} data={templates} loading={loading} />;
 }

@@ -1,4 +1,4 @@
-﻿import { Head, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { AppButton } from '@/components/app-button';
@@ -33,6 +33,7 @@ export default function AdminNotificationTemplates({
         null,
     );
     const [showForm, setShowForm] = useState(false);
+    const [tableLoading, setTableLoading] = useState(false);
 
     const activeCount = templates.filter((t) => t.is_active).length;
     const inactiveCount = templates.length - activeCount;
@@ -45,6 +46,7 @@ export default function AdminNotificationTemplates({
     ];
 
     function applyFilters(nextSearch = search, nextChannel = channelFilter) {
+        setTableLoading(true);
         router.get(
             templatesIndex.url({
                 query: {
@@ -53,7 +55,12 @@ export default function AdminNotificationTemplates({
                 },
             }),
             {},
-            { preserveState: true, replace: true },
+            {
+                preserveState: true,
+                replace: true,
+                onSuccess: () => setTableLoading(false),
+                onError: () => setTableLoading(false),
+            },
         );
     }
 
@@ -149,7 +156,7 @@ export default function AdminNotificationTemplates({
                     </Tabs>
                 </div>
 
-                <TemplateTable templates={templates} />
+                <TemplateTable templates={templates} loading={tableLoading} />
             </div>
 
             <AppDrawer
