@@ -13,42 +13,29 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
     create as createBlog,
     destroy as destroyBlog,
+    index,
 } from '@/routes/admin/blogs';
 import { type BlogRow, createBlogColumns } from './partials/blog-columns';
 
 type Props = {
-    blogs?: PaginatedResponse<BlogRow>;
+    blogs: PaginatedResponse<BlogRow>;
+    filters: {
+        search: string;
+        status: string;
+    };
 };
 
-export default function AdminBlogsIndex({ blogs }: Props) {
-    const [search, setSearch] = useState('');
-    const [status, setStatus] = useState('all');
+export default function AdminBlogsIndex({ blogs, filters }: Props) {
+    const [search, setSearch] = useState(filters.search);
+    const [status, setStatus] = useState(filters.status);
     const [deleteTarget, setDeleteTarget] = useState<BlogRow | null>(null);
     const [deleting, setDeleting] = useState(false);
-
-    const filteredBlogs = useMemo(() => {
-        const rows = blogs?.data ?? [];
-        const query = search.trim().toLowerCase();
-
-        return rows.filter((blog) => {
-            if (status !== 'all' && blog.status !== status) {
-                return false;
-            }
-            if (query === '') {
-                return true;
-            }
-            return (
-                blog.title.toLowerCase().includes(query) ||
-                blog.slug.toLowerCase().includes(query) ||
-                (blog.category ?? '').toLowerCase().includes(query) ||
-                (blog.author_name ?? '').toLowerCase().includes(query)
-            );
-        });
-    }, [blogs?.data, search, status]);
+    const [tableLoading, setTableLoading] = useState(false);
 
     const handleConfirmDelete = () => {
         if (!deleteTarget) {
@@ -61,6 +48,25 @@ export default function AdminBlogsIndex({ blogs }: Props) {
             onSuccess: () => setDeleteTarget(null),
             onFinish: () => setDeleting(false),
         });
+    };
+
+    const applyFilters = (nextSearch = search, nextStatus = status) => {
+        setTableLoading(true);
+        router.get(
+            index.url({
+                query: {
+                    search: nextSearch || undefined,
+                    status: nextStatus || undefined,
+                },
+            }),
+            {},
+            {
+                preserveState: true,
+                replace: true,
+                onSuccess: () => setTableLoading(false),
+                onError: () => setTableLoading(false),
+            },
+        );
     };
 
     const columns = useMemo(
@@ -102,9 +108,10 @@ export default function AdminBlogsIndex({ blogs }: Props) {
                     <CardContent>
                         <AppDataTable
                             columns={columns}
-                            data={filteredBlogs}
+                            data={blogs.data}
                             paginated={blogs}
                             emptyMessage="No blog posts yet. Create your first post."
+                            loading={tableLoading}
                             toolbar={
                                 <div className="flex flex-wrap items-center gap-2">
                                     <div className="relative w-64">
@@ -121,7 +128,10 @@ export default function AdminBlogsIndex({ blogs }: Props) {
                                     <AppSelect
                                         containerClassName="w-40"
                                         value={status}
-                                        onValueChange={setStatus}
+                                        onValueChange={(value) => {
+                                            setStatus(value);
+                                            applyFilters(search, value);
+                                        }}
                                         placeholder="All statuses"
                                         options={[
                                             {
@@ -138,6 +148,16 @@ export default function AdminBlogsIndex({ blogs }: Props) {
                                             },
                                         ]}
                                     />
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="secondary"
+                                        onClick={() =>
+                                            applyFilters(search, status)
+                                        }
+                                    >
+                                        Filter
+                                    </Button>
                                 </div>
                             }
                         />
