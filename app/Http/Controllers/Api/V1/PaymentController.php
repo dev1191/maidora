@@ -372,6 +372,17 @@ class PaymentController extends ApiController
                 $payment->refresh();
             }
 
+            if ($payment->status === PaymentStatus::Pending && in_array($payment->provider, ['razorpay', 'stripe', 'paypal'], true)) {
+                if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 10)) {
+                    try {
+                        app(\App\Domain\Payment\Actions\VerifyAndCapturePaymentAction::class)->execute($payment);
+                    } catch (\Throwable) {
+                        // Leave payment pending if gateway isn't paid yet or unreachable.
+                    }
+                    $payment->refresh();
+                }
+            }
+
             return $this->success([
                 'id' => $payment->id,
                 'status' => $payment->status->value,
