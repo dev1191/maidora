@@ -20,17 +20,17 @@ class StartDispatchAction
         string $actorType = 'system',
         ?int $actorId = null,
     ): Booking {
-        if ($booking->status === BookingStatus::Pending) {
+        if (in_array($booking->status, [BookingStatus::Pending, BookingStatus::Failed], true)) {
             $booking = $this->transitionBookingStatus->execute(
                 booking: $booking,
                 toStatus: BookingStatus::Searching,
                 actorType: $actorType,
                 actorId: $actorId,
-                reasonCode: 'dispatch_started',
+                reasonCode: $booking->status === BookingStatus::Failed ? 'dispatch_retried' : 'dispatch_started',
             );
         } elseif ($booking->status !== BookingStatus::Searching) {
             throw ValidationException::withMessages([
-                'booking' => ['Booking can only enter dispatch when pending or searching.'],
+                'booking' => ['Booking can only enter dispatch when pending, searching, or failed.'],
             ]);
         }
 
