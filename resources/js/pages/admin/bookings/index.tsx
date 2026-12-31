@@ -38,6 +38,7 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
         from: filters.date_from ?? "",
         to: filters.date_to ?? "",
     });
+    const [tableLoading, setTableLoading] = useState(false);
 
     const activeCount = bookings.data.filter((b) =>
         ACTIVE_STATUSES.includes(b.status),
@@ -69,9 +70,12 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
         if (dateRange.from) params["filter[date_from]"] = dateRange.from;
         if (dateRange.to) params["filter[date_to]"] = dateRange.to;
 
+        setTableLoading(true);
         router.get(index().url, params, {
             preserveState: true,
             replace: true,
+            onSuccess: () => setTableLoading(false),
+            onError: () => setTableLoading(false),
         });
     }
 
@@ -152,6 +156,7 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                             data={bookings.data}
                             paginated={bookings}
                             emptyMessage="No bookings match your filters."
+                            loading={tableLoading}
                             toolbar={
                                 <form
                                     onSubmit={applyFilters}
