@@ -372,7 +372,7 @@ class PaymentController extends ApiController
                 $payment->refresh();
             }
 
-            if ($payment->status === PaymentStatus::Pending && in_array($payment->provider, ['razorpay', 'stripe', 'paypal'], true)) {
+            if ($payment->status === PaymentStatus::Pending && in_array($payment->provider, ['razorpay', 'stripe', 'paypal'], true) && $payment->created_at->lt(now()->subSeconds(60))) {
                 if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
                     try {
                         app(\App\Domain\Payment\Actions\VerifyAndCapturePaymentAction::class)->execute($payment);
