@@ -66,7 +66,9 @@ class VerifyAndCapturePaymentAction
             }
 
             $firstPayment = $link['payments'][0] ?? null;
-            $providerPaymentId = is_array($firstPayment) ? (string) ($firstPayment['payment_id'] ?? $providerPaymentId) : $providerPaymentId;
+            $providerPaymentId = ($firstPayment !== null && isset($firstPayment['payment_id']))
+                ? (string) $firstPayment['payment_id']
+                : $providerPaymentId;
         }
 
         if ($providerPaymentId === '') {

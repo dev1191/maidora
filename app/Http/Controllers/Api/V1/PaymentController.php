@@ -421,7 +421,9 @@ class PaymentController extends ApiController
             }
 
             $firstPayment = $link['payments'][0] ?? null;
-            $providerPaymentId = is_array($firstPayment) ? ($firstPayment['payment_id'] ?? null) : null;
+            $providerPaymentId = ($firstPayment !== null && isset($firstPayment['payment_id']))
+                ? (string) $firstPayment['payment_id']
+                : null;
             $providerAmount = filled($providerPaymentId)
                 ? $this->fetchRazorpayCapturedAmount($gateway, (string) $providerPaymentId, (float) $payment->amount)
                 : ['amount' => null, 'currency' => null];
