@@ -21,12 +21,21 @@ class StartDispatchAction
         ?int $actorId = null,
     ): Booking {
         if (in_array($booking->status, [BookingStatus::Pending, BookingStatus::Failed], true)) {
+            $isRetry = $booking->status === BookingStatus::Failed;
+
+            if ($isRetry) {
+                \App\Domain\Dispatch\Models\BookingAssignment::query()
+                    ->where('booking_id', $booking->id)
+                    ->where('status', \App\Enums\BookingAssignmentStatus::Expired->value)
+                    ->update(['status' => \App\Enums\BookingAssignmentStatus::Cancelled->value]);
+            }
+
             $booking = $this->transitionBookingStatus->execute(
                 booking: $booking,
                 toStatus: BookingStatus::Searching,
                 actorType: $actorType,
                 actorId: $actorId,
-                reasonCode: $booking->status === BookingStatus::Failed ? 'dispatch_retried' : 'dispatch_started',
+                reasonCode: $isRetry ? 'dispatch_retried' : 'dispatch_started',
             );
         } elseif ($booking->status !== BookingStatus::Searching) {
             throw ValidationException::withMessages([
