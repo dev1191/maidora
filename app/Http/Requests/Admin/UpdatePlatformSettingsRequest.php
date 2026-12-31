@@ -49,6 +49,8 @@ class UpdatePlatformSettingsRequest extends FormRequest
             'offer_expiry_seconds' => ['required', 'integer', 'min:5', 'max:300'],
             'max_dispatch_rounds' => ['required', 'integer', 'min:1', 'max:10'],
             'quote_expiry_minutes' => ['required', 'integer', 'min:1', 'max:120'],
+            'scheduled_dispatch_lead_minutes' => ['sometimes', 'integer', 'min:15', 'max:2880'],
+            'booking_reminder_minutes' => ['sometimes', 'integer', 'min:5', 'max:720'],
             'payouts_enabled' => ['sometimes', 'boolean'],
             'payout_mode' => ['sometimes', 'string', Rule::enum(PayoutMode::class)],
             'payout_schedule' => ['sometimes', 'string', Rule::enum(PayoutSchedule::class)],

@@ -18,6 +18,10 @@ class BookingSettings extends Settings
 
     public int $quote_expiry_minutes;
 
+    public int $scheduled_dispatch_lead_minutes = 120;
+
+    public int $booking_reminder_minutes = 30;
+
     public static function group(): string
     {
         return 'booking';

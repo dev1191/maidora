@@ -14,6 +14,8 @@ export type BookingSettingsData = {
     offer_expiry_seconds: number;
     max_dispatch_rounds: number;
     quote_expiry_minutes: number;
+    scheduled_dispatch_lead_minutes: number;
+    booking_reminder_minutes: number;
 };
 
 type Props<T extends BookingSettingsData> = {
@@ -110,6 +112,32 @@ export function BookingSettingsTab<T extends BookingSettingsData>({
                         setData('quote_expiry_minutes', Number(e.target.value))
                     }
                     error={errors.quote_expiry_minutes}
+                />
+                <AppInput
+                    id="scheduled_dispatch_lead_minutes"
+                    type="number"
+                    label="Scheduled Dispatch Lead (mins)"
+                    value={data.scheduled_dispatch_lead_minutes ?? 120}
+                    onChange={(e) =>
+                        setData(
+                            'scheduled_dispatch_lead_minutes',
+                            Number(e.target.value),
+                        )
+                    }
+                    error={errors.scheduled_dispatch_lead_minutes}
+                />
+                <AppInput
+                    id="booking_reminder_minutes"
+                    type="number"
+                    label="Booking Reminder (mins before)"
+                    value={data.booking_reminder_minutes ?? 30}
+                    onChange={(e) =>
+                        setData(
+                            'booking_reminder_minutes',
+                            Number(e.target.value),
+                        )
+                    }
+                    error={errors.booking_reminder_minutes}
                 />
             </CardContent>
         </Card>

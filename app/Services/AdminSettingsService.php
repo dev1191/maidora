@@ -118,6 +118,8 @@ class AdminSettingsService
                 'offer_expiry_seconds' => $this->booking->offer_expiry_seconds,
                 'max_dispatch_rounds' => $this->booking->max_dispatch_rounds,
                 'quote_expiry_minutes' => $this->booking->quote_expiry_minutes,
+                'scheduled_dispatch_lead_minutes' => $this->booking->scheduled_dispatch_lead_minutes,
+                'booking_reminder_minutes' => $this->booking->booking_reminder_minutes,
             ],
             'payout' => [
                 'payouts_enabled' => $this->payout->payouts_enabled,
@@ -271,6 +273,8 @@ class AdminSettingsService
             $this->booking->offer_expiry_seconds = (int) $validated['offer_expiry_seconds'];
             $this->booking->max_dispatch_rounds = (int) $validated['max_dispatch_rounds'];
             $this->booking->quote_expiry_minutes = (int) $validated['quote_expiry_minutes'];
+            $this->booking->scheduled_dispatch_lead_minutes = (int) ($validated['scheduled_dispatch_lead_minutes'] ?? $this->booking->scheduled_dispatch_lead_minutes);
+            $this->booking->booking_reminder_minutes = (int) ($validated['booking_reminder_minutes'] ?? $this->booking->booking_reminder_minutes);
             $this->booking->save();
 
             if (array_key_exists('payouts_enabled', $validated)) {
