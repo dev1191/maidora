@@ -174,6 +174,9 @@ class AcceptWorkerOfferAction
 
     private function workerHasConflict(WorkerProfile $worker, Booking $booking): bool
     {
+        $windowStart = $booking->scheduled_start_at ?? now();
+        $windowEnd = $booking->scheduled_end_at ?? now()->addMinutes((int) $booking->duration_minutes);
+
         $hasOverlappingAssignment = BookingAssignment::query()
             ->where('worker_id', $worker->id)
             ->where('booking_id', '!=', $booking->id)
@@ -181,15 +184,15 @@ class AcceptWorkerOfferAction
                 BookingAssignmentStatus::Accepted->value,
                 BookingAssignmentStatus::Assigned->value,
             ])
-            ->whereHas('booking', function ($query) use ($booking): void {
+            ->whereHas('booking', function ($query) use ($windowStart, $windowEnd): void {
                 $query
                     ->whereNotIn('status', [
                         BookingStatus::Cancelled->value,
                         BookingStatus::Failed->value,
                         BookingStatus::Completed->value,
                     ])
-                    ->where('scheduled_start_at', '<', $booking->scheduled_end_at)
-                    ->where('scheduled_end_at', '>', $booking->scheduled_start_at);
+                    ->where('scheduled_start_at', '<', $windowEnd)
+                    ->where('scheduled_end_at', '>', $windowStart);
             })
             ->exists();
 
@@ -198,8 +201,8 @@ class AcceptWorkerOfferAction
         }
 
         return $worker->shiftBlocks()
-            ->where('start_at', '<', $booking->scheduled_end_at)
-            ->where('end_at', '>', $booking->scheduled_start_at)
+            ->where('start_at', '<', $windowEnd)
+            ->where('end_at', '>', $windowStart)
             ->exists();
     }
 }
