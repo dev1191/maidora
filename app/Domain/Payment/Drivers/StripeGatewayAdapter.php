@@ -58,8 +58,8 @@ class StripeGatewayAdapter implements PaymentGatewayAdapter
             }
         }
 
-        $successUrl = url("/api/v1/payments/{$payment->id}?status=success&session_id={CHECKOUT_SESSION_ID}");
-        $cancelUrl = url("/api/v1/payments/{$payment->id}?status=cancelled");
+        $successUrl = config('services.stripe.success_url');
+        $cancelUrl = config('services.stripe.cancel_url');
 
         $sessionParams = [
             'mode' => 'payment',

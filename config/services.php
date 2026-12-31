@@ -43,4 +43,9 @@ return [
         ],
     ],
 
+    'stripe' => [
+        'success_url' => env('STRIPE_SUCCESS_URL', 'maidora://payment/success?session_id={CHECKOUT_SESSION_ID}'),
+        'cancel_url' => env('STRIPE_CANCEL_URL', 'maidora://payment/cancel?session_id={CHECKOUT_SESSION_ID}'),
+    ],
+
 ];
