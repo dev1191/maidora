@@ -56,7 +56,7 @@ class PaymentListQuery extends ListQuery
                 if ($type === 'bookings') {
                     $query->whereNotNull('booking_id');
                 } elseif ($type === 'servicepacks') {
-                    $query->whereNull('booking_id')->where('payment_method', 'pack');
+                    $query->whereNull('booking_id');
                 }
             }),
             AllowedFilter::callback('date_from', function (Builder $query, mixed $value): void {

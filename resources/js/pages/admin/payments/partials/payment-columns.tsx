@@ -15,9 +15,9 @@ const currencyOf = (row: PaymentRow): string =>
     row.currency.toUpperCase();
 
 export function createPaymentColumns(
-    type: 'bookings' | 'servicepacks',
+    type: string,
 ): PaymentColumnDef[] {
-    const isBookings = type === 'bookings';
+    const isBookings = type !== 'servicepacks';
 
     return [
         {

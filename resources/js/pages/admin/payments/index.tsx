@@ -49,8 +49,8 @@ export default function AdminPaymentsIndex({
         from: filters.date_from ?? '',
         to: filters.date_to ?? '',
     });
-    const [activeTab, setActiveTab] = useState(
-        (filters.type as PaymentTab) ?? 'bookings',
+    const [activeTab, setActiveTab] = useState<PaymentTab>(
+        filters.type === 'servicepacks' ? 'servicepacks' : 'bookings',
     );
 
     const columns = useMemo(
@@ -58,22 +58,41 @@ export default function AdminPaymentsIndex({
         [activeTab],
     );
 
-    const handleTabChange = (value: string) => {
-        const tab = value as PaymentTab;
-        setActiveTab(tab);
+    const navigateFilters = (overrides: {
+        search?: string;
+        status?: string;
+        type?: PaymentTab;
+        date_from?: string;
+        date_to?: string;
+    }) => {
+        const nextStatus = overrides.status ?? filters.status;
+        const nextType = overrides.type ?? activeTab;
+        const nextSearch = overrides.search ?? search;
+        const nextFrom = overrides.date_from ?? dateRange.from;
+        const nextTo = overrides.date_to ?? dateRange.to;
+
         router.get(
             index.url({
                 query: {
-                    search: search || undefined,
-                    status:
-                        filters.status === 'all' ? undefined : filters.status,
-                    type: tab,
-                    date_from: dateRange.from || undefined,
-                    date_to: dateRange.to || undefined,
+                    'filter[search]': nextSearch || undefined,
+                    'filter[status]':
+                        !nextStatus || nextStatus === 'all'
+                            ? undefined
+                            : nextStatus,
+                    'filter[type]': nextType,
+                    'filter[date_from]': nextFrom || undefined,
+                    'filter[date_to]': nextTo || undefined,
                 },
             }),
+            {},
             { preserveState: true, replace: true },
         );
+    };
+
+    const handleTabChange = (value: string) => {
+        const tab = value as PaymentTab;
+        setActiveTab(tab);
+        navigateFilters({ type: tab });
     };
 
     const statusFilter = filters.status ?? 'all';
@@ -115,7 +134,7 @@ export default function AdminPaymentsIndex({
                 </div>
 
                 <Tabs
-                    defaultValue="bookings"
+                    value={activeTab}
                     onValueChange={handleTabChange}
                     className="w-full space-y-4"
                 >
@@ -156,31 +175,9 @@ export default function AdminPaymentsIndex({
                                                 containerClassName="w-48"
                                                 value={statusFilter}
                                                 onValueChange={(value) =>
-                                                    router.get(
-                                                        index.url({
-                                                            query: {
-                                                                search:
-                                                                    search ||
-                                                                    undefined,
-                                                                status:
-                                                                    value ===
-                                                                    'all'
-                                                                        ? undefined
-                                                                        : value,
-                                                                type: activeTab,
-                                                                date_from:
-                                                                    dateRange.from ||
-                                                                    undefined,
-                                                                date_to:
-                                                                    dateRange.to ||
-                                                                    undefined,
-                                                            },
-                                                        }),
-                                                        {
-                                                            preserveState: true,
-                                                            replace: true,
-                                                        },
-                                                    )
+                                                    navigateFilters({
+                                                        status: value,
+                                                    })
                                                 }
                                                 placeholder="All statuses"
                                                 options={PAYMENT_STATUSES}
@@ -188,7 +185,13 @@ export default function AdminPaymentsIndex({
                                             <AppDateRangePicker
                                                 label="Date range"
                                                 value={dateRange}
-                                                onChange={setDateRange}
+                                                onChange={(next) => {
+                                                    setDateRange(next);
+                                                    navigateFilters({
+                                                        date_from: next.from,
+                                                        date_to: next.to,
+                                                    });
+                                                }}
                                                 containerClassName="w-48"
                                             />
                                             <AppButton
@@ -203,8 +206,12 @@ export default function AdminPaymentsIndex({
                                                     });
                                                     router.get(
                                                         index.url({
-                                                            query: {},
+                                                            query: {
+                                                                'filter[type]':
+                                                                    activeTab,
+                                                            },
                                                         }),
+                                                        {},
                                                         {
                                                             preserveState: true,
                                                             replace: true,
@@ -250,31 +257,9 @@ export default function AdminPaymentsIndex({
                                                 containerClassName="w-48"
                                                 value={statusFilter}
                                                 onValueChange={(value) =>
-                                                    router.get(
-                                                        index.url({
-                                                            query: {
-                                                                search:
-                                                                    search ||
-                                                                    undefined,
-                                                                status:
-                                                                    value ===
-                                                                    'all'
-                                                                        ? undefined
-                                                                        : value,
-                                                                type: activeTab,
-                                                                date_from:
-                                                                    dateRange.from ||
-                                                                    undefined,
-                                                                date_to:
-                                                                    dateRange.to ||
-                                                                    undefined,
-                                                            },
-                                                        }),
-                                                        {
-                                                            preserveState: true,
-                                                            replace: true,
-                                                        },
-                                                    )
+                                                    navigateFilters({
+                                                        status: value,
+                                                    })
                                                 }
                                                 placeholder="All statuses"
                                                 options={PAYMENT_STATUSES}
@@ -282,7 +267,13 @@ export default function AdminPaymentsIndex({
                                             <AppDateRangePicker
                                                 label="Date range"
                                                 value={dateRange}
-                                                onChange={setDateRange}
+                                                onChange={(next) => {
+                                                    setDateRange(next);
+                                                    navigateFilters({
+                                                        date_from: next.from,
+                                                        date_to: next.to,
+                                                    });
+                                                }}
                                                 containerClassName="w-48"
                                             />
                                             <AppButton
@@ -297,8 +288,12 @@ export default function AdminPaymentsIndex({
                                                     });
                                                     router.get(
                                                         index.url({
-                                                            query: {},
+                                                            query: {
+                                                                'filter[type]':
+                                                                    activeTab,
+                                                            },
                                                         }),
+                                                        {},
                                                         {
                                                             preserveState: true,
                                                             replace: true,
