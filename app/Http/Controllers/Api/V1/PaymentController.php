@@ -474,6 +474,8 @@ class PaymentController extends ApiController
         $signature = $request->query('razorpay_signature');
 
         if (! filled($secret) || ! filled($paymentId) || ! filled($signature)) {
+            $this->reconcilePendingRazorpayPaymentLink($payment);
+
             return;
         }
 
