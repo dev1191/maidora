@@ -399,6 +399,10 @@ class PaymentController extends ApiController
      */
     private function reconcilePendingRazorpayPaymentLink(Payment $payment): void
     {
+        if (! \Illuminate\Support\Facades\Cache::add("rzp_poll_lock:{$payment->id}", true, 10)) {
+            return;
+        }
+
         $plinkId = (string) ($payment->attempts()->latest('id')->value('provider_order_id') ?? '');
         if (! str_starts_with($plinkId, 'plink_')) {
             return;
