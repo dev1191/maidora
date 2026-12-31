@@ -382,9 +382,60 @@ class PaymentController extends ApiController
             abort(403, 'Unauthorized to view this payment.');
         }
 
+        if ($payment->status === PaymentStatus::Pending && $payment->provider === 'razorpay') {
+            $this->reconcilePendingRazorpayPaymentLink($payment);
+            $payment->refresh();
+        }
+
         $payment->load(['attempts', 'refunds']);
 
         return $this->success($this->formatPayment($payment));
+    }
+
+    /**
+     * When the mobile app polls GET /api/v1/payments/{id} after returning from
+     * an external browser/UPI app, the redirect callback may have been dropped.
+     * Query Razorpay directly for paid Payment Links and capture if paid.
+     */
+    private function reconcilePendingRazorpayPaymentLink(Payment $payment): void
+    {
+        $plinkId = (string) ($payment->attempts()->latest('id')->value('provider_order_id') ?? '');
+        if (! str_starts_with($plinkId, 'plink_')) {
+            return;
+        }
+
+        $gateway = PaymentGateway::query()->where('code', 'razorpay')->first();
+        $keyId = (string) ($gateway?->credential('key_id') ?? config('services.razorpay.key', ''));
+        $keySecret = (string) ($gateway?->credential('key_secret') ?? config('services.razorpay.secret', ''));
+
+        if ($keyId === '' || $keySecret === '') {
+            return;
+        }
+
+        try {
+            $api = new Api($keyId, $keySecret);
+            $link = $api->paymentLink->fetch($plinkId);
+
+            if (($link['status'] ?? null) !== 'paid') {
+                return;
+            }
+
+            $firstPayment = $link['payments'][0] ?? null;
+            $providerPaymentId = is_array($firstPayment) ? ($firstPayment['payment_id'] ?? null) : null;
+            $providerAmount = filled($providerPaymentId)
+                ? $this->fetchRazorpayCapturedAmount($gateway, (string) $providerPaymentId, (float) $payment->amount)
+                : ['amount' => null, 'currency' => null];
+
+            $this->capturePayment->execute(
+                $payment,
+                providerPaymentId: filled($providerPaymentId) ? (string) $providerPaymentId : null,
+                metadata: ['source' => 'razorpay_poll_safety_net'],
+                expectedAmount: $providerAmount['amount'],
+                expectedCurrency: $providerAmount['currency'],
+            );
+        } catch (\Throwable) {
+            // Leave payment pending if Razorpay API is unreachable.
+        }
     }
 
     /**
