@@ -32,8 +32,17 @@ export function createPaymentColumns(
         ...(isBookings
             ? [
                 {
+                    accessorKey: 'booking_id',
+                    header: 'Booking ID',
+                    cell: ({ row }: CellArg) => (
+                        <span className="font-mono text-xs font-medium">
+                            {row.original.booking_id ?? '—'}
+                        </span>
+                    ),
+                },
+                {
                     accessorKey: 'booking_number',
-                    header: 'Booking',
+                    header: 'Booking #',
                     cell: ({ row }: CellArg) => (
                         <span className="font-medium">
                             {row.original.booking_number ?? '—'}
