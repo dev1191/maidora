@@ -28,10 +28,40 @@ class StripeGatewayAdapter implements PaymentGatewayAdapter
         $amountMinor = (int) round(((float) $payment->amount) * 100);
         $currency = strtolower((string) ($payment->currency ?: 'inr'));
 
+        $payment->loadMissing('customer.addresses', 'booking');
+
+        $customer = $payment->customer;
+        $email = $customer?->email;
+        $name = $customer?->name;
+
+        $addressLine1 = null;
+        $defaultAddress = $customer?->addresses?->where('is_default', true)->first()
+            ?? $customer?->addresses?->first();
+        if ($defaultAddress) {
+            $addressLine1 = $defaultAddress->address_text;
+        } elseif ($payment->booking?->address_snapshot['address_text'] ?? null) {
+            $addressLine1 = (string) $payment->booking->address_snapshot['address_text'];
+        }
+
+        $stripeCustomerId = null;
+        if (filled($email)) {
+            try {
+                $stripeCustomerId = $this->findOrCreateStripeCustomer(
+                    $client,
+                    $email,
+                    $name,
+                    $addressLine1,
+                );
+            } catch (\Throwable $e) {
+                // Fall back to email-only prefill so checkout still works.
+                $stripeCustomerId = null;
+            }
+        }
+
         $successUrl = url("/api/v1/payments/{$payment->id}?status=success&session_id={CHECKOUT_SESSION_ID}");
         $cancelUrl = url("/api/v1/payments/{$payment->id}?status=cancelled");
 
-        $session = $client->checkout->sessions->create([
+        $sessionParams = [
             'mode' => 'payment',
             'line_items' => [[
                 'price_data' => [
@@ -51,7 +81,20 @@ class StripeGatewayAdapter implements PaymentGatewayAdapter
             ],
             'success_url' => $successUrl,
             'cancel_url' => $cancelUrl,
-        ]);
+        ];
+
+        if (filled($stripeCustomerId)) {
+            $sessionParams['customer'] = $stripeCustomerId;
+            $sessionParams['customer_update'] = [
+                'address' => 'auto',
+                'shipping' => 'auto',
+                'name' => 'auto',
+            ];
+        } elseif (filled($email)) {
+            $sessionParams['customer_email'] = $email;
+        }
+
+        $session = $client->checkout->sessions->create($sessionParams);
 
         return [
             'provider_order_id' => (string) $session->id,
@@ -83,6 +126,44 @@ class StripeGatewayAdapter implements PaymentGatewayAdapter
             'provider_refund_id' => (string) $stripeRefund->id,
             'response_payload' => $stripeRefund->toArray(),
         ];
+    }
+
+    /**
+     * Reuse an existing Stripe Customer for this email, or create one carrying
+     * the customer's name and address line so Checkout pre-fills email +
+     * address on the payment page.
+     *
+     * @return string|null Stripe Customer id, or null when it cannot be resolved
+     */
+    private function findOrCreateStripeCustomer(
+        StripeClient $client,
+        string $email,
+        ?string $name,
+        ?string $line1,
+    ): ?string {
+        $existing = $client->customers->search([
+            'query' => "email:'{$email}'",
+            'limit' => 1,
+        ]);
+
+        $stripeCustomer = $existing->data[0] ?? null;
+        if ($stripeCustomer !== null) {
+            return (string) $stripeCustomer->id;
+        }
+
+        $create = [
+            'email' => $email,
+        ];
+        if (filled($name)) {
+            $create['name'] = $name;
+        }
+        if (filled($line1)) {
+            $create['address'] = ['line1' => $line1];
+        }
+
+        $created = $client->customers->create($create);
+
+        return (string) $created->id;
     }
 
     public function verifyWebhookSignature(string $rawPayload, ?string $signature, ?string $secret = null): bool
