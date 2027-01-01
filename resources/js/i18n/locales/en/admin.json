@@ -1210,262 +1210,262 @@
             "field_project": "Project",
             "field_client": "Client",
             "field_file": "File"
+        }
+    },
+    "staff": {
+        "title": "Team Members",
+        "subtitle": "Provision team accounts and assign operational roles.",
+        "tabs": {
+            "all": "All",
+            "active": "Active",
+            "blocked": "Blocked"
         },
-        "staff": {
-            "title": "Team Members",
-            "subtitle": "Provision team accounts and assign operational roles.",
-            "tabs": {
-                "all": "All",
-                "active": "Active",
-                "blocked": "Blocked"
-            },
-            "columns": {
-                "staff_name": "Staff Name",
-                "email": "Email",
-                "phone": "Phone",
-                "status": "Status",
-                "roles": "Roles",
-                "actions": "Actions"
-            },
-            "empty": "No staff members found.",
-            "search_placeholder": "Search name, email, phone...",
-            "role_all": "All roles",
-            "btn_search": "Search",
-            "btn_reset": "Reset",
-            "form": {
-                "title": "Add Team Member",
-                "subtitle": "Only team accounts can sign in at /admin/login.",
-                "label_full_name": "Full Name",
-                "placeholder_full_name": "John Doe",
-                "label_email": "Email",
-                "placeholder_email": "john@example.com",
-                "label_phone": "Phone (optional)",
-                "placeholder_phone": "+91 98765 43210",
-                "label_password": "Password",
-                "placeholder_password": "Enter password",
-                "label_role": "Role",
-                "label_role_select": "Select role...",
-                "btn_create": "Create Staff User",
-                "btn_create_loading": "Creating..."
-            },
-            "edit": {
-                "title": "Edit Team Member",
-                "label_editing": "Editing: {{email}}",
-                "label_email": "Email",
-                "label_role": "Role",
-                "label_status": "Status",
-                "option_active": "Active",
-                "option_blocked": "Blocked",
-                "btn_save": "Save Changes",
-                "btn_cancel": "Cancel"
-            },
-            "directory": {
-                "title": "Staff Directory",
-                "placeholder_search": "Search name, email, phone...",
-                "label_role": "Role",
-                "placeholder_role": "All roles",
-                "btn_filter": "Filter",
-                "btn_reset": "Reset",
-                "btn_edit": "Edit",
-                "empty": "No staff members found."
-            }
+        "columns": {
+            "staff_name": "Staff Name",
+            "email": "Email",
+            "phone": "Phone",
+            "status": "Status",
+            "roles": "Roles",
+            "actions": "Actions"
         },
-        "roles": {
-            "title": "Roles & Permissions",
-            "subtitle": "Configure granular permissions for each staff role.",
-            "total_roles": "{{count}} roles",
-            "total_permissions": "{{count}} permissions",
-            "no_roles": "No staff roles configured yet.",
-            "staff_roles": "Staff Roles",
-            "select_role_desc": "Select a role to manage its access matrix.",
-            "permissions_enabled": "{{enabled}} of {{total}} enabled",
-            "staff_count": "{{count}} staff",
-            "enable_all": "Enable all",
-            "clear": "Clear",
-            "deselect_group": "Deselect group",
-            "select_group": "Select group",
-            "saved": "Saved",
-            "save_role": "Save {{name}}"
+        "empty": "No staff members found.",
+        "search_placeholder": "Search name, email, phone...",
+        "role_all": "All roles",
+        "btn_search": "Search",
+        "btn_reset": "Reset",
+        "form": {
+            "title": "Add Team Member",
+            "subtitle": "Only team accounts can sign in at /admin/login.",
+            "label_full_name": "Full Name",
+            "placeholder_full_name": "John Doe",
+            "label_email": "Email",
+            "placeholder_email": "john@example.com",
+            "label_phone": "Phone (optional)",
+            "placeholder_phone": "+91 98765 43210",
+            "label_password": "Password",
+            "placeholder_password": "Enter password",
+            "label_role": "Role",
+            "label_role_select": "Select role...",
+            "btn_create": "Create Staff User",
+            "btn_create_loading": "Creating..."
         },
-        "zones": {
-            "title": "Service Zones",
-            "subtitle": "Draw polygon geofences or configure center and dispatch radii on the map.",
-            "total_zones": "{{count}} zones",
-            "active_count": "{{count}} active",
-            "polygon_count": "{{count}} polygon",
-            "geometry_warning": "A polygon geofence requires at least 3 points, or clear it to use radius mode.",
-            "form": {
-                "edit_title": "Edit {{name}}",
-                "create_title": "Create Service Zone",
-                "edit_desc": "Update coordinates, dispatch radius, or polygon geofence.",
-                "create_desc": "Adds 7-day default operating hours (07:00–20:00).",
-                "label_zone_name": "Zone Name",
-                "label_code": "Code",
-                "placeholder_code": "PATAN-CORE",
-                "label_center_lat": "Center Lat",
-                "label_center_lng": "Center Lng",
-                "label_radius": "Radius (km)",
-                "label_timezone": "Timezone",
-                "placeholder_timezone": "Select timezone...",
-                "empty_timezone": "No timezones found.",
-                "live_radius_preview": "Live Radius Preview",
-                "radius_km": "{{radius}} km",
-                "aria_radius": "Dispatch radius in kilometers",
-                "geofence_boundary": "Geofence Boundary",
-                "polygon_points": "Polygon ({{count}} pts)",
-                "radius_mode": "{{radius}} km radius",
-                "btn_save_changes": "Save Zone Changes",
-                "btn_create": "Create Zone",
-                "btn_cancel_editing": "Cancel Editing"
-            },
-            "list": {
-                "title": "Configured Zones",
-                "desc": "Select a zone to inspect or adjust its geofence on the map.",
-                "empty": "No service zones configured yet. Place a center pin on the map and create your first zone.",
-                "polygon_points": "Polygon ({{count}} pts)",
-                "radius": "{{radius}} km",
-                "btn_editing": "Editing",
-                "btn_edit_on_map": "Edit on Map",
-                "btn_disable": "Disable",
-                "btn_enable": "Enable"
-            },
-            "map": {
-                "title": "Geofence Map",
-                "editing": "Editing {{code}}",
-                "new_zone": "New Zone",
-                "desc_polygon": "Click on the map to plot polygon vertices, then click the first point or double-click to finish.",
-                "desc_circle": "Click to place the center and drag outward to draw a dispatch radius circle.",
-                "desc_select": "Drag the center pin, click a saved zone, or click a drawn polygon to edit vertices.",
-                "btn_select": "Select",
-                "btn_circle": "Circle",
-                "btn_polygon": "Polygon",
-                "btn_clear": "Clear",
-                "btn_new": "New"
-            },
-            "waitlists": {
-                "title": "Waitlist Signups",
-                "subtitle": "Customers who requested notifications for areas not yet served.",
-                "guest": "Guest",
-                "columns": {
-                    "customer": "Customer",
-                    "pincode": "Pincode",
-                    "coordinates": "Coordinates",
-                    "requested_at": "Requested At"
-                },
-                "empty": "No waitlist signups yet."
-            }
+        "edit": {
+            "title": "Edit Team Member",
+            "label_editing": "Editing: {{email}}",
+            "label_email": "Email",
+            "label_role": "Role",
+            "label_status": "Status",
+            "option_active": "Active",
+            "option_blocked": "Blocked",
+            "btn_save": "Save Changes",
+            "btn_cancel": "Cancel"
         },
-        "wallets": {
-            "title": "Customer Wallets",
-            "subtitle": "Freeze or unfreeze customer wallets and apply audited balance adjustments with Firebase push notifications.",
-            "summary": {
-                "total_wallets": "Total wallets",
-                "active_on_page": "Active on page",
-                "frozen_on_page": "Frozen on page",
-                "page_balance": "Page balance"
-            },
-            "directory": {
-                "title": "Wallet directory",
-                "empty": "No customer wallets match your filters.",
-                "search_placeholder": "Search customer or phone...",
-                "status_all": "All statuses",
-                "status_active": "Active",
-                "status_frozen": "Frozen"
-            },
-            "recent_transactions": {
-                "title": "Recent transactions",
-                "empty": "No recent transactions."
-            },
-            "columns": {
-                "customer": "Customer",
-                "balance": "Balance",
-                "status": "Status",
-                "actions": "Actions",
-                "active": "Active",
-                "frozen": "Frozen",
-                "btn_adjust": "Adjust",
-                "btn_freeze": "Freeze",
-                "btn_unfreeze": "Unfreeze"
-            },
-            "adjust": {
-                "title": "Adjust {{name}}",
-                "title_fallback": "Adjust Wallet",
-                "description": "Current balance: {{currency}} {{balance}}. Customer receives a Firebase push notification.",
-                "label_direction": "Direction",
-                "option_credit": "Credit (Add)",
-                "option_debit": "Debit (Deduct)",
-                "label_amount": "Amount",
-                "placeholder_amount": "100.00",
-                "label_reason": "Audit Reason",
-                "placeholder_reason": "Refund goodwill credit...",
-                "btn_cancel": "Cancel",
-                "btn_apply": "Apply Adjustment"
-            }
-        },
-        "shifts": {
-            "title": "Worker Shifts",
-            "heading": "Worker Shifts & Attendance",
-            "subtitle": "Review check-in/check-out attendance submitted from the worker app and trigger shift earning calculations.",
-            "stats": {
-                "total_workers": "Total workers",
-                "checked_in_today": "Checked in today",
-                "checked_out_today": "Checked out today"
-            },
-            "tabs": {
-                "all": "All",
-                "checked_out": "Needs Review",
-                "checked_in": "Checked In",
-                "approved": "Approved",
-                "rejected": "Rejected"
-            },
-            "bulk_approve": "Bulk Approve ({{count}})",
-            "roster": "Shift Roster",
-            "empty": "No shifts found.",
-            "search_placeholder": "Search name, code, or zone...",
-            "zone_all": "All zones",
-            "date_range": "Date range",
+        "directory": {
+            "title": "Staff Directory",
+            "placeholder_search": "Search name, email, phone...",
+            "label_role": "Role",
+            "placeholder_role": "All roles",
             "btn_filter": "Filter",
             "btn_reset": "Reset",
-            "dialog": {
-                "title": "Bulk approve {{count}} shift(s)?",
-                "description": "All checked-out / checked-in shifts on this page will be marked approved and shift earnings will be calculated immediately.",
-                "confirm": "Approve All"
-            },
+            "btn_edit": "Edit",
+            "empty": "No staff members found."
+        }
+    },
+    "roles": {
+        "title": "Roles & Permissions",
+        "subtitle": "Configure granular permissions for each staff role.",
+        "total_roles": "{{count}} roles",
+        "total_permissions": "{{count}} permissions",
+        "no_roles": "No staff roles configured yet.",
+        "staff_roles": "Staff Roles",
+        "select_role_desc": "Select a role to manage its access matrix.",
+        "permissions_enabled": "{{enabled}} of {{total}} enabled",
+        "staff_count": "{{count}} staff",
+        "enable_all": "Enable all",
+        "clear": "Clear",
+        "deselect_group": "Deselect group",
+        "select_group": "Select group",
+        "saved": "Saved",
+        "save_role": "Save {{name}}"
+    },
+    "zones": {
+        "title": "Service Zones",
+        "subtitle": "Draw polygon geofences or configure center and dispatch radii on the map.",
+        "total_zones": "{{count}} zones",
+        "active_count": "{{count}} active",
+        "polygon_count": "{{count}} polygon",
+        "geometry_warning": "A polygon geofence requires at least 3 points, or clear it to use radius mode.",
+        "form": {
+            "edit_title": "Edit {{name}}",
+            "create_title": "Create Service Zone",
+            "edit_desc": "Update coordinates, dispatch radius, or polygon geofence.",
+            "create_desc": "Adds 7-day default operating hours (07:00–20:00).",
+            "label_zone_name": "Zone Name",
+            "label_code": "Code",
+            "placeholder_code": "PATAN-CORE",
+            "label_center_lat": "Center Lat",
+            "label_center_lng": "Center Lng",
+            "label_radius": "Radius (km)",
+            "label_timezone": "Timezone",
+            "placeholder_timezone": "Select timezone...",
+            "empty_timezone": "No timezones found.",
+            "live_radius_preview": "Live Radius Preview",
+            "radius_km": "{{radius}} km",
+            "aria_radius": "Dispatch radius in kilometers",
+            "geofence_boundary": "Geofence Boundary",
+            "polygon_points": "Polygon ({{count}} pts)",
+            "radius_mode": "{{radius}} km radius",
+            "btn_save_changes": "Save Zone Changes",
+            "btn_create": "Create Zone",
+            "btn_cancel_editing": "Cancel Editing"
+        },
+        "list": {
+            "title": "Configured Zones",
+            "desc": "Select a zone to inspect or adjust its geofence on the map.",
+            "empty": "No service zones configured yet. Place a center pin on the map and create your first zone.",
+            "polygon_points": "Polygon ({{count}} pts)",
+            "radius": "{{radius}} km",
+            "btn_editing": "Editing",
+            "btn_edit_on_map": "Edit on Map",
+            "btn_disable": "Disable",
+            "btn_enable": "Enable"
+        },
+        "map": {
+            "title": "Geofence Map",
+            "editing": "Editing {{code}}",
+            "new_zone": "New Zone",
+            "desc_polygon": "Click on the map to plot polygon vertices, then click the first point or double-click to finish.",
+            "desc_circle": "Click to place the center and drag outward to draw a dispatch radius circle.",
+            "desc_select": "Drag the center pin, click a saved zone, or click a drawn polygon to edit vertices.",
+            "btn_select": "Select",
+            "btn_circle": "Circle",
+            "btn_polygon": "Polygon",
+            "btn_clear": "Clear",
+            "btn_new": "New"
+        },
+        "waitlists": {
+            "title": "Waitlist Signups",
+            "subtitle": "Customers who requested notifications for areas not yet served.",
+            "guest": "Guest",
             "columns": {
-                "date": "Date",
+                "customer": "Customer",
+                "pincode": "Pincode",
+                "coordinates": "Coordinates",
+                "requested_at": "Requested At"
+            },
+            "empty": "No waitlist signups yet."
+        }
+    },
+    "wallets": {
+        "title": "Customer Wallets",
+        "subtitle": "Freeze or unfreeze customer wallets and apply audited balance adjustments with Firebase push notifications.",
+        "summary": {
+            "total_wallets": "Total wallets",
+            "active_on_page": "Active on page",
+            "frozen_on_page": "Frozen on page",
+            "page_balance": "Page balance"
+        },
+        "directory": {
+            "title": "Wallet directory",
+            "empty": "No customer wallets match your filters.",
+            "search_placeholder": "Search customer or phone...",
+            "status_all": "All statuses",
+            "status_active": "Active",
+            "status_frozen": "Frozen"
+        },
+        "recent_transactions": {
+            "title": "Recent transactions",
+            "empty": "No recent transactions."
+        },
+        "columns": {
+            "customer": "Customer",
+            "balance": "Balance",
+            "status": "Status",
+            "actions": "Actions",
+            "active": "Active",
+            "frozen": "Frozen",
+            "btn_adjust": "Adjust",
+            "btn_freeze": "Freeze",
+            "btn_unfreeze": "Unfreeze"
+        },
+        "adjust": {
+            "title": "Adjust {{name}}",
+            "title_fallback": "Adjust Wallet",
+            "description": "Current balance: {{currency}} {{balance}}. Customer receives a Firebase push notification.",
+            "label_direction": "Direction",
+            "option_credit": "Credit (Add)",
+            "option_debit": "Debit (Deduct)",
+            "label_amount": "Amount",
+            "placeholder_amount": "100.00",
+            "label_reason": "Audit Reason",
+            "placeholder_reason": "Refund goodwill credit...",
+            "btn_cancel": "Cancel",
+            "btn_apply": "Apply Adjustment"
+        }
+    },
+    "shifts": {
+        "title": "Worker Shifts",
+        "heading": "Worker Shifts & Attendance",
+        "subtitle": "Review check-in/check-out attendance submitted from the worker app and trigger shift earning calculations.",
+        "stats": {
+            "total_workers": "Total workers",
+            "checked_in_today": "Checked in today",
+            "checked_out_today": "Checked out today"
+        },
+        "tabs": {
+            "all": "All",
+            "checked_out": "Needs Review",
+            "checked_in": "Checked In",
+            "approved": "Approved",
+            "rejected": "Rejected"
+        },
+        "bulk_approve": "Bulk Approve ({{count}})",
+        "roster": "Shift Roster",
+        "empty": "No shifts found.",
+        "search_placeholder": "Search name, code, or zone...",
+        "zone_all": "All zones",
+        "date_range": "Date range",
+        "btn_filter": "Filter",
+        "btn_reset": "Reset",
+        "dialog": {
+            "title": "Bulk approve {{count}} shift(s)?",
+            "description": "All checked-out / checked-in shifts on this page will be marked approved and shift earnings will be calculated immediately.",
+            "confirm": "Approve All"
+        },
+        "columns": {
+            "date": "Date",
+            "worker": "Worker",
+            "zone": "Zone",
+            "eligible_minutes": "Eligible Mins",
+            "status": "Status",
+            "actions": "Actions",
+            "open_menu": "Open menu",
+            "change_status": "Change status",
+            "approve": "Approve",
+            "reject": "Reject",
+            "delete": "Delete",
+            "delete_confirm": "Delete this shift?",
+            "rejection_reason": "Attendance exception rejected"
+        },
+        "leaves": {
+            "title": "Worker Leave Requests",
+            "subtitle": "Review and approve or reject worker time-off requests.",
+            "card_title": "Leave Requests",
+            "card_desc": "Recent time-off requests from workers.",
+            "empty": "No leave requests found.",
+            "search_placeholder": "Search name, code, or reason...",
+            "status_all": "All statuses",
+            "btn_filter": "Filter",
+            "btn_reset": "Reset",
+            "columns": {
                 "worker": "Worker",
-                "zone": "Zone",
-                "eligible_minutes": "Eligible Mins",
+                "date": "Date",
+                "reason": "Reason",
                 "status": "Status",
                 "actions": "Actions",
                 "open_menu": "Open menu",
-                "change_status": "Change status",
                 "approve": "Approve",
-                "reject": "Reject",
-                "delete": "Delete",
-                "delete_confirm": "Delete this shift?",
-                "rejection_reason": "Attendance exception rejected"
-            },
-            "leaves": {
-                "title": "Worker Leave Requests",
-                "subtitle": "Review and approve or reject worker time-off requests.",
-                "card_title": "Leave Requests",
-                "card_desc": "Recent time-off requests from workers.",
-                "empty": "No leave requests found.",
-                "search_placeholder": "Search name, code, or reason...",
-                "status_all": "All statuses",
-                "btn_filter": "Filter",
-                "btn_reset": "Reset",
-                "columns": {
-                    "worker": "Worker",
-                    "date": "Date",
-                    "reason": "Reason",
-                    "status": "Status",
-                    "actions": "Actions",
-                    "open_menu": "Open menu",
-                    "approve": "Approve",
-                    "reject": "Reject"
-                }
+                "reject": "Reject"
             }
         }
     }

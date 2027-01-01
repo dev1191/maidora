@@ -1183,262 +1183,262 @@
             "field_project": "परियोजना",
             "field_client": "ग्राहक",
             "field_file": "फ़ाइल"
+        }
+    },
+    "staff": {
+        "title": "टीम सदस्य",
+        "subtitle": "टीम खाते प्रावधान करें और परिचालन भूमिकाएँ असाइन करें।",
+        "tabs": {
+            "all": "सभी",
+            "active": "सक्रिय",
+            "blocked": "अवरुद्ध"
         },
-        "staff": {
-            "title": "टीम सदस्य",
-            "subtitle": "टीम खाते प्रावधान करें और परिचालन भूमिकाएँ असाइन करें।",
-            "tabs": {
-                "all": "सभी",
-                "active": "सक्रिय",
-                "blocked": "अवरुद्ध"
-            },
-            "columns": {
-                "staff_name": "स्टाफ़ का नाम",
-                "email": "ईमेल",
-                "phone": "फ़ोन",
-                "status": "स्थिति",
-                "roles": "भूमिकाएँ",
-                "actions": "क्रियाएँ"
-            },
-            "empty": "कोई स्टाफ़ सदस्य नहीं मिला।",
-            "search_placeholder": "नाम, ईमेल, फ़ोन खोजें...",
-            "role_all": "सभी भूमिकाएँ",
-            "btn_search": "खोजें",
-            "btn_reset": "रीसेट करें",
-            "form": {
-                "title": "टीम सदस्य बनाएं",
-                "subtitle": "केवल टीम खाते /admin/login पर साइन इन कर सकते हैं।",
-                "label_full_name": "पूरा नाम",
-                "placeholder_full_name": "जॉन डो",
-                "label_email": "ईमेल",
-                "placeholder_email": "john@example.com",
-                "label_phone": "फ़ोन (वैकल्पिक)",
-                "placeholder_phone": "+91 98765 43210",
-                "label_password": "पासवर्ड",
-                "placeholder_password": "पासवर्ड दर्ज करें",
-                "label_role": "भूमिका",
-                "label_role_select": "भूमिका चुनें...",
-                "btn_create": "टीम सदस्य बनाएं",
-                "btn_create_loading": "बनाया जा रहा है..."
-            },
-            "edit": {
-                "title": "टीम सदस्य संपादित करें",
-                "label_editing": "संपादित हो रहा है: {{email}}",
-                "label_email": "ईमेल",
-                "label_role": "भूमिका",
-                "label_status": "स्थिति",
-                "option_active": "सक्रिय",
-                "option_blocked": "अवरुद्ध",
-                "btn_save": "परिवर्तन सेव करें",
-                "btn_cancel": "रद्द करें"
-            },
-            "directory": {
-                "title": "स्टाफ़ निर्देशिका",
-                "placeholder_search": "नाम, ईमेल, फ़ोन खोजें...",
-                "label_role": "भूमिका",
-                "placeholder_role": "सभी भूमिकाएँ",
-                "btn_filter": "फ़िल्टर करें",
-                "btn_reset": "रीसेट करें",
-                "btn_edit": "संपादित करें",
-                "empty": "कोई स्टाफ़ सदस्य नहीं मिला।"
-            }
+        "columns": {
+            "staff_name": "स्टाफ़ का नाम",
+            "email": "ईमेल",
+            "phone": "फ़ोन",
+            "status": "स्थिति",
+            "roles": "भूमिकाएँ",
+            "actions": "क्रियाएँ"
         },
-        "roles": {
-            "title": "भूमिकाएँ और अनुमतियाँ",
-            "subtitle": "प्रत्येक स्टाफ़ भूमिका के लिए विस्तृत अनुमतियाँ कॉन्फ़िगर करें।",
-            "total_roles": "{{count}} भूमिकाएँ",
-            "total_permissions": "{{count}} अनुमतियाँ",
-            "no_roles": "अभी तक कोई स्टाफ़ भूमिका कॉन्फ़िगर नहीं की गई है।",
-            "staff_roles": "स्टाफ़ भूमिकाएँ",
-            "select_role_desc": "उसके एक्सेस मैट्रिक्स का प्रबंधन करने के लिए एक भूमिका चुनें।",
-            "permissions_enabled": "{{enabled}} / {{total}} सक्षम",
-            "staff_count": "{{count}} स्टाफ़",
-            "enable_all": "सभी सक्षम करें",
-            "clear": "साफ़ करें",
-            "deselect_group": "समूह अचयनित करें",
-            "select_group": "समूह चुनें",
-            "saved": "सेव किया गया",
-            "save_role": "{{name}} सेव करें"
+        "empty": "कोई स्टाफ़ सदस्य नहीं मिला।",
+        "search_placeholder": "नाम, ईमेल, फ़ोन खोजें...",
+        "role_all": "सभी भूमिकाएँ",
+        "btn_search": "खोजें",
+        "btn_reset": "रीसेट करें",
+        "form": {
+            "title": "टीम सदस्य बनाएं",
+            "subtitle": "केवल टीम खाते /admin/login पर साइन इन कर सकते हैं।",
+            "label_full_name": "पूरा नाम",
+            "placeholder_full_name": "जॉन डो",
+            "label_email": "ईमेल",
+            "placeholder_email": "john@example.com",
+            "label_phone": "फ़ोन (वैकल्पिक)",
+            "placeholder_phone": "+91 98765 43210",
+            "label_password": "पासवर्ड",
+            "placeholder_password": "पासवर्ड दर्ज करें",
+            "label_role": "भूमिका",
+            "label_role_select": "भूमिका चुनें...",
+            "btn_create": "टीम सदस्य बनाएं",
+            "btn_create_loading": "बनाया जा रहा है..."
         },
-        "zones": {
-            "title": "सेवा क्षेत्र",
-            "subtitle": "मानचित्र पर बहुभुज जियोफेंस बनाएँ या केंद्र और डिस्पैच त्रिज्या कॉन्फ़िगर करें।",
-            "total_zones": "{{count}} क्षेत्र",
-            "active_count": "{{count}} सक्रिय",
-            "polygon_count": "{{count}} बहुभुज",
-            "geometry_warning": "बहुभुज जियोफेंस के लिए कम से कम 3 बिंदु आवश्यक हैं, या त्रिज्या मोड का उपयोग करने के लिए इसे साफ़ करें।",
-            "form": {
-                "edit_title": "{{name}} संपादित करें",
-                "create_title": "सेवा क्षेत्र बनाएँ",
-                "edit_desc": "निर्देशांक, डिस्पैच त्रिज्या, या बहुभुज जियोफेंस अपडेट करें।",
-                "create_desc": "7-दिन डिफ़ॉल्ट संचालन घंटे जोड़ता है (07:00–20:00)।",
-                "label_zone_name": "क्षेत्र का नाम",
-                "label_code": "कोड",
-                "placeholder_code": "PATAN-CORE",
-                "label_center_lat": "केंद्र अक्षांश",
-                "label_center_lng": "केंद्र देशांतर",
-                "label_radius": "त्रिज्या (किमी)",
-                "label_timezone": "समय क्षेत्र",
-                "placeholder_timezone": "समय क्षेत्र चुनें...",
-                "empty_timezone": "कोई समय क्षेत्र नहीं मिला।",
-                "live_radius_preview": "लाइव त्रिज्या पूर्वावलोकन",
-                "radius_km": "{{radius}} किमी",
-                "aria_radius": "किलोमीटर में डिस्पैच त्रिज्या",
-                "geofence_boundary": "जियोफेंस सीमा",
-                "polygon_points": "बहुभुज ({{count}} बिंदु)",
-                "radius_mode": "{{radius}} किमी त्रिज्या",
-                "btn_save_changes": "क्षेत्र परिवर्तन सेव करें",
-                "btn_create": "क्षेत्र बनाएँ",
-                "btn_cancel_editing": "संपादन रद्द करें"
-            },
-            "list": {
-                "title": "कॉन्फ़िगर किए गए क्षेत्र",
-                "desc": "उसके जियोफेंस का निरीक्षण या समायोजन करने के लिए एक क्षेत्र चुनें।",
-                "empty": "अभी तक कोई सेवा क्षेत्र कॉन्फ़िगर नहीं किया गया है। मानचित्र पर केंद्र पिन रखें और अपना पहला क्षेत्र बनाएं।",
-                "polygon_points": "बहुभुज ({{count}} बिंदु)",
-                "radius": "{{radius}} किमी",
-                "btn_editing": "संपादन हो रहा है",
-                "btn_edit_on_map": "मानचित्र पर संपादित करें",
-                "btn_disable": "अक्षम करें",
-                "btn_enable": "सक्षम करें"
-            },
-            "map": {
-                "title": "जियोफेंस मानचित्र",
-                "editing": "{{code}} संपादित हो रहा है",
-                "new_zone": "नया क्षेत्र",
-                "desc_polygon": "बहुभुज शीर्षों को आलेखित करने के लिए मानचित्र पर क्लिक करें, फिर पहले बिंदु पर क्लिक करें या समाप्त करने के लिए डबल-क्लिक करें।",
-                "desc_circle": "केंद्र रखने के लिए क्लिक करें और डिस्पैच त्रिज्या वृत्त बनाने के लिए बाहर की ओर खींचें।",
-                "desc_select": "केंद्र पिन खींचें, सहेजा गया क्षेत्र क्लिक करें, या शीर्षों को संपादित करने के लिए बनाए गए बहुभुज पर क्लिक करें।",
-                "btn_select": "चुनें",
-                "btn_circle": "वृत्त",
-                "btn_polygon": "बहुभुज",
-                "btn_clear": "साफ़ करें",
-                "btn_new": "नया"
-            },
-            "waitlists": {
-                "title": "प्रतीक्षा सूची साइनअप",
-                "subtitle": "जिन ग्राहकों ने उन क्षेत्रों के लिए सूचनाएं अनुरोध की हैं जो अभी तक सेवा नहीं पाते हैं।",
-                "guest": "अतिथि",
-                "columns": {
-                    "customer": "ग्राहक",
-                    "pincode": "पिनकोड",
-                    "coordinates": "निर्देशांक",
-                    "requested_at": "अनुरोध किया गया"
-                },
-                "empty": "अभी तक कोई प्रतीक्षा सूची साइनअप नहीं हुआ है।"
-            }
+        "edit": {
+            "title": "टीम सदस्य संपादित करें",
+            "label_editing": "संपादित हो रहा है: {{email}}",
+            "label_email": "ईमेल",
+            "label_role": "भूमिका",
+            "label_status": "स्थिति",
+            "option_active": "सक्रिय",
+            "option_blocked": "अवरुद्ध",
+            "btn_save": "परिवर्तन सेव करें",
+            "btn_cancel": "रद्द करें"
         },
-        "wallets": {
-            "title": "ग्राहक वॉलेट",
-            "subtitle": "ग्राहक वॉलेट फ़्रीज़ या अनफ़्रीज़ करें और फायरबेस पुश सूचनाओं के साथ ऑडिटेड बैलेंस समायोजन लागू करें।",
-            "summary": {
-                "total_wallets": "कुल वॉलेट",
-                "active_on_page": "पेज पर सक्रिय",
-                "frozen_on_page": "पेज पर फ़्रीज़",
-                "page_balance": "पेज बैलेंस"
-            },
-            "directory": {
-                "title": "वॉलेट निर्देशिका",
-                "empty": "कोई ग्राहक वॉलेट आपके फ़िल्टर से मेल नहीं खाता।",
-                "search_placeholder": "ग्राहक या फ़ोन खोजें...",
-                "status_all": "सभी स्थितियाँ",
-                "status_active": "सक्रिय",
-                "status_frozen": "फ़्रीज़"
-            },
-            "recent_transactions": {
-                "title": "हाल के लेन-देन",
-                "empty": "कोई हाल का लेन-देन नहीं।"
-            },
-            "columns": {
-                "customer": "ग्राहक",
-                "balance": "बैलेंस",
-                "status": "स्थिति",
-                "actions": "क्रियाएँ",
-                "active": "सक्रिय",
-                "frozen": "फ़्रीज़",
-                "btn_adjust": "समायोजित करें",
-                "btn_freeze": "फ़्रीज़ करें",
-                "btn_unfreeze": "अनफ़्रीज़ करें"
-            },
-            "adjust": {
-                "title": "{{name}} समायोजित करें",
-                "title_fallback": "वॉलेट समायोजित करें",
-                "description": "वर्तमान बैलेंस: {{currency}} {{balance}}। ग्राहक को फायरबेस पुश सूचना मिलती है।",
-                "label_direction": "दिशा",
-                "option_credit": "क्रेडिट (जोड़ें)",
-                "option_debit": "डेबिट (घटाएं)",
-                "label_amount": "राशि",
-                "placeholder_amount": "100.00",
-                "label_reason": "ऑडिट कारण",
-                "placeholder_reason": "सद्भावना क्रेडिट रिफंड...",
-                "btn_cancel": "रद्द करें",
-                "btn_apply": "समायोजन लागू करें"
-            }
-        },
-        "shifts": {
-            "title": "वर्कर शिफ्ट",
-            "heading": "वर्कर शिफ्ट और उपस्थिति",
-            "subtitle": "वर्कर ऐप से प्रस्तुत चेक-इन/चेक-आउट उपस्थिति की समीक्षा करें और शिफ्ट कमाई गणना ट्रिगर करें।",
-            "stats": {
-                "total_workers": "कुल वर्कर",
-                "checked_in_today": "आज चेक-इन",
-                "checked_out_today": "आज चेक-आउट"
-            },
-            "tabs": {
-                "all": "सभी",
-                "checked_out": "समीक्षा आवश्यक",
-                "checked_in": "चेक-इन किया गया",
-                "approved": "स्वीकृत",
-                "rejected": "अस्वीकृत"
-            },
-            "bulk_approve": "थोक स्वीकृति ({{count}})",
-            "roster": "शिफ्ट रोस्टर",
-            "empty": "कोई शिफ्ट नहीं मिली।",
-            "search_placeholder": "नाम, कोड या क्षेत्र खोजें...",
-            "zone_all": "सभी क्षेत्र",
-            "date_range": "तारीख सीमा",
+        "directory": {
+            "title": "स्टाफ़ निर्देशिका",
+            "placeholder_search": "नाम, ईमेल, फ़ोन खोजें...",
+            "label_role": "भूमिका",
+            "placeholder_role": "सभी भूमिकाएँ",
             "btn_filter": "फ़िल्टर करें",
             "btn_reset": "रीसेट करें",
-            "dialog": {
-                "title": "{{count}} शिफ्ट थोक स्वीकृत करें?",
-                "description": "इस पेज की सभी चेक-आउट / चेक-इन शिफ्ट स्वीकृत के रूप में चिह्नित की जाएँगी और शिफ्ट कमाई तुरंत गणना की जाएगी।",
-                "confirm": "सभी स्वीकृत करें"
-            },
+            "btn_edit": "संपादित करें",
+            "empty": "कोई स्टाफ़ सदस्य नहीं मिला।"
+        }
+    },
+    "roles": {
+        "title": "भूमिकाएँ और अनुमतियाँ",
+        "subtitle": "प्रत्येक स्टाफ़ भूमिका के लिए विस्तृत अनुमतियाँ कॉन्फ़िगर करें।",
+        "total_roles": "{{count}} भूमिकाएँ",
+        "total_permissions": "{{count}} अनुमतियाँ",
+        "no_roles": "अभी तक कोई स्टाफ़ भूमिका कॉन्फ़िगर नहीं की गई है।",
+        "staff_roles": "स्टाफ़ भूमिकाएँ",
+        "select_role_desc": "उसके एक्सेस मैट्रिक्स का प्रबंधन करने के लिए एक भूमिका चुनें।",
+        "permissions_enabled": "{{enabled}} / {{total}} सक्षम",
+        "staff_count": "{{count}} स्टाफ़",
+        "enable_all": "सभी सक्षम करें",
+        "clear": "साफ़ करें",
+        "deselect_group": "समूह अचयनित करें",
+        "select_group": "समूह चुनें",
+        "saved": "सेव किया गया",
+        "save_role": "{{name}} सेव करें"
+    },
+    "zones": {
+        "title": "सेवा क्षेत्र",
+        "subtitle": "मानचित्र पर बहुभुज जियोफेंस बनाएँ या केंद्र और डिस्पैच त्रिज्या कॉन्फ़िगर करें।",
+        "total_zones": "{{count}} क्षेत्र",
+        "active_count": "{{count}} सक्रिय",
+        "polygon_count": "{{count}} बहुभुज",
+        "geometry_warning": "बहुभुज जियोफेंस के लिए कम से कम 3 बिंदु आवश्यक हैं, या त्रिज्या मोड का उपयोग करने के लिए इसे साफ़ करें।",
+        "form": {
+            "edit_title": "{{name}} संपादित करें",
+            "create_title": "सेवा क्षेत्र बनाएँ",
+            "edit_desc": "निर्देशांक, डिस्पैच त्रिज्या, या बहुभुज जियोफेंस अपडेट करें।",
+            "create_desc": "7-दिन डिफ़ॉल्ट संचालन घंटे जोड़ता है (07:00–20:00)।",
+            "label_zone_name": "क्षेत्र का नाम",
+            "label_code": "कोड",
+            "placeholder_code": "PATAN-CORE",
+            "label_center_lat": "केंद्र अक्षांश",
+            "label_center_lng": "केंद्र देशांतर",
+            "label_radius": "त्रिज्या (किमी)",
+            "label_timezone": "समय क्षेत्र",
+            "placeholder_timezone": "समय क्षेत्र चुनें...",
+            "empty_timezone": "कोई समय क्षेत्र नहीं मिला।",
+            "live_radius_preview": "लाइव त्रिज्या पूर्वावलोकन",
+            "radius_km": "{{radius}} किमी",
+            "aria_radius": "किलोमीटर में डिस्पैच त्रिज्या",
+            "geofence_boundary": "जियोफेंस सीमा",
+            "polygon_points": "बहुभुज ({{count}} बिंदु)",
+            "radius_mode": "{{radius}} किमी त्रिज्या",
+            "btn_save_changes": "क्षेत्र परिवर्तन सेव करें",
+            "btn_create": "क्षेत्र बनाएँ",
+            "btn_cancel_editing": "संपादन रद्द करें"
+        },
+        "list": {
+            "title": "कॉन्फ़िगर किए गए क्षेत्र",
+            "desc": "उसके जियोफेंस का निरीक्षण या समायोजन करने के लिए एक क्षेत्र चुनें।",
+            "empty": "अभी तक कोई सेवा क्षेत्र कॉन्फ़िगर नहीं किया गया है। मानचित्र पर केंद्र पिन रखें और अपना पहला क्षेत्र बनाएं।",
+            "polygon_points": "बहुभुज ({{count}} बिंदु)",
+            "radius": "{{radius}} किमी",
+            "btn_editing": "संपादन हो रहा है",
+            "btn_edit_on_map": "मानचित्र पर संपादित करें",
+            "btn_disable": "अक्षम करें",
+            "btn_enable": "सक्षम करें"
+        },
+        "map": {
+            "title": "जियोफेंस मानचित्र",
+            "editing": "{{code}} संपादित हो रहा है",
+            "new_zone": "नया क्षेत्र",
+            "desc_polygon": "बहुभुज शीर्षों को आलेखित करने के लिए मानचित्र पर क्लिक करें, फिर पहले बिंदु पर क्लिक करें या समाप्त करने के लिए डबल-क्लिक करें।",
+            "desc_circle": "केंद्र रखने के लिए क्लिक करें और डिस्पैच त्रिज्या वृत्त बनाने के लिए बाहर की ओर खींचें।",
+            "desc_select": "केंद्र पिन खींचें, सहेजा गया क्षेत्र क्लिक करें, या शीर्षों को संपादित करने के लिए बनाए गए बहुभुज पर क्लिक करें।",
+            "btn_select": "चुनें",
+            "btn_circle": "वृत्त",
+            "btn_polygon": "बहुभुज",
+            "btn_clear": "साफ़ करें",
+            "btn_new": "नया"
+        },
+        "waitlists": {
+            "title": "प्रतीक्षा सूची साइनअप",
+            "subtitle": "जिन ग्राहकों ने उन क्षेत्रों के लिए सूचनाएं अनुरोध की हैं जो अभी तक सेवा नहीं पाते हैं।",
+            "guest": "अतिथि",
             "columns": {
-                "date": "तारीख",
+                "customer": "ग्राहक",
+                "pincode": "पिनकोड",
+                "coordinates": "निर्देशांक",
+                "requested_at": "अनुरोध किया गया"
+            },
+            "empty": "अभी तक कोई प्रतीक्षा सूची साइनअप नहीं हुआ है।"
+        }
+    },
+    "wallets": {
+        "title": "ग्राहक वॉलेट",
+        "subtitle": "ग्राहक वॉलेट फ़्रीज़ या अनफ़्रीज़ करें और फायरबेस पुश सूचनाओं के साथ ऑडिटेड बैलेंस समायोजन लागू करें।",
+        "summary": {
+            "total_wallets": "कुल वॉलेट",
+            "active_on_page": "पेज पर सक्रिय",
+            "frozen_on_page": "पेज पर फ़्रीज़",
+            "page_balance": "पेज बैलेंस"
+        },
+        "directory": {
+            "title": "वॉलेट निर्देशिका",
+            "empty": "कोई ग्राहक वॉलेट आपके फ़िल्टर से मेल नहीं खाता।",
+            "search_placeholder": "ग्राहक या फ़ोन खोजें...",
+            "status_all": "सभी स्थितियाँ",
+            "status_active": "सक्रिय",
+            "status_frozen": "फ़्रीज़"
+        },
+        "recent_transactions": {
+            "title": "हाल के लेन-देन",
+            "empty": "कोई हाल का लेन-देन नहीं।"
+        },
+        "columns": {
+            "customer": "ग्राहक",
+            "balance": "बैलेंस",
+            "status": "स्थिति",
+            "actions": "क्रियाएँ",
+            "active": "सक्रिय",
+            "frozen": "फ़्रीज़",
+            "btn_adjust": "समायोजित करें",
+            "btn_freeze": "फ़्रीज़ करें",
+            "btn_unfreeze": "अनफ़्रीज़ करें"
+        },
+        "adjust": {
+            "title": "{{name}} समायोजित करें",
+            "title_fallback": "वॉलेट समायोजित करें",
+            "description": "वर्तमान बैलेंस: {{currency}} {{balance}}। ग्राहक को फायरबेस पुश सूचना मिलती है।",
+            "label_direction": "दिशा",
+            "option_credit": "क्रेडिट (जोड़ें)",
+            "option_debit": "डेबिट (घटाएं)",
+            "label_amount": "राशि",
+            "placeholder_amount": "100.00",
+            "label_reason": "ऑडिट कारण",
+            "placeholder_reason": "सद्भावना क्रेडिट रिफंड...",
+            "btn_cancel": "रद्द करें",
+            "btn_apply": "समायोजन लागू करें"
+        }
+    },
+    "shifts": {
+        "title": "वर्कर शिफ्ट",
+        "heading": "वर्कर शिफ्ट और उपस्थिति",
+        "subtitle": "वर्कर ऐप से प्रस्तुत चेक-इन/चेक-आउट उपस्थिति की समीक्षा करें और शिफ्ट कमाई गणना ट्रिगर करें।",
+        "stats": {
+            "total_workers": "कुल वर्कर",
+            "checked_in_today": "आज चेक-इन",
+            "checked_out_today": "आज चेक-आउट"
+        },
+        "tabs": {
+            "all": "सभी",
+            "checked_out": "समीक्षा आवश्यक",
+            "checked_in": "चेक-इन किया गया",
+            "approved": "स्वीकृत",
+            "rejected": "अस्वीकृत"
+        },
+        "bulk_approve": "थोक स्वीकृति ({{count}})",
+        "roster": "शिफ्ट रोस्टर",
+        "empty": "कोई शिफ्ट नहीं मिली।",
+        "search_placeholder": "नाम, कोड या क्षेत्र खोजें...",
+        "zone_all": "सभी क्षेत्र",
+        "date_range": "तारीख सीमा",
+        "btn_filter": "फ़िल्टर करें",
+        "btn_reset": "रीसेट करें",
+        "dialog": {
+            "title": "{{count}} शिफ्ट थोक स्वीकृत करें?",
+            "description": "इस पेज की सभी चेक-आउट / चेक-इन शिफ्ट स्वीकृत के रूप में चिह्नित की जाएँगी और शिफ्ट कमाई तुरंत गणना की जाएगी।",
+            "confirm": "सभी स्वीकृत करें"
+        },
+        "columns": {
+            "date": "तारीख",
+            "worker": "वर्कर",
+            "zone": "क्षेत्र",
+            "eligible_minutes": "योग्य मिनट",
+            "status": "स्थिति",
+            "actions": "क्रियाएँ",
+            "open_menu": "मेनू खोलें",
+            "change_status": "स्थिति बदलें",
+            "approve": "स्वीकृत करें",
+            "reject": "अस्वीकार करें",
+            "delete": "हटाएं",
+            "delete_confirm": "क्या आप वाकई इस शिफ्ट को हटाना चाहते हैं?",
+            "rejection_reason": "उपस्थिति अपवाद अस्वीकृत"
+        },
+        "leaves": {
+            "title": "वर्कर अवकाश अनुरोध",
+            "subtitle": "वर्कर अवकाश अनुरोधों की समीक्षा करें और स्वीकृत या अस्वीकृत करें।",
+            "card_title": "अवकाश अनुरोध",
+            "card_desc": "वर्करों के हाल के अवकाश अनुरोध।",
+            "empty": "कोई अवकाश अनुरोध नहीं मिला।",
+            "search_placeholder": "नाम, कोड या कारण खोजें...",
+            "status_all": "सभी स्थितियाँ",
+            "btn_filter": "फ़िल्टर करें",
+            "btn_reset": "रीसेट करें",
+            "columns": {
                 "worker": "वर्कर",
-                "zone": "क्षेत्र",
-                "eligible_minutes": "योग्य मिनट",
+                "date": "तारीख",
+                "reason": "कारण",
                 "status": "स्थिति",
                 "actions": "क्रियाएँ",
                 "open_menu": "मेनू खोलें",
-                "change_status": "स्थिति बदलें",
                 "approve": "स्वीकृत करें",
-                "reject": "अस्वीकार करें",
-                "delete": "हटाएं",
-                "delete_confirm": "क्या आप वाकई इस शिफ्ट को हटाना चाहते हैं?",
-                "rejection_reason": "उपस्थिति अपवाद अस्वीकृत"
-            },
-            "leaves": {
-                "title": "वर्कर अवकाश अनुरोध",
-                "subtitle": "वर्कर अवकाश अनुरोधों की समीक्षा करें और स्वीकृत या अस्वीकृत करें।",
-                "card_title": "अवकाश अनुरोध",
-                "card_desc": "वर्करों के हाल के अवकाश अनुरोध।",
-                "empty": "कोई अवकाश अनुरोध नहीं मिला।",
-                "search_placeholder": "नाम, कोड या कारण खोजें...",
-                "status_all": "सभी स्थितियाँ",
-                "btn_filter": "फ़िल्टर करें",
-                "btn_reset": "रीसेट करें",
-                "columns": {
-                    "worker": "वर्कर",
-                    "date": "तारीख",
-                    "reason": "कारण",
-                    "status": "स्थिति",
-                    "actions": "क्रियाएँ",
-                    "open_menu": "मेनू खोलें",
-                    "approve": "स्वीकृत करें",
-                    "reject": "अस्वीकार करें"
-                }
+                "reject": "अस्वीकार करें"
             }
         }
     }
