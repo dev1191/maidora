@@ -95,7 +95,7 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
         submitFilters(status);
     }
 
-    const columns = useMemo(() => createBookingColumns(), []);
+    const columns = useMemo(() => createBookingColumns(t), [t]);
 
     return (
         <>
@@ -178,7 +178,7 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-base">
-                            Booking queue
+                            {t('bookings.queue.title')}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -196,7 +196,9 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                                     <div className="relative w-full min-w-[240px] sm:w-80">
                                         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                         <AppInput
-                                            placeholder="Booking # or customer..."
+                                            placeholder={t(
+                                                'bookings.queue.search_placeholder',
+                                            )}
                                             className="pl-9"
                                             value={search}
                                             onChange={(e) =>
@@ -214,15 +216,21 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                                         options={[
                                             {
                                                 value: 'all',
-                                                label: 'All types',
+                                                label: t(
+                                                    'bookings.queue.type_all',
+                                                ),
                                             },
                                             {
                                                 value: 'instant',
-                                                label: 'Instant',
+                                                label: t(
+                                                    'bookings.queue.type_instant',
+                                                ),
                                             },
                                             {
                                                 value: 'scheduled',
-                                                label: 'Scheduled',
+                                                label: t(
+                                                    'bookings.queue.type_scheduled',
+                                                ),
                                             },
                                         ]}
                                     />
@@ -232,11 +240,15 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                                         onValueChange={(v) =>
                                             setZoneId(v === 'all' ? '' : v)
                                         }
-                                        placeholder="All zones"
+                                        placeholder={t(
+                                            'bookings.queue.zone_all',
+                                        )}
                                         options={[
                                             {
                                                 value: 'all',
-                                                label: 'All zones',
+                                                label: t(
+                                                    'bookings.queue.zone_all',
+                                                ),
                                             },
                                             ...zones.map((z) => ({
                                                 value: String(z.id),
@@ -248,10 +260,12 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                                         containerClassName="w-60"
                                         value={dateRange}
                                         onChange={setDateRange}
-                                        placeholder="Date range"
+                                        placeholder={t(
+                                            'bookings.queue.date_range',
+                                        )}
                                     />
                                     <AppButton type="submit" size="sm">
-                                        Filter
+                                        {t('bookings.queue.btn_filter')}
                                     </AppButton>
                                 </form>
                             }

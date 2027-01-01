@@ -9,6 +9,7 @@ import {
     UserCheck,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppAvatar } from '@/components/app-avatar';
@@ -26,6 +27,7 @@ import {
 } from './booking-types';
 
 export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
+    const { t } = useTranslation('admin');
     const [confirmOpen, setConfirmOpen] = useState(false);
     const cancelForm = useForm({
         reason_code: 'ops_cancelled',
@@ -49,7 +51,7 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                 <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-base">
                         <User className="h-4 w-4 text-muted-foreground" />
-                        Customer &amp; Location
+                        {t('bookings.sidebar.customer_location')}
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4 text-sm">
@@ -80,7 +82,9 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                                     <p className="font-medium text-foreground">
                                         {booking.address_snapshot.label ??
                                             booking.zone.name ??
-                                            'Service Address'}
+                                            t(
+                                                'bookings.sidebar.service_address',
+                                            )}
                                     </p>
                                     {booking.zone.code && (
                                         <Badge
@@ -109,7 +113,7 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                             <Calendar className="mt-0.5 h-4 w-4 shrink-0" />
                             <div className="space-y-0.5 tabular-nums">
                                 <p className="font-medium text-foreground">
-                                    Scheduled Window
+                                    {t('bookings.sidebar.scheduled_window')}
                                 </p>
                                 <p>
                                     {booking.scheduled_start_at}
@@ -132,7 +136,7 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                 <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-base">
                         <UserCheck className="h-4 w-4 text-muted-foreground" />
-                        Assigned Worker
+                        {t('bookings.sidebar.assigned_worker')}
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="text-sm">
@@ -166,18 +170,22 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                                     variant="outline"
                                     className="tabular-nums"
                                 >
-                                    Round {assignment.offer_round}
+                                    {t('bookings.sidebar.round', {
+                                        round: assignment.offer_round,
+                                    })}
                                 </Badge>
                             </div>
                             {assignment.override_reason && (
                                 <p className="text-xs text-muted-foreground">
-                                    Override: {assignment.override_reason}
+                                    {t('bookings.sidebar.override', {
+                                        reason: assignment.override_reason,
+                                    })}
                                 </p>
                             )}
                         </div>
                     ) : (
                         <p className="rounded-md border border-dashed border-border p-3 text-center text-xs text-muted-foreground">
-                            No worker assigned yet.
+                            {t('bookings.sidebar.no_worker')}
                         </p>
                     )}
                 </CardContent>
@@ -188,21 +196,22 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                     <CardHeader className="pb-2">
                         <CardTitle className="flex items-center gap-2 text-base text-destructive">
                             <AlertTriangle className="h-4 w-4" />
-                            Cancelled
+                            {t('bookings.sidebar.cancelled')}
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-1 text-xs text-muted-foreground">
                         <p className="tabular-nums">
-                            At: {booking.cancelled_at}
+                            {t('bookings.sidebar.cancelled_at', {
+                                time: booking.cancelled_at,
+                            })}
                         </p>
                         {booking.cancellation_reason_code && (
                             <p>
-                                Reason:{' '}
-                                <span className="font-medium text-foreground">
-                                    {humanizeLabel(
-                                        booking.cancellation_reason_code,
-                                    )}
-                                </span>
+                                {t('bookings.sidebar.reason', {
+                                    reason: humanizeLabel(
+                                        booking.cancellation_reason_code ?? '',
+                                    ),
+                                })}
                             </p>
                         )}
                     </CardContent>
@@ -214,23 +223,25 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                     <CardHeader className="pb-3">
                         <CardTitle className="flex items-center gap-2 text-base text-destructive">
                             <AlertTriangle className="h-4 w-4" />
-                            Cancel Booking
+                            {t('bookings.sidebar.cancel_booking')}
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
                         <AppSelect
-                            label="Reason Code"
+                            label={t('bookings.sidebar.reason_code')}
                             value={cancelForm.data.reason_code}
                             onValueChange={(value) =>
                                 cancelForm.setData('reason_code', value)
                             }
                             options={CANCELLATION_REASON_OPTIONS}
-                            placeholder="Select a reason"
+                            placeholder={t(
+                                'bookings.sidebar.placeholder_reason',
+                            )}
                             error={cancelForm.errors.reason_code}
                             required
                         />
                         <AppInput
-                            label="Note (optional)"
+                            label={t('bookings.sidebar.note')}
                             value={cancelForm.data.note}
                             onChange={(e) =>
                                 cancelForm.setData('note', e.target.value)
@@ -248,15 +259,19 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                                 !cancelForm.data.reason_code.trim()
                             }
                         >
-                            Cancel Booking
+                            {t('bookings.sidebar.cancel_booking')}
                         </AppButton>
 
                         <AppAlertDialog
                             open={confirmOpen}
                             onOpenChange={setConfirmOpen}
-                            title={`Cancel booking #${booking.booking_number}?`}
-                            description="This will cancel the booking and release any assigned worker. This action cannot be undone."
-                            confirmText="Confirm Cancel"
+                            title={t('bookings.sidebar.dialog_title', {
+                                number: booking.booking_number,
+                            })}
+                            description={t(
+                                'bookings.sidebar.dialog_description',
+                            )}
+                            confirmText={t('bookings.sidebar.dialog_confirm')}
                             confirmVariant="destructive"
                             loading={cancelForm.processing}
                             onConfirm={handleConfirmedCancel}

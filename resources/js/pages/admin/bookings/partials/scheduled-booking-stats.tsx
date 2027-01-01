@@ -1,5 +1,6 @@
 import { Calendar, CalendarCheck2, Clock, UserX } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     stats: {
@@ -11,24 +12,25 @@ type Props = {
 };
 
 export function ScheduledBookingStats({ stats }: Props) {
+    const { t } = useTranslation('admin');
     const cards = [
         {
-            title: 'Total scheduled',
+            title: t('bookings.scheduled_stats.total'),
             value: stats.total,
             icon: Calendar,
         },
         {
-            title: 'Scheduled today',
+            title: t('bookings.scheduled_stats.today'),
             value: stats.today,
             icon: Clock,
         },
         {
-            title: 'Confirmed',
+            title: t('bookings.scheduled_stats.confirmed'),
             value: stats.confirmed,
             icon: CalendarCheck2,
         },
         {
-            title: 'Pending assignment',
+            title: t('bookings.scheduled_stats.unassigned'),
             value: stats.unassigned,
             icon: UserX,
         },

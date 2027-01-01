@@ -3,6 +3,7 @@ import { ArrowLeft, Clock, Download, MapPin, Wallet } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
 import { Badge } from '@/components/ui/badge';
+import { useTranslation } from 'react-i18next';
 import { index, invoice } from '@/routes/admin/bookings';
 import { BookingPricingCard } from './partials/booking-pricing-card';
 import { BookingReviewsCard } from './partials/booking-reviews-card';
@@ -15,9 +16,14 @@ import {
 } from './partials/booking-types';
 
 export default function BookingShow({ booking }: { booking: BookingDetail }) {
+    const { t } = useTranslation('admin');
     return (
         <>
-            <Head title={`Booking #${booking.booking_number}`} />
+            <Head
+                title={t('bookings.show.title', {
+                    number: booking.booking_number,
+                })}
+            />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <header className="flex flex-col gap-4 border-b border-border pb-5">
@@ -28,7 +34,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                 className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                             >
                                 <ArrowLeft className="h-3.5 w-3.5" />
-                                Back to bookings
+                                {t('bookings.show.back_to_bookings')}
                             </Link>
                             <div className="flex flex-wrap items-center gap-2.5">
                                 <h1 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -41,7 +47,9 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                 </Badge>
                             </div>
                             <p className="text-xs text-muted-foreground tabular-nums">
-                                Created {booking.created_at ?? '—'}
+                                {t('bookings.show.created', {
+                                    time: booking.created_at ?? '—',
+                                })}
                             </p>
                         </div>
 
@@ -49,7 +57,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                             <AppButton asChild size="sm" variant="outline">
                                 <a href={invoice.url(booking.id)}>
                                     <Download className="mr-1.5 h-3.5 w-3.5" />
-                                    Invoice
+                                    {t('bookings.show.invoice')}
                                 </a>
                             </AppButton>
                         </div>
@@ -62,7 +70,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                             </div>
                             <div>
                                 <p className="text-xs text-muted-foreground">
-                                    Total Amount
+                                    {t('bookings.show.total_amount')}
                                 </p>
                                 <p className="text-lg font-semibold text-foreground tabular-nums">
                                     {formatBookingMoney(
@@ -79,7 +87,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                             </div>
                             <div>
                                 <p className="text-xs text-muted-foreground">
-                                    Duration
+                                    {t('bookings.show.duration')}
                                 </p>
                                 <p className="text-lg font-semibold text-foreground tabular-nums">
                                     {booking.duration_minutes} min
@@ -93,7 +101,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                             </div>
                             <div className="min-w-0">
                                 <p className="text-xs text-muted-foreground">
-                                    Service Zone
+                                    {t('bookings.show.service_zone')}
                                 </p>
                                 <p className="truncate text-lg font-semibold text-foreground">
                                     {booking.zone.name ?? '—'}

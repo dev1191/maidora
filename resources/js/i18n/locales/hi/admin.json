@@ -659,5 +659,138 @@
             "delete_confirm": "क्या आप वाकई \"{{name}}\" हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।",
             "search_placeholder": "अभिलेख खोजें..."
         }
+    },
+    "bookings": {
+        "title": "बुकिंग",
+        "subtitle": "सेवा क्षेत्रों में तत्काल और निर्धारित बुकिंग की निगरानी करें।",
+        "total": "कुल बुकिंग",
+        "active_on_page": "पेज पर सक्रिय",
+        "scheduled_on_page": "पेज पर निर्धारित",
+        "completed_on_page": "पेज पर पूर्ण",
+        "cancelled_on_page": "पेज पर रद्द",
+        "tabs": {
+            "all": "सभी",
+            "pending": "लंबित",
+            "searching": "खोज जारी",
+            "assigned": "सौंपा गया",
+            "accepted": "स्वीकृत",
+            "in_progress": "प्रगति पर",
+            "completed": "पूर्ण",
+            "cancelled": "रद्द"
+        },
+        "queue": {
+            "title": "बुकिंग क्यू",
+            "empty": "कोई बुकिंग आपके फ़िल्टर से मेल नहीं खाती।",
+            "search_placeholder": "बुकिंग # या ग्राहक खोजें...",
+            "type_all": "सभी प्रकार",
+            "type_instant": "तत्काल",
+            "type_scheduled": "निर्धारित",
+            "zone_all": "सभी क्षेत्र",
+            "date_range": "तारीख सीमा",
+            "btn_filter": "फ़िल्टर करें",
+            "columns": {
+                "booking_number": "बुकिंग #",
+                "customer": "ग्राहक",
+                "zone": "क्षेत्र",
+                "type": "प्रकार",
+                "status": "स्थिति",
+                "payment": "भुगतान",
+                "total": "कुल",
+                "created_at": "बनाया गया",
+                "actions": "क्रिया"
+            },
+            "btn_view": "देखें"
+        },
+        "show": {
+            "title": "बुकिंग #{{number}}",
+            "back_to_bookings": "बुकिंग पर वापस जाएँ",
+            "invoice": "चालान",
+            "total_amount": "कुल राशि",
+            "duration": "अवधि",
+            "service_zone": "सेवा क्षेत्र",
+            "created": "बनाया गया {{time}}",
+            "min": "मि."
+        },
+        "pricing": {
+            "title": "आइटम और मूल्य विवरण",
+            "empty": "इस बुकिंग के लिए कोई सेवा आइटम दर्ज नहीं है।",
+            "subtotal": "उप-कुल",
+            "zone_adjustment": "क्षेत्र समायोजन",
+            "add_ons": "एड-ऑन्स",
+            "discount": "छूट",
+            "platform_fee": "प्लेटफ़ॉर्म शुल्क",
+            "total": "कुल"
+        },
+        "reviews": {
+            "title": "समीक्षा और रेटिंग",
+            "subtitle": "ग्राहक और सौंपे गए वर्कर के बीच आदान-प्रदान किया गया फीडबैक।",
+            "customer_review": "ग्राहक समीक्षा",
+            "customer_review_subtitle": "वर्कर को ग्राहक द्वारा दी गई रेटिंग",
+            "worker_review": "वर्कर समीक्षा",
+            "worker_review_subtitle": "ग्राहक को वर्कर द्वारा दी गई रेटिंग",
+            "no_comment": "कोई लिखित टिप्पणी प्रदान नहीं की गई।",
+            "no_review": "अभी कोई समीक्षा प्रस्तुत नहीं की गई है।",
+            "submitted": "प्रस्तुत किया गया",
+            "published": "प्रकाशित",
+            "hidden": "छिपा हुआ"
+        },
+        "sidebar": {
+            "customer_location": "ग्राहक और स्थान",
+            "assigned_worker": "सौंपा गया वर्कर",
+            "service_address": "सेवा पता",
+            "scheduled_window": "निर्धारित विंडो",
+            "no_worker": "अभी तक कोई वर्कर सौंपा नहीं गया है।",
+            "round": "राउंड {{round}}",
+            "override": "ओवरराइड: {{reason}}",
+            "cancelled": "रद्द",
+            "cancel_booking": "बुकिंग रद्द करें",
+            "cancelled_at": "समय: {{time}}",
+            "reason": "कारण: {{reason}}",
+            "reason_code": "कारण कोड",
+            "note": "नोट (वैकल्पिक)",
+            "placeholder_reason": "कारण चुनें",
+            "placeholder_note": "वैकल्पिक नोट",
+            "btn_cancel": "बुकिंग रद्द करें",
+            "dialog_title": "बुकिंग #{{number}} रद्द करें?",
+            "dialog_description": "यह बुकिंग रद्द कर देगा और सौंपे गए वर्कर को मुक्त कर देगा। यह क्रिया पूर्ववत नहीं की जा सकती।",
+            "dialog_confirm": "रद्द करने की पुष्टि करें"
+        },
+        "timeline": {
+            "title": "गतिविधि और समयरेखा",
+            "arrived": "पहुंचा",
+            "started": "शुरू हुआ",
+            "finished": "समाप्त हुआ",
+            "verification_method": "सत्यापन विधि:",
+            "no_transitions": "अभी तक कोई स्थिति परिवर्तन दर्ज नहीं किया गया है।",
+            "by": "द्वारा"
+        },
+        "cancellation_reasons": {
+            "ops_cancelled": "ऑपरेशन रद्द किया गया",
+            "customer_requested": "ग्राहक द्वारा अनुरोधित",
+            "changed_plans": "ग्राहक ने योजना बदली",
+            "no_worker_available": "कोई वर्कर उपलब्ध नहीं",
+            "worker_unavailable": "वर्कर उपलब्ध नहीं",
+            "duplicate_booking": "डुप्लीकेट बुकिंग",
+            "incorrect_booking_details": "गलत बुकिंग विवरण",
+            "payment_issue": "भुगतान समस्या"
+        },
+        "scheduled": {
+            "title": "निर्धारित बुकिंग",
+            "subtitle": "आगामी निर्धारित विज़िट, असाइनमेंट स्थिति और क्षेत्र कवरेज की निगरानी करें।",
+            "export_excel": "एक्सेल निर्यात करें"
+        },
+        "scheduled_stats": {
+            "total": "कुल निर्धारित",
+            "today": "आज देय",
+            "confirmed": "पुष्टि की गई",
+            "unassigned": "असाइन न किया गया"
+        },
+        "scheduled_table": {
+            "title": "निर्धारित बुकिंग",
+            "empty": "कोई निर्धारित बुकिंग नहीं मिली।",
+            "guest": "अतिथि",
+            "scheduled_for": "निर्धारित समय",
+            "duration": "अवधि"
+        }
     }
 }

@@ -7,6 +7,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useTranslation } from 'react-i18next';
 import {
     type BookingDetail,
     type BookingReviewDetail,
@@ -47,6 +48,7 @@ function ReviewBlock({
     review: BookingReviewDetail | null;
     showPublished?: boolean;
 }) {
+    const { t } = useTranslation('admin');
     return (
         <div className="space-y-2.5 rounded-lg border border-border bg-muted/20 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -67,7 +69,9 @@ function ReviewBlock({
                                 }
                                 className="text-[10px]"
                             >
-                                {review.is_published ? 'Published' : 'Hidden'}
+                                {review.is_published
+                                    ? t('bookings.reviews.published')
+                                    : t('bookings.reviews.hidden')}
                             </Badge>
                         )}
                         <StarRating rating={review.rating} />
@@ -83,7 +87,7 @@ function ReviewBlock({
                         </p>
                     ) : (
                         <p className="text-xs text-muted-foreground italic">
-                            No written comment provided.
+                            {t('bookings.reviews.no_comment')}
                         </p>
                     )}
 
@@ -103,13 +107,14 @@ function ReviewBlock({
 
                     {review.created_at && (
                         <p className="text-[11px] text-muted-foreground tabular-nums">
-                            Submitted {review.created_at}
+                            {t('bookings.reviews.submitted')}{' '}
+                            {review.created_at}
                         </p>
                     )}
                 </div>
             ) : (
                 <p className="text-xs text-muted-foreground italic">
-                    No review submitted yet.
+                    {t('bookings.reviews.no_review')}
                 </p>
             )}
         </div>
@@ -117,27 +122,28 @@ function ReviewBlock({
 }
 
 export function BookingReviewsCard({ booking }: { booking: BookingDetail }) {
+    const { t } = useTranslation('admin');
     return (
         <Card>
             <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">
                     <MessageSquare className="size-4 text-muted-foreground" />
-                    Reviews &amp; Ratings
+                    {t('bookings.reviews.title')}
                 </CardTitle>
                 <CardDescription>
-                    Feedback exchanged between the customer and assigned worker.
+                    {t('bookings.reviews.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
                 <ReviewBlock
-                    title="Customer Review"
-                    subtitle="Rating given by customer to worker"
+                    title={t('bookings.reviews.customer_review')}
+                    subtitle={t('bookings.reviews.customer_review_subtitle')}
                     review={booking.customer_review}
                     showPublished
                 />
                 <ReviewBlock
-                    title="Worker Review"
-                    subtitle="Rating given by worker to customer"
+                    title={t('bookings.reviews.worker_review')}
+                    subtitle={t('bookings.reviews.worker_review_subtitle')}
                     review={booking.worker_review}
                 />
             </CardContent>

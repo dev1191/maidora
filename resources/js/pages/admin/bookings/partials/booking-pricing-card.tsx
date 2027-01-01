@@ -1,5 +1,6 @@
 import { Receipt } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from 'react-i18next';
 import {
     type BookingDetail,
     formatBookingMoney,
@@ -7,6 +8,7 @@ import {
 } from './booking-types';
 
 export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
+    const { t } = useTranslation('admin');
     const snapshot = booking.pricing_snapshot ?? {};
     const platformFee = Number(snapshot.platform_fee ?? 0);
     const zoneAdjustment = Number(snapshot.zone_adjustment ?? 0);
@@ -24,13 +26,13 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
             <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">
                     <Receipt className="h-4 w-4 text-muted-foreground" />
-                    Items &amp; Pricing Breakdown
+                    {t('bookings.pricing.title')}
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
                 {booking.items.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        No service items recorded for this booking.
+                        {t('bookings.pricing.empty')}
                     </p>
                 ) : (
                     <div className="divide-y divide-border rounded-lg border border-border">
@@ -62,7 +64,7 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
 
                 <div className="space-y-2 rounded-lg border border-border bg-card p-4 text-sm">
                     <div className="flex justify-between text-muted-foreground">
-                        <span>Subtotal</span>
+                        <span>{t('bookings.pricing.subtotal')}</span>
                         <span className="tabular-nums">
                             {formatBookingMoney(
                                 booking.currency,
@@ -73,7 +75,7 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
 
                     {zoneAdjustment !== 0 && (
                         <div className="flex justify-between text-muted-foreground">
-                            <span>Zone adjustment</span>
+                            <span>{t('bookings.pricing.zone_adjustment')}</span>
                             <span className="tabular-nums">
                                 {zoneAdjustment > 0 ? '+' : ''}
                                 {formatBookingMoney(
@@ -86,7 +88,7 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
 
                     {booking.addon_total > 0 && (
                         <div className="flex justify-between text-muted-foreground">
-                            <span>Add-ons</span>
+                            <span>{t('bookings.pricing.add_ons')}</span>
                             <span className="tabular-nums">
                                 {formatBookingMoney(
                                     booking.currency,
@@ -99,7 +101,7 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
                     {booking.discount_total > 0 && (
                         <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
                             <span>
-                                Discount
+                                {t('bookings.pricing.discount')}
                                 {snapshot.coupon_code
                                     ? ` (${snapshot.coupon_code})`
                                     : ''}
@@ -116,7 +118,7 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
 
                     {platformFee > 0 && (
                         <div className="flex justify-between text-muted-foreground">
-                            <span>Platform fee</span>
+                            <span>{t('bookings.pricing.platform_fee')}</span>
                             <span className="tabular-nums">
                                 {formatBookingMoney(
                                     booking.currency,
@@ -137,7 +139,7 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
                     </div>
 
                     <div className="flex items-baseline justify-between border-t border-border pt-3 text-base font-semibold text-foreground">
-                        <span>Total</span>
+                        <span>{t('bookings.pricing.total')}</span>
                         <span className="tabular-nums">
                             {formatBookingMoney(
                                 booking.currency,

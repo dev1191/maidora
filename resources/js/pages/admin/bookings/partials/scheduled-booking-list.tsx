@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
 import {
@@ -38,6 +39,7 @@ export function ScheduledBookingList({
         zone_id: string;
     };
 }) {
+    const { t } = useTranslation('admin');
     const [search, setSearch] = useState(filters.search);
     const [zoneId, setZoneId] = useState(filters.zone_id);
 
@@ -54,7 +56,7 @@ export function ScheduledBookingList({
         () => [
             {
                 accessorKey: 'booking_number',
-                header: 'Booking #',
+                header: t('bookings.queue.columns.booking_number'),
                 cell: ({ row }) => (
                     <Link
                         href={show(row.original.id)}
@@ -66,11 +68,12 @@ export function ScheduledBookingList({
             },
             {
                 accessorKey: 'customer_name',
-                header: 'Customer',
+                header: t('bookings.queue.columns.customer'),
                 cell: ({ row }) => (
                     <div>
                         <p className="font-medium text-foreground">
-                            {row.original.customer_name ?? 'Guest'}
+                            {row.original.customer_name ??
+                                t('bookings.scheduled_table.guest')}
                         </p>
                         <p className="text-xs text-muted-foreground">
                             {row.original.customer_phone ?? '—'}
@@ -80,7 +83,7 @@ export function ScheduledBookingList({
             },
             {
                 accessorKey: 'zone',
-                header: 'Zone',
+                header: t('bookings.queue.columns.zone'),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground">
                         {row.original.zone ?? '—'}
@@ -89,7 +92,7 @@ export function ScheduledBookingList({
             },
             {
                 accessorKey: 'scheduled_for',
-                header: 'Scheduled for',
+                header: t('bookings.scheduled_table.scheduled_for'),
                 cell: ({ row }) => (
                     <span className="text-sm tabular-nums">
                         {row.original.scheduled_for ?? '—'}
@@ -98,21 +101,21 @@ export function ScheduledBookingList({
             },
             {
                 accessorKey: 'duration_minutes',
-                header: 'Duration',
+                header: t('bookings.scheduled_table.duration'),
                 cell: ({ row }) => (
                     <span className="text-sm tabular-nums">
-                        {row.original.duration_minutes} min
+                        {row.original.duration_minutes} {t('bookings.show.min')}
                     </span>
                 ),
             },
             {
                 accessorKey: 'status',
-                header: 'Status',
+                header: t('bookings.queue.columns.status'),
                 cell: ({ row }) => <StatusBadge status={row.original.status} />,
             },
             {
                 accessorKey: 'total_amount',
-                header: 'Amount',
+                header: t('bookings.queue.columns.total'),
                 cell: ({ row }) => (
                     <span className="font-medium text-foreground tabular-nums">
                         ₹{row.original.total_amount.toFixed(2)}
@@ -123,11 +126,17 @@ export function ScheduledBookingList({
                 id: 'actions',
                 enableSorting: false,
                 enableHiding: false,
-                header: () => <div className="text-right">Action</div>,
+                header: () => (
+                    <div className="text-right">
+                        {t('bookings.queue.columns.actions')}
+                    </div>
+                ),
                 cell: ({ row }) => (
                     <div className="text-right">
                         <AppButton variant="outline" size="sm" asChild>
-                            <Link href={show(row.original.id)}>View</Link>
+                            <Link href={show(row.original.id)}>
+                                {t('bookings.queue.btn_view')}
+                            </Link>
                         </AppButton>
                     </div>
                 ),
@@ -139,14 +148,16 @@ export function ScheduledBookingList({
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="text-base">Scheduled bookings</CardTitle>
+                <CardTitle className="text-base">
+                    {t('bookings.scheduled_table.title')}
+                </CardTitle>
             </CardHeader>
             <CardContent>
                 <AppDataTable
                     columns={columns}
                     data={bookings.data}
                     paginated={bookings}
-                    emptyMessage="No scheduled bookings found."
+                    emptyMessage={t('bookings.scheduled_table.empty')}
                     toolbar={
                         <form
                             onSubmit={applyFilters}
@@ -155,7 +166,9 @@ export function ScheduledBookingList({
                             <div className="relative w-full min-w-[240px] sm:w-80">
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <AppInput
-                                    placeholder="Search booking # or customer..."
+                                    placeholder={t(
+                                        'bookings.queue.search_placeholder',
+                                    )}
                                     className="pl-9"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
@@ -163,7 +176,7 @@ export function ScheduledBookingList({
                             </div>
                             <AppSelect
                                 containerClassName="w-full sm:w-52"
-                                placeholder="All zones"
+                                placeholder={t('bookings.queue.zone_all')}
                                 value={zoneId || 'all'}
                                 onValueChange={(v) =>
                                     setZoneId(v === 'all' ? '' : v)
@@ -177,7 +190,7 @@ export function ScheduledBookingList({
                                 ]}
                             />
                             <AppButton type="submit" size="sm">
-                                Filter
+                                {t('bookings.queue.btn_filter')}
                             </AppButton>
                         </form>
                     }

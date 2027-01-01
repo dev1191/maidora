@@ -6,11 +6,13 @@ import { Badge } from '@/components/ui/badge';
 import { show } from '@/routes/admin/bookings';
 import type { BookingRow } from './booking-types';
 
-export function createBookingColumns(): AppDataTableColumnDef<BookingRow>[] {
+export function createBookingColumns(
+    t: any,
+): AppDataTableColumnDef<BookingRow>[] {
     return [
         {
             accessorKey: 'booking_number',
-            header: 'Booking #',
+            header: t('bookings.queue.columns.booking_number'),
             cell: ({ row }) => (
                 <Link
                     href={show(row.original.id)}
@@ -22,7 +24,7 @@ export function createBookingColumns(): AppDataTableColumnDef<BookingRow>[] {
         },
         {
             accessorKey: 'customer_name',
-            header: 'Customer',
+            header: t('bookings.queue.columns.customer'),
             cell: ({ row }) => (
                 <div>
                     <p className="font-medium text-foreground">
@@ -38,7 +40,7 @@ export function createBookingColumns(): AppDataTableColumnDef<BookingRow>[] {
         },
         {
             accessorKey: 'zone_name',
-            header: 'Zone',
+            header: t('bookings.queue.columns.zone'),
             cell: ({ row }) => (
                 <span className="text-sm text-muted-foreground">
                     {row.original.zone_name ?? '—'}
@@ -47,7 +49,7 @@ export function createBookingColumns(): AppDataTableColumnDef<BookingRow>[] {
         },
         {
             accessorKey: 'booking_type',
-            header: 'Type',
+            header: t('bookings.queue.columns.type'),
             cell: ({ row }) => (
                 <Badge variant="outline" className="capitalize">
                     {row.original.booking_type.replace('_', ' ')}
@@ -56,19 +58,19 @@ export function createBookingColumns(): AppDataTableColumnDef<BookingRow>[] {
         },
         {
             accessorKey: 'status',
-            header: 'Status',
+            header: t('bookings.queue.columns.status'),
             cell: ({ row }) => <StatusBadge status={row.original.status} />,
         },
         {
             accessorKey: 'payment_status',
-            header: 'Payment',
+            header: t('bookings.queue.columns.payment'),
             cell: ({ row }) => (
                 <StatusBadge status={row.original.payment_status} />
             ),
         },
         {
             accessorKey: 'total_amount',
-            header: 'Total',
+            header: t('bookings.queue.columns.total'),
             cell: ({ row }) => (
                 <span className="font-medium text-foreground tabular-nums">
                     {row.original.currency}{' '}
@@ -78,7 +80,7 @@ export function createBookingColumns(): AppDataTableColumnDef<BookingRow>[] {
         },
         {
             accessorKey: 'created_at',
-            header: 'Created At',
+            header: t('bookings.queue.columns.created_at'),
             cell: ({ row }) => (
                 <span className="text-xs text-muted-foreground tabular-nums">
                     {row.original.created_at ?? '—'}
@@ -89,11 +91,17 @@ export function createBookingColumns(): AppDataTableColumnDef<BookingRow>[] {
             id: 'actions',
             enableSorting: false,
             enableHiding: false,
-            header: () => <div className="text-right">Action</div>,
+            header: () => (
+                <div className="text-right">
+                    {t('bookings.queue.columns.actions')}
+                </div>
+            ),
             cell: ({ row }) => (
                 <div className="text-right">
                     <AppButton asChild size="sm" variant="outline">
-                        <Link href={show(row.original.id)}>View</Link>
+                        <Link href={show(row.original.id)}>
+                            {t('bookings.queue.btn_view')}
+                        </Link>
                     </AppButton>
                 </div>
             ),

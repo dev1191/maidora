@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { Download } from 'lucide-react';
 import { AppButton } from '@/components/app-button';
+import { useTranslation } from 'react-i18next';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import {
     ScheduledBookingList,
@@ -29,26 +30,38 @@ export default function ScheduledBookingsPage({
     zones,
     filters,
 }: Props) {
+    const { t } = useTranslation('admin');
     const summary = [
-        { label: 'Total scheduled', value: String(stats.total) },
-        { label: 'Due today', value: String(stats.today) },
-        { label: 'Confirmed', value: String(stats.confirmed) },
-        { label: 'Unassigned', value: String(stats.unassigned) },
+        {
+            label: t('bookings.scheduled_stats.total'),
+            value: String(stats.total),
+        },
+        {
+            label: t('bookings.scheduled_stats.today'),
+            value: String(stats.today),
+        },
+        {
+            label: t('bookings.scheduled_stats.confirmed'),
+            value: String(stats.confirmed),
+        },
+        {
+            label: t('bookings.scheduled_stats.unassigned'),
+            value: String(stats.unassigned),
+        },
     ];
 
     return (
         <>
-            <Head title="Scheduled Bookings" />
+            <Head title={t('bookings.scheduled.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-6">
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
                     <div className="space-y-2">
                         <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:break-word] text-foreground">
-                            Scheduled bookings
+                            {t('bookings.scheduled.title')}
                         </h1>
                         <p className="max-w-2xl text-sm text-muted-foreground">
-                            Monitor upcoming scheduled visits, assignment
-                            status, and zone coverage.
+                            {t('bookings.scheduled.subtitle')}
                         </p>
                     </div>
                     <AppButton variant="outline" size="sm" asChild>
@@ -57,7 +70,7 @@ export default function ScheduledBookingsPage({
                             className="inline-flex items-center gap-1.5"
                         >
                             <Download className="size-4" />
-                            Export Excel
+                            {t('bookings.scheduled.export_excel')}
                         </a>
                     </AppButton>
                 </header>

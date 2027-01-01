@@ -686,5 +686,138 @@
             "delete_confirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
             "search_placeholder": "Search archives..."
         }
+    },
+    "bookings": {
+        "title": "Bookings",
+        "subtitle": "Monitor instant and scheduled bookings across service zones.",
+        "total": "Total bookings",
+        "active_on_page": "Active on page",
+        "scheduled_on_page": "Scheduled on page",
+        "completed_on_page": "Completed on page",
+        "cancelled_on_page": "Cancelled on page",
+        "tabs": {
+            "all": "All",
+            "pending": "Pending",
+            "searching": "Searching",
+            "assigned": "Assigned",
+            "accepted": "Accepted",
+            "in_progress": "In progress",
+            "completed": "Completed",
+            "cancelled": "Cancelled"
+        },
+        "queue": {
+            "title": "Booking queue",
+            "empty": "No bookings match your filters.",
+            "search_placeholder": "Booking # or customer...",
+            "type_all": "All types",
+            "type_instant": "Instant",
+            "type_scheduled": "Scheduled",
+            "zone_all": "All zones",
+            "date_range": "Date range",
+            "btn_filter": "Filter",
+            "columns": {
+                "booking_number": "Booking #",
+                "customer": "Customer",
+                "zone": "Zone",
+                "type": "Type",
+                "status": "Status",
+                "payment": "Payment",
+                "total": "Total",
+                "created_at": "Created At",
+                "actions": "Action"
+            },
+            "btn_view": "View"
+        },
+        "show": {
+            "title": "Booking #{{number}}",
+            "back_to_bookings": "Back to bookings",
+            "invoice": "Invoice",
+            "total_amount": "Total Amount",
+            "duration": "Duration",
+            "service_zone": "Service Zone",
+            "created": "Created {{time}}",
+            "min": "min"
+        },
+        "pricing": {
+            "title": "Items & Pricing Breakdown",
+            "empty": "No service items recorded for this booking.",
+            "subtotal": "Subtotal",
+            "zone_adjustment": "Zone adjustment",
+            "add_ons": "Add-ons",
+            "discount": "Discount",
+            "platform_fee": "Platform fee",
+            "total": "Total"
+        },
+        "reviews": {
+            "title": "Reviews & Ratings",
+            "subtitle": "Feedback exchanged between the customer and assigned worker.",
+            "customer_review": "Customer Review",
+            "customer_review_subtitle": "Rating given by customer to worker",
+            "worker_review": "Worker Review",
+            "worker_review_subtitle": "Rating given by worker to customer",
+            "no_comment": "No written comment provided.",
+            "no_review": "No review submitted yet.",
+            "submitted": "Submitted",
+            "published": "Published",
+            "hidden": "Hidden"
+        },
+        "sidebar": {
+            "customer_location": "Customer & Location",
+            "assigned_worker": "Assigned Worker",
+            "service_address": "Service Address",
+            "scheduled_window": "Scheduled Window",
+            "no_worker": "No worker assigned yet.",
+            "round": "Round {{round}}",
+            "override": "Override: {{reason}}",
+            "cancelled": "Cancelled",
+            "cancel_booking": "Cancel Booking",
+            "cancelled_at": "At: {{time}}",
+            "reason": "Reason: {{reason}}",
+            "reason_code": "Reason Code",
+            "note": "Note (optional)",
+            "placeholder_reason": "Select a reason",
+            "placeholder_note": "Optional note",
+            "btn_cancel": "Cancel Booking",
+            "dialog_title": "Cancel booking #{{number}}?",
+            "dialog_description": "This will cancel the booking and release any assigned worker. This action cannot be undone.",
+            "dialog_confirm": "Confirm Cancel"
+        },
+        "timeline": {
+            "title": "Activity & Timeline",
+            "arrived": "Arrived",
+            "started": "Started",
+            "finished": "Finished",
+            "verification_method": "Verification method:",
+            "no_transitions": "No status transitions recorded yet.",
+            "by": "by"
+        },
+        "cancellation_reasons": {
+            "ops_cancelled": "Operations cancelled",
+            "customer_requested": "Customer requested",
+            "changed_plans": "Customer changed plans",
+            "no_worker_available": "No worker available",
+            "worker_unavailable": "Worker unavailable",
+            "duplicate_booking": "Duplicate booking",
+            "incorrect_booking_details": "Incorrect booking details",
+            "payment_issue": "Payment issue"
+        },
+        "scheduled": {
+            "title": "Scheduled Bookings",
+            "subtitle": "Monitor upcoming scheduled visits, assignment status, and zone coverage.",
+            "export_excel": "Export Excel"
+        },
+        "scheduled_stats": {
+            "total": "Total scheduled",
+            "today": "Due today",
+            "confirmed": "Confirmed",
+            "unassigned": "Unassigned"
+        },
+        "scheduled_table": {
+            "title": "Scheduled bookings",
+            "empty": "No scheduled bookings found.",
+            "guest": "Guest",
+            "scheduled_for": "Scheduled for",
+            "duration": "Duration"
+        }
     }
 }
