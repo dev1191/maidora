@@ -4,6 +4,8 @@ namespace App\Queries;
 
 use App\Domain\Compensation\Models\WorkerShift;
 use App\Domain\Worker\Models\WorkerProfile;
+use App\Settings\GeneralSettings;
+use DateInvalidTimeZoneException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -98,17 +100,32 @@ class ShiftListQuery extends ListQuery
     /**
      * Headline counts for the shifts page widgets.
      *
+     * "Today" is the calendar date in the platform's configured
+     * GeneralSettings timezone (falling back to the app timezone),
+     * not the UTC date the timestamps are stored in.
+     *
      * @return array{total_workers: int, checked_in_today: int, checked_out_today: int}
      */
     public function stats(): array
     {
+        $timezone = app(GeneralSettings::class)->default_timezone
+            ?: config('app.timezone', 'UTC');
+
+        try {
+            $startOfDay = now($timezone)->startOfDay()->utc();
+            $endOfDay = now($timezone)->endOfDay()->utc();
+        } catch (DateInvalidTimeZoneException) {
+            $startOfDay = today()->startOfDay();
+            $endOfDay = today()->endOfDay();
+        }
+
         return [
             'total_workers' => WorkerProfile::query()->count(),
             'checked_in_today' => WorkerShift::query()
-                ->whereDate('check_in_at', today())
+                ->whereBetween('check_in_at', [$startOfDay, $endOfDay])
                 ->count(),
             'checked_out_today' => WorkerShift::query()
-                ->whereDate('check_out_at', today())
+                ->whereBetween('check_out_at', [$startOfDay, $endOfDay])
                 ->count(),
         ];
     }
