@@ -20,8 +20,12 @@ class SaveServiceRequest extends FormRequest
     {
         return [
             'category_id' => ['required', 'integer', 'exists:service_categories,id'],
-            'name' => ['required', 'string', 'max:150'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'name' => ['required', 'array'],
+            'name.en' => ['required', 'string', 'max:150'],
+            'name.hi' => ['nullable', 'string', 'max:150'],
+            'description' => ['nullable', 'array'],
+            'description.en' => ['nullable', 'string', 'max:1000'],
+            'description.hi' => ['nullable', 'string', 'max:1000'],
             'included_items' => ['nullable', 'array'],
             'included_items.*' => ['string', 'max:255'],
             'excluded_items' => ['nullable', 'array'],

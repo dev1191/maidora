@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
+use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
@@ -25,7 +26,10 @@ use Illuminate\Support\Carbon;
 class ServicePackage extends Model
 {
     /** @use HasFactory<ServicePackageFactory> */
-    use HasFactory;
+    use HasFactory, HasTranslations;
+
+    /** @var array<int, string> */
+    public array $translatable = ['name', 'description'];
 
     protected $fillable = [
         'service_id',

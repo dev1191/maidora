@@ -1176,6 +1176,64 @@
             "field_project": "परियोजना",
             "field_client": "ग्राहक",
             "field_file": "फ़ाइल"
+        },
+        "staff": {
+            "title": "टीम सदस्य",
+            "subtitle": "टीम खाते प्रावधान करें और परिचालन भूमिकाएँ असाइन करें।",
+            "tabs": {
+                "all": "सभी",
+                "active": "सक्रिय",
+                "blocked": "अवरुद्ध"
+            },
+            "columns": {
+                "staff_name": "स्टाफ़ का नाम",
+                "email": "ईमेल",
+                "phone": "फ़ोन",
+                "status": "स्थिति",
+                "roles": "भूमिकाएँ",
+                "actions": "क्रियाएँ"
+            },
+            "empty": "कोई स्टाफ़ सदस्य नहीं मिला।",
+            "search_placeholder": "नाम, ईमेल, फ़ोन खोजें...",
+            "role_all": "सभी भूमिकाएँ",
+            "btn_search": "खोजें",
+            "btn_reset": "रीसेट करें",
+            "form": {
+                "title": "टीम सदस्य बनाएं",
+                "subtitle": "केवल टीम खाते /admin/login पर साइन इन कर सकते हैं।",
+                "label_full_name": "पूरा नाम",
+                "placeholder_full_name": "जॉन डो",
+                "label_email": "ईमेल",
+                "placeholder_email": "john@example.com",
+                "label_phone": "फ़ोन (वैकल्पिक)",
+                "placeholder_phone": "+91 98765 43210",
+                "label_password": "पासवर्ड",
+                "placeholder_password": "पासवर्ड दर्ज करें",
+                "label_role": "भूमिका",
+                "label_role_select": "भूमिका चुनें...",
+                "btn_create": "टीम सदस्य बनाएं",
+                "btn_create_loading": "बनाया जा रहा है..."
+            },
+            "edit": {
+                "title": "टीम सदस्य संपादित करें",
+                "label_email": "ईमेल",
+                "label_role": "भूमिका",
+                "label_status": "स्थिति",
+                "option_active": "सक्रिय",
+                "option_blocked": "अवरुद्ध",
+                "btn_save": "परिवर्तन सेव करें",
+                "btn_cancel": "रद्द करें"
+            },
+            "directory": {
+                "title": "स्टाफ़ निर्देशिका",
+                "placeholder_search": "नाम, ईमेल, फ़ोन खोजें...",
+                "label_role": "भूमिका",
+                "placeholder_role": "सभी भूमिकाएँ",
+                "btn_filter": "फ़िल्टर करें",
+                "btn_reset": "रीसेट करें",
+                "btn_edit": "संपादित करें",
+                "empty": "कोई स्टाफ़ सदस्य नहीं मिला।"
+            }
         }
     }
 }

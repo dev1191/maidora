@@ -1203,6 +1203,64 @@
             "field_project": "Project",
             "field_client": "Client",
             "field_file": "File"
+        },
+        "staff": {
+            "title": "Team Members",
+            "subtitle": "Provision team accounts and assign operational roles.",
+            "tabs": {
+                "all": "All",
+                "active": "Active",
+                "blocked": "Blocked"
+            },
+            "columns": {
+                "staff_name": "Staff Name",
+                "email": "Email",
+                "phone": "Phone",
+                "status": "Status",
+                "roles": "Roles",
+                "actions": "Actions"
+            },
+            "empty": "No staff members found.",
+            "search_placeholder": "Search name, email, phone...",
+            "role_all": "All roles",
+            "btn_search": "Search",
+            "btn_reset": "Reset",
+            "form": {
+                "title": "Add Team Member",
+                "subtitle": "Only team accounts can sign in at /admin/login.",
+                "label_full_name": "Full Name",
+                "placeholder_full_name": "John Doe",
+                "label_email": "Email",
+                "placeholder_email": "john@example.com",
+                "label_phone": "Phone (optional)",
+                "placeholder_phone": "+91 98765 43210",
+                "label_password": "Password",
+                "placeholder_password": "Enter password",
+                "label_role": "Role",
+                "label_role_select": "Select role...",
+                "btn_create": "Create Staff User",
+                "btn_create_loading": "Creating..."
+            },
+            "edit": {
+                "title": "Edit Team Member",
+                "label_email": "Email",
+                "label_role": "Role",
+                "label_status": "Status",
+                "option_active": "Active",
+                "option_blocked": "Blocked",
+                "btn_save": "Save Changes",
+                "btn_cancel": "Cancel"
+            },
+            "directory": {
+                "title": "Staff Directory",
+                "placeholder_search": "Search name, email, phone...",
+                "label_role": "Role",
+                "placeholder_role": "All roles",
+                "btn_filter": "Filter",
+                "btn_reset": "Reset",
+                "btn_edit": "Edit",
+                "empty": "No staff members found."
+            }
         }
     }
 }

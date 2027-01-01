@@ -1,17 +1,23 @@
 import type { InertiaFormProps } from '@inertiajs/react';
 import { Plus, Save } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
+import {
+    AppLocaleTabs,
+    type TranslatableValue,
+} from '@/components/app-locale-tabs';
 import InputError from '@/components/input-error';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import type { SupportedLocale } from '@/i18n';
 
 export type PackFormData = {
-    name: string;
-    description: string;
+    name: TranslatableValue;
+    description: TranslatableValue;
     visit_count: number;
     duration_minutes: number;
     validity_days: number;
@@ -21,8 +27,8 @@ export type PackFormData = {
 };
 
 export const DEFAULT_PACK_FORM: PackFormData = {
-    name: '',
-    description: '',
+    name: { en: '', hi: '' },
+    description: { en: '', hi: '' },
     visit_count: 3,
     duration_minutes: 60,
     validity_days: 30,
@@ -40,40 +46,64 @@ type Props = {
 
 export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
     const { t } = useTranslation('admin');
+    const [activeLocale, setActiveLocale] = useState<SupportedLocale>('en');
+
+    const nameError =
+        (form.errors as Record<string, string | undefined>)[
+            `name.${activeLocale}`
+        ] ??
+        (form.errors as Record<string, string | undefined>)['name.en'] ??
+        form.errors.name;
+    const descError =
+        (form.errors as Record<string, string | undefined>)[
+            `description.${activeLocale}`
+        ] ?? form.errors.description;
 
     return (
         <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
                 <CardTitle>
                     {editingId !== null
                         ? t('packs.edit_title')
                         : t('packs.create_title')}
                 </CardTitle>
+                <AppLocaleTabs
+                    value={activeLocale}
+                    onChange={setActiveLocale}
+                />
             </CardHeader>
             <CardContent>
                 <form onSubmit={onSubmit} className="space-y-3">
                     <AppInput
-                        label={t('packs.label_name')}
-                        value={form.data.name}
-                        onChange={(e) => form.setData('name', e.target.value)}
-                        error={form.errors.name}
-                        required
+                        label={`${t('packs.label_name')} (${activeLocale.toUpperCase()})`}
+                        value={form.data.name[activeLocale] ?? ''}
+                        onChange={(e) =>
+                            form.setData('name', {
+                                ...form.data.name,
+                                [activeLocale]: e.target.value,
+                            })
+                        }
+                        error={nameError}
+                        required={activeLocale === 'en'}
                     />
                     <div className="grid gap-2">
                         <Label htmlFor="description">
-                            {t('packs.label_description')}
+                            {`${t('packs.label_description')} (${activeLocale.toUpperCase()})`}
                         </Label>
                         <Textarea
                             id="description"
                             rows={3}
-                            value={form.data.description}
+                            value={form.data.description[activeLocale] ?? ''}
                             onChange={(e) =>
-                                form.setData('description', e.target.value)
+                                form.setData('description', {
+                                    ...form.data.description,
+                                    [activeLocale]: e.target.value,
+                                })
                             }
                             placeholder={t('packs.placeholder_description')}
-                            aria-invalid={Boolean(form.errors.description)}
+                            aria-invalid={Boolean(descError)}
                         />
-                        <InputError message={form.errors.description} />
+                        <InputError message={descError} />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <AppInput

@@ -6,6 +6,7 @@ use Database\Factories\FaqFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
@@ -20,7 +21,10 @@ use Illuminate\Support\Carbon;
 class Faq extends Model
 {
     /** @use HasFactory<FaqFactory> */
-    use HasFactory;
+    use HasFactory, HasTranslations;
+
+    /** @var array<int, string> */
+    public array $translatable = ['question', 'answer'];
 
     protected $fillable = [
         'category',

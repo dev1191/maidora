@@ -4,9 +4,14 @@ namespace App\Domain\Catalog\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Spatie\Translatable\HasTranslations;
 
 class ServicePack extends Model
 {
+    use HasTranslations;
+
+    /** @var array<int, string> */
+    public array $translatable = ['name', 'description'];
     protected $fillable = [
         'name',
         'description',

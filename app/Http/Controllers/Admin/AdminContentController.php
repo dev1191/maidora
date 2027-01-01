@@ -23,11 +23,32 @@ class AdminContentController extends Controller
         return Inertia::render('admin/content/index', [
             'pages' => CmsPage::query()
                 ->orderBy('slug')
-                ->get(['id', 'slug', 'title', 'meta_description', 'content', 'is_published', 'updated_at']),
+                ->get(['id', 'slug', 'title', 'meta_description', 'content', 'is_published', 'updated_at'])
+                ->map(fn (CmsPage $page): array => [
+                    'id' => $page->id,
+                    'slug' => $page->slug,
+                    'title' => $page->title,
+                    'title_translations' => $page->getTranslations('title'),
+                    'meta_description' => $page->meta_description,
+                    'content' => $page->content,
+                    'content_translations' => $page->getTranslations('content'),
+                    'is_published' => $page->is_published,
+                    'updated_at' => format_datetime($page->updated_at),
+                ]),
             'faqs' => Faq::query()
                 ->orderBy('sort_order')
                 ->orderBy('id')
-                ->get(['id', 'category', 'question', 'answer', 'sort_order', 'is_published']),
+                ->get(['id', 'category', 'question', 'answer', 'sort_order', 'is_published'])
+                ->map(fn (Faq $faq): array => [
+                    'id' => $faq->id,
+                    'category' => $faq->category,
+                    'question' => $faq->question,
+                    'question_translations' => $faq->getTranslations('question'),
+                    'answer' => $faq->answer,
+                    'answer_translations' => $faq->getTranslations('answer'),
+                    'sort_order' => $faq->sort_order,
+                    'is_published' => $faq->is_published,
+                ]),
             'submissions' => ContactSubmission::query()
                 ->latest('id')
                 ->limit(25)

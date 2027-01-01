@@ -6,9 +6,14 @@ import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
 import { AppDrawer } from '@/components/app-drawer';
 import { AppInput } from '@/components/app-input';
+import {
+    AppLocaleTabs,
+    type TranslatableValue,
+} from '@/components/app-locale-tabs';
 import { AppSelect } from '@/components/app-select';
 import { AppUploader } from '@/components/app-uploader';
 import InputError from '@/components/input-error';
+import type { SupportedLocale } from '@/i18n';
 import {
     Card,
     CardContent,
@@ -31,8 +36,10 @@ export type ServiceItem = {
     category_id: number;
     category_name: string | null;
     name: string;
+    name_translations?: Record<string, string>;
     slug: string;
     description: string | null;
+    description_translations?: Record<string, string>;
     included_items: string[];
     excluded_items: string[];
     active: boolean;
@@ -47,8 +54,8 @@ export type ServiceItem = {
 
 type ServiceFormData = {
     category_id: string;
-    name: string;
-    description: string;
+    name: TranslatableValue;
+    description: TranslatableValue;
     included_items_text: string;
     excluded_items_text: string;
     default_duration_minutes: string;
@@ -68,8 +75,8 @@ const PRICING_MODEL_OPTIONS = [
 function defaultServiceForm(categories: CategoryItem[]): ServiceFormData {
     return {
         category_id: categories[0] ? String(categories[0].id) : '',
-        name: '',
-        description: '',
+        name: { en: '', hi: '' },
+        description: { en: '', hi: '' },
         included_items_text: '',
         excluded_items_text: '',
         default_duration_minutes: '60',
@@ -103,6 +110,7 @@ export function ServicePartial({
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState<ServiceItem | null>(null);
     const [deleting, setDeleting] = useState(false);
+    const [activeLocale, setActiveLocale] = useState<SupportedLocale>('en');
     const serviceForm = useForm<ServiceFormData>(
         defaultServiceForm(categories),
     );
@@ -153,10 +161,20 @@ export function ServicePartial({
 
     function startEdit(service: ServiceItem) {
         setEditingId(service.id);
+        setActiveLocale('en');
         serviceForm.setData({
             category_id: String(service.category_id),
-            name: service.name,
-            description: service.description ?? '',
+            name: {
+                en: service.name_translations?.en ?? service.name ?? '',
+                hi: service.name_translations?.hi ?? '',
+            },
+            description: {
+                en:
+                    service.description_translations?.en ??
+                    service.description ??
+                    '',
+                hi: service.description_translations?.hi ?? '',
+            },
             included_items_text: (service.included_items ?? []).join('\n'),
             excluded_items_text: (service.excluded_items ?? []).join('\n'),
             default_duration_minutes: String(service.default_duration_minutes),
@@ -266,6 +284,10 @@ export function ServicePartial({
                         className="data-[vaul-drawer-direction=right]:sm:max-w-2xl"
                     >
                         <form onSubmit={handleSubmit} className="space-y-4">
+                            <AppLocaleTabs
+                                value={activeLocale}
+                                onChange={setActiveLocale}
+                            />
                             <AppSelect
                                 id="service-category"
                                 label="Category"
@@ -279,35 +301,54 @@ export function ServicePartial({
                             />
                             <AppInput
                                 id="service-name"
-                                label="Name"
-                                value={serviceForm.data.name}
-                                onChange={(e) =>
-                                    serviceForm.setData('name', e.target.value)
+                                label={`Name (${activeLocale.toUpperCase()})`}
+                                value={
+                                    serviceForm.data.name[activeLocale] ?? ''
                                 }
-                                error={serviceForm.errors.name}
-                                required
+                                onChange={(e) =>
+                                    serviceForm.setData('name', {
+                                        ...serviceForm.data.name,
+                                        [activeLocale]: e.target.value,
+                                    })
+                                }
+                                error={
+                                    serviceErrors[`name.${activeLocale}`] ??
+                                    serviceErrors['name.en'] ??
+                                    serviceForm.errors.name
+                                }
+                                required={activeLocale === 'en'}
                             />
                             <div className="grid gap-2">
                                 <Label htmlFor="service-description">
-                                    Description
+                                    {`Description (${activeLocale.toUpperCase()})`}
                                 </Label>
                                 <Textarea
                                     id="service-description"
                                     rows={3}
-                                    value={serviceForm.data.description}
+                                    value={
+                                        serviceForm.data.description[
+                                            activeLocale
+                                        ] ?? ''
+                                    }
                                     onChange={(e) =>
-                                        serviceForm.setData(
-                                            'description',
-                                            e.target.value,
-                                        )
+                                        serviceForm.setData('description', {
+                                            ...serviceForm.data.description,
+                                            [activeLocale]: e.target.value,
+                                        })
                                     }
                                     placeholder="Describe what this service covers."
                                     aria-invalid={Boolean(
-                                        serviceForm.errors.description,
+                                        serviceErrors[
+                                            `description.${activeLocale}`
+                                        ] ?? serviceForm.errors.description,
                                     )}
                                 />
                                 <InputError
-                                    message={serviceForm.errors.description}
+                                    message={
+                                        serviceErrors[
+                                            `description.${activeLocale}`
+                                        ] ?? serviceForm.errors.description
+                                    }
                                 />
                             </div>
                             <div className="grid gap-2">

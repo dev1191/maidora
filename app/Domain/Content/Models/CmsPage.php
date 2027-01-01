@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
@@ -24,7 +25,10 @@ use Illuminate\Support\Carbon;
 class CmsPage extends Model
 {
     /** @use HasFactory<CmsPageFactory> */
-    use HasFactory;
+    use HasFactory, HasTranslations;
+
+    /** @var array<int, string> */
+    public array $translatable = ['title', 'content'];
 
     protected $fillable = [
         'slug',

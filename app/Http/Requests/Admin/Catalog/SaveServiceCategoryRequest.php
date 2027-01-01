@@ -17,8 +17,12 @@ class SaveServiceCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:500'],
+            'name' => ['required', 'array'],
+            'name.en' => ['required', 'string', 'max:120'],
+            'name.hi' => ['nullable', 'string', 'max:120'],
+            'description' => ['nullable', 'array'],
+            'description.en' => ['nullable', 'string', 'max:500'],
+            'description.hi' => ['nullable', 'string', 'max:500'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }

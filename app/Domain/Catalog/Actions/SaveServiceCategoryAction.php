@@ -19,9 +19,10 @@ class SaveServiceCategoryAction
         ?ServiceCategory $category = null,
     ): ServiceCategory {
         if ($category === null) {
+            $slugSource = is_array($data['name']) ? ($data['name']['en'] ?? reset($data['name']) ?: 'category') : (string) $data['name'];
             $category = ServiceCategory::query()->create([
                 'name' => $data['name'],
-                'slug' => Str::slug((string) $data['name']).'-'.Str::lower(Str::random(4)),
+                'slug' => Str::slug((string) $slugSource).'-'.Str::lower(Str::random(4)),
                 'description' => $data['description'] ?? null,
                 'active' => true,
                 'sort_order' => (int) ServiceCategory::query()->max('sort_order') + 1,

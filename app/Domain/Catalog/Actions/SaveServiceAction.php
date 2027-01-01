@@ -31,9 +31,10 @@ class SaveServiceAction
         ];
 
         if ($service === null) {
+            $slugSource = is_array($data['name']) ? ($data['name']['en'] ?? reset($data['name']) ?: 'service') : (string) $data['name'];
             $service = Service::query()->create([
                 ...$attributes,
-                'slug' => Str::slug((string) $data['name']).'-'.Str::lower(Str::random(4)),
+                'slug' => Str::slug((string) $slugSource).'-'.Str::lower(Str::random(4)),
                 'active' => true,
                 'sort_order' => (int) Service::query()->max('sort_order') + 1,
             ]);

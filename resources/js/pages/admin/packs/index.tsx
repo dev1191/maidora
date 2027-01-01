@@ -14,11 +14,22 @@ export default function AdminPacksIndex({ packs }: { packs: PackItem[] }) {
 
     const form = useForm<PackFormData>(DEFAULT_PACK_FORM);
 
-    function startEdit(pack: PackItem) {
+    function startEdit(
+        pack: PackItem & {
+            name_translations?: Record<string, string>;
+            description_translations?: Record<string, string>;
+        },
+    ) {
         setEditingId(pack.id);
         form.setData({
-            name: pack.name,
-            description: pack.description ?? '',
+            name: {
+                en: pack.name_translations?.en ?? pack.name ?? '',
+                hi: pack.name_translations?.hi ?? '',
+            },
+            description: {
+                en: pack.description_translations?.en ?? pack.description ?? '',
+                hi: pack.description_translations?.hi ?? '',
+            },
             visit_count: pack.visit_count,
             duration_minutes: pack.duration_minutes,
             validity_days: pack.validity_days,

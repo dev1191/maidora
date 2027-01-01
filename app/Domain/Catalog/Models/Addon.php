@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
@@ -26,7 +27,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Addon extends Model implements HasMedia
 {
     /** @use HasFactory<AddonFactory> */
-    use HasFactory, InteractsWithMedia;
+    use HasFactory, HasTranslations, InteractsWithMedia;
+
+    /** @var array<int, string> */
+    public array $translatable = ['name', 'description'];
 
     protected $fillable = [
         'name',
