@@ -184,7 +184,7 @@ class ProfitAndLossService
     }
 
     /**
-     * @return list<array{zone_id: int, zone_name: string, revenue: float, worker_cost: float, profit: float, margin_percent: float}>
+     * @return array<int, array{zone_id: int, zone_name: string, revenue: float, worker_cost: float, profit: float, margin_percent: float}>
      */
     private function buildZoneBreakdown(CarbonInterface $start, CarbonInterface $end, ?int $zoneId): array
     {

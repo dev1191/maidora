@@ -7,6 +7,8 @@ use App\Domain\Payment\Models\PaymentGateway;
 use App\Enums\PaymentStatus;
 use Illuminate\Validation\ValidationException;
 use Razorpay\Api\Api as RazorpayApi;
+use Razorpay\Api\Payment as RazorpayPayment;
+use Razorpay\Api\PaymentLink;
 use Srmklive\PayPal\Services\PayPal as PayPalClient;
 use Stripe\StripeClient;
 
@@ -57,7 +59,7 @@ class VerifyAndCapturePaymentAction
         $api = new RazorpayApi($keyId, $keySecret);
 
         if (str_starts_with($providerOrderId, 'plink_')) {
-            $link = $api->paymentLink->fetch($providerOrderId);
+            $link = (new PaymentLink)->fetch($providerOrderId);
 
             if (($link['status'] ?? null) !== 'paid') {
                 throw ValidationException::withMessages([
@@ -77,7 +79,7 @@ class VerifyAndCapturePaymentAction
             ]);
         }
 
-        $rp = $api->payment->fetch($providerPaymentId);
+        $rp = (new RazorpayPayment)->fetch($providerPaymentId);
 
         if (($rp['status'] ?? null) !== 'captured') {
             throw ValidationException::withMessages([
@@ -161,7 +163,7 @@ class VerifyAndCapturePaymentAction
             ]);
         }
 
-        $mode = ($gateway?->is_test_mode ?? true) ? 'sandbox' : 'live';
+        $mode = ($gateway->is_test_mode ?? true) ? 'sandbox' : 'live';
         $provider = new PayPalClient;
         $provider->setApiCredentials([
             'mode' => $mode,
@@ -180,9 +182,14 @@ class VerifyAndCapturePaymentAction
 
         $order = $provider->showOrderDetails($orderId);
 
+        if (! is_array($order)) {
+            throw ValidationException::withMessages([
+                'payment' => ['PayPal order status is unknown, not COMPLETED.'],
+            ]);
+        }
         if (($order['status'] ?? null) !== 'COMPLETED') {
             throw ValidationException::withMessages([
-                'payment' => ['PayPal order status is '.($order['status'] ?? 'unknown').', not COMPLETED.'],
+                'payment' => ['PayPal order status is '.(($order['status'] ?? null) ?? 'unknown').', not COMPLETED.'],
             ]);
         }
 

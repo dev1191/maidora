@@ -60,9 +60,9 @@ class WorkflowDemoSeeder extends Seeder
 
         $pricing = app(PricingSettings::class);
         $currency = default_currency();
-        $subtotal = (float) ($package?->base_price ?? $pricing->base_hourly_rate ?? 499.00);
-        $durationMinutes = (int) ($package?->duration_minutes ?? 60);
-        $itemName = $package?->name ?? $service->name;
+        $subtotal = (float) ($package->base_price ?? $pricing->base_hourly_rate);
+        $durationMinutes = (int) ($package->duration_minutes ?? 60);
+        $itemName = $package->name ?? $service->name;
 
         $platformFee = $pricing->platform_fee_type === 'percentage'
             ? round($subtotal * ((float) $pricing->platform_fee_amount / 100), 2)

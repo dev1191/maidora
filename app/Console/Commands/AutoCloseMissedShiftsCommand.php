@@ -39,7 +39,11 @@ class AutoCloseMissedShiftsCommand extends Command
             );
 
             $shift->update([
-                'notes' => trim(($shift->notes ? $shift->notes.' | ' : '').'Auto-closed: missed_checkout (needs review)'),
+                'meta' => array_merge($shift->meta ?? [], [
+                    'auto_closed' => true,
+                    'reason' => 'missed_checkout',
+                    'needs_review' => true,
+                ]),
             ]);
 
             $closed++;

@@ -141,7 +141,7 @@ class CreateQuoteAction
         $rule = $this->resolveEffectivePricingRule($zone->id, $service->id);
         $pricingSettings = app(PricingSettings::class);
         $bookingSettings = app(BookingSettings::class);
-        $currency = $package?->currency ?? app(GeneralSettings::class)->default_currency;
+        $currency = $package->currency ?? app(GeneralSettings::class)->default_currency;
 
         if ($isHourly) {
             $hourlyRateCents = $this->toCents($pricingSettings->base_hourly_rate);
@@ -210,7 +210,7 @@ class CreateQuoteAction
             ],
             'package' => [
                 'id' => $package?->id,
-                'name' => $package?->name ?? $baseDurationMinutes.' min visit',
+                'name' => $package->name ?? $baseDurationMinutes.' min visit',
                 'duration_minutes' => $baseDurationMinutes,
                 'base_price' => $this->fromCents($baseCents),
             ],

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\Finance\Services\ProfitAndLossService;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Http\Controllers\Controller;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -72,7 +73,7 @@ class AdminFinanceController extends Controller
     }
 
     /**
-     * @return array{0: Carbon, 1: Carbon, 2: int|null}
+     * @return array{0: CarbonInterface, 1: CarbonInterface, 2: int<1, max>|null}
      */
     private function resolveFilters(Request $request): array
     {

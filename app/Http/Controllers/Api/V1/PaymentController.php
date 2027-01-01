@@ -25,6 +25,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Razorpay\Api\Api;
 use Razorpay\Api\Payment as RazorpayPayment;
+use Razorpay\Api\PaymentLink;
 use Srmklive\PayPal\Services\PayPal as PayPalClient;
 use Stripe\StripeClient;
 
@@ -437,7 +438,7 @@ class PaymentController extends ApiController
 
         try {
             $api = new Api($keyId, $keySecret);
-            $link = $api->paymentLink->fetch($plinkId);
+            $link = (new PaymentLink)->fetch($plinkId);
 
             if (($link['status'] ?? null) !== 'paid') {
                 return;

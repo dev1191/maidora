@@ -47,7 +47,7 @@ class BookingSlotController extends ApiController
             ? (int) Addon::query()->where('active', true)->whereIn('id', $addonIds)->sum('duration_delta_minutes')
             : 0;
 
-        $service = $package?->service
+        $service = $package->service
             ?? Service::query()->where('active', true)->orderBy('id')->first();
         $durationMinutes = isset($validated['duration_minutes'])
             ? (int) $validated['duration_minutes'] + $addonDuration

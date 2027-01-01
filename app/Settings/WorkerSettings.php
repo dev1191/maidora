@@ -22,6 +22,7 @@ class WorkerSettings extends Settings
 
     public int $inactivity_offline_minutes;
 
+    /** @var array<string, array{start: string, end: string}> */
     public array $default_working_hours = [
         'mon' => ['start' => '08:00', 'end' => '20:00'],
         'tue' => ['start' => '08:00', 'end' => '20:00'],
