@@ -74,16 +74,16 @@ export default function AdminShiftsIndex({
     function handleTabChange(nextStatus: string) {
         const value = nextStatus === 'all' ? '' : nextStatus;
         setStatus(value);
-        const params = new URLSearchParams();
-        if (search !== '') params.set('filter[search]', search);
-        if (value !== '') params.set('filter[status]', value);
-        if (zoneId !== '') params.set('filter[zone_id]', zoneId);
-        if (dateFrom !== '') params.set('filter[date_from]', dateFrom);
-        if (dateTo !== '') params.set('filter[date_to]', dateTo);
         setTableLoading(true);
         router.get(
-            params.size ? `${index().url}?${params}` : index().url,
-            {},
+            index().url,
+            {
+                'filter[search]': search.trim() || undefined,
+                'filter[status]': value || undefined,
+                'filter[zone_id]': zoneId || undefined,
+                'filter[date_from]': dateFrom || undefined,
+                'filter[date_to]': dateTo || undefined,
+            },
             {
                 preserveState: true,
                 replace: true,
@@ -100,11 +100,16 @@ export default function AdminShiftsIndex({
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        const params = new URLSearchParams(filterParams());
         setTableLoading(true);
         router.get(
-            params.size ? `${index().url}?${params}` : index().url,
-            {},
+            index().url,
+            {
+                'filter[search]': search.trim() || undefined,
+                'filter[status]': status || undefined,
+                'filter[zone_id]': zoneId || undefined,
+                'filter[date_from]': dateFrom || undefined,
+                'filter[date_to]': dateTo || undefined,
+            },
             {
                 preserveState: true,
                 replace: true,
@@ -112,16 +117,6 @@ export default function AdminShiftsIndex({
                 onError: () => setTableLoading(false),
             },
         );
-    }
-
-    function filterParams(): [string, string][] {
-        const entries: [string, string][] = [];
-        if (search !== '') entries.push(['filter[search]', search]);
-        if (status !== '') entries.push(['filter[status]', status]);
-        if (zoneId !== '') entries.push(['filter[zone_id]', zoneId]);
-        if (dateFrom !== '') entries.push(['filter[date_from]', dateFrom]);
-        if (dateTo !== '') entries.push(['filter[date_to]', dateTo]);
-        return entries;
     }
 
     function resetFilters() {
@@ -211,26 +206,7 @@ export default function AdminShiftsIndex({
                                             className="h-10 rounded-[10px] pl-9"
                                         />
                                     </div>
-                                    <AppSelect
-                                        containerClassName="w-44"
-                                        value={status || 'all'}
-                                        onValueChange={(value) =>
-                                            setStatus(
-                                                value === 'all' ? '' : value,
-                                            )
-                                        }
-                                        placeholder="All statuses"
-                                        options={[
-                                            {
-                                                value: 'all',
-                                                label: 'All statuses',
-                                            },
-                                            ...statuses.map((s) => ({
-                                                value: s,
-                                                label: s,
-                                            })),
-                                        ]}
-                                    />
+
                                     <AppSelect
                                         containerClassName="w-40"
                                         value={zoneId || 'all'}
