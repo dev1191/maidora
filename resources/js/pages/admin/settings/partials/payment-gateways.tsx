@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { update as updatePaymentGateway } from '@/routes/admin/settings/payment-gateways';
+import { useTranslation } from 'react-i18next';
 
 const GATEWAY_LOGOS: Record<string, string> = {
     stripe: '/storage/gateways/stripe.png',
@@ -45,6 +46,7 @@ export type PaymentGatewayItem = {
 };
 
 function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
+    const { t } = useTranslation('admin');
     const initialCredentials = Object.fromEntries(
         gateway.credential_fields.map((field) => [
             field.key,
@@ -133,7 +135,9 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
                         }
                     />
                     <span className="text-sm font-medium">
-                        Enable {gateway.name}
+                        {t('settings.payment_gateways.label_is_active', {
+                            name: gateway.name,
+                        })}
                     </span>
                 </label>
 
@@ -149,14 +153,14 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
                         }
                     />
                     <span className="text-sm font-medium">
-                        Test / Sandbox Mode
+                        {t('settings.payment_gateways.label_is_test_mode')}
                     </span>
                 </label>
 
                 <AppInput
                     id={`${gateway.code}_sort_order`}
                     type="number"
-                    label="Sort Order"
+                    label={t('settings.payment_gateways.label_sort_order')}
                     min={0}
                     max={100}
                     value={data.sort_order}
@@ -170,11 +174,10 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
             <div className="space-y-4 p-5">
                 <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                        API Credentials
+                        {t('settings.payment_gateways.label_api_credentials')}
                     </h3>
                     <p className="text-xs text-muted-foreground">
-                        Keys are encrypted at rest. Leave secret fields blank to
-                        keep existing saved values.
+                        {t('settings.payment_gateways.desc_api_credentials')}
                     </p>
                 </div>
 
@@ -272,11 +275,13 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
             <div className="flex items-center justify-end gap-3 px-5 py-4">
                 {recentlySuccessful && (
                     <span className="text-xs font-medium text-muted-foreground">
-                        Saved
+                        {t('settings.save_bar.saved')}
                     </span>
                 )}
                 <AppButton type="submit" loading={processing} icon={<Save />}>
-                    Save {gateway.name}
+                    {t('settings.payment_gateways.btn_save_credentials', {
+                        name: gateway.name,
+                    })}
                 </AppButton>
             </div>
         </form>

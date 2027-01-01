@@ -6,6 +6,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useTranslation } from 'react-i18next';
 
 export type NotificationSettingsData = {
     push_enabled: boolean;
@@ -23,13 +24,13 @@ type Props = {
 };
 
 export function NotificationSettingsTab({ data, onChange }: Props) {
+    const { t } = useTranslation('admin');
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Notification Settings</CardTitle>
+                <CardTitle>{t('settings.notifications.title')}</CardTitle>
                 <CardDescription>
-                    Enable or disable push, SMS, and real-time notification
-                    channels across the platform.
+                    {t('settings.notifications.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -40,7 +41,7 @@ export function NotificationSettingsTab({ data, onChange }: Props) {
                             onChange('push_enabled', checked === true)
                         }
                     />
-                    Push notifications enabled (FCM)
+                    {t('settings.notifications.checkbox_push')}
                 </label>
                 <label className="flex items-center gap-3 rounded-lg border p-3 text-sm">
                     <Checkbox
@@ -49,7 +50,7 @@ export function NotificationSettingsTab({ data, onChange }: Props) {
                             onChange('sms_enabled', checked === true)
                         }
                     />
-                    SMS notifications enabled
+                    {t('settings.notifications.checkbox_sms')}
                 </label>
                 <label className="flex items-center gap-3 rounded-lg border p-3 text-sm">
                     <Checkbox
@@ -58,7 +59,7 @@ export function NotificationSettingsTab({ data, onChange }: Props) {
                             onChange('realtime_enabled', checked === true)
                         }
                     />
-                    Realtime WebSocket broadcasts enabled
+                    {t('settings.notifications.checkbox_realtime')}
                 </label>
                 <label className="flex items-center gap-3 rounded-lg border p-3 text-sm">
                     <Checkbox
@@ -70,7 +71,7 @@ export function NotificationSettingsTab({ data, onChange }: Props) {
                             )
                         }
                     />
-                    SMS fallback for worker job offers
+                    {t('settings.notifications.checkbox_sms_fallback')}
                 </label>
             </CardContent>
         </Card>

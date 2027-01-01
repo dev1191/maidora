@@ -8,15 +8,17 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 const DAYS = [
-    { key: 'mon', label: 'Monday' },
-    { key: 'tue', label: 'Tuesday' },
-    { key: 'wed', label: 'Wednesday' },
-    { key: 'thu', label: 'Thursday' },
-    { key: 'fri', label: 'Friday' },
-    { key: 'sat', label: 'Saturday' },
-    { key: 'sun', label: 'Sunday' },
+    { key: 'mon', label: i18n.t('settings.worker.day_mon') },
+    { key: 'tue', label: i18n.t('settings.worker.day_tue') },
+    { key: 'wed', label: i18n.t('settings.worker.day_wed') },
+    { key: 'thu', label: i18n.t('settings.worker.day_thu') },
+    { key: 'fri', label: i18n.t('settings.worker.day_fri') },
+    { key: 'sat', label: i18n.t('settings.worker.day_sat') },
+    { key: 'sun', label: i18n.t('settings.worker.day_sun') },
 ] as const;
 
 export type WorkerSettingsData = {
@@ -43,6 +45,7 @@ type Props = {
 };
 
 export function WorkerSettingsTab({ data, errors, onChange }: Props) {
+    const { t } = useTranslation('admin');
     function updateDay(day: string, field: 'start' | 'end', value: string) {
         const current = data.default_working_hours ?? {};
         const dayValue = current[day] ?? { start: '08:00', end: '20:00' };
@@ -55,10 +58,9 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Worker Settings</CardTitle>
+                <CardTitle>{t('settings.worker.title')}</CardTitle>
                 <CardDescription>
-                    Control worker onboarding, document verification, live
-                    availability thresholds, and global default schedules.
+                    {t('settings.worker.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -70,7 +72,7 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                                 onChange('onboarding_enabled', checked === true)
                             }
                         />
-                        Onboarding enabled
+                        {t('settings.worker.checkbox_onboarding')}
                     </label>
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox
@@ -79,7 +81,7 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                                 onChange('require_training', checked === true)
                             }
                         />
-                        Require training
+                        {t('settings.worker.checkbox_require_training')}
                     </label>
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox
@@ -91,7 +93,7 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                                 )
                             }
                         />
-                        Auto-approve documents
+                        {t('settings.worker.checkbox_auto_approve_documents')}
                     </label>
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox
@@ -103,13 +105,15 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                                 )
                             }
                         />
-                        Auto-approve clean shifts
+                        {t(
+                            'settings.worker.checkbox_auto_approve_clean_shifts',
+                        )}
                     </label>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <AppInput
-                        label="Location Freshness (Seconds)"
+                        label={t('settings.worker.label_location_freshness')}
                         type="number"
                         min="10"
                         max="3600"
@@ -123,7 +127,7 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.location_freshness_seconds}
                     />
                     <AppInput
-                        label="Inactivity Offline Timeout (Minutes)"
+                        label={t('settings.worker.label_inactivity_offline')}
                         type="number"
                         min="1"
                         max="1440"
@@ -137,7 +141,7 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.inactivity_offline_minutes}
                     />
                     <AppInput
-                        label="Check-out Reminder Delay (Minutes)"
+                        label={t('settings.worker.label_checkout_reminder')}
                         type="number"
                         min="0"
                         max="240"
@@ -151,7 +155,7 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.checkout_reminder_minutes}
                     />
                     <AppInput
-                        label="Missed Check-out Auto-Close Grace (Minutes)"
+                        label={t('settings.worker.label_missed_checkout_grace')}
                         type="number"
                         min="15"
                         max="720"
@@ -171,16 +175,18 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                 <div className="space-y-4 border-t border-border pt-4">
                     <div>
                         <h3 className="text-sm font-medium text-foreground">
-                            Default Worker Schedule
+                            {t('settings.worker.label_default_worker_schedule')}
                         </h3>
                         <p className="text-xs text-muted-foreground">
-                            Applies to workers who have not set custom hours.
+                            {t('settings.worker.desc_default_worker_schedule')}
                         </p>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <AppTimePicker
-                            label="Default Lunch Start"
+                            label={t(
+                                'settings.worker.label_default_lunch_start',
+                            )}
                             value={data.default_lunch_start || '13:00'}
                             onChange={(val) =>
                                 onChange('default_lunch_start', val)
@@ -188,7 +194,7 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
                             error={errors.default_lunch_start}
                         />
                         <AppTimePicker
-                            label="Default Lunch End"
+                            label={t('settings.worker.label_default_lunch_end')}
                             value={data.default_lunch_end || '14:00'}
                             onChange={(val) =>
                                 onChange('default_lunch_end', val)
@@ -199,10 +205,10 @@ export function WorkerSettingsTab({ data, errors, onChange }: Props) {
 
                     <div className="overflow-hidden rounded-xl border border-border">
                         <div className="grid grid-cols-[1fr_minmax(0,11rem)_auto_minmax(0,11rem)] items-center gap-3 border-b border-border bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground">
-                            <span>Day</span>
-                            <span>Start</span>
+                            <span>{t('settings.worker.col_day')}</span>
+                            <span>{t('settings.worker.col_start')}</span>
                             <span className="w-3" />
-                            <span>End</span>
+                            <span>{t('settings.worker.col_end')}</span>
                         </div>
                         <div className="divide-y divide-border">
                             {DAYS.map(({ key, label }) => {

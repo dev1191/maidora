@@ -6,6 +6,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useTranslation } from 'react-i18next';
 
 export type BookingSettingsData = {
     min_lead_time_minutes: number;
@@ -32,20 +33,20 @@ export function BookingSettingsTab<T extends BookingSettingsData>({
     setData,
     errors,
 }: Props<T>) {
+    const { t } = useTranslation('admin');
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Booking &amp; Dispatch Defaults</CardTitle>
+                <CardTitle>{t('settings.booking.title')}</CardTitle>
                 <CardDescription>
-                    Platform-wide timing defaults for quotes, cancellations, and
-                    dispatch rounds.
+                    {t('settings.booking.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-3">
                 <AppInput
                     id="min_lead_time_minutes"
                     type="number"
-                    label="Min Lead Time (mins)"
+                    label={t('settings.booking.label_min_lead_time')}
                     value={data.min_lead_time_minutes}
                     onChange={(e) =>
                         setData('min_lead_time_minutes', Number(e.target.value))
@@ -56,7 +57,7 @@ export function BookingSettingsTab<T extends BookingSettingsData>({
                 <AppInput
                     id="cancellation_cutoff_minutes"
                     type="number"
-                    label="Cancellation Cutoff (mins)"
+                    label={t('settings.booking.label_cancellation_cutoff')}
                     value={data.cancellation_cutoff_minutes}
                     onChange={(e) =>
                         setData(
@@ -70,7 +71,7 @@ export function BookingSettingsTab<T extends BookingSettingsData>({
                 <AppInput
                     id="reschedule_cutoff_minutes"
                     type="number"
-                    label="Reschedule Cutoff (mins)"
+                    label={t('settings.booking.label_reschedule_cutoff')}
                     value={data.reschedule_cutoff_minutes}
                     onChange={(e) =>
                         setData(
@@ -84,7 +85,7 @@ export function BookingSettingsTab<T extends BookingSettingsData>({
                 <AppInput
                     id="offer_expiry_seconds"
                     type="number"
-                    label="Offer Timeout (seconds)"
+                    label={t('settings.booking.label_offer_timeout')}
                     value={data.offer_expiry_seconds}
                     onChange={(e) =>
                         setData('offer_expiry_seconds', Number(e.target.value))
@@ -95,7 +96,7 @@ export function BookingSettingsTab<T extends BookingSettingsData>({
                 <AppInput
                     id="max_dispatch_rounds"
                     type="number"
-                    label="Max Dispatch Rounds"
+                    label={t('settings.booking.label_max_dispatch_rounds')}
                     value={data.max_dispatch_rounds}
                     onChange={(e) =>
                         setData('max_dispatch_rounds', Number(e.target.value))
@@ -106,7 +107,7 @@ export function BookingSettingsTab<T extends BookingSettingsData>({
                 <AppInput
                     id="quote_expiry_minutes"
                     type="number"
-                    label="Quote Expiry (mins)"
+                    label={t('settings.booking.label_quote_expiry')}
                     value={data.quote_expiry_minutes}
                     onChange={(e) =>
                         setData('quote_expiry_minutes', Number(e.target.value))
@@ -116,7 +117,7 @@ export function BookingSettingsTab<T extends BookingSettingsData>({
                 <AppInput
                     id="scheduled_dispatch_lead_minutes"
                     type="number"
-                    label="Scheduled Dispatch Lead (mins)"
+                    label={t('settings.booking.label_scheduled_dispatch_lead')}
                     value={data.scheduled_dispatch_lead_minutes ?? 120}
                     onChange={(e) =>
                         setData(
@@ -129,7 +130,7 @@ export function BookingSettingsTab<T extends BookingSettingsData>({
                 <AppInput
                     id="booking_reminder_minutes"
                     type="number"
-                    label="Booking Reminder (mins before)"
+                    label={t('settings.booking.label_booking_reminder')}
                     value={data.booking_reminder_minutes ?? 30}
                     onChange={(e) =>
                         setData(

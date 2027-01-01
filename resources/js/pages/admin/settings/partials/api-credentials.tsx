@@ -17,6 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { destroy, upsert } from '@/routes/admin/settings/api-credentials';
+import { useTranslation } from 'react-i18next';
 
 export type ApiCredentialItem = {
     id: number | null;
@@ -34,6 +35,7 @@ export type ApiCredentialItem = {
 };
 
 function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
+    const { t } = useTranslation('admin');
     const { isDemo } = usePage<{ isDemo?: boolean }>().props;
     const form = useForm<{
         _method: string;
@@ -80,10 +82,16 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                         <Badge
                             variant={item.is_active ? 'default' : 'secondary'}
                         >
-                            {item.is_active ? 'Active' : 'Inactive'}
+                            {item.is_active
+                                ? t('settings.payment_gateways.status_active')
+                                : t(
+                                      'settings.payment_gateways.status_inactive',
+                                  )}
                         </Badge>
                         {item.has_credentials && (
-                            <Badge variant="outline">Configured</Badge>
+                            <Badge variant="outline">
+                                {t('settings.api_credentials.badge_configured')}
+                            </Badge>
                         )}
                     </div>
                     {item.description && (
@@ -105,7 +113,7 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                         }
                     >
                         <Trash2 className="mr-1.5 size-3.5 text-destructive" />
-                        Remove
+                        {t('settings.payment_gateways.btn_remove')}
                     </Button>
                 )}
             </CardHeader>
@@ -114,23 +122,29 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                     {item.has_credentials && item.provider === 'firebase' && (
                         <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
                             <p className="font-medium">
-                                Active Service Account
+                                {t(
+                                    'settings.api_credentials.active_service_account',
+                                )}
                             </p>
                             <div className="mt-1 grid gap-1 text-muted-foreground sm:grid-cols-3">
                                 <span>
-                                    Project:{' '}
+                                    {t(
+                                        'settings.api_credentials.field_project',
+                                    )}
+                                    :{' '}
                                     <strong className="text-foreground">
                                         {item.meta.project_id ?? '—'}
                                     </strong>
                                 </span>
                                 <span>
-                                    Client:{' '}
+                                    {t('settings.api_credentials.field_client')}
+                                    :{' '}
                                     <strong className="text-foreground">
                                         {item.meta.client_email ?? '—'}
                                     </strong>
                                 </span>
                                 <span>
-                                    File:{' '}
+                                    {t('settings.api_credentials.field_file')}:{' '}
                                     <strong className="text-foreground">
                                         {item.meta.file_name ?? '—'}
                                     </strong>
@@ -141,7 +155,9 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <AppInput
-                            label="Display Name"
+                            label={t(
+                                'settings.api_credentials.label_display_name',
+                            )}
                             value={form.data.name}
                             onChange={(e) =>
                                 form.setData('name', e.target.value)
@@ -152,7 +168,9 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                         {item.provider === 'twilio' ? (
                             <>
                                 <AppInput
-                                    label="Account SID"
+                                    label={t(
+                                        'settings.api_credentials.label_account_sid',
+                                    )}
                                     placeholder={
                                         item.has_credentials
                                             ? 'Leave blank to keep existing'
@@ -170,7 +188,9 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                                     <Label
                                         htmlFor={`cred-token-${item.provider}`}
                                     >
-                                        Auth Token
+                                        {t(
+                                            'settings.api_credentials.label_auth_token',
+                                        )}
                                     </Label>
                                     <PasswordInput
                                         id={`cred-token-${item.provider}`}
@@ -203,7 +223,7 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                         ) : item.provider === 'openexchangerates' ? (
                             <div className="grid gap-2 sm:col-span-2">
                                 <Label htmlFor={`cred-app-id-${item.provider}`}>
-                                    App ID
+                                    {t('settings.api_credentials.label_app_id')}
                                 </Label>
                                 <PasswordInput
                                     id={`cred-app-id-${item.provider}`}
@@ -224,7 +244,9 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                         ) : (
                             <div className="grid gap-2">
                                 <Label htmlFor={`cred-file-${item.provider}`}>
-                                    Service Account JSON
+                                    {t(
+                                        'settings.api_credentials.label_service_account_json',
+                                    )}
                                 </Label>
                                 <Input
                                     id={`cred-file-${item.provider}`}
@@ -252,7 +274,12 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                                     form.setData('is_active', Boolean(checked))
                                 }
                             />
-                            <span>Enable {item.provider} integration</span>
+                            <span>
+                                {t(
+                                    'settings.api_credentials.label_enable_integration',
+                                    { provider: item.provider },
+                                )}
+                            </span>
                         </label>
 
                         <AppButton
@@ -260,7 +287,7 @@ function ApiCredentialCard({ item }: { item: ApiCredentialItem }) {
                             loading={form.processing}
                             icon={<Upload />}
                         >
-                            Save Credentials
+                            {t('settings.api_credentials.btn_save_credentials')}
                         </AppButton>
                     </div>
                 </form>

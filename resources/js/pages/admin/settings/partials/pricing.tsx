@@ -9,6 +9,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useTranslation } from 'react-i18next';
 
 export type PricingSettingsData = {
     tax_label: string;
@@ -39,13 +40,13 @@ type Props = {
 };
 
 export function PricingSettingsTab({ data, errors, onChange }: Props) {
+    const { t } = useTranslation('admin');
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Pricing & Tax Settings</CardTitle>
+                <CardTitle>{t('settings.pricing.title')}</CardTitle>
                 <CardDescription>
-                    Configure tax labels, platform fees, cancellation fees,
-                    surge caps, and coupon stacking.
+                    {t('settings.pricing.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -60,7 +61,7 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                                 )
                             }
                         />
-                        Surge pricing enabled
+                        {t('settings.pricing.checkbox_surge')}
                     </label>
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox
@@ -72,7 +73,7 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                                 )
                             }
                         />
-                        Allow coupon stacking
+                        {t('settings.pricing.checkbox_coupon_stacking')}
                     </label>
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox
@@ -86,33 +87,45 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                                 )
                             }
                         />
-                        Auto-refund cancelled bookings to wallet
+                        {t('settings.pricing.checkbox_auto_refund')}
                     </label>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
                     <AppInput
-                        label="Tax Label"
-                        placeholder="GST / VAT / Tax"
+                        label={t('settings.pricing.label_tax_label')}
+                        placeholder={t(
+                            'settings.pricing.placeholder_tax_label',
+                        )}
                         maxLength={32}
                         value={data.tax_label}
                         onChange={(e) => onChange('tax_label', e.target.value)}
                         error={errors.tax_label}
                     />
                     <AppSelect
-                        label="Default Tax Mode"
+                        label={t('settings.pricing.label_default_tax_mode')}
                         value={data.default_tax_mode}
                         onValueChange={(value) =>
                             onChange('default_tax_mode', value)
                         }
                         options={[
-                            { value: 'exclusive', label: 'Tax Exclusive' },
-                            { value: 'inclusive', label: 'Tax Inclusive' },
+                            {
+                                value: 'exclusive',
+                                label: t(
+                                    'settings.pricing.option_tax_exclusive',
+                                ),
+                            },
+                            {
+                                value: 'inclusive',
+                                label: t(
+                                    'settings.pricing.option_tax_inclusive',
+                                ),
+                            },
                         ]}
                         error={errors.default_tax_mode}
                     />
                     <AppInput
-                        label="Default Tax Rate (%)"
+                        label={t('settings.pricing.label_default_tax_rate')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -124,19 +137,27 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.default_tax_rate}
                     />
                     <AppSelect
-                        label="Platform Fee Type"
+                        label={t('settings.pricing.label_platform_fee_type')}
                         value={data.platform_fee_type}
                         onValueChange={(value) =>
                             onChange('platform_fee_type', value)
                         }
                         options={[
-                            { value: 'fixed', label: 'Fixed Amount' },
-                            { value: 'percentage', label: 'Percentage (%)' },
+                            {
+                                value: 'fixed',
+                                label: t(
+                                    'settings.pricing.option_fixed_amount',
+                                ),
+                            },
+                            {
+                                value: 'percentage',
+                                label: t('settings.pricing.option_percentage'),
+                            },
                         ]}
                         error={errors.platform_fee_type}
                     />
                     <AppInput
-                        label="Platform Fee Amount"
+                        label={t('settings.pricing.label_platform_fee_amount')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -147,7 +168,7 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.platform_fee_amount}
                     />
                     <AppInput
-                        label="Cancellation Fee Amount"
+                        label={t('settings.pricing.label_cancellation_fee')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -158,7 +179,7 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.cancellation_fee_amount}
                     />
                     <AppInput
-                        label="Instant Cancel Fee Amount"
+                        label={t('settings.pricing.label_instant_cancel_fee')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -172,7 +193,7 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.instant_cancel_fee_amount}
                     />
                     <AppInput
-                        label="Pack Refund Fee Amount"
+                        label={t('settings.pricing.label_pack_refund_fee')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -183,20 +204,29 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.pack_refund_fee_amount}
                     />
                     <AppSelect
-                        label="Rounding Mode"
+                        label={t('settings.pricing.label_rounding_mode')}
                         value={data.rounding_mode}
                         onValueChange={(value) =>
                             onChange('rounding_mode', value)
                         }
                         options={[
-                            { value: 'half_up', label: 'Half Up' },
-                            { value: 'floor', label: 'Floor' },
-                            { value: 'ceil', label: 'Ceiling' },
+                            {
+                                value: 'half_up',
+                                label: t('settings.pricing.option_half_up'),
+                            },
+                            {
+                                value: 'floor',
+                                label: t('settings.pricing.option_floor'),
+                            },
+                            {
+                                value: 'ceil',
+                                label: t('settings.pricing.option_ceil'),
+                            },
                         ]}
                         error={errors.rounding_mode}
                     />
                     <AppInput
-                        label="Base Hourly Rate"
+                        label={t('settings.pricing.label_base_hourly_rate')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -207,10 +237,14 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.base_hourly_rate}
                     />
                     <AppTagInput
-                        label="Allowed Durations (minutes)"
+                        label={t('settings.pricing.label_allowed_durations')}
                         inputMode="numeric"
-                        placeholder="Add minutes (e.g. 60) and press Enter"
-                        helperText="Press Enter or comma to add. Backspace or × to remove."
+                        placeholder={t(
+                            'settings.pricing.placeholder_allowed_durations',
+                        )}
+                        helperText={t(
+                            'settings.pricing.helper_allowed_durations',
+                        )}
                         value={data.allowed_durations
                             .split(',')
                             .map((item) => item.trim())
@@ -221,7 +255,7 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.allowed_durations}
                     />
                     <AppInput
-                        label="Minimum Booking Amount"
+                        label={t('settings.pricing.label_min_booking_amount')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -232,7 +266,7 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.minimum_booking_amount}
                     />
                     <AppInput
-                        label="Max Surge Multiplier"
+                        label={t('settings.pricing.label_max_surge_multiplier')}
                         type="number"
                         step="0.1"
                         min="1"

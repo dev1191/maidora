@@ -14,6 +14,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from 'react-i18next';
 
 export type GeneralSettingsData = {
     platform_name: string;
@@ -84,6 +85,7 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
     dateFormats = [],
     timeFormats = [],
 }: Props<T>) {
+    const { t } = useTranslation('admin');
     const timezoneOptions = (
         timezones.includes(data.default_timezone) || !data.default_timezone
             ? timezones
@@ -115,16 +117,15 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>General Settings</CardTitle>
+                <CardTitle>{t('settings.general.title')}</CardTitle>
                 <CardDescription>
-                    Configurable brand name, support contacts, and default
-                    localization.
+                    {t('settings.general.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
                 <AppInput
                     id="platform_name"
-                    label="Platform Name"
+                    label={t('settings.general.label_platform_name')}
                     value={data.platform_name}
                     onChange={(e) => setData('platform_name', e.target.value)}
                     error={errors.platform_name}
@@ -133,7 +134,7 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
 
                 <AppInput
                     id="tagline"
-                    label="Tagline"
+                    label={t('settings.general.label_tagline')}
                     value={data.tagline}
                     onChange={(e) => setData('tagline', e.target.value)}
                     error={errors.tagline}
@@ -143,7 +144,7 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
                 <AppInput
                     id="support_email"
                     type="email"
-                    label="Support Email"
+                    label={t('settings.general.label_support_email')}
                     value={data.support_email}
                     onChange={(e) => setData('support_email', e.target.value)}
                     error={errors.support_email}
@@ -152,7 +153,7 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
 
                 <AppPhoneInput
                     id="support_phone"
-                    label="Support Phone"
+                    label={t('settings.general.label_support_phone')}
                     value={data.support_phone}
                     onChange={(val) => setData('support_phone', val)}
                     error={errors.support_phone}
@@ -162,8 +163,8 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
 
                 <AppCombobox
                     id="default_timezone"
-                    label="Default Timezone"
-                    placeholder="Select timezone..."
+                    label={t('settings.general.label_default_timezone')}
+                    placeholder={t('settings.general.placeholder_timezone')}
                     emptyText="No timezones found."
                     value={data.default_timezone}
                     onValueChange={(value) =>
@@ -176,8 +177,8 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
 
                 <AppCombobox
                     id="default_currency"
-                    label="Default Currency (ISO 4217)"
-                    placeholder="Select currency..."
+                    label={t('settings.general.label_default_currency')}
+                    placeholder={t('settings.general.placeholder_currency')}
                     emptyText="No currencies found."
                     value={data.default_currency}
                     onValueChange={(value) =>
@@ -190,8 +191,8 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
 
                 <AppSelect
                     id="currency_position"
-                    label="Currency Position"
-                    placeholder="Select position..."
+                    label={t('settings.general.label_currency_position')}
+                    placeholder={t('settings.general.placeholder_timezone')}
                     value={data.currency_position}
                     onValueChange={(value) =>
                         setData('currency_position', value)
@@ -202,8 +203,8 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
 
                 <AppSelect
                     id="currency_decimal_separator"
-                    label="Decimal Separator"
-                    placeholder="Select separator..."
+                    label={t('settings.general.label_decimal_separator')}
+                    placeholder={t('settings.general.placeholder_timezone')}
                     value={data.currency_decimal_separator}
                     onValueChange={(value) =>
                         setData('currency_decimal_separator', value)
@@ -214,8 +215,8 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
 
                 <AppSelect
                     id="date_format"
-                    label="Date Format"
-                    placeholder="Select date format..."
+                    label={t('settings.general.label_date_format')}
+                    placeholder={t('settings.general.placeholder_timezone')}
                     value={data.date_format}
                     onValueChange={(value) => setData('date_format', value)}
                     options={dateFormats}
@@ -224,8 +225,8 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
 
                 <AppSelect
                     id="time_format"
-                    label="Time Format"
-                    placeholder="Select time format..."
+                    label={t('settings.general.label_time_format')}
+                    placeholder={t('settings.general.placeholder_timezone')}
                     value={data.time_format}
                     onValueChange={(value) => setData('time_format', value)}
                     options={timeFormats}
@@ -235,9 +236,9 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
                 <AppInput
                     id="android_app_url"
                     type="url"
-                    label="Android App URL (Google Play)"
+                    label={t('settings.general.label_android_app_url')}
                     value={data.android_app_url}
-                    placeholder="https://play.google.com/store/apps/details?id=..."
+                    placeholder={t('settings.general.placeholder_android')}
                     onChange={(e) => setData('android_app_url', e.target.value)}
                     error={errors.android_app_url}
                 />
@@ -245,9 +246,9 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
                 <AppInput
                     id="ios_app_url"
                     type="url"
-                    label="iOS App URL (App Store)"
+                    label={t('settings.general.label_ios_app_url')}
                     value={data.ios_app_url}
-                    placeholder="https://apps.apple.com/app/id..."
+                    placeholder={t('settings.general.placeholder_ios')}
                     onChange={(e) => setData('ios_app_url', e.target.value)}
                     error={errors.ios_app_url}
                 />
@@ -255,8 +256,8 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
                 <div className="grid gap-4 pt-2 sm:col-span-2 sm:grid-cols-3">
                     <AppUploader
                         id="light_logo"
-                        label="Light Logo"
-                        description="PNG, JPG, WEBP or SVG"
+                        label={t('settings.general.label_light_logo')}
+                        description={t('settings.general.desc_light_logo')}
                         accept="image/jpeg,image/png,image/webp,image/svg+xml"
                         maxSizeMB={2}
                         value={
@@ -279,8 +280,8 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
 
                     <AppUploader
                         id="dark_logo"
-                        label="Dark Logo"
-                        description="PNG, JPG, WEBP or SVG"
+                        label={t('settings.general.label_dark_logo')}
+                        description={t('settings.general.desc_dark_logo')}
                         accept="image/jpeg,image/png,image/webp,image/svg+xml"
                         maxSizeMB={2}
                         value={
@@ -301,8 +302,8 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
 
                     <AppUploader
                         id="favicon"
-                        label="Favicon"
-                        description="PNG, WEBP, SVG or ICO"
+                        label={t('settings.general.label_favicon')}
+                        description={t('settings.general.desc_favicon')}
                         accept="image/png,image/webp,image/svg+xml,image/x-icon,.ico"
                         maxSizeMB={1}
                         value={
@@ -331,14 +332,13 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
                         }
                     />
                     <Label htmlFor="maintenance_mode">
-                        Maintenance mode (pause new customer booking
-                        submissions)
+                        {t('settings.general.checkbox_maintenance')}
                     </Label>
                 </div>
 
                 <div className="grid gap-2 sm:col-span-2">
                     <Label htmlFor="maintenance_text">
-                        Maintenance Message
+                        {t('settings.general.label_maintenance_message')}
                     </Label>
                     <Textarea
                         id="maintenance_text"
@@ -347,7 +347,9 @@ export function GeneralSettingsTab<T extends GeneralSettingsData>({
                         onChange={(e) =>
                             setData('maintenance_text', e.target.value)
                         }
-                        placeholder="Message displayed to customers while maintenance mode is enabled..."
+                        placeholder={t(
+                            'settings.general.placeholder_maintenance',
+                        )}
                         aria-invalid={Boolean(errors.maintenance_text)}
                         required
                     />

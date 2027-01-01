@@ -10,6 +10,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from 'react-i18next';
 
 export type EmailSettingsData = {
     mailer: string;
@@ -35,18 +36,18 @@ type Props = {
 };
 
 export function EmailSettingsTab({ data, errors, onChange }: Props) {
+    const { t } = useTranslation('admin');
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Email & SMTP Settings</CardTitle>
+                <CardTitle>{t('settings.email.title')}</CardTitle>
                 <CardDescription>
-                    Configure outgoing mail driver, SMTP credentials, and sender
-                    identity.
+                    {t('settings.email.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-3">
                 <AppSelect
-                    label="Mailer"
+                    label={t('settings.email.label_mailer')}
                     value={data.mailer}
                     onValueChange={(value) => onChange('mailer', value)}
                     options={[
@@ -61,14 +62,14 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                 {data.mailer === 'smtp' && (
                     <>
                         <AppInput
-                            label="SMTP Host"
+                            label={t('settings.email.label_smtp_host')}
                             placeholder="smtp.mailgun.org"
                             value={data.host}
                             onChange={(e) => onChange('host', e.target.value)}
                             error={errors.host}
                         />
                         <AppInput
-                            label="SMTP Port"
+                            label={t('settings.email.label_smtp_port')}
                             type="number"
                             min="1"
                             max="65535"
@@ -79,7 +80,7 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                             error={errors.port}
                         />
                         <AppInput
-                            label="SMTP Username"
+                            label={t('settings.email.label_smtp_username')}
                             placeholder="postmaster@example.com"
                             value={data.username}
                             onChange={(e) =>
@@ -89,7 +90,7 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                         />
                         <div className="grid gap-2">
                             <Label htmlFor="email-password">
-                                SMTP Password
+                                {t('settings.email.label_smtp_password')}
                             </Label>
                             <PasswordInput
                                 id="email-password"
@@ -107,7 +108,7 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                             <InputError message={errors.password} />
                         </div>
                         <AppSelect
-                            label="Encryption"
+                            label={t('settings.email.label_encryption')}
                             value={data.encryption || 'none'}
                             onValueChange={(value) =>
                                 onChange(
@@ -125,14 +126,14 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                     </>
                 )}
                 <AppInput
-                    label="From Address"
+                    label={t('settings.email.label_from_address')}
                     type="email"
                     value={data.from_address}
                     onChange={(e) => onChange('from_address', e.target.value)}
                     error={errors.from_address}
                 />
                 <AppInput
-                    label="From Name"
+                    label={t('settings.email.label_from_name')}
                     value={data.from_name}
                     onChange={(e) => onChange('from_name', e.target.value)}
                     error={errors.from_name}
@@ -142,7 +143,7 @@ export function EmailSettingsTab({ data, errors, onChange }: Props) {
                 ) && (
                     <div className="space-y-1.5 sm:col-span-3">
                         <Label htmlFor="email-api-key">
-                            API Key
+                            {t('settings.email.label_api_key')}
                             {data.has_api_key ? ' (saved)' : ''}
                         </Label>
                         <PasswordInput

@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from 'react-i18next';
 import type { CurrencyOption } from './general';
 
 export type ReferralSettingsData = {
@@ -36,6 +37,7 @@ export function ReferralSettingsTab({
     currencies,
     onChange,
 }: Props) {
+    const { t } = useTranslation('admin');
     const currencyOptions = useMemo(
         () =>
             currencies.map((c) => ({
@@ -49,10 +51,9 @@ export function ReferralSettingsTab({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Referral Settings</CardTitle>
+                <CardTitle>{t('settings.referral.title')}</CardTitle>
                 <CardDescription>
-                    Configure customer and worker referral rewards and minimum
-                    qualifying booking amount.
+                    {t('settings.referral.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -65,18 +66,17 @@ export function ReferralSettingsTab({
                     />
                     <div>
                         <Label className="cursor-pointer font-medium">
-                            Enable Referral Program
+                            {t('settings.referral.checkbox_enable')}
                         </Label>
                         <p className="text-xs text-muted-foreground">
-                            Allow customers and workers to earn rewards when
-                            referring new users.
+                            {t('settings.referral.desc_enable')}
                         </p>
                     </div>
                 </label>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <AppInput
-                        label="Customer Reward Amount"
+                        label={t('settings.referral.label_customer_reward')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -87,7 +87,7 @@ export function ReferralSettingsTab({
                         error={errors.customer_reward_amount}
                     />
                     <AppInput
-                        label="Worker Reward Amount"
+                        label={t('settings.referral.label_worker_reward')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -98,7 +98,7 @@ export function ReferralSettingsTab({
                         error={errors.worker_reward_amount}
                     />
                     <AppInput
-                        label="Minimum Qualifying Booking Amount"
+                        label={t('settings.referral.label_min_booking')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -113,7 +113,7 @@ export function ReferralSettingsTab({
                     />
                     <AppCombobox
                         id="reward_currency"
-                        label="Reward Currency (ISO 4217)"
+                        label={t('settings.referral.label_reward_currency')}
                         placeholder="Select currency..."
                         emptyText="No currencies found."
                         value={data.reward_currency}

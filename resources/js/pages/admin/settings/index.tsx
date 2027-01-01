@@ -1,4 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import {
     BadgeDollarSign,
     Bell,
@@ -141,6 +143,7 @@ export default function AdminSettings({
     dateFormats = [],
     timeFormats = [],
 }: Props) {
+    const { t } = useTranslation('admin');
     const [activeTab, setActiveTab] = useState<SettingsTab>('general');
 
     useEffect(() => {
@@ -241,76 +244,76 @@ export default function AdminSettings({
     }> = [
         {
             id: 'general',
-            label: 'General',
-            description: 'Brand, contacts & apps',
+            label: t('settings.nav.general'),
+            description: t('settings.nav_desc.general'),
             icon: Settings2,
             errorCount: generalErrorCount,
         },
         {
             id: 'booking',
-            label: 'Booking & Dispatch',
-            description: 'Cutoffs, rounds & expiry',
+            label: t('settings.nav.booking'),
+            description: t('settings.nav_desc.booking'),
             icon: CalendarClock,
             errorCount: bookingErrorCount,
         },
         {
             id: 'payout',
-            label: 'Payouts',
-            description: 'Schedules, limits & methods',
+            label: t('settings.nav.payout'),
+            description: t('settings.nav_desc.payout'),
             icon: Wallet,
         },
         {
             id: 'worker',
-            label: 'Workers',
-            description: 'Onboarding & availability',
+            label: t('settings.nav.worker'),
+            description: t('settings.nav_desc.worker'),
             icon: UserCheck,
         },
         {
             id: 'operations-sla',
-            label: 'Operations SLA',
-            description: 'Dispatch, tickets & review times',
+            label: t('settings.nav.operations-sla'),
+            description: t('settings.nav_desc.operations-sla'),
             icon: Timer,
         },
         {
             id: 'pricing',
-            label: 'Pricing & Tax',
-            description: 'Tax mode, fees & rounding',
+            label: t('settings.nav.pricing'),
+            description: t('settings.nav_desc.pricing'),
             icon: BadgeDollarSign,
         },
         {
             id: 'notifications',
-            label: 'Notifications',
-            description: 'Push, SMS & realtime',
+            label: t('settings.nav.notifications'),
+            description: t('settings.nav_desc.notifications'),
             icon: Bell,
         },
         {
             id: 'email',
-            label: 'Email & SMTP',
-            description: 'Mailer, host & sender',
+            label: t('settings.nav.email'),
+            description: t('settings.nav_desc.email'),
             icon: Mail,
         },
         {
             id: 'referral',
-            label: 'Referrals',
-            description: 'Customer & worker rewards',
+            label: t('settings.nav.referral'),
+            description: t('settings.nav_desc.referral'),
             icon: Gift,
         },
         {
             id: 'storage',
-            label: 'Storage & Media',
-            description: 'Local disk & Cloudflare R2',
+            label: t('settings.nav.storage'),
+            description: t('settings.nav_desc.storage'),
             icon: HardDrive,
         },
         {
             id: 'payment-gateways',
-            label: 'Payment Gateways',
-            description: 'Razorpay & Stripe',
+            label: t('settings.nav.payment-gateways'),
+            description: t('settings.nav_desc.payment-gateways'),
             icon: CreditCard,
         },
         {
             id: 'api-credentials',
-            label: 'API Credentials',
-            description: 'Firebase & integrations',
+            label: t('settings.nav.api-credentials'),
+            description: t('settings.nav_desc.api-credentials'),
             icon: KeyRound,
         },
     ];
@@ -319,8 +322,8 @@ export default function AdminSettings({
         <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-end sm:justify-between">
             <AppInput
                 id="reason"
-                label="Audit Reason (optional)"
-                placeholder="Why are these settings changing?"
+                label={t('settings.save_bar.reason_label')}
+                placeholder={t('settings.save_bar.reason_placeholder')}
                 value={data.reason}
                 onChange={(e) => setData('reason', e.target.value)}
                 error={errors.reason}
@@ -330,11 +333,11 @@ export default function AdminSettings({
             <div className="flex items-center gap-3">
                 {recentlySuccessful && (
                     <span className="text-xs font-medium text-muted-foreground">
-                        Saved
+                        {t('settings.save_bar.saved')}
                     </span>
                 )}
                 <AppButton type="submit" loading={processing} icon={<Save />}>
-                    Save Settings
+                    {t('settings.save_bar.btn_save')}
                 </AppButton>
             </div>
         </div>
@@ -342,28 +345,30 @@ export default function AdminSettings({
 
     return (
         <>
-            <Head title="Platform Settings" />
+            <Head title={t('settings.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-bold tracking-tight">
-                            Platform Settings
+                            {t('settings.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Configure brand identity, dispatch timings, and
-                            payment gateways. Updates are recorded in the audit
-                            log.
+                            {t('settings.subtitle')}
                         </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                         <Badge variant="outline" className="tabular-nums">
-                            Currency: {data.default_currency || 'NPR'}
+                            {t('settings.currency', {
+                                currency: data.default_currency || 'NPR',
+                            })}
                         </Badge>
                         <Badge variant="outline" className="tabular-nums">
-                            Gateways: {activeGatewayCount}/
-                            {paymentGateways.length} active
+                            {t('settings.gateways', {
+                                count: activeGatewayCount,
+                                total: paymentGateways.length,
+                            })}
                         </Badge>
                         <Badge
                             variant={
@@ -373,8 +378,8 @@ export default function AdminSettings({
                             }
                         >
                             {data.maintenance_mode
-                                ? 'Maintenance On'
-                                : 'Live Operations'}
+                                ? t('settings.maintenance_on')
+                                : t('settings.live_operations')}
                         </Badge>
                     </div>
                 </div>
@@ -593,7 +598,7 @@ AdminSettings.layout = {
             href: dashboard(),
         },
         {
-            title: 'Platform Settings',
+            title: i18n.t('settings.title'),
             href: edit(),
         },
     ],

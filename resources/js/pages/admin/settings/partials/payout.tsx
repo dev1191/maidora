@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import type { CurrencyOption } from './general';
 
 export type PayoutSettingsData = {
@@ -38,8 +40,11 @@ type Props = {
 };
 
 const PAYOUT_METHODS = [
-    { value: 'bank_transfer', label: 'Bank Transfer' },
-    { value: 'manual', label: 'Manual' },
+    {
+        value: 'bank_transfer',
+        label: i18n.t('settings.payout.option_bank_transfer'),
+    },
+    { value: 'manual', label: i18n.t('settings.payout.option_manual') },
 ];
 
 export function PayoutSettingsTab({
@@ -48,6 +53,7 @@ export function PayoutSettingsTab({
     currencies,
     onChange,
 }: Props) {
+    const { t } = useTranslation('admin');
     const currencyOptions = useMemo(
         () =>
             currencies.map((c) => ({
@@ -68,10 +74,9 @@ export function PayoutSettingsTab({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Payout Settings</CardTitle>
+                <CardTitle>{t('settings.payout.title')}</CardTitle>
                 <CardDescription>
-                    Configure worker payout schedules, minimum thresholds, and
-                    supported payout methods.
+                    {t('settings.payout.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -83,7 +88,7 @@ export function PayoutSettingsTab({
                                 onChange('payouts_enabled', checked === true)
                             }
                         />
-                        Payouts enabled
+                        {t('settings.payout.checkbox_payouts_enabled')}
                     </label>
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox
@@ -95,13 +100,13 @@ export function PayoutSettingsTab({
                                 )
                             }
                         />
-                        Automatic payouts enabled
+                        {t('settings.payout.checkbox_automatic')}
                     </label>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
                     <AppSelect
-                        label="Payout Mode"
+                        label={t('settings.payout.label_payout_mode')}
                         value={data.payout_mode}
                         onValueChange={(value) =>
                             onChange('payout_mode', value)
@@ -113,7 +118,7 @@ export function PayoutSettingsTab({
                         error={errors.payout_mode}
                     />
                     <AppSelect
-                        label="Payout Schedule"
+                        label={t('settings.payout.label_payout_schedule')}
                         value={data.payout_schedule}
                         onValueChange={(value) =>
                             onChange('payout_schedule', value)
@@ -127,7 +132,7 @@ export function PayoutSettingsTab({
                         error={errors.payout_schedule}
                     />
                     <AppSelect
-                        label="Default Payout Method"
+                        label={t('settings.payout.label_default_payout_method')}
                         value={data.default_payout_method}
                         onValueChange={(value) =>
                             onChange('default_payout_method', value)
@@ -139,7 +144,7 @@ export function PayoutSettingsTab({
 
                 <div className="grid gap-4 sm:grid-cols-4">
                     <AppInput
-                        label="Minimum Payout Amount"
+                        label={t('settings.payout.label_min_payout')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -151,7 +156,7 @@ export function PayoutSettingsTab({
                     />
                     <AppCombobox
                         id="payout_currency"
-                        label="Payout Currency"
+                        label={t('settings.payout.label_payout_currency')}
                         placeholder="Select currency..."
                         emptyText="No currencies found."
                         value={data.payout_currency}
@@ -162,7 +167,7 @@ export function PayoutSettingsTab({
                         error={errors.payout_currency}
                     />
                     <AppInput
-                        label="Earning Hold (Hours)"
+                        label={t('settings.payout.label_earning_hold')}
                         type="number"
                         min="0"
                         value={String(data.earning_hold_hours)}
@@ -175,7 +180,7 @@ export function PayoutSettingsTab({
                         error={errors.earning_hold_hours}
                     />
                     <AppInput
-                        label="Platform Payout Fee"
+                        label={t('settings.payout.label_platform_fee')}
                         type="number"
                         step="0.01"
                         min="0"
@@ -189,7 +194,7 @@ export function PayoutSettingsTab({
 
                 <div className="space-y-2 rounded-lg border p-3">
                     <Label className="text-xs tracking-wide text-muted-foreground uppercase">
-                        Allowed Payout Methods
+                        {t('settings.payout.label_allowed_methods')}
                     </Label>
                     <div className="flex flex-wrap gap-4">
                         {PAYOUT_METHODS.map((method) => (
