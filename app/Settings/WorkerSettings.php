@@ -2,6 +2,7 @@
 
 namespace App\Settings;
 
+use App\Settings\Casts\RawArrayCast;
 use Spatie\LaravelSettings\Settings;
 
 class WorkerSettings extends Settings
@@ -22,7 +23,7 @@ class WorkerSettings extends Settings
 
     public int $inactivity_offline_minutes;
 
-    /** @var array<string, array{start: string, end: string}> */
+    /** @var array<string, array<string, string>> */
     public array $default_working_hours = [
         'mon' => ['start' => '08:00', 'end' => '20:00'],
         'tue' => ['start' => '08:00', 'end' => '20:00'],
@@ -36,6 +37,16 @@ class WorkerSettings extends Settings
     public string $default_lunch_start = '13:00';
 
     public string $default_lunch_end = '14:00';
+
+    /**
+     * @return array<string, class-string>
+     */
+    public static function casts(): array
+    {
+        return [
+            'default_working_hours' => RawArrayCast::class,
+        ];
+    }
 
     public static function group(): string
     {

@@ -121,7 +121,7 @@ it('supports all four compensation models, effective-date plan resolution, non-o
         'status' => ShiftStatus::Scheduled,
     ]);
     $checkIn->execute($hourlyShift, null, null, Carbon::parse('2026-12-02 09:00:00', 'Asia/Kathmandu')->utc());
-    $hourlyShift = $checkOut->execute($hourlyShift, null, null, Carbon::parse('2026-12-02 11:00:00', 'Asia/Kathmandu')->utc());
+    $hourlyShift = $checkOut->execute($hourlyShift, null, null, Carbon::parse('2026-12-02 11:00:00', 'Asia/Kathmandu')->utc(), autoApprove: false);
     expect($hourlyShift->eligible_minutes)->toBe(120);
     $approveShift->execute($hourlyShift, $admin, true);
 
@@ -157,7 +157,7 @@ it('supports all four compensation models, effective-date plan resolution, non-o
         'status' => ShiftStatus::Scheduled,
     ]);
     $checkIn->execute($perBookingShift, null, null, Carbon::parse('2026-12-12 09:00:00', 'Asia/Kathmandu')->utc());
-    $perBookingShift = $checkOut->execute($perBookingShift, null, null, Carbon::parse('2026-12-12 11:00:00', 'Asia/Kathmandu')->utc());
+    $perBookingShift = $checkOut->execute($perBookingShift, null, null, Carbon::parse('2026-12-12 11:00:00', 'Asia/Kathmandu')->utc(), autoApprove: false);
     $approveShift->execute($perBookingShift, $admin, true);
     expect(WorkerEarningEntry::query()->where('worker_shift_id', $perBookingShift->id)->exists())->toBeFalse();
 
@@ -171,7 +171,7 @@ it('supports all four compensation models, effective-date plan resolution, non-o
         'status' => ShiftStatus::Scheduled,
     ]);
     $checkIn->execute($perShiftShift, null, null, Carbon::parse('2026-12-22 09:00:00', 'Asia/Kathmandu')->utc());
-    $perShiftShift = $checkOut->execute($perShiftShift, null, null, Carbon::parse('2026-12-22 10:00:00', 'Asia/Kathmandu')->utc());
+    $perShiftShift = $checkOut->execute($perShiftShift, null, null, Carbon::parse('2026-12-22 10:00:00', 'Asia/Kathmandu')->utc(), autoApprove: false);
     $approveShift->execute($perShiftShift, $admin, true);
     expect(WorkerEarningEntry::query()->where('worker_shift_id', $perShiftShift->id)->value('amount_minor'))->toBe(120000);
 
@@ -185,7 +185,7 @@ it('supports all four compensation models, effective-date plan resolution, non-o
         'status' => ShiftStatus::Scheduled,
     ]);
     $checkIn->execute($hybridShift, null, null, Carbon::parse('2026-12-27 09:00:00', 'Asia/Kathmandu')->utc());
-    $hybridShift = $checkOut->execute($hybridShift, null, null, Carbon::parse('2026-12-27 10:00:00', 'Asia/Kathmandu')->utc());
+    $hybridShift = $checkOut->execute($hybridShift, null, null, Carbon::parse('2026-12-27 10:00:00', 'Asia/Kathmandu')->utc(), autoApprove: false);
     $approveShift->execute($hybridShift, $admin, true);
     expect(WorkerEarningEntry::query()->where('worker_shift_id', $hybridShift->id)->value('amount_minor'))->toBe(80000);
 
