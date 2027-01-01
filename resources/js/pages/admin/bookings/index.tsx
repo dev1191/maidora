@@ -1,17 +1,17 @@
-import { Head, router } from "@inertiajs/react";
-import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
-import { AppButton } from "@/components/app-button";
-import { AppDataTable } from "@/components/app-datatable";
-import { AppDateRangePicker } from "@/components/app-date-range";
-import { AppInput } from "@/components/app-input";
-import { AppSelect } from "@/components/app-select";
-import type { PaginatedResponse } from "@/components/tables/data-table-pagination";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { index } from "@/routes/admin/bookings";
-import { createBookingColumns } from "./partials/booking-columns";
-import type { BookingFilters, BookingRow } from "./partials/booking-types";
+import { Head, router } from '@inertiajs/react';
+import { Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AppButton } from '@/components/app-button';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppDateRangePicker } from '@/components/app-date-range';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { index } from '@/routes/admin/bookings';
+import { createBookingColumns } from './partials/booking-columns';
+import type { BookingFilters, BookingRow } from './partials/booking-types';
 
 type Props = {
     bookings: PaginatedResponse<BookingRow>;
@@ -20,13 +20,13 @@ type Props = {
 };
 
 const ACTIVE_STATUSES = [
-    "pending",
-    "searching",
-    "assigned",
-    "accepted",
-    "arriving",
-    "arrived",
-    "in_progress",
+    'pending',
+    'searching',
+    'assigned',
+    'accepted',
+    'arriving',
+    'arrived',
+    'in_progress',
 ];
 
 export default function BookingsIndex({ bookings, zones, filters }: Props) {
@@ -35,8 +35,8 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
     const [bookingType, setBookingType] = useState(filters.booking_type);
     const [zoneId, setZoneId] = useState(filters.zone_id);
     const [dateRange, setDateRange] = useState({
-        from: filters.date_from ?? "",
-        to: filters.date_to ?? "",
+        from: filters.date_from ?? '',
+        to: filters.date_to ?? '',
     });
     const [tableLoading, setTableLoading] = useState(false);
 
@@ -44,31 +44,31 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
         ACTIVE_STATUSES.includes(b.status),
     ).length;
     const completedCount = bookings.data.filter(
-        (b) => b.status === "completed",
+        (b) => b.status === 'completed',
     ).length;
     const cancelledCount = bookings.data.filter((b) =>
-        b.status.startsWith("cancelled"),
+        b.status.startsWith('cancelled'),
     ).length;
     const scheduledCount = bookings.data.filter(
-        (b) => b.booking_type === "scheduled",
+        (b) => b.booking_type === 'scheduled',
     ).length;
 
     const summary = [
-        { label: "Total bookings", value: String(bookings.total) },
-        { label: "Active on page", value: String(activeCount) },
-        { label: "Scheduled on page", value: String(scheduledCount) },
-        { label: "Completed on page", value: String(completedCount) },
-        { label: "Cancelled on page", value: String(cancelledCount) },
+        { label: 'Total bookings', value: String(bookings.total) },
+        { label: 'Active on page', value: String(activeCount) },
+        { label: 'Scheduled on page', value: String(scheduledCount) },
+        { label: 'Completed on page', value: String(completedCount) },
+        { label: 'Cancelled on page', value: String(cancelledCount) },
     ];
 
     function submitFilters(nextStatus = status) {
         const params: Record<string, string> = {};
-        if (search.trim() !== "") params["filter[search]"] = search.trim();
-        if (nextStatus !== "") params["filter[status]"] = nextStatus;
-        if (bookingType !== "") params["filter[booking_type]"] = bookingType;
-        if (zoneId !== "") params["filter[zone_id]"] = zoneId;
-        if (dateRange.from) params["filter[date_from]"] = dateRange.from;
-        if (dateRange.to) params["filter[date_to]"] = dateRange.to;
+        if (search.trim() !== '') params['filter[search]'] = search.trim();
+        if (nextStatus !== '') params['filter[status]'] = nextStatus;
+        if (bookingType !== '') params['filter[booking_type]'] = bookingType;
+        if (zoneId !== '') params['filter[zone_id]'] = zoneId;
+        if (dateRange.from) params['filter[date_from]'] = dateRange.from;
+        if (dateRange.to) params['filter[date_to]'] = dateRange.to;
 
         setTableLoading(true);
         router.get(index().url, params, {
@@ -118,9 +118,9 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                 </dl>
 
                 <Tabs
-                    value={status || "all"}
+                    value={status || 'all'}
                     onValueChange={(v) => {
-                        const next = v === "all" ? "" : v;
+                        const next = v === 'all' ? '' : v;
                         setStatus(next);
                         submitFilters(next);
                     }}
@@ -128,14 +128,14 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                 >
                     <TabsList>
                         {[
-                            { value: "all", label: "All" },
-                            { value: "pending", label: "Pending" },
-                            { value: "searching", label: "Searching" },
-                            { value: "assigned", label: "Assigned" },
-                            { value: "accepted", label: "Accepted" },
-                            { value: "in_progress", label: "In progress" },
-                            { value: "completed", label: "Completed" },
-                            { value: "cancelled", label: "Cancelled" },
+                            { value: 'all', label: 'All' },
+                            { value: 'pending', label: 'Pending' },
+                            { value: 'searching', label: 'Searching' },
+                            { value: 'assigned', label: 'Assigned' },
+                            { value: 'accepted', label: 'Accepted' },
+                            { value: 'in_progress', label: 'In progress' },
+                            { value: 'completed', label: 'Completed' },
+                            { value: 'cancelled', label: 'Cancelled' },
                         ].map((tab) => (
                             <TabsTrigger key={tab.value} value={tab.value}>
                                 {tab.label}
@@ -175,37 +175,37 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                                     </div>
                                     <AppSelect
                                         containerClassName="w-36"
-                                        value={bookingType || "all"}
+                                        value={bookingType || 'all'}
                                         onValueChange={(v) =>
-                                            setBookingType(v === "all" ? "" : v)
+                                            setBookingType(v === 'all' ? '' : v)
                                         }
                                         placeholder="All types"
                                         options={[
                                             {
-                                                value: "all",
-                                                label: "All types",
+                                                value: 'all',
+                                                label: 'All types',
                                             },
                                             {
-                                                value: "instant",
-                                                label: "Instant",
+                                                value: 'instant',
+                                                label: 'Instant',
                                             },
                                             {
-                                                value: "scheduled",
-                                                label: "Scheduled",
+                                                value: 'scheduled',
+                                                label: 'Scheduled',
                                             },
                                         ]}
                                     />
                                     <AppSelect
                                         containerClassName="w-40"
-                                        value={zoneId || "all"}
+                                        value={zoneId || 'all'}
                                         onValueChange={(v) =>
-                                            setZoneId(v === "all" ? "" : v)
+                                            setZoneId(v === 'all' ? '' : v)
                                         }
                                         placeholder="All zones"
                                         options={[
                                             {
-                                                value: "all",
-                                                label: "All zones",
+                                                value: 'all',
+                                                label: 'All zones',
                                             },
                                             ...zones.map((z) => ({
                                                 value: String(z.id),

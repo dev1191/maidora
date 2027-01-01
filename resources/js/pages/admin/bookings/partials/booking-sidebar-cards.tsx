@@ -252,8 +252,8 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                             onOpenChange={setConfirmOpen}
                             title={`Cancel booking #${booking.booking_number}?`}
                             description="This will cancel the booking and release any assigned worker. This action cannot be undone."
-                            confirmLabel="Confirm Cancel"
-                            variant="destructive"
+                            confirmText="Confirm Cancel"
+                            confirmVariant="destructive"
                             loading={cancelForm.processing}
                             onConfirm={handleConfirmedCancel}
                         />

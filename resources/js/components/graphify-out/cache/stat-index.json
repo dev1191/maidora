@@ -1,1 +1,803 @@
-{"admin/demo-mode-banner.tsx":{"size":605,"mtime_ns":1796198301421189400,"indexed_at_ns":1798519577961266700,"hashes":{"admin/demo-mode-banner.tsx":"ba0fe320745f217871ab4e8f3b1770fafa072bd111da4af2b76be0a6ffa25211"},"word_count":64},"admin/status-badge.tsx":{"size":1813,"mtime_ns":1797931750774463600,"indexed_at_ns":1798519577965796000,"hashes":{"admin/status-badge.tsx":"e88d0ae1b97ac8235f7afd1f64f2832a31b3c368ee5c67af43b55fe101d35a42"},"word_count":135},"admin/zone-geofence-map.tsx":{"size":20696,"mtime_ns":1796230416010145400,"indexed_at_ns":1798519577968579100,"hashes":{"admin/zone-geofence-map.tsx":"a64897257f82eec2f44803e9fc4b9d37650b07df575d26d41d1929c6727f0691"},"word_count":1503},"alert-error.tsx":{"size":717,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519577971803200,"hashes":{"alert-error.tsx":"ee7723e4971c53e5fe56f2d955c54dd1b8b86cb1c9f86285780f03cc4f8fda93"},"word_count":57},"app-alert-dialog.tsx":{"size":2392,"mtime_ns":1796115451893840900,"indexed_at_ns":1798519577974188800,"hashes":{"app-alert-dialog.tsx":"977f989462e70bf930093afaa44c9e0ca41b396fd796b5984913dc9748c533fc"},"word_count":143},"app-avatar.tsx":{"size":1347,"mtime_ns":1798300502949781200,"indexed_at_ns":1798519577976844200,"hashes":{"app-avatar.tsx":"843fdcb9aed4fd0439dcded0259abe5b781c85c74d98dbb252b4ac2421e748af"},"word_count":125},"app-button.tsx":{"size":2233,"mtime_ns":1796660833893631300,"indexed_at_ns":1798519577978973500,"hashes":{"app-button.tsx":"a04de320e6b2bc44444ea8e3812fb9c77c8af29dd6c7835df5d541e45d13404a"},"word_count":212},"app-combobox.tsx":{"size":5177,"mtime_ns":1796108429466993100,"indexed_at_ns":1798519577981006000,"hashes":{"app-combobox.tsx":"3f0bcc93a319869aae46a39ea3f05b72cdf46a93df4697e8f0f4343cc6f7bbb1"},"word_count":334},"app-content.tsx":{"size":598,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519577987650700,"hashes":{"app-content.tsx":"a62a85be8b5b5bdff3a9226abeec1a59719001d983da6d451767082699cc0971"},"word_count":66},"app-datatable.tsx":{"size":9916,"mtime_ns":1798338480158881100,"indexed_at_ns":1798519577988691000,"hashes":{"app-datatable.tsx":"af885d74ac2a7ce83cd00e0b590596761c16fa19ae621ea4232f8fd940c5391b"},"word_count":560},"app-date-picker.tsx":{"size":9983,"mtime_ns":1796198301401702300,"indexed_at_ns":1798519577993382300,"hashes":{"app-date-picker.tsx":"6f38bbdd789c808b4d4ceea99c62a2f8703d8fa777e8e3dad079aeac7538cec0"},"word_count":691},"app-date-range.tsx":{"size":5233,"mtime_ns":1798290525699123300,"indexed_at_ns":1798519577996194300,"hashes":{"app-date-range.tsx":"648a1ccb9464106d4a39552ddff0d5484785878842af4b129679400f33693b8b"},"word_count":414},"app-dialog.tsx":{"size":1571,"mtime_ns":1796444809698086300,"indexed_at_ns":1798519578002014700,"hashes":{"app-dialog.tsx":"d6a797e95973035ef715c2b2eab13b69ff0111b744320208901a8fe4290622ce"},"word_count":107},"app-drawer.tsx":{"size":2652,"mtime_ns":1796143590308922000,"indexed_at_ns":1798519578005589400,"hashes":{"app-drawer.tsx":"5a0a5ae4eb358a6664b3f0d99223e299f8c7d9d07a2efd568b2981d1c7b297d6"},"word_count":175},"app-editor.tsx":{"size":10462,"mtime_ns":1796660833893631300,"indexed_at_ns":1798519578007137900,"hashes":{"app-editor.tsx":"ded5c4d8d4f920274c06d47004ca8d450e84736b1a0642d9af38fcb7617aa2bc"},"word_count":603},"app-input.tsx":{"size":1225,"mtime_ns":1796052938685942100,"indexed_at_ns":1798519578009184700,"hashes":{"app-input.tsx":"901eb8eeacba95dc4d934e9287e3d484034e350f8f574c0dbe92a65bed29a92c"},"word_count":116},"app-logo-icon.tsx":{"size":760,"mtime_ns":1796025688876877200,"indexed_at_ns":1798519578011076700,"hashes":{"app-logo-icon.tsx":"43281ae03fb7cb4da1ab2267f0cdab9172d81e1da535b2f69f9b3d92d2927054"},"word_count":60},"app-logo.tsx":{"size":3323,"mtime_ns":1796111247403168700,"indexed_at_ns":1798519578012962800,"hashes":{"app-logo.tsx":"47664ea1a564744b711340ac5638891341ebecaf98dfa1fb5344f22e98b2856a"},"word_count":264},"app-map.tsx":{"size":4801,"mtime_ns":1798338479774546900,"indexed_at_ns":1798519578014911300,"hashes":{"app-map.tsx":"b486d520d5567c6df4530987df0397e37d923d3297c8b10986b680bff8ef6fa4"},"word_count":340},"app-phone-input.tsx":{"size":1193,"mtime_ns":1796143966869598300,"indexed_at_ns":1798519578017400700,"hashes":{"app-phone-input.tsx":"e104c5cb6d0dfacd123e9798c36a5edc1f2397333e242221a51f041a84bbcf56"},"word_count":111},"app-select.tsx":{"size":2561,"mtime_ns":1796054866080607900,"indexed_at_ns":1798519578019084800,"hashes":{"app-select.tsx":"4e139343c729573b613181ace0adc272610a39e6341d9fac199139df66ce04db"},"word_count":179},"app-shell.tsx":{"size":603,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578020865600,"hashes":{"app-shell.tsx":"011a1f0cec8e5cbf8245414cf25d477617f9de177c02f0c67ce4dbd544140cd5"},"word_count":67},"app-sidebar-header.tsx":{"size":838,"mtime_ns":1796410436361764100,"indexed_at_ns":1798519578022537400,"hashes":{"app-sidebar-header.tsx":"dd0f7804acdce9e16ad4d800ce1b9831b03eb1333ab0a2f4d2e6cb55d60a598b"},"word_count":71},"app-sidebar.tsx":{"size":1561,"mtime_ns":1796140032911923600,"indexed_at_ns":1798519578024237800,"hashes":{"app-sidebar.tsx":"3da7964bc3a46f637b5bf34f81a07f6ac3b273be66972d544a7db029cca65ab6"},"word_count":117},"app-store-buttons.tsx":{"size":2274,"mtime_ns":1796042497013024200,"indexed_at_ns":1798519578026719600,"hashes":{"app-store-buttons.tsx":"0b283e0b37e2d85802eb7e90abb85e8ee1874a8324adcc3829779871221df8e0"},"word_count":194},"app-tag-input.tsx":{"size":4218,"mtime_ns":1797916231684199500,"indexed_at_ns":1798519578028950800,"hashes":{"app-tag-input.tsx":"614c95fce89b660d7e87342fa29cffbb70c03cf998e4401dac651a9b62c92366"},"word_count":326},"app-time-picker.tsx":{"size":1788,"mtime_ns":1798390260752197600,"indexed_at_ns":1798519578030931900,"hashes":{"app-time-picker.tsx":"b2aaf322a22ebec45e4288ea01f1b2a963317abda88cc4ee92b40674a4b38f6f"},"word_count":147},"app-toggle-group.tsx":{"size":1426,"mtime_ns":1796709204283056000,"indexed_at_ns":1798519578033415300,"hashes":{"app-toggle-group.tsx":"4562e05a876e203926bb05dbdaa4179037b96907ce98f05af9623073a8a8aa64"},"word_count":105},"app-uploader.tsx":{"size":12394,"mtime_ns":1796054733598410900,"indexed_at_ns":1798519578035356200,"hashes":{"app-uploader.tsx":"cc572baf48896727793ba90ed320db80c0aa439962deeb6554515052984eb17e"},"word_count":771},"appearance-sync.tsx":{"size":1354,"mtime_ns":1796110047913102500,"indexed_at_ns":1798519578037445400,"hashes":{"appearance-sync.tsx":"cf55f290a570d0a07ebaf432b23296e20feeb7ebc4f3ab3778affbc2d81027a6"},"word_count":121},"breadcrumbs.tsx":{"size":1805,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578039543600,"hashes":{"breadcrumbs.tsx":"51c2b00e4745237fcc75428ed604239acce6dbd375887684f6ad5096446a786b"},"word_count":100},"cookie-banner.tsx":{"size":3839,"mtime_ns":1797755983142476400,"indexed_at_ns":1798519578041457700,"hashes":{"cookie-banner.tsx":"6a918186931b536ed39057f52f47f58ff970a58d8b1478dc1ac8d9b75a25d4e3"},"word_count":260},"delete-user.tsx":{"size":5330,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578045298000,"hashes":{"delete-user.tsx":"0d2aff9e1157bca9d590c1a95a2a0be24a109e23545d06a3290c1399078a747e"},"word_count":238},"demo-credentials-bubble.tsx":{"size":6125,"mtime_ns":1796720481375226700,"indexed_at_ns":1798519578050586100,"hashes":{"demo-credentials-bubble.tsx":"24dba12576b97e067a5cb94f6d11992d01f5c53e3ac358926c1741bfc3338ff3"},"word_count":359},"heading.tsx":{"size":696,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578053089100,"hashes":{"heading.tsx":"4f1d1fda125574725de17ea9e47422e003403f7fa59019d882ed15aa6ba8a01d"},"word_count":59},"input-error.tsx":{"size":427,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578054580600,"hashes":{"input-error.tsx":"32acf0bc43efec0e68320bcb01fc236be095224bbe32c83e5ec47537f45522cb"},"word_count":47},"manage-passkeys.tsx":{"size":2225,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578057044300,"hashes":{"manage-passkeys.tsx":"5d53654f015ba07f5caf724afc398dee8320c9369b456d7023e5725043e708ba"},"word_count":187},"manage-two-factor.tsx":{"size":5075,"mtime_ns":1796030947204436000,"indexed_at_ns":1798519578059015200,"hashes":{"manage-two-factor.tsx":"e12e1de02777e454accc9f773f0df3a7fb9a81770baba8af94e746e1e9d518be"},"word_count":301},"nav-main.tsx":{"size":8921,"mtime_ns":1796665227759477100,"indexed_at_ns":1798519578061069400,"hashes":{"nav-main.tsx":"f6e8b7f7fa62d97b9ba93608bb082e2e0aa91410cd0c5ebd6ca8f0a4db724587"},"word_count":351},"nav-user.tsx":{"size":2166,"mtime_ns":1796106400588454100,"indexed_at_ns":1798519578063456000,"hashes":{"nav-user.tsx":"159d454230c2c4cde76cc63a6bb1270b69c0b9ba10c344cc1e2e5683adca91b8"},"word_count":129},"notification-bell.tsx":{"size":8445,"mtime_ns":1797606067172853100,"indexed_at_ns":1798519578065695100,"hashes":{"notification-bell.tsx":"2a3a1adf973713ef68237c585213611111fc04a1785270a9bdd1529223839ca7"},"word_count":466},"passkey-item.tsx":{"size":2995,"mtime_ns":1796115481999493100,"indexed_at_ns":1798519578067948300,"hashes":{"passkey-item.tsx":"a790b735726e2990d623568c4f32b0fe0a019e4b3e00d0453b462bb1674203b1"},"word_count":211},"passkey-register.tsx":{"size":3430,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578069982900,"hashes":{"passkey-register.tsx":"5c98b391dcb94eb4047a10f33815d3bcbce4880bf30533db92eab446c6158b3a"},"word_count":307},"passkey-verify.tsx":{"size":2208,"mtime_ns":1796030947537404500,"indexed_at_ns":1798519578072000400,"hashes":{"passkey-verify.tsx":"bd0ac13b43ce57f6414afcbce34be0ff19087faa00e5ded8ad999836b9772275"},"word_count":178},"password-input.tsx":{"size":1342,"mtime_ns":1796050928325921400,"indexed_at_ns":1798519578073867300,"hashes":{"password-input.tsx":"3b54e12e80a59a144f52c362a48618d3835c7e61e37c44eab46e5287cc8dbfb7"},"word_count":115},"tables/data-table-column-header.tsx":{"size":3059,"mtime_ns":1796142446933638400,"indexed_at_ns":1798519578076845000,"hashes":{"tables/data-table-column-header.tsx":"2931792225dd74cc1e8a29fc2bd3e1d0219cf03111c84341681cca161230da59"},"word_count":195},"tables/data-table-pagination.tsx":{"size":2071,"mtime_ns":1797598819264011200,"indexed_at_ns":1798519578079230000,"hashes":{"tables/data-table-pagination.tsx":"cacfc4719d78306c90d2bc402fe363c781d1ce2bb89911aade57d5bedca2b0b9"},"word_count":149},"tables/data-table-view-options.tsx":{"size":1896,"mtime_ns":1796142433305741700,"indexed_at_ns":1798519578081683000,"hashes":{"tables/data-table-view-options.tsx":"9c27513964dae82681b2e586c03f8d67c6d783bca40e7d985a724cd99e99a0b1"},"word_count":118},"text-link.tsx":{"size":616,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578083969500,"hashes":{"text-link.tsx":"4913806488854855adc0384a558b31e75d1d96dc954f1eeae9c629a6ea8e78df"},"word_count":57},"two-factor-recovery-codes.tsx":{"size":7089,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578086079400,"hashes":{"two-factor-recovery-codes.tsx":"a256e3ac64f5ee96305821356ece4eeabdd302af92708f716a17a106344c1945"},"word_count":374},"two-factor-setup-modal.tsx":{"size":13015,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578088280100,"hashes":{"two-factor-setup-modal.tsx":"8f8061683d23b44d798711c9183c7890ad3557d912cb91a1cb8046475ba7a85f"},"word_count":805},"ui/alert-dialog.tsx":{"size":4386,"mtime_ns":1796115448853872200,"indexed_at_ns":1798519578090791600,"hashes":{"ui/alert-dialog.tsx":"ca82c93be1260978092e1eb4b4d89b8e2dcdf0885a2f6ee4ba3c48209c208ce0"},"word_count":276},"ui/alert.tsx":{"size":1629,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578093307600,"hashes":{"ui/alert.tsx":"c1174be4efcbb9981fa3f4323ab8ab73eccb19a532b73b23868d545fd4e8f1dd"},"word_count":139},"ui/attachment.tsx":{"size":6846,"mtime_ns":1796054734291965000,"indexed_at_ns":1798519578095318800,"hashes":{"ui/attachment.tsx":"22c8c3bafe4ffccf7b1efc6217fef8828489ed62bab40478daa52d5983c0ccc0"},"word_count":436},"ui/avatar.tsx":{"size":1083,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578097298400,"hashes":{"ui/avatar.tsx":"e82567cbfd5633bea0a0ea6b4255291a7b1eebf396ef8368de7469fdb640965d"},"word_count":93},"ui/badge.tsx":{"size":1835,"mtime_ns":1797605849617433200,"indexed_at_ns":1798519578099101600,"hashes":{"ui/badge.tsx":"a6784d0343ec001cca513729f828ed45d9c9481ee50f6e546188cac40281a0cc"},"word_count":143},"ui/breadcrumb.tsx":{"size":2357,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578100975700,"hashes":{"ui/breadcrumb.tsx":"03071afd989891148cbcbe48034f3d3b94e36e6b393a93c8fcd358c058ff3e77"},"word_count":199},"ui/button.tsx":{"size":2407,"mtime_ns":1798010646091710200,"indexed_at_ns":1798519578102818300,"hashes":{"ui/button.tsx":"555dc7be53e41836d3f2aa552ab3343063bb6e0c2057bab98cb832ff6d1eae36"},"word_count":190},"ui/calendar.tsx":{"size":8187,"mtime_ns":1796189603900599500,"indexed_at_ns":1798519578104781400,"hashes":{"ui/calendar.tsx":"10d625213cdaf91724df04e5b7f78f284fab6504a2fdf68b5ddb2f1198b51bdc"},"word_count":493},"ui/card.tsx":{"size":1514,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578106789900,"hashes":{"ui/card.tsx":"39459596af1861eb0dcaad49f9d645372077265ce033e3b57ce97dadb58ec9da"},"word_count":140},"ui/carousel.tsx":{"size":5533,"mtime_ns":1797753596216080100,"indexed_at_ns":1798519578109065100,"hashes":{"ui/carousel.tsx":"214d0cfc02df50a568ca032141dfc7848b9f2ed531806c87aa1885e9ae2e76b0"},"word_count":501},"ui/chart.tsx":{"size":10530,"mtime_ns":1796140995579513300,"indexed_at_ns":1798519578112226800,"hashes":{"ui/chart.tsx":"07d93f61b9eb170c8df98bc15fec2ba6f245d20f27ffbf4390824e253101c0df"},"word_count":919},"ui/checkbox.tsx":{"size":1158,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578115028000,"hashes":{"ui/checkbox.tsx":"4e471ae89c8159d6aa13539d572e7d5a2dc107e190a4f72c6be879fae1756f5d"},"word_count":80},"ui/collapsible.tsx":{"size":786,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578117350900,"hashes":{"ui/collapsible.tsx":"f233474cdb1bb91e633d091789f14363a827a5fe69cbd357d1ef960e53f1287d"},"word_count":55},"ui/combobox.tsx":{"size":10504,"mtime_ns":1796108568356401200,"indexed_at_ns":1798519578119498500,"hashes":{"ui/combobox.tsx":"9698dbc75fa33ae4c788086ead9819de05632f13103c2fbb69c501628971a25b"},"word_count":756},"ui/dialog.tsx":{"size":4280,"mtime_ns":1796444006688177200,"indexed_at_ns":1798519578122148500,"hashes":{"ui/dialog.tsx":"484221f6e4178c885736e69f5164578f14511d6fe78e5312bf0ef0a0dbdba6b4"},"word_count":316},"ui/drawer.tsx":{"size":4245,"mtime_ns":1796140872926273500,"indexed_at_ns":1798519578124261500,"hashes":{"ui/drawer.tsx":"8603731414fbe2fb12d7c7d8f932315ecaaea5171ff78ebfa2919f3c0d43352b"},"word_count":266},"ui/dropdown-menu.tsx":{"size":8161,"mtime_ns":1796106406472102700,"indexed_at_ns":1798519578128595400,"hashes":{"ui/dropdown-menu.tsx":"82143b40fa804a3d2b5bc3b72931c0db58a548b4db6c3176b6051e0a0050b250"},"word_count":506},"ui/input-group.tsx":{"size":4916,"mtime_ns":1796107527551881900,"indexed_at_ns":1798519578130574100,"hashes":{"ui/input-group.tsx":"8f781653299e1a583a0e57df56a9965430516852c2be09b87bf0a8b4341715ed"},"word_count":312},"ui/input-otp.tsx":{"size":2143,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578132322700,"hashes":{"ui/input-otp.tsx":"66684073d768cc155122edb72c9144be519b55fe10171af8f87cb7626c31bea7"},"word_count":198},"ui/input.tsx":{"size":950,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578134071400,"hashes":{"ui/input.tsx":"8208f11b4a9ba38a7e1d9e2f404f2b8a7484c1033edc82108d68d465eef69bc3"},"word_count":70},"ui/label.tsx":{"size":573,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578135756400,"hashes":{"ui/label.tsx":"45b45b3111ad37839048c67c659620158aac31119402e4201afac482dbb4b830"},"word_count":49},"ui/phone-input.tsx":{"size":3907,"mtime_ns":1796028992566766100,"indexed_at_ns":1798519578137139700,"hashes":{"ui/phone-input.tsx":"4e33a4914fb6b399e8c32104c9b6c452699d5804337df4c3f17a1b938cb8b6ea"},"word_count":293},"ui/popover.tsx":{"size":2333,"mtime_ns":1796140872910057800,"indexed_at_ns":1798519578139169800,"hashes":{"ui/popover.tsx":"73c3eb219a9c57e5fff9ec72330e8e0734da1a7f412634876f978bd650d0e6dc"},"word_count":172},"ui/select.tsx":{"size":6687,"mtime_ns":1796054866999922100,"indexed_at_ns":1798519578140901100,"hashes":{"ui/select.tsx":"0c5b910b989f19b6702284231b7534866228db342f01367ba15563ccc233210d"},"word_count":411},"ui/separator.tsx":{"size":690,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578142916700,"hashes":{"ui/separator.tsx":"6d526e9fb788bf8d2258aa13c2f2b79959fa01a9be5d251a5250f86689d3db31"},"word_count":55},"ui/sheet.tsx":{"size":4076,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578145497900,"hashes":{"ui/sheet.tsx":"a8e560ea490812fc6741bd3d51b4fb4c8dbb2a172b58edadf04e319c15808d82"},"word_count":311},"ui/sidebar.tsx":{"size":25278,"mtime_ns":1796664885806490200,"indexed_at_ns":1798519578147700400,"hashes":{"ui/sidebar.tsx":"35a329a507fe1fb408e59c77b50505a5d6eec3a750dfc71f0b63664391c45d99"},"word_count":1726},"ui/skeleton.tsx":{"size":280,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578150525200,"hashes":{"ui/skeleton.tsx":"1db9b0d1b90beb58484b87ef62b01e555a8a82b56bd77783dc7ed29c43c7dee4"},"word_count":29},"ui/sonner.tsx":{"size":757,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578152299400,"hashes":{"ui/sonner.tsx":"dbd40445d25eaf3e75f4485cefa64a7e548f6d77186768a095416de8d81438f8"},"word_count":62},"ui/spinner.tsx":{"size":331,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578154527500,"hashes":{"ui/spinner.tsx":"f0928cf80a1f301873d89b96b4e0fa8f6a4ebc7200361a49a32c0850cd00763d"},"word_count":35},"ui/table.tsx":{"size":2468,"mtime_ns":1796140888973560800,"indexed_at_ns":1798519578156148500,"hashes":{"ui/table.tsx":"d91430388213f52fb7d2f9f6b03483b4a2bd3b3a7c08e09dccf58e5e7e0381a4"},"word_count":199},"ui/tabs.tsx":{"size":1961,"mtime_ns":1796054472704969600,"indexed_at_ns":1798519578158338900,"hashes":{"ui/tabs.tsx":"e8d63ea5a337088c4bfb53e9d174974893888da76d0c5fde23fec22b0f8eb3ef"},"word_count":138},"ui/textarea.tsx":{"size":815,"mtime_ns":1796108173092077100,"indexed_at_ns":1798519578161469700,"hashes":{"ui/textarea.tsx":"9c652bf02bc23a43d6528a78e4f982ee6bb56c2df4d0d6e4c843550ab9441c00"},"word_count":59},"ui/toggle-group.tsx":{"size":1898,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578164435800,"hashes":{"ui/toggle-group.tsx":"7d73f8683d47b3992ce714b6585e5599334ba7e5855e71b17b970f8dd7379b0c"},"word_count":145},"ui/toggle.tsx":{"size":1538,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578167254300,"hashes":{"ui/toggle.tsx":"752d504e2897070c36bbf97836772ccd42dc4edfdb2fe17d8d1e5ce1da6eb992"},"word_count":125},"ui/tooltip.tsx":{"size":1760,"mtime_ns":1795625421000000000,"indexed_at_ns":1798519578170108200,"hashes":{"ui/tooltip.tsx":"57d61e21d95b35ad895d8cde434c42b9e5acfe241e88465952e1bc503ff1689c"},"word_count":125},"user-info.tsx":{"size":1057,"mtime_ns":1796105202908388000,"indexed_at_ns":1798519578172302200,"hashes":{"user-info.tsx":"f15ee3397e4b372fd1e67c7146c4007bae8db2f5eb6b6cca12c0d36fe953de31"},"word_count":83},"user-menu-content.tsx":{"size":2809,"mtime_ns":1796115677058079500,"indexed_at_ns":1798519578174933400,"hashes":{"user-menu-content.tsx":"55c3fa99888148afbe577a00d6d141fac9050a54749aae4595c8035dceb2c689"},"word_count":203}}
+{
+    "admin/demo-mode-banner.tsx": {
+        "size": 605,
+        "mtime_ns": 1796198301421189400,
+        "indexed_at_ns": 1798519577961266700,
+        "hashes": {
+            "admin/demo-mode-banner.tsx": "ba0fe320745f217871ab4e8f3b1770fafa072bd111da4af2b76be0a6ffa25211"
+        },
+        "word_count": 64
+    },
+    "admin/status-badge.tsx": {
+        "size": 1813,
+        "mtime_ns": 1797931750774463600,
+        "indexed_at_ns": 1798519577965796000,
+        "hashes": {
+            "admin/status-badge.tsx": "e88d0ae1b97ac8235f7afd1f64f2832a31b3c368ee5c67af43b55fe101d35a42"
+        },
+        "word_count": 135
+    },
+    "admin/zone-geofence-map.tsx": {
+        "size": 20696,
+        "mtime_ns": 1796230416010145400,
+        "indexed_at_ns": 1798519577968579100,
+        "hashes": {
+            "admin/zone-geofence-map.tsx": "a64897257f82eec2f44803e9fc4b9d37650b07df575d26d41d1929c6727f0691"
+        },
+        "word_count": 1503
+    },
+    "alert-error.tsx": {
+        "size": 717,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519577971803200,
+        "hashes": {
+            "alert-error.tsx": "ee7723e4971c53e5fe56f2d955c54dd1b8b86cb1c9f86285780f03cc4f8fda93"
+        },
+        "word_count": 57
+    },
+    "app-alert-dialog.tsx": {
+        "size": 2392,
+        "mtime_ns": 1796115451893840900,
+        "indexed_at_ns": 1798519577974188800,
+        "hashes": {
+            "app-alert-dialog.tsx": "977f989462e70bf930093afaa44c9e0ca41b396fd796b5984913dc9748c533fc"
+        },
+        "word_count": 143
+    },
+    "app-avatar.tsx": {
+        "size": 1347,
+        "mtime_ns": 1798300502949781200,
+        "indexed_at_ns": 1798519577976844200,
+        "hashes": {
+            "app-avatar.tsx": "843fdcb9aed4fd0439dcded0259abe5b781c85c74d98dbb252b4ac2421e748af"
+        },
+        "word_count": 125
+    },
+    "app-button.tsx": {
+        "size": 2233,
+        "mtime_ns": 1796660833893631300,
+        "indexed_at_ns": 1798519577978973500,
+        "hashes": {
+            "app-button.tsx": "a04de320e6b2bc44444ea8e3812fb9c77c8af29dd6c7835df5d541e45d13404a"
+        },
+        "word_count": 212
+    },
+    "app-combobox.tsx": {
+        "size": 5177,
+        "mtime_ns": 1796108429466993100,
+        "indexed_at_ns": 1798519577981006000,
+        "hashes": {
+            "app-combobox.tsx": "3f0bcc93a319869aae46a39ea3f05b72cdf46a93df4697e8f0f4343cc6f7bbb1"
+        },
+        "word_count": 334
+    },
+    "app-content.tsx": {
+        "size": 598,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519577987650700,
+        "hashes": {
+            "app-content.tsx": "a62a85be8b5b5bdff3a9226abeec1a59719001d983da6d451767082699cc0971"
+        },
+        "word_count": 66
+    },
+    "app-datatable.tsx": {
+        "size": 9916,
+        "mtime_ns": 1798338480158881100,
+        "indexed_at_ns": 1798519577988691000,
+        "hashes": {
+            "app-datatable.tsx": "af885d74ac2a7ce83cd00e0b590596761c16fa19ae621ea4232f8fd940c5391b"
+        },
+        "word_count": 560
+    },
+    "app-date-picker.tsx": {
+        "size": 9983,
+        "mtime_ns": 1796198301401702300,
+        "indexed_at_ns": 1798519577993382300,
+        "hashes": {
+            "app-date-picker.tsx": "6f38bbdd789c808b4d4ceea99c62a2f8703d8fa777e8e3dad079aeac7538cec0"
+        },
+        "word_count": 691
+    },
+    "app-date-range.tsx": {
+        "size": 5233,
+        "mtime_ns": 1798290525699123300,
+        "indexed_at_ns": 1798519577996194300,
+        "hashes": {
+            "app-date-range.tsx": "648a1ccb9464106d4a39552ddff0d5484785878842af4b129679400f33693b8b"
+        },
+        "word_count": 414
+    },
+    "app-dialog.tsx": {
+        "size": 1571,
+        "mtime_ns": 1796444809698086300,
+        "indexed_at_ns": 1798519578002014700,
+        "hashes": {
+            "app-dialog.tsx": "d6a797e95973035ef715c2b2eab13b69ff0111b744320208901a8fe4290622ce"
+        },
+        "word_count": 107
+    },
+    "app-drawer.tsx": {
+        "size": 2652,
+        "mtime_ns": 1796143590308922000,
+        "indexed_at_ns": 1798519578005589400,
+        "hashes": {
+            "app-drawer.tsx": "5a0a5ae4eb358a6664b3f0d99223e299f8c7d9d07a2efd568b2981d1c7b297d6"
+        },
+        "word_count": 175
+    },
+    "app-editor.tsx": {
+        "size": 10462,
+        "mtime_ns": 1796660833893631300,
+        "indexed_at_ns": 1798519578007137900,
+        "hashes": {
+            "app-editor.tsx": "ded5c4d8d4f920274c06d47004ca8d450e84736b1a0642d9af38fcb7617aa2bc"
+        },
+        "word_count": 603
+    },
+    "app-input.tsx": {
+        "size": 1225,
+        "mtime_ns": 1796052938685942100,
+        "indexed_at_ns": 1798519578009184700,
+        "hashes": {
+            "app-input.tsx": "901eb8eeacba95dc4d934e9287e3d484034e350f8f574c0dbe92a65bed29a92c"
+        },
+        "word_count": 116
+    },
+    "app-logo-icon.tsx": {
+        "size": 760,
+        "mtime_ns": 1796025688876877200,
+        "indexed_at_ns": 1798519578011076700,
+        "hashes": {
+            "app-logo-icon.tsx": "43281ae03fb7cb4da1ab2267f0cdab9172d81e1da535b2f69f9b3d92d2927054"
+        },
+        "word_count": 60
+    },
+    "app-logo.tsx": {
+        "size": 3323,
+        "mtime_ns": 1796111247403168700,
+        "indexed_at_ns": 1798519578012962800,
+        "hashes": {
+            "app-logo.tsx": "47664ea1a564744b711340ac5638891341ebecaf98dfa1fb5344f22e98b2856a"
+        },
+        "word_count": 264
+    },
+    "app-map.tsx": {
+        "size": 4801,
+        "mtime_ns": 1798338479774546900,
+        "indexed_at_ns": 1798519578014911300,
+        "hashes": {
+            "app-map.tsx": "b486d520d5567c6df4530987df0397e37d923d3297c8b10986b680bff8ef6fa4"
+        },
+        "word_count": 340
+    },
+    "app-phone-input.tsx": {
+        "size": 1193,
+        "mtime_ns": 1796143966869598300,
+        "indexed_at_ns": 1798519578017400700,
+        "hashes": {
+            "app-phone-input.tsx": "e104c5cb6d0dfacd123e9798c36a5edc1f2397333e242221a51f041a84bbcf56"
+        },
+        "word_count": 111
+    },
+    "app-select.tsx": {
+        "size": 2561,
+        "mtime_ns": 1796054866080607900,
+        "indexed_at_ns": 1798519578019084800,
+        "hashes": {
+            "app-select.tsx": "4e139343c729573b613181ace0adc272610a39e6341d9fac199139df66ce04db"
+        },
+        "word_count": 179
+    },
+    "app-shell.tsx": {
+        "size": 603,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578020865600,
+        "hashes": {
+            "app-shell.tsx": "011a1f0cec8e5cbf8245414cf25d477617f9de177c02f0c67ce4dbd544140cd5"
+        },
+        "word_count": 67
+    },
+    "app-sidebar-header.tsx": {
+        "size": 838,
+        "mtime_ns": 1796410436361764100,
+        "indexed_at_ns": 1798519578022537400,
+        "hashes": {
+            "app-sidebar-header.tsx": "dd0f7804acdce9e16ad4d800ce1b9831b03eb1333ab0a2f4d2e6cb55d60a598b"
+        },
+        "word_count": 71
+    },
+    "app-sidebar.tsx": {
+        "size": 1561,
+        "mtime_ns": 1796140032911923600,
+        "indexed_at_ns": 1798519578024237800,
+        "hashes": {
+            "app-sidebar.tsx": "3da7964bc3a46f637b5bf34f81a07f6ac3b273be66972d544a7db029cca65ab6"
+        },
+        "word_count": 117
+    },
+    "app-store-buttons.tsx": {
+        "size": 2274,
+        "mtime_ns": 1796042497013024200,
+        "indexed_at_ns": 1798519578026719600,
+        "hashes": {
+            "app-store-buttons.tsx": "0b283e0b37e2d85802eb7e90abb85e8ee1874a8324adcc3829779871221df8e0"
+        },
+        "word_count": 194
+    },
+    "app-tag-input.tsx": {
+        "size": 4218,
+        "mtime_ns": 1797916231684199500,
+        "indexed_at_ns": 1798519578028950800,
+        "hashes": {
+            "app-tag-input.tsx": "614c95fce89b660d7e87342fa29cffbb70c03cf998e4401dac651a9b62c92366"
+        },
+        "word_count": 326
+    },
+    "app-time-picker.tsx": {
+        "size": 1788,
+        "mtime_ns": 1798390260752197600,
+        "indexed_at_ns": 1798519578030931900,
+        "hashes": {
+            "app-time-picker.tsx": "b2aaf322a22ebec45e4288ea01f1b2a963317abda88cc4ee92b40674a4b38f6f"
+        },
+        "word_count": 147
+    },
+    "app-toggle-group.tsx": {
+        "size": 1426,
+        "mtime_ns": 1796709204283056000,
+        "indexed_at_ns": 1798519578033415300,
+        "hashes": {
+            "app-toggle-group.tsx": "4562e05a876e203926bb05dbdaa4179037b96907ce98f05af9623073a8a8aa64"
+        },
+        "word_count": 105
+    },
+    "app-uploader.tsx": {
+        "size": 12394,
+        "mtime_ns": 1796054733598410900,
+        "indexed_at_ns": 1798519578035356200,
+        "hashes": {
+            "app-uploader.tsx": "cc572baf48896727793ba90ed320db80c0aa439962deeb6554515052984eb17e"
+        },
+        "word_count": 771
+    },
+    "appearance-sync.tsx": {
+        "size": 1354,
+        "mtime_ns": 1796110047913102500,
+        "indexed_at_ns": 1798519578037445400,
+        "hashes": {
+            "appearance-sync.tsx": "cf55f290a570d0a07ebaf432b23296e20feeb7ebc4f3ab3778affbc2d81027a6"
+        },
+        "word_count": 121
+    },
+    "breadcrumbs.tsx": {
+        "size": 1805,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578039543600,
+        "hashes": {
+            "breadcrumbs.tsx": "51c2b00e4745237fcc75428ed604239acce6dbd375887684f6ad5096446a786b"
+        },
+        "word_count": 100
+    },
+    "cookie-banner.tsx": {
+        "size": 3839,
+        "mtime_ns": 1797755983142476400,
+        "indexed_at_ns": 1798519578041457700,
+        "hashes": {
+            "cookie-banner.tsx": "6a918186931b536ed39057f52f47f58ff970a58d8b1478dc1ac8d9b75a25d4e3"
+        },
+        "word_count": 260
+    },
+    "delete-user.tsx": {
+        "size": 5330,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578045298000,
+        "hashes": {
+            "delete-user.tsx": "0d2aff9e1157bca9d590c1a95a2a0be24a109e23545d06a3290c1399078a747e"
+        },
+        "word_count": 238
+    },
+    "demo-credentials-bubble.tsx": {
+        "size": 6125,
+        "mtime_ns": 1796720481375226700,
+        "indexed_at_ns": 1798519578050586100,
+        "hashes": {
+            "demo-credentials-bubble.tsx": "24dba12576b97e067a5cb94f6d11992d01f5c53e3ac358926c1741bfc3338ff3"
+        },
+        "word_count": 359
+    },
+    "heading.tsx": {
+        "size": 696,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578053089100,
+        "hashes": {
+            "heading.tsx": "4f1d1fda125574725de17ea9e47422e003403f7fa59019d882ed15aa6ba8a01d"
+        },
+        "word_count": 59
+    },
+    "input-error.tsx": {
+        "size": 427,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578054580600,
+        "hashes": {
+            "input-error.tsx": "32acf0bc43efec0e68320bcb01fc236be095224bbe32c83e5ec47537f45522cb"
+        },
+        "word_count": 47
+    },
+    "manage-passkeys.tsx": {
+        "size": 2225,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578057044300,
+        "hashes": {
+            "manage-passkeys.tsx": "5d53654f015ba07f5caf724afc398dee8320c9369b456d7023e5725043e708ba"
+        },
+        "word_count": 187
+    },
+    "manage-two-factor.tsx": {
+        "size": 5075,
+        "mtime_ns": 1796030947204436000,
+        "indexed_at_ns": 1798519578059015200,
+        "hashes": {
+            "manage-two-factor.tsx": "e12e1de02777e454accc9f773f0df3a7fb9a81770baba8af94e746e1e9d518be"
+        },
+        "word_count": 301
+    },
+    "nav-main.tsx": {
+        "size": 8921,
+        "mtime_ns": 1796665227759477100,
+        "indexed_at_ns": 1798519578061069400,
+        "hashes": {
+            "nav-main.tsx": "f6e8b7f7fa62d97b9ba93608bb082e2e0aa91410cd0c5ebd6ca8f0a4db724587"
+        },
+        "word_count": 351
+    },
+    "nav-user.tsx": {
+        "size": 2166,
+        "mtime_ns": 1796106400588454100,
+        "indexed_at_ns": 1798519578063456000,
+        "hashes": {
+            "nav-user.tsx": "159d454230c2c4cde76cc63a6bb1270b69c0b9ba10c344cc1e2e5683adca91b8"
+        },
+        "word_count": 129
+    },
+    "notification-bell.tsx": {
+        "size": 8445,
+        "mtime_ns": 1797606067172853100,
+        "indexed_at_ns": 1798519578065695100,
+        "hashes": {
+            "notification-bell.tsx": "2a3a1adf973713ef68237c585213611111fc04a1785270a9bdd1529223839ca7"
+        },
+        "word_count": 466
+    },
+    "passkey-item.tsx": {
+        "size": 2995,
+        "mtime_ns": 1796115481999493100,
+        "indexed_at_ns": 1798519578067948300,
+        "hashes": {
+            "passkey-item.tsx": "a790b735726e2990d623568c4f32b0fe0a019e4b3e00d0453b462bb1674203b1"
+        },
+        "word_count": 211
+    },
+    "passkey-register.tsx": {
+        "size": 3430,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578069982900,
+        "hashes": {
+            "passkey-register.tsx": "5c98b391dcb94eb4047a10f33815d3bcbce4880bf30533db92eab446c6158b3a"
+        },
+        "word_count": 307
+    },
+    "passkey-verify.tsx": {
+        "size": 2208,
+        "mtime_ns": 1796030947537404500,
+        "indexed_at_ns": 1798519578072000400,
+        "hashes": {
+            "passkey-verify.tsx": "bd0ac13b43ce57f6414afcbce34be0ff19087faa00e5ded8ad999836b9772275"
+        },
+        "word_count": 178
+    },
+    "password-input.tsx": {
+        "size": 1342,
+        "mtime_ns": 1796050928325921400,
+        "indexed_at_ns": 1798519578073867300,
+        "hashes": {
+            "password-input.tsx": "3b54e12e80a59a144f52c362a48618d3835c7e61e37c44eab46e5287cc8dbfb7"
+        },
+        "word_count": 115
+    },
+    "tables/data-table-column-header.tsx": {
+        "size": 3059,
+        "mtime_ns": 1796142446933638400,
+        "indexed_at_ns": 1798519578076845000,
+        "hashes": {
+            "tables/data-table-column-header.tsx": "2931792225dd74cc1e8a29fc2bd3e1d0219cf03111c84341681cca161230da59"
+        },
+        "word_count": 195
+    },
+    "tables/data-table-pagination.tsx": {
+        "size": 2071,
+        "mtime_ns": 1797598819264011200,
+        "indexed_at_ns": 1798519578079230000,
+        "hashes": {
+            "tables/data-table-pagination.tsx": "cacfc4719d78306c90d2bc402fe363c781d1ce2bb89911aade57d5bedca2b0b9"
+        },
+        "word_count": 149
+    },
+    "tables/data-table-view-options.tsx": {
+        "size": 1896,
+        "mtime_ns": 1796142433305741700,
+        "indexed_at_ns": 1798519578081683000,
+        "hashes": {
+            "tables/data-table-view-options.tsx": "9c27513964dae82681b2e586c03f8d67c6d783bca40e7d985a724cd99e99a0b1"
+        },
+        "word_count": 118
+    },
+    "text-link.tsx": {
+        "size": 616,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578083969500,
+        "hashes": {
+            "text-link.tsx": "4913806488854855adc0384a558b31e75d1d96dc954f1eeae9c629a6ea8e78df"
+        },
+        "word_count": 57
+    },
+    "two-factor-recovery-codes.tsx": {
+        "size": 7089,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578086079400,
+        "hashes": {
+            "two-factor-recovery-codes.tsx": "a256e3ac64f5ee96305821356ece4eeabdd302af92708f716a17a106344c1945"
+        },
+        "word_count": 374
+    },
+    "two-factor-setup-modal.tsx": {
+        "size": 13015,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578088280100,
+        "hashes": {
+            "two-factor-setup-modal.tsx": "8f8061683d23b44d798711c9183c7890ad3557d912cb91a1cb8046475ba7a85f"
+        },
+        "word_count": 805
+    },
+    "ui/alert-dialog.tsx": {
+        "size": 4386,
+        "mtime_ns": 1796115448853872200,
+        "indexed_at_ns": 1798519578090791600,
+        "hashes": {
+            "ui/alert-dialog.tsx": "ca82c93be1260978092e1eb4b4d89b8e2dcdf0885a2f6ee4ba3c48209c208ce0"
+        },
+        "word_count": 276
+    },
+    "ui/alert.tsx": {
+        "size": 1629,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578093307600,
+        "hashes": {
+            "ui/alert.tsx": "c1174be4efcbb9981fa3f4323ab8ab73eccb19a532b73b23868d545fd4e8f1dd"
+        },
+        "word_count": 139
+    },
+    "ui/attachment.tsx": {
+        "size": 6846,
+        "mtime_ns": 1796054734291965000,
+        "indexed_at_ns": 1798519578095318800,
+        "hashes": {
+            "ui/attachment.tsx": "22c8c3bafe4ffccf7b1efc6217fef8828489ed62bab40478daa52d5983c0ccc0"
+        },
+        "word_count": 436
+    },
+    "ui/avatar.tsx": {
+        "size": 1083,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578097298400,
+        "hashes": {
+            "ui/avatar.tsx": "e82567cbfd5633bea0a0ea6b4255291a7b1eebf396ef8368de7469fdb640965d"
+        },
+        "word_count": 93
+    },
+    "ui/badge.tsx": {
+        "size": 1835,
+        "mtime_ns": 1797605849617433200,
+        "indexed_at_ns": 1798519578099101600,
+        "hashes": {
+            "ui/badge.tsx": "a6784d0343ec001cca513729f828ed45d9c9481ee50f6e546188cac40281a0cc"
+        },
+        "word_count": 143
+    },
+    "ui/breadcrumb.tsx": {
+        "size": 2357,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578100975700,
+        "hashes": {
+            "ui/breadcrumb.tsx": "03071afd989891148cbcbe48034f3d3b94e36e6b393a93c8fcd358c058ff3e77"
+        },
+        "word_count": 199
+    },
+    "ui/button.tsx": {
+        "size": 2407,
+        "mtime_ns": 1798010646091710200,
+        "indexed_at_ns": 1798519578102818300,
+        "hashes": {
+            "ui/button.tsx": "555dc7be53e41836d3f2aa552ab3343063bb6e0c2057bab98cb832ff6d1eae36"
+        },
+        "word_count": 190
+    },
+    "ui/calendar.tsx": {
+        "size": 8187,
+        "mtime_ns": 1796189603900599500,
+        "indexed_at_ns": 1798519578104781400,
+        "hashes": {
+            "ui/calendar.tsx": "10d625213cdaf91724df04e5b7f78f284fab6504a2fdf68b5ddb2f1198b51bdc"
+        },
+        "word_count": 493
+    },
+    "ui/card.tsx": {
+        "size": 1514,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578106789900,
+        "hashes": {
+            "ui/card.tsx": "39459596af1861eb0dcaad49f9d645372077265ce033e3b57ce97dadb58ec9da"
+        },
+        "word_count": 140
+    },
+    "ui/carousel.tsx": {
+        "size": 5533,
+        "mtime_ns": 1797753596216080100,
+        "indexed_at_ns": 1798519578109065100,
+        "hashes": {
+            "ui/carousel.tsx": "214d0cfc02df50a568ca032141dfc7848b9f2ed531806c87aa1885e9ae2e76b0"
+        },
+        "word_count": 501
+    },
+    "ui/chart.tsx": {
+        "size": 10530,
+        "mtime_ns": 1796140995579513300,
+        "indexed_at_ns": 1798519578112226800,
+        "hashes": {
+            "ui/chart.tsx": "07d93f61b9eb170c8df98bc15fec2ba6f245d20f27ffbf4390824e253101c0df"
+        },
+        "word_count": 919
+    },
+    "ui/checkbox.tsx": {
+        "size": 1158,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578115028000,
+        "hashes": {
+            "ui/checkbox.tsx": "4e471ae89c8159d6aa13539d572e7d5a2dc107e190a4f72c6be879fae1756f5d"
+        },
+        "word_count": 80
+    },
+    "ui/collapsible.tsx": {
+        "size": 786,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578117350900,
+        "hashes": {
+            "ui/collapsible.tsx": "f233474cdb1bb91e633d091789f14363a827a5fe69cbd357d1ef960e53f1287d"
+        },
+        "word_count": 55
+    },
+    "ui/combobox.tsx": {
+        "size": 10504,
+        "mtime_ns": 1796108568356401200,
+        "indexed_at_ns": 1798519578119498500,
+        "hashes": {
+            "ui/combobox.tsx": "9698dbc75fa33ae4c788086ead9819de05632f13103c2fbb69c501628971a25b"
+        },
+        "word_count": 756
+    },
+    "ui/dialog.tsx": {
+        "size": 4280,
+        "mtime_ns": 1796444006688177200,
+        "indexed_at_ns": 1798519578122148500,
+        "hashes": {
+            "ui/dialog.tsx": "484221f6e4178c885736e69f5164578f14511d6fe78e5312bf0ef0a0dbdba6b4"
+        },
+        "word_count": 316
+    },
+    "ui/drawer.tsx": {
+        "size": 4245,
+        "mtime_ns": 1796140872926273500,
+        "indexed_at_ns": 1798519578124261500,
+        "hashes": {
+            "ui/drawer.tsx": "8603731414fbe2fb12d7c7d8f932315ecaaea5171ff78ebfa2919f3c0d43352b"
+        },
+        "word_count": 266
+    },
+    "ui/dropdown-menu.tsx": {
+        "size": 8161,
+        "mtime_ns": 1796106406472102700,
+        "indexed_at_ns": 1798519578128595400,
+        "hashes": {
+            "ui/dropdown-menu.tsx": "82143b40fa804a3d2b5bc3b72931c0db58a548b4db6c3176b6051e0a0050b250"
+        },
+        "word_count": 506
+    },
+    "ui/input-group.tsx": {
+        "size": 4916,
+        "mtime_ns": 1796107527551881900,
+        "indexed_at_ns": 1798519578130574100,
+        "hashes": {
+            "ui/input-group.tsx": "8f781653299e1a583a0e57df56a9965430516852c2be09b87bf0a8b4341715ed"
+        },
+        "word_count": 312
+    },
+    "ui/input-otp.tsx": {
+        "size": 2143,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578132322700,
+        "hashes": {
+            "ui/input-otp.tsx": "66684073d768cc155122edb72c9144be519b55fe10171af8f87cb7626c31bea7"
+        },
+        "word_count": 198
+    },
+    "ui/input.tsx": {
+        "size": 950,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578134071400,
+        "hashes": {
+            "ui/input.tsx": "8208f11b4a9ba38a7e1d9e2f404f2b8a7484c1033edc82108d68d465eef69bc3"
+        },
+        "word_count": 70
+    },
+    "ui/label.tsx": {
+        "size": 573,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578135756400,
+        "hashes": {
+            "ui/label.tsx": "45b45b3111ad37839048c67c659620158aac31119402e4201afac482dbb4b830"
+        },
+        "word_count": 49
+    },
+    "ui/phone-input.tsx": {
+        "size": 3907,
+        "mtime_ns": 1796028992566766100,
+        "indexed_at_ns": 1798519578137139700,
+        "hashes": {
+            "ui/phone-input.tsx": "4e33a4914fb6b399e8c32104c9b6c452699d5804337df4c3f17a1b938cb8b6ea"
+        },
+        "word_count": 293
+    },
+    "ui/popover.tsx": {
+        "size": 2333,
+        "mtime_ns": 1796140872910057800,
+        "indexed_at_ns": 1798519578139169800,
+        "hashes": {
+            "ui/popover.tsx": "73c3eb219a9c57e5fff9ec72330e8e0734da1a7f412634876f978bd650d0e6dc"
+        },
+        "word_count": 172
+    },
+    "ui/select.tsx": {
+        "size": 6687,
+        "mtime_ns": 1796054866999922100,
+        "indexed_at_ns": 1798519578140901100,
+        "hashes": {
+            "ui/select.tsx": "0c5b910b989f19b6702284231b7534866228db342f01367ba15563ccc233210d"
+        },
+        "word_count": 411
+    },
+    "ui/separator.tsx": {
+        "size": 690,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578142916700,
+        "hashes": {
+            "ui/separator.tsx": "6d526e9fb788bf8d2258aa13c2f2b79959fa01a9be5d251a5250f86689d3db31"
+        },
+        "word_count": 55
+    },
+    "ui/sheet.tsx": {
+        "size": 4076,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578145497900,
+        "hashes": {
+            "ui/sheet.tsx": "a8e560ea490812fc6741bd3d51b4fb4c8dbb2a172b58edadf04e319c15808d82"
+        },
+        "word_count": 311
+    },
+    "ui/sidebar.tsx": {
+        "size": 25278,
+        "mtime_ns": 1796664885806490200,
+        "indexed_at_ns": 1798519578147700400,
+        "hashes": {
+            "ui/sidebar.tsx": "35a329a507fe1fb408e59c77b50505a5d6eec3a750dfc71f0b63664391c45d99"
+        },
+        "word_count": 1726
+    },
+    "ui/skeleton.tsx": {
+        "size": 280,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578150525200,
+        "hashes": {
+            "ui/skeleton.tsx": "1db9b0d1b90beb58484b87ef62b01e555a8a82b56bd77783dc7ed29c43c7dee4"
+        },
+        "word_count": 29
+    },
+    "ui/sonner.tsx": {
+        "size": 757,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578152299400,
+        "hashes": {
+            "ui/sonner.tsx": "dbd40445d25eaf3e75f4485cefa64a7e548f6d77186768a095416de8d81438f8"
+        },
+        "word_count": 62
+    },
+    "ui/spinner.tsx": {
+        "size": 331,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578154527500,
+        "hashes": {
+            "ui/spinner.tsx": "f0928cf80a1f301873d89b96b4e0fa8f6a4ebc7200361a49a32c0850cd00763d"
+        },
+        "word_count": 35
+    },
+    "ui/table.tsx": {
+        "size": 2468,
+        "mtime_ns": 1796140888973560800,
+        "indexed_at_ns": 1798519578156148500,
+        "hashes": {
+            "ui/table.tsx": "d91430388213f52fb7d2f9f6b03483b4a2bd3b3a7c08e09dccf58e5e7e0381a4"
+        },
+        "word_count": 199
+    },
+    "ui/tabs.tsx": {
+        "size": 1961,
+        "mtime_ns": 1796054472704969600,
+        "indexed_at_ns": 1798519578158338900,
+        "hashes": {
+            "ui/tabs.tsx": "e8d63ea5a337088c4bfb53e9d174974893888da76d0c5fde23fec22b0f8eb3ef"
+        },
+        "word_count": 138
+    },
+    "ui/textarea.tsx": {
+        "size": 815,
+        "mtime_ns": 1796108173092077100,
+        "indexed_at_ns": 1798519578161469700,
+        "hashes": {
+            "ui/textarea.tsx": "9c652bf02bc23a43d6528a78e4f982ee6bb56c2df4d0d6e4c843550ab9441c00"
+        },
+        "word_count": 59
+    },
+    "ui/toggle-group.tsx": {
+        "size": 1898,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578164435800,
+        "hashes": {
+            "ui/toggle-group.tsx": "7d73f8683d47b3992ce714b6585e5599334ba7e5855e71b17b970f8dd7379b0c"
+        },
+        "word_count": 145
+    },
+    "ui/toggle.tsx": {
+        "size": 1538,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578167254300,
+        "hashes": {
+            "ui/toggle.tsx": "752d504e2897070c36bbf97836772ccd42dc4edfdb2fe17d8d1e5ce1da6eb992"
+        },
+        "word_count": 125
+    },
+    "ui/tooltip.tsx": {
+        "size": 1760,
+        "mtime_ns": 1795625421000000000,
+        "indexed_at_ns": 1798519578170108200,
+        "hashes": {
+            "ui/tooltip.tsx": "57d61e21d95b35ad895d8cde434c42b9e5acfe241e88465952e1bc503ff1689c"
+        },
+        "word_count": 125
+    },
+    "user-info.tsx": {
+        "size": 1057,
+        "mtime_ns": 1796105202908388000,
+        "indexed_at_ns": 1798519578172302200,
+        "hashes": {
+            "user-info.tsx": "f15ee3397e4b372fd1e67c7146c4007bae8db2f5eb6b6cca12c0d36fe953de31"
+        },
+        "word_count": 83
+    },
+    "user-menu-content.tsx": {
+        "size": 2809,
+        "mtime_ns": 1796115677058079500,
+        "indexed_at_ns": 1798519578174933400,
+        "hashes": {
+            "user-menu-content.tsx": "55c3fa99888148afbe577a00d6d141fac9050a54749aae4595c8035dceb2c689"
+        },
+        "word_count": 203
+    }
+}

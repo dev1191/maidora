@@ -1,24 +1,24 @@
-import { Head, Link } from "@inertiajs/react";
-import { ArrowLeft, Clock, Download, MapPin, Wallet } from "lucide-react";
-import { StatusBadge } from "@/components/admin/status-badge";
-import { AppButton } from "@/components/app-button";
-import { Badge } from "@/components/ui/badge";
-import { index, invoice } from "@/routes/admin/bookings";
-import { BookingPricingCard } from "./partials/booking-pricing-card";
-import { BookingSidebarCards } from "./partials/booking-sidebar-cards";
-import { BookingTimelineCard } from "./partials/booking-timeline-card";
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, Clock, Download, MapPin, Wallet } from 'lucide-react';
+import { StatusBadge } from '@/components/admin/status-badge';
+import { AppButton } from '@/components/app-button';
+import { Badge } from '@/components/ui/badge';
+import { index, invoice } from '@/routes/admin/bookings';
+import { BookingPricingCard } from './partials/booking-pricing-card';
+import { BookingSidebarCards } from './partials/booking-sidebar-cards';
+import { BookingTimelineCard } from './partials/booking-timeline-card';
 import {
     type BookingDetail,
     formatBookingMoney,
     humanizeLabel,
-} from "./partials/booking-types";
+} from './partials/booking-types';
 
 export default function BookingShow({ booking }: { booking: BookingDetail }) {
     return (
         <>
             <Head title={`Booking #${booking.booking_number}`} />
 
-            <div className="mx-auto flex w-full max-w-8xl flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <header className="flex flex-col gap-4 border-b border-border pb-5">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="space-y-2">
@@ -40,7 +40,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                 </Badge>
                             </div>
                             <p className="text-xs text-muted-foreground tabular-nums">
-                                Created {booking.created_at ?? "—"}
+                                Created {booking.created_at ?? '—'}
                             </p>
                         </div>
 
@@ -95,7 +95,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                                     Service Zone
                                 </p>
                                 <p className="truncate text-lg font-semibold text-foreground">
-                                    {booking.zone.name ?? "—"}
+                                    {booking.zone.name ?? '—'}
                                 </p>
                             </div>
                         </div>

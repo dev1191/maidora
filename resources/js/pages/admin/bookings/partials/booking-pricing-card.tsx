@@ -1,10 +1,10 @@
-import { Receipt } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Receipt } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     type BookingDetail,
     formatBookingMoney,
     humanizeLabel,
-} from "./booking-types";
+} from './booking-types';
 
 export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
     const snapshot = booking.pricing_snapshot ?? {};
@@ -12,8 +12,8 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
     const zoneAdjustment = Number(snapshot.zone_adjustment ?? 0);
     const taxRate = snapshot.tax_rate ?? snapshot.tax_rate_percent ?? null;
     const taxLabelParts = [
-        snapshot.tax_label || "Tax",
-        taxRate !== null && taxRate !== undefined && `${taxRate}` !== ""
+        snapshot.tax_label || 'Tax',
+        taxRate !== null && taxRate !== undefined && `${taxRate}` !== ''
             ? `(${taxRate}%)`
             : null,
         snapshot.tax_mode ? `· ${humanizeLabel(snapshot.tax_mode)}` : null,
@@ -44,8 +44,8 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
                                         {item.name}
                                     </p>
                                     <p className="text-xs text-muted-foreground tabular-nums">
-                                        {humanizeLabel(item.item_type)} ·{" "}
-                                        {item.duration_minutes} min ×{" "}
+                                        {humanizeLabel(item.item_type)} ·{' '}
+                                        {item.duration_minutes} min ×{' '}
                                         {item.quantity}
                                     </p>
                                 </div>
@@ -75,7 +75,7 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
                         <div className="flex justify-between text-muted-foreground">
                             <span>Zone adjustment</span>
                             <span className="tabular-nums">
-                                {zoneAdjustment > 0 ? "+" : ""}
+                                {zoneAdjustment > 0 ? '+' : ''}
                                 {formatBookingMoney(
                                     booking.currency,
                                     zoneAdjustment,
@@ -102,7 +102,7 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
                                 Discount
                                 {snapshot.coupon_code
                                     ? ` (${snapshot.coupon_code})`
-                                    : ""}
+                                    : ''}
                             </span>
                             <span className="tabular-nums">
                                 -
@@ -127,7 +127,7 @@ export function BookingPricingCard({ booking }: { booking: BookingDetail }) {
                     )}
 
                     <div className="flex justify-between text-muted-foreground">
-                        <span>{taxLabelParts.join(" ")}</span>
+                        <span>{taxLabelParts.join(' ')}</span>
                         <span className="tabular-nums">
                             {formatBookingMoney(
                                 booking.currency,

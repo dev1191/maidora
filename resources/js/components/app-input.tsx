@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 export type AppInputProps = React.ComponentProps<typeof Input> & {
     label?: React.ReactNode;
     error?: string;
+    helperText?: string;
     containerClassName?: string;
     labelClassName?: string;
 };
@@ -16,6 +17,7 @@ export function AppInput({
     id,
     label,
     error,
+    helperText,
     containerClassName,
     labelClassName,
     className,
@@ -37,6 +39,9 @@ export function AppInput({
                 aria-invalid={error ? true : props['aria-invalid']}
                 {...props}
             />
+            {helperText && !error && (
+                <p className="text-xs text-muted-foreground">{helperText}</p>
+            )}
             <InputError message={error} />
         </div>
     );

@@ -1,13 +1,13 @@
-import { Head } from "@inertiajs/react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Head } from '@inertiajs/react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     type PricingRuleItem,
     PricingRulesCard,
-} from "./partials/pricing-rules-card";
+} from './partials/pricing-rules-card';
 import {
     ZoneAvailabilityCard,
     type ZoneRuleItem,
-} from "./partials/zone-availability-card";
+} from './partials/zone-availability-card';
 
 type Props = {
     zoneRules: ZoneRuleItem[];
@@ -29,19 +29,19 @@ export default function PricingIndex({
 
     const summary = [
         {
-            label: "Active availability rules",
+            label: 'Active availability rules',
             value: `${activeZoneRules} / ${zoneRules.length}`,
         },
         {
-            label: "Active pricing overrides",
+            label: 'Active pricing overrides',
             value: `${activePricingRules} / ${pricingRules.length}`,
         },
         {
-            label: "Service zones",
+            label: 'Service zones',
             value: String(zones.length),
         },
         {
-            label: "Catalog services",
+            label: 'Catalog services',
             value: String(services.length),
         },
     ];

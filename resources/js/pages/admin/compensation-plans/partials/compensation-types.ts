@@ -67,14 +67,16 @@ export const PAY_MODEL_GUIDES = [
         badge: 'Job-based',
         when: 'Immediately when a booking is marked Completed',
         formula: 'per_booking_flat + (booking_total × percent_bps ÷ 10,000)',
-        example: '₹10 flat + 10% (1000 bps) of ₹103.95 = ₹20.40. Shifts pay ₹0.',
+        example:
+            '₹10 flat + 10% (1000 bps) of ₹103.95 = ₹20.40. Shifts pay ₹0.',
     },
     {
         key: 'hybrid',
         title: 'Hybrid',
         badge: 'Recommended',
         when: 'Shift base on approved shift + bonus on each completed booking',
-        formula: '(per_shift_flat + hourly) + (per_booking_flat + % of booking)',
+        formula:
+            '(per_shift_flat + hourly) + (per_booking_flat + % of booking)',
         example:
             'Shift (₹30 flat + 0 min) + Booking #16 (₹10 + 10% of ₹103.95) = ₹50.40.',
     },

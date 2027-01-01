@@ -1,14 +1,14 @@
-import { useForm } from "@inertiajs/react";
-import { useEffect } from "react";
-import { AppButton } from "@/components/app-button";
-import { AppDrawer } from "@/components/app-drawer";
-import { AppInput } from "@/components/app-input";
-import { AppSelect } from "@/components/app-select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { store, update } from "@/routes/admin/compensation-plans";
-import { formatBps, formatMinor, type PlanRow } from "./compensation-types";
+import { useForm } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { AppButton } from '@/components/app-button';
+import { AppDrawer } from '@/components/app-drawer';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { store, update } from '@/routes/admin/compensation-plans';
+import { formatBps, formatMinor, type PlanRow } from './compensation-types';
 
 type Props = {
     open: boolean;
@@ -19,18 +19,18 @@ type Props = {
 
 export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
     const form = useForm({
-        code: "",
-        name: "",
-        description: "",
-        pay_model: payModels[0] ?? "hybrid",
-        currency: "INR",
+        code: '',
+        name: '',
+        description: '',
+        pay_model: payModels[0] ?? 'hybrid',
+        currency: 'INR',
         hourly_rate_minor: 0,
         per_booking_flat_minor: 0,
         per_booking_percent_bps: 0,
         per_shift_flat_minor: 0,
         tier_rank: 0,
-        min_bookings_30d: "",
-        min_rating: "",
+        min_bookings_30d: '',
+        min_rating: '',
         active: true,
     });
 
@@ -39,7 +39,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
             form.setData({
                 code: plan.code,
                 name: plan.name,
-                description: plan.description ?? "",
+                description: plan.description ?? '',
                 pay_model: plan.pay_model,
                 currency: plan.currency,
                 hourly_rate_minor: plan.hourly_rate_minor,
@@ -50,9 +50,9 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                 min_bookings_30d:
                     plan.min_bookings_30d != null
                         ? String(plan.min_bookings_30d)
-                        : "",
+                        : '',
                 min_rating:
-                    plan.min_rating != null ? String(plan.min_rating) : "",
+                    plan.min_rating != null ? String(plan.min_rating) : '',
                 active: plan.active,
             });
         } else {
@@ -80,7 +80,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
         });
     }
 
-    const currency = form.data.currency || "INR";
+    const currency = form.data.currency || 'INR';
 
     return (
         <AppDrawer
@@ -90,9 +90,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                     onClose();
                 }
             }}
-            title={
-                plan ? `Edit Plan · ${plan.name}` : "Create Worker Plan"
-            }
+            title={plan ? `Edit Plan · ${plan.name}` : 'Create Worker Plan'}
             description="Amounts are in minor units (1000 = 10.00). Percentages are in basis points (1000 bps = 10%)."
             className="w-full sm:max-w-2xl!"
         >
@@ -102,7 +100,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         label="Code"
                         placeholder="SILVER"
                         value={form.data.code}
-                        onChange={(e) => form.setData("code", e.target.value)}
+                        onChange={(e) => form.setData('code', e.target.value)}
                         error={form.errors.code}
                         required
                     />
@@ -110,7 +108,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         label="Name"
                         placeholder="Silver Plan"
                         value={form.data.name}
-                        onChange={(e) => form.setData("name", e.target.value)}
+                        onChange={(e) => form.setData('name', e.target.value)}
                         error={form.errors.name}
                         required
                     />
@@ -118,11 +116,11 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         label="Pay Model"
                         value={form.data.pay_model}
                         onValueChange={(value) =>
-                            form.setData("pay_model", value)
+                            form.setData('pay_model', value)
                         }
                         options={payModels.map((model) => ({
                             value: model,
-                            label: model.replaceAll("_", " ").toUpperCase(),
+                            label: model.replaceAll('_', ' ').toUpperCase(),
                         }))}
                         error={form.errors.pay_model}
                     />
@@ -133,7 +131,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         value={form.data.currency}
                         onChange={(e) =>
                             form.setData(
-                                "currency",
+                                'currency',
                                 e.target.value.toUpperCase(),
                             )
                         }
@@ -150,7 +148,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         value={String(form.data.hourly_rate_minor)}
                         onChange={(e) =>
                             form.setData(
-                                "hourly_rate_minor",
+                                'hourly_rate_minor',
                                 Number(e.target.value) || 0,
                             )
                         }
@@ -164,7 +162,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         value={String(form.data.per_shift_flat_minor)}
                         onChange={(e) =>
                             form.setData(
-                                "per_shift_flat_minor",
+                                'per_shift_flat_minor',
                                 Number(e.target.value) || 0,
                             )
                         }
@@ -178,7 +176,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         value={String(form.data.per_booking_flat_minor)}
                         onChange={(e) =>
                             form.setData(
-                                "per_booking_flat_minor",
+                                'per_booking_flat_minor',
                                 Number(e.target.value) || 0,
                             )
                         }
@@ -193,7 +191,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         value={String(form.data.per_booking_percent_bps)}
                         onChange={(e) =>
                             form.setData(
-                                "per_booking_percent_bps",
+                                'per_booking_percent_bps',
                                 Number(e.target.value) || 0,
                             )
                         }
@@ -212,7 +210,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         placeholder="e.g. Priority dispatch + ₹15 bonus per booking"
                         value={form.data.description}
                         onChange={(e) =>
-                            form.setData("description", e.target.value)
+                            form.setData('description', e.target.value)
                         }
                     />
                     {form.errors.description && (
@@ -230,7 +228,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         value={String(form.data.tier_rank)}
                         onChange={(e) =>
                             form.setData(
-                                "tier_rank",
+                                'tier_rank',
                                 Number(e.target.value) || 0,
                             )
                         }
@@ -244,7 +242,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         placeholder="Optional"
                         value={form.data.min_bookings_30d}
                         onChange={(e) =>
-                            form.setData("min_bookings_30d", e.target.value)
+                            form.setData('min_bookings_30d', e.target.value)
                         }
                         error={form.errors.min_bookings_30d}
                     />
@@ -257,7 +255,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         placeholder="Optional"
                         value={form.data.min_rating}
                         onChange={(e) =>
-                            form.setData("min_rating", e.target.value)
+                            form.setData('min_rating', e.target.value)
                         }
                         error={form.errors.min_rating}
                     />
@@ -267,7 +265,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                     <Checkbox
                         checked={form.data.active}
                         onCheckedChange={(checked) =>
-                            form.setData("active", checked === true)
+                            form.setData('active', checked === true)
                         }
                     />
                     Active (available for worker assignments)
@@ -283,7 +281,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         Cancel
                     </AppButton>
                     <AppButton type="submit" disabled={form.processing}>
-                        {plan ? "Save Changes" : "Create Plan"}
+                        {plan ? 'Save Changes' : 'Create Plan'}
                     </AppButton>
                 </div>
             </form>

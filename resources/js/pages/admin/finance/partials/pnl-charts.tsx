@@ -325,7 +325,12 @@ export function PnlCharts({
                             <BarChart
                                 data={costBreakdown}
                                 layout="vertical"
-                                margin={{ left: 0, right: 12, top: 0, bottom: 0 }}
+                                margin={{
+                                    left: 0,
+                                    right: 12,
+                                    top: 0,
+                                    bottom: 0,
+                                }}
                             >
                                 <CartesianGrid
                                     horizontal={false}

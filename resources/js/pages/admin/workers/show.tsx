@@ -418,7 +418,7 @@ export default function WorkerShow({
                                                     key={day}
                                                     className="grid grid-cols-[2.5rem_1fr_1fr] items-center gap-2"
                                                 >
-                                                    <span className="text-[11px] font-medium uppercase text-muted-foreground">
+                                                    <span className="text-[11px] font-medium text-muted-foreground uppercase">
                                                         {day}
                                                     </span>
                                                     <input

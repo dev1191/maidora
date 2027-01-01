@@ -27,7 +27,7 @@ export function createPnlZoneColumns(
             accessorKey: 'worker_cost',
             header: 'Worker Cost',
             cell: ({ row }) => (
-                <span className="tabular-nums text-destructive">
+                <span className="text-destructive tabular-nums">
                     {fmtMoney(currency, row.original.worker_cost)}
                 </span>
             ),

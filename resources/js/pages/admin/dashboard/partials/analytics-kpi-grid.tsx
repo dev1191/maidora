@@ -6,8 +6,8 @@ import {
     FileText,
     Star,
     Wallet,
-} from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export type AnalyticsMetrics = {
     workersOnlineCount: number;
@@ -29,57 +29,57 @@ export type AnalyticsMetrics = {
 export function AnalyticsKpiGrid({ metrics }: { metrics: AnalyticsMetrics }) {
     const financeCards = [
         {
-            title: "Revenue Today",
+            title: 'Revenue Today',
             value: metrics.revenueTodayFormatted,
-            subtitle: "Gross booking revenue",
+            subtitle: 'Gross booking revenue',
             icon: CreditCard,
         },
         {
-            title: "Payouts Paid Today",
+            title: 'Payouts Paid Today',
             value: metrics.payoutsPaidTodayFormatted,
-            subtitle: "Paid to workers",
+            subtitle: 'Paid to workers',
             icon: Banknote,
         },
         {
-            title: "Pending Payouts",
+            title: 'Pending Payouts',
             value: metrics.pendingPayoutsFormatted,
-            subtitle: "Awaiting processing",
+            subtitle: 'Awaiting processing',
             icon: AlertTriangle,
         },
         {
-            title: "Customer Wallet Balance",
+            title: 'Customer Wallet Balance',
             value: metrics.totalWalletBalanceFormatted,
-            subtitle: "Total customer credits (all areas)",
+            subtitle: 'Total customer credits (all areas)',
             icon: Wallet,
         },
     ];
 
     const ratingCards = [
         {
-            title: "Avg. Worker Rating",
+            title: 'Avg. Worker Rating',
             value: `${metrics.avgWorkerRating.toFixed(1)} / 5`,
             subtitle: `${metrics.totalReviewsCount} reviews`,
             icon: Star,
         },
         {
-            title: "Total Reviews",
+            title: 'Total Reviews',
             value: String(metrics.totalReviewsCount),
-            subtitle: "Customer reviews submitted",
+            subtitle: 'Customer reviews submitted',
             icon: FileText,
         },
         {
-            title: "5-Star Reviews",
-            value: String(metrics.ratingDistribution["5"] ?? 0),
-            subtitle: "Top-rated feedback",
+            title: '5-Star Reviews',
+            value: String(metrics.ratingDistribution['5'] ?? 0),
+            subtitle: 'Top-rated feedback',
             icon: CheckCircle2,
         },
         {
-            title: "1-2 Star Reviews",
+            title: '1-2 Star Reviews',
             value: String(
-                (metrics.ratingDistribution["1"] ?? 0) +
-                    (metrics.ratingDistribution["2"] ?? 0),
+                (metrics.ratingDistribution['1'] ?? 0) +
+                    (metrics.ratingDistribution['2'] ?? 0),
             ),
-            subtitle: "Needs attention",
+            subtitle: 'Needs attention',
             icon: AlertTriangle,
         },
     ];

@@ -214,8 +214,8 @@ export default function CustomerServicepacksIndex({
                         ? `Cancel "${cancelTarget.pack_name}" and set remaining visits to 0?`
                         : undefined
                 }
-                confirmLabel="Cancel Pack"
-                variant="destructive"
+                confirmText="Cancel Pack"
+                confirmVariant="destructive"
                 loading={processing}
                 onConfirm={handleConfirmCancel}
             />

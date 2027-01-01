@@ -1,8 +1,8 @@
-import { CheckCircle2, Clock, History, ShieldCheck } from "lucide-react";
-import { StatusBadge } from "@/components/admin/status-badge";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { type BookingDetail, humanizeLabel } from "./booking-types";
+import { CheckCircle2, Clock, History, ShieldCheck } from 'lucide-react';
+import { StatusBadge } from '@/components/admin/status-badge';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { type BookingDetail, humanizeLabel } from './booking-types';
 
 export function BookingTimelineCard({ booking }: { booking: BookingDetail }) {
     const execution = booking.execution;
@@ -27,7 +27,7 @@ export function BookingTimelineCard({ booking }: { booking: BookingDetail }) {
                                 Arrived
                             </div>
                             <p className="mt-1 text-xs font-medium text-foreground tabular-nums">
-                                {execution.arrival_at ?? "—"}
+                                {execution.arrival_at ?? '—'}
                             </p>
                         </div>
                         <div className="rounded-lg border border-border bg-card p-3">
@@ -36,7 +36,7 @@ export function BookingTimelineCard({ booking }: { booking: BookingDetail }) {
                                 Started
                             </div>
                             <p className="mt-1 text-xs font-medium text-foreground tabular-nums">
-                                {execution.start_at ?? "—"}
+                                {execution.start_at ?? '—'}
                             </p>
                         </div>
                         <div className="rounded-lg border border-border bg-card p-3">
@@ -45,7 +45,7 @@ export function BookingTimelineCard({ booking }: { booking: BookingDetail }) {
                                 Finished
                             </div>
                             <p className="mt-1 text-xs font-medium text-foreground tabular-nums">
-                                {execution.finish_at ?? "—"}
+                                {execution.finish_at ?? '—'}
                             </p>
                         </div>
                         {execution.arrival_verification_method && (
@@ -72,12 +72,12 @@ export function BookingTimelineCard({ booking }: { booking: BookingDetail }) {
                     <ol className="relative space-y-4 border-l border-border pl-5">
                         {booking.status_history.map((entry) => (
                             <li key={entry.id} className="relative">
-                                <span className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-primary ring-1 ring-border" />
+                                <span className="absolute top-1.5 -left-[25px] h-2.5 w-2.5 rounded-full border-2 border-background bg-primary ring-1 ring-border" />
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <StatusBadge status={entry.to_status} />
                                         <span className="text-xs text-muted-foreground">
-                                            by{" "}
+                                            by{' '}
                                             <span className="font-medium text-foreground">
                                                 {humanizeLabel(
                                                     entry.actor_type,
@@ -85,7 +85,7 @@ export function BookingTimelineCard({ booking }: { booking: BookingDetail }) {
                                             </span>
                                             {entry.reason_code
                                                 ? ` · ${humanizeLabel(entry.reason_code)}`
-                                                : ""}
+                                                : ''}
                                         </span>
                                     </div>
                                     <span className="text-xs text-muted-foreground tabular-nums">

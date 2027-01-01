@@ -220,8 +220,8 @@ export default function AdminCompensationPlanAssignments({
                             Worker Compensation Assignments
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Assign worker plans to workers with
-                            non-overlapping effective dates.
+                            Assign worker plans to workers with non-overlapping
+                            effective dates.
                         </p>
                     </div>
                     <Badge variant="secondary">

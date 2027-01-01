@@ -1,34 +1,30 @@
-import { router, useForm } from "@inertiajs/react";
-import { Image as ImageIcon, Pencil, Plus, Save, Upload } from "lucide-react";
-import { useMemo, useState } from "react";
-import { AppAlertDialog } from "@/components/app-alert-dialog";
-import { AppButton } from "@/components/app-button";
-import { AppDataTable } from "@/components/app-datatable";
-import { AppDrawer } from "@/components/app-drawer";
-import { AppInput } from "@/components/app-input";
-import { AppSelect } from "@/components/app-select";
-import { AppUploader } from "@/components/app-uploader";
-import InputError from "@/components/input-error";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { router, useForm } from '@inertiajs/react';
+import { Plus, Save } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AppAlertDialog } from '@/components/app-alert-dialog';
+import { AppButton } from '@/components/app-button';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppDrawer } from '@/components/app-drawer';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import { AppUploader } from '@/components/app-uploader';
+import InputError from '@/components/input-error';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+} from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
-    image as uploadServiceImage,
     store as storeService,
-    toggle as toggleService,
     update as updateService,
-} from "@/routes/admin/catalog/services";
-import type { CategoryItem } from "./category";
-import { createServiceColumns } from "./service-columns";
+} from '@/routes/admin/catalog/services';
+import type { CategoryItem } from './category';
+import { createServiceColumns } from './service-columns';
 
 export type ServiceItem = {
     id: number;
@@ -64,26 +60,22 @@ type ServiceFormData = {
 };
 
 const PRICING_MODEL_OPTIONS = [
-    { value: "duration", label: "Hourly / Duration" },
-    { value: "fixed", label: "Fixed price" },
-    { value: "package", label: "Package" },
+    { value: 'duration', label: 'Hourly / Duration' },
+    { value: 'fixed', label: 'Fixed price' },
+    { value: 'package', label: 'Package' },
 ];
-
-const PRICING_MODEL_LABELS: Record<string, string> = Object.fromEntries(
-    PRICING_MODEL_OPTIONS.map((option) => [option.value, option.label]),
-);
 
 function defaultServiceForm(categories: CategoryItem[]): ServiceFormData {
     return {
-        category_id: categories[0] ? String(categories[0].id) : "",
-        name: "",
-        description: "",
-        included_items_text: "",
-        excluded_items_text: "",
-        default_duration_minutes: "60",
-        min_duration_minutes: "",
-        max_duration_minutes: "",
-        pricing_model: "duration",
+        category_id: categories[0] ? String(categories[0].id) : '',
+        name: '',
+        description: '',
+        included_items_text: '',
+        excluded_items_text: '',
+        default_duration_minutes: '60',
+        min_duration_minutes: '',
+        max_duration_minutes: '',
+        pricing_model: 'duration',
         requires_skill: false,
         image: null,
     };
@@ -91,7 +83,7 @@ function defaultServiceForm(categories: CategoryItem[]): ServiceFormData {
 
 function splitLines(value: string): string[] {
     return value
-        .split("\n")
+        .split('\n')
         .map((line) => line.trim())
         .filter(Boolean);
 }
@@ -164,18 +156,18 @@ export function ServicePartial({
         serviceForm.setData({
             category_id: String(service.category_id),
             name: service.name,
-            description: service.description ?? "",
-            included_items_text: (service.included_items ?? []).join("\n"),
-            excluded_items_text: (service.excluded_items ?? []).join("\n"),
+            description: service.description ?? '',
+            included_items_text: (service.included_items ?? []).join('\n'),
+            excluded_items_text: (service.excluded_items ?? []).join('\n'),
             default_duration_minutes: String(service.default_duration_minutes),
             min_duration_minutes:
                 service.min_duration_minutes != null
                     ? String(service.min_duration_minutes)
-                    : "",
+                    : '',
             max_duration_minutes:
                 service.max_duration_minutes != null
                     ? String(service.max_duration_minutes)
-                    : "",
+                    : '',
             pricing_model: service.pricing_model,
             requires_skill: service.requires_skill,
             image: null,
@@ -207,7 +199,7 @@ export function ServicePartial({
                 pricing_model: data.pricing_model,
                 requires_skill: data.requires_skill,
                 ...(data.image instanceof File ? { image: data.image } : {}),
-                _method: "put",
+                _method: 'put',
             }));
             serviceForm.post(updateService.url(editingService.id), {
                 forceFormData: true,
@@ -264,12 +256,12 @@ export function ServicePartial({
                         title={
                             editingService
                                 ? `Edit ${editingService.name}`
-                                : "Add Service"
+                                : 'Add Service'
                         }
                         description={
                             editingService
-                                ? "Update service details, duration, pricing model, or cover image."
-                                : "Define a bookable service under a category."
+                                ? 'Update service details, duration, pricing model, or cover image.'
+                                : 'Define a bookable service under a category.'
                         }
                         className="data-[vaul-drawer-direction=right]:sm:max-w-2xl"
                     >
@@ -279,7 +271,7 @@ export function ServicePartial({
                                 label="Category"
                                 value={serviceForm.data.category_id}
                                 onValueChange={(value) =>
-                                    serviceForm.setData("category_id", value)
+                                    serviceForm.setData('category_id', value)
                                 }
                                 options={categoryOptions}
                                 placeholder="Select a category"
@@ -290,7 +282,7 @@ export function ServicePartial({
                                 label="Name"
                                 value={serviceForm.data.name}
                                 onChange={(e) =>
-                                    serviceForm.setData("name", e.target.value)
+                                    serviceForm.setData('name', e.target.value)
                                 }
                                 error={serviceForm.errors.name}
                                 required
@@ -305,7 +297,7 @@ export function ServicePartial({
                                     value={serviceForm.data.description}
                                     onChange={(e) =>
                                         serviceForm.setData(
-                                            "description",
+                                            'description',
                                             e.target.value,
                                         )
                                     }
@@ -328,21 +320,21 @@ export function ServicePartial({
                                     value={serviceForm.data.included_items_text}
                                     onChange={(e) =>
                                         serviceForm.setData(
-                                            "included_items_text",
+                                            'included_items_text',
                                             e.target.value,
                                         )
                                     }
                                     placeholder={
-                                        "Dusting & wiping\nFloor mopping"
+                                        'Dusting & wiping\nFloor mopping'
                                     }
                                     aria-invalid={Boolean(
-                                        serviceErrors["included_items.0"] ??
+                                        serviceErrors['included_items.0'] ??
                                         serviceErrors.included_items,
                                     )}
                                 />
                                 <InputError
                                     message={
-                                        serviceErrors["included_items.0"] ??
+                                        serviceErrors['included_items.0'] ??
                                         serviceErrors.included_items
                                     }
                                 />
@@ -357,21 +349,21 @@ export function ServicePartial({
                                     value={serviceForm.data.excluded_items_text}
                                     onChange={(e) =>
                                         serviceForm.setData(
-                                            "excluded_items_text",
+                                            'excluded_items_text',
                                             e.target.value,
                                         )
                                     }
                                     placeholder={
-                                        "Deep carpet shampooing\nExterior windows"
+                                        'Deep carpet shampooing\nExterior windows'
                                     }
                                     aria-invalid={Boolean(
-                                        serviceErrors["excluded_items.0"] ??
+                                        serviceErrors['excluded_items.0'] ??
                                         serviceErrors.excluded_items,
                                     )}
                                 />
                                 <InputError
                                     message={
-                                        serviceErrors["excluded_items.0"] ??
+                                        serviceErrors['excluded_items.0'] ??
                                         serviceErrors.excluded_items
                                     }
                                 />
@@ -389,7 +381,7 @@ export function ServicePartial({
                                     }
                                     onChange={(e) =>
                                         serviceForm.setData(
-                                            "default_duration_minutes",
+                                            'default_duration_minutes',
                                             e.target.value,
                                         )
                                     }
@@ -410,7 +402,7 @@ export function ServicePartial({
                                     }
                                     onChange={(e) =>
                                         serviceForm.setData(
-                                            "min_duration_minutes",
+                                            'min_duration_minutes',
                                             e.target.value,
                                         )
                                     }
@@ -429,7 +421,7 @@ export function ServicePartial({
                                     }
                                     onChange={(e) =>
                                         serviceForm.setData(
-                                            "max_duration_minutes",
+                                            'max_duration_minutes',
                                             e.target.value,
                                         )
                                     }
@@ -443,7 +435,7 @@ export function ServicePartial({
                                     value={serviceForm.data.pricing_model}
                                     onValueChange={(value) =>
                                         serviceForm.setData(
-                                            "pricing_model",
+                                            'pricing_model',
                                             value,
                                         )
                                     }
@@ -458,7 +450,7 @@ export function ServicePartial({
                                     checked={serviceForm.data.requires_skill}
                                     onCheckedChange={(checked) =>
                                         serviceForm.setData(
-                                            "requires_skill",
+                                            'requires_skill',
                                             checked === true,
                                         )
                                     }
@@ -482,7 +474,7 @@ export function ServicePartial({
                                     null
                                 }
                                 onChange={(file) =>
-                                    serviceForm.setData("image", file)
+                                    serviceForm.setData('image', file)
                                 }
                                 error={serviceForm.errors.image}
                             />
@@ -494,8 +486,8 @@ export function ServicePartial({
                                     icon={editingService ? <Save /> : <Plus />}
                                 >
                                     {editingService
-                                        ? "Save Service"
-                                        : "Create Service"}
+                                        ? 'Save Service'
+                                        : 'Create Service'}
                                 </AppButton>
                                 {editingService && (
                                     <AppButton
@@ -518,8 +510,8 @@ export function ServicePartial({
                     <div>
                         <CardTitle>Services</CardTitle>
                         <CardDescription className="tabular-nums">
-                            {services.length}{" "}
-                            {services.length === 1 ? "service" : "services"}{" "}
+                            {services.length}{' '}
+                            {services.length === 1 ? 'service' : 'services'}{' '}
                             configured.
                         </CardDescription>
                     </div>

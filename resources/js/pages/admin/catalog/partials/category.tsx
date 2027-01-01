@@ -152,7 +152,9 @@ export function CategoryPartial({
                         <CardTitle>Categories</CardTitle>
                         <CardDescription className="tabular-nums">
                             {categories.length}{' '}
-                            {categories.length === 1 ? 'category' : 'categories'}{' '}
+                            {categories.length === 1
+                                ? 'category'
+                                : 'categories'}{' '}
                             configured.
                         </CardDescription>
                     </div>

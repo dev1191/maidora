@@ -3,9 +3,9 @@ import {
     CalendarCheck,
     CheckCircle2,
     UserCheck,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export type OverviewMetrics = {
     staffCount: number;
@@ -28,25 +28,25 @@ export type OverviewMetrics = {
 export function OverviewKpiGrid({ metrics }: { metrics: OverviewMetrics }) {
     const cards = [
         {
-            title: "Bookings Today",
+            title: 'Bookings Today',
             value: String(metrics.bookingsToday),
             subtitle: `${metrics.searchingCount} searching for worker`,
             icon: CalendarCheck,
         },
         {
-            title: "Fulfilment Rate",
+            title: 'Fulfilment Rate',
             value: `${metrics.fulfilmentRatePercent}%`,
             subtitle: `Median ${metrics.assignmentLatencyMedianSeconds}s · P95 ${metrics.assignmentLatencyP95Seconds}s`,
             icon: CheckCircle2,
         },
         {
-            title: "Workers Online",
+            title: 'Workers Online',
             value: String(metrics.workersOnlineCount),
             subtitle: `${metrics.workersIdleCount} idle, ${metrics.workersBusyCount} busy`,
             icon: UserCheck,
         },
         {
-            title: "Open Issues",
+            title: 'Open Issues',
             value: String(metrics.openComplaintsCount),
             subtitle: `${metrics.openContactsCount} unread contacts`,
             icon: AlertTriangle,
@@ -83,18 +83,18 @@ export function OverviewKpiGrid({ metrics }: { metrics: OverviewMetrics }) {
                             <CardContent className="p-3">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-medium text-muted-foreground capitalize">
-                                        {status.replaceAll("_", " ")}
+                                        {status.replaceAll('_', ' ')}
                                     </span>
                                     <Badge
                                         variant={
-                                            status === "completed"
-                                                ? "success"
-                                                : status === "cancelled"
-                                                  ? "destructive"
-                                                  : status === "searching" ||
-                                                      status === "pending"
-                                                    ? "warning"
-                                                    : "secondary"
+                                            status === 'completed'
+                                                ? 'success'
+                                                : status === 'cancelled'
+                                                  ? 'destructive'
+                                                  : status === 'searching' ||
+                                                      status === 'pending'
+                                                    ? 'warning'
+                                                    : 'secondary'
                                         }
                                     >
                                         {count}

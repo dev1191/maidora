@@ -290,7 +290,7 @@ export default function AdminShiftsIndex({
                 onOpenChange={setBulkConfirmOpen}
                 title={`Bulk approve ${reviewableShiftIds.length} shift(s)?`}
                 description="All checked-out / checked-in shifts on this page will be marked approved and shift earnings will be calculated immediately."
-                confirmLabel="Approve All"
+                confirmText="Approve All"
                 loading={bulkApproving}
                 onConfirm={handleBulkApprove}
             />
