@@ -1,0 +1,17 @@
+import{t as e}from"./compiler-runtime-DdenKS97.js";import{n as t,r as n}from"./dist-CJV7KCZl.js";import{t as r}from"./app-button-DzTGht2h.js";import{t as i}from"./jsx-runtime-LKYXHABd.js";var a=e(),o=i(),s={403:{title:`Access restricted`,description:`You do not have permission to view this page.`},404:{title:`Page not found`,description:`The page you are looking for may have been moved or removed.`},500:{title:`Something went wrong`,description:`An unexpected server error occurred. Please try again shortly.`},503:{title:`Service unavailable`,description:`Maidora is undergoing brief maintenance. Please check back soon.`}};function c(e){let i=(0,a.c)(21),{status:c}=e,u;i[0]===c?u=i[1]:(u=s[c]??{title:`Unexpected error`,description:`Please try again or return to the home page.`},i[0]=c,i[1]=u);let d=u,f=`${c} — ${d.title}`,p;i[2]===f?p=i[3]:(p=(0,o.jsx)(t,{title:f}),i[2]=f,i[3]=p);let m;i[4]===Symbol.for(`react.memo_cache_sentinel`)?(m=(0,o.jsx)(`style`,{children:`
+                @keyframes hallmarkRise {
+                    from { opacity: 0; transform: translateY(14px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes hallmarkFloat {
+                    0%, 100% { transform: translateY(0); }
+                    50% { transform: translateY(-6px); }
+                }
+                .hm-rise-1 { animation: hallmarkRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+                .hm-rise-2 { animation: hallmarkRise 420ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+                .hm-rise-3 { animation: hallmarkRise 420ms 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+                .hm-float { animation: hallmarkFloat 4.5s ease-in-out infinite; }
+                @media (prefers-reduced-motion: reduce) {
+                    .hm-rise-1, .hm-rise-2, .hm-rise-3, .hm-float { animation: none; }
+                }
+            `}),i[4]=m):m=i[4];let h;i[5]===c?h=i[6]:(h=(0,o.jsx)(`div`,{className:`hm-rise-1 inline-flex items-center justify-center rounded-2xl border border-border bg-card px-5 py-3 shadow-xs`,children:(0,o.jsx)(`p`,{className:`hm-float font-mono text-9xl font-semibold tracking-tight text-primary tabular-nums`,children:c})}),i[5]=c,i[6]=h);let g;i[7]===d.title?g=i[8]:(g=(0,o.jsx)(`h1`,{className:`text-4xl font-semibold tracking-tight`,children:d.title}),i[7]=d.title,i[8]=g);let _;i[9]===d.description?_=i[10]:(_=(0,o.jsx)(`p`,{className:`text-sm leading-relaxed text-muted-foreground`,children:d.description}),i[9]=d.description,i[10]=_);let v;i[11]!==g||i[12]!==_?(v=(0,o.jsxs)(`div`,{className:`hm-rise-2 space-y-2`,children:[g,_]}),i[11]=g,i[12]=_,i[13]=v):v=i[13];let y;i[14]===Symbol.for(`react.memo_cache_sentinel`)?(y=(0,o.jsxs)(`div`,{className:`hm-rise-3 flex flex-wrap items-center gap-3 pt-2`,children:[(0,o.jsx)(r,{asChild:!0,children:(0,o.jsx)(n,{href:`/`,children:`Go home`})}),(0,o.jsx)(r,{type:`button`,variant:`outline`,onClick:l,children:`Go back`})]}),i[14]=y):y=i[14];let b;i[15]!==h||i[16]!==v?(b=(0,o.jsx)(`main`,{className:`flex min-h-screen items-center justify-center bg-background px-6 py-16 text-foreground`,children:(0,o.jsxs)(`div`,{className:`w-full max-w-md space-y-6`,children:[h,v,y]})}),i[15]=h,i[16]=v,i[17]=b):b=i[17];let x;return i[18]!==b||i[19]!==p?(x=(0,o.jsxs)(o.Fragment,{children:[p,m,b]}),i[18]=b,i[19]=p,i[20]=x):x=i[20],x}function l(){return window.history.back()}export{c as default};

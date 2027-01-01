@@ -1,0 +1,1 @@
+function e(e,t){try{return new Intl.NumberFormat(void 0,{style:`currency`,currency:e,minimumFractionDigits:2,maximumFractionDigits:2}).format(t)}catch{return`${e} ${t.toLocaleString(void 0,{minimumFractionDigits:2,maximumFractionDigits:2})}`}}export{e as t};

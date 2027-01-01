@@ -97,6 +97,11 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
                 href: '/admin/dashboard/analytics',
                 permission: 'dashboard.analytics',
             },
+            {
+                title: 'Finance Report',
+                href: '/admin/finance/report',
+                permission: 'dashboard.analytics',
+            },
         ],
     },
     {
