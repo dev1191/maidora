@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
+use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
@@ -31,7 +32,10 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 class WorkerCompensationPlan extends Model
 {
-    use LogsActivity;
+    use HasTranslations, LogsActivity;
+
+    /** @var array<int, string> */
+    public array $translatable = ['name', 'description'];
 
     protected $fillable = [
         'code',

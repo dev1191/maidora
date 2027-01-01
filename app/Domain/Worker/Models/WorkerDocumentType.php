@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
@@ -23,7 +24,10 @@ use Illuminate\Support\Carbon;
 class WorkerDocumentType extends Model
 {
     /** @use HasFactory<WorkerDocumentTypeFactory> */
-    use HasFactory;
+    use HasFactory, HasTranslations;
+
+    /** @var array<int, string> */
+    public array $translatable = ['name', 'description'];
 
     protected $fillable = [
         'name',

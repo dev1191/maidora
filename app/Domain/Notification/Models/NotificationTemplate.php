@@ -4,6 +4,7 @@ namespace App\Domain\Notification\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
@@ -19,6 +20,10 @@ use Illuminate\Support\Carbon;
  */
 class NotificationTemplate extends Model
 {
+    use HasTranslations;
+
+    /** @var array<int, string> */
+    public array $translatable = ['subject', 'body'];
     protected $fillable = [
         'key',
         'name',
