@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Compensation\Actions\ApproveShiftAttendanceAction;
+use App\Domain\Compensation\Jobs\BulkApproveShiftsJob;
 use App\Domain\Compensation\Models\WorkerLeave;
 use App\Domain\Compensation\Models\WorkerShift;
 use App\Domain\Worker\Models\WorkerProfile;
@@ -84,7 +85,7 @@ class AdminShiftController extends Controller
         $actor = $request->user();
         $count = count($validated['shift_ids']);
 
-        \App\Domain\Compensation\Jobs\BulkApproveShiftsJob::dispatch(
+        BulkApproveShiftsJob::dispatch(
             shiftIds: array_map('intval', $validated['shift_ids']),
             approverId: $actor->id,
         );

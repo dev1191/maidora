@@ -133,14 +133,14 @@ class StripeGatewayAdapter implements PaymentGatewayAdapter
      * the customer's name and address line so Checkout pre-fills email +
      * address on the payment page.
      *
-     * @return string|null Stripe Customer id, or null when it cannot be resolved
+     * @return string Stripe Customer id
      */
     private function findOrCreateStripeCustomer(
         StripeClient $client,
         string $email,
         ?string $name,
         ?string $line1,
-    ): ?string {
+    ): string {
         $existing = $client->customers->search([
             'query' => "email:'{$email}'",
             'limit' => 1,

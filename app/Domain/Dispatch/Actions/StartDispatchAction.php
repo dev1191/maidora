@@ -5,6 +5,8 @@ namespace App\Domain\Dispatch\Actions;
 use App\Domain\Booking\Actions\TransitionBookingStatusAction;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Dispatch\Jobs\DispatchBookingJob;
+use App\Domain\Dispatch\Models\BookingAssignment;
+use App\Enums\BookingAssignmentStatus;
 use App\Enums\BookingStatus;
 use App\Events\DispatchUpdated;
 use Illuminate\Validation\ValidationException;
@@ -24,10 +26,10 @@ class StartDispatchAction
             $isRetry = $booking->status === BookingStatus::Failed;
 
             if ($isRetry) {
-                \App\Domain\Dispatch\Models\BookingAssignment::query()
+                BookingAssignment::query()
                     ->where('booking_id', $booking->id)
-                    ->where('status', \App\Enums\BookingAssignmentStatus::Expired->value)
-                    ->update(['status' => \App\Enums\BookingAssignmentStatus::Cancelled->value]);
+                    ->where('status', BookingAssignmentStatus::Expired->value)
+                    ->update(['status' => BookingAssignmentStatus::Cancelled->value]);
             }
 
             $booking = $this->transitionBookingStatus->execute(

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Domain\Payment\Actions\VerifyAndCapturePaymentAction;
 use App\Domain\Payment\Models\Payment;
-use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Queries\PaymentListQuery;

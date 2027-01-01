@@ -4,6 +4,8 @@ namespace App\Domain\Compensation\Actions;
 
 use App\Domain\Compensation\Models\WorkerShift;
 use App\Enums\ShiftStatus;
+use App\Models\User;
+use App\Settings\WorkerSettings;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -50,8 +52,8 @@ class RecordShiftCheckOutAction
             return $locked->fresh();
         });
 
-        if ($autoApprove && $checkedOut->eligible_minutes > 0 && app(\App\Settings\WorkerSettings::class)->auto_approve_clean_shifts) {
-            $systemApprover = \App\Models\User::query()->orderBy('id')->first();
+        if ($autoApprove && $checkedOut->eligible_minutes > 0 && app(WorkerSettings::class)->auto_approve_clean_shifts) {
+            $systemApprover = User::query()->orderBy('id')->first();
             if ($systemApprover !== null) {
                 app(ApproveShiftAttendanceAction::class)->execute(
                     shift: $checkedOut,

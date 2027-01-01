@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminDispatchController;
 use App\Http\Controllers\Admin\AdminEarningController;
 use App\Http\Controllers\Admin\AdminExportController;
+use App\Http\Controllers\Admin\AdminFinanceController;
 use App\Http\Controllers\Admin\AdminIssueController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminNotificationTemplateController;
@@ -43,8 +44,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::redirect('/', '/admin/dashboard')->name('index');
     Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
     Route::get('/dashboard/analytics', [AdminDashboardController::class, 'analytics'])->name('dashboard.analytics');
-    Route::get('/finance/report', [\App\Http\Controllers\Admin\AdminFinanceController::class, 'profitAndLoss'])->name('finance.report');
-    Route::get('/finance/report/export', [\App\Http\Controllers\Admin\AdminFinanceController::class, 'exportProfitAndLoss'])->name('finance.report.export');
+    Route::get('/finance/report', [AdminFinanceController::class, 'profitAndLoss'])->name('finance.report');
+    Route::get('/finance/report/export', [AdminFinanceController::class, 'exportProfitAndLoss'])->name('finance.report.export');
     Route::post('/dashboard/refresh', [AdminDashboardController::class, 'refresh'])->name('dashboard.refresh');
     Route::get('/operations/queues', [AdminOperationsController::class, 'queues'])->name('operations.queues');
     Route::post('/operations/sos/{alert}/acknowledge', [AdminOperationsController::class, 'acknowledgeSos'])->name('operations.sos.acknowledge');

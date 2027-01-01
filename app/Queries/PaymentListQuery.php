@@ -8,6 +8,7 @@ use App\Domain\Payment\Models\Payment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Spatie\QueryBuilder\AllowedFilter;
 
 /** @extends ListQuery<Payment> */
@@ -96,7 +97,7 @@ class PaymentListQuery extends ListQuery
         $servicePackId = $model->metadata['service_pack_id'] ?? null;
         $servicePackName = null;
         if ($model->booking_id === null && is_numeric($servicePackId)) {
-            $servicePackName = \Illuminate\Support\Facades\DB::table('service_packs')
+            $servicePackName = DB::table('service_packs')
                 ->where('id', (int) $servicePackId)
                 ->value('name');
         }

@@ -7,6 +7,7 @@ use App\Domain\Payment\Actions\CapturePaymentAction;
 use App\Domain\Payment\Actions\CreateCheckoutAction;
 use App\Domain\Payment\Actions\DebitCustomerWalletAction;
 use App\Domain\Payment\Actions\ResolvePaymentMethodAction;
+use App\Domain\Payment\Actions\VerifyAndCapturePaymentAction;
 use App\Domain\Payment\Models\CustomerWalletTransaction;
 use App\Domain\Payment\Models\Payment;
 use App\Domain\Payment\Models\PaymentGateway;
@@ -17,6 +18,7 @@ use App\Settings\GeneralSettings;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -373,9 +375,9 @@ class PaymentController extends ApiController
             }
 
             if ($payment->status === PaymentStatus::Pending && in_array($payment->provider, ['razorpay', 'stripe', 'paypal'], true) && $payment->created_at->lt(now()->subSeconds(60))) {
-                if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
+                if (Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
                     try {
-                        app(\App\Domain\Payment\Actions\VerifyAndCapturePaymentAction::class)->execute($payment);
+                        app(VerifyAndCapturePaymentAction::class)->execute($payment);
                     } catch (\Throwable) {
                         // Leave payment pending if gateway isn't paid yet or unreachable.
                     }
@@ -394,9 +396,9 @@ class PaymentController extends ApiController
         }
 
         if ($payment->status === PaymentStatus::Pending && in_array($payment->provider, ['razorpay', 'stripe', 'paypal'], true)) {
-            if (\Illuminate\Support\Facades\Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
+            if (Cache::add("payment_poll_lock:{$payment->id}", true, 30)) {
                 try {
-                    app(\App\Domain\Payment\Actions\VerifyAndCapturePaymentAction::class)->execute($payment);
+                    app(VerifyAndCapturePaymentAction::class)->execute($payment);
                 } catch (\Throwable) {
                     // Leave payment pending if gateway isn't paid yet or unreachable.
                 }
@@ -416,7 +418,7 @@ class PaymentController extends ApiController
      */
     private function reconcilePendingRazorpayPaymentLink(Payment $payment): void
     {
-        if (! \Illuminate\Support\Facades\Cache::add("rzp_poll_lock:{$payment->id}", true, 10)) {
+        if (! Cache::add("rzp_poll_lock:{$payment->id}", true, 10)) {
             return;
         }
 
