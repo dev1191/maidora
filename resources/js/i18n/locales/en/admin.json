@@ -819,5 +819,35 @@
             "scheduled_for": "Scheduled for",
             "duration": "Duration"
         }
+    },
+    "servicepacks": {
+        "title": "Service Packs - {{name}}",
+        "purchased_packs": "Purchased Packs",
+        "subtitle": "Purchased packs and visit balances for {{email}}.",
+        "tabs": {
+            "all": "All",
+            "active": "Active",
+            "pending_payment": "Pending Payment",
+            "exhausted": "Exhausted",
+            "cancelled": "Cancelled"
+        },
+        "columns": {
+            "pack_name": "Pack Name",
+            "status": "Status",
+            "visits": "Visits",
+            "remaining": "Remaining Visits",
+            "actions": "Actions"
+        },
+        "empty": "No service packs found.",
+        "search_placeholder": "Search pack name...",
+        "btn_search": "Search",
+        "btn_reset": "Reset",
+        "dialog": {
+            "cancel_title": "Cancel Service Pack",
+            "cancel_confirm": "Cancel \"{{name}}\" and set remaining visits to 0?",
+            "delete_title": "Delete Service Pack",
+            "delete_confirm": "Permanently delete \"{{name}}\"? This action cannot be undone.",
+            "confirm": "Confirm Cancel"
+        }
     }
 }

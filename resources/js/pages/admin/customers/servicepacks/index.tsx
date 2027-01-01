@@ -1,5 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
@@ -16,11 +18,11 @@ import {
 import type { CustomerRow } from '../partials/types';
 
 const STATUS_TABS = [
-    { value: 'all', label: 'All' },
-    { value: 'active', label: 'Active' },
-    { value: 'pending_payment', label: 'Pending Payment' },
-    { value: 'exhausted', label: 'Exhausted' },
-    { value: 'cancelled', label: 'Cancelled' },
+    { value: 'all', label: 'all' },
+    { value: 'active', label: 'active' },
+    { value: 'pending_payment', label: 'pending_payment' },
+    { value: 'exhausted', label: 'exhausted' },
+    { value: 'cancelled', label: 'cancelled' },
 ];
 
 export default function CustomerServicepacksIndex({
@@ -32,6 +34,7 @@ export default function CustomerServicepacksIndex({
     packs: PaginatedResponse<CustomerServicepackRow>;
     filters: { search: string; status: string };
 }) {
+    const { t } = useTranslation('admin');
     const [search, setSearch] = useState(filters.search ?? '');
     const [status, setStatus] = useState(filters.status || 'all');
     const [cancelTarget, setCancelTarget] =
@@ -115,17 +118,22 @@ export default function CustomerServicepacksIndex({
 
     return (
         <>
-            <Head title={`Service Packs - ${customer.display_name}`} />
+            <Head
+                title={t('servicepacks.title', { name: customer.display_name })}
+            />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">
-                            {customer.display_name}'s Service Packs
+                            {t('servicepacks.title', {
+                                name: customer.display_name,
+                            })}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Purchased packs and visit balances for{' '}
-                            {customer.email ?? 'No email'}
+                            {t('servicepacks.subtitle', {
+                                email: customer.email ?? 'No email',
+                            })}
                         </p>
                     </div>
                 </div>
@@ -141,7 +149,7 @@ export default function CustomerServicepacksIndex({
                     <TabsList className="flex h-auto flex-wrap justify-start">
                         {STATUS_TABS.map((tab) => (
                             <TabsTrigger key={tab.value} value={tab.value}>
-                                {tab.label}
+                                {t(`servicepacks.tabs.${tab.value}`)}
                             </TabsTrigger>
                         ))}
                     </TabsList>
@@ -149,7 +157,9 @@ export default function CustomerServicepacksIndex({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Purchased Packs</CardTitle>
+                        <CardTitle>
+                            {t('servicepacks.purchased_packs')}
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <AppDataTable
@@ -157,7 +167,7 @@ export default function CustomerServicepacksIndex({
                             data={packs.data}
                             paginated={packs}
                             showColumnToggle
-                            emptyMessage="No service packs found."
+                            emptyMessage={t('servicepacks.empty')}
                             loading={tableLoading}
                             toolbar={
                                 <form
@@ -165,7 +175,9 @@ export default function CustomerServicepacksIndex({
                                     className="flex flex-wrap items-center gap-2"
                                 >
                                     <AppInput
-                                        placeholder="Search pack name..."
+                                        placeholder={t(
+                                            'servicepacks.search_placeholder',
+                                        )}
                                         value={search}
                                         onChange={(e) =>
                                             setSearch(e.target.value)
@@ -177,7 +189,7 @@ export default function CustomerServicepacksIndex({
                                         size="sm"
                                         variant="secondary"
                                     >
-                                        Search
+                                        {t('servicepacks.btn_search')}
                                     </AppButton>
                                     <AppButton
                                         type="button"
@@ -192,7 +204,7 @@ export default function CustomerServicepacksIndex({
                                             });
                                         }}
                                     >
-                                        Reset
+                                        {t('servicepacks.btn_reset')}
                                     </AppButton>
                                 </form>
                             }
@@ -208,13 +220,15 @@ export default function CustomerServicepacksIndex({
                         setCancelTarget(null);
                     }
                 }}
-                title="Cancel Service Pack"
+                title={t('servicepacks.dialog.cancel_title')}
                 description={
                     cancelTarget
-                        ? `Cancel "${cancelTarget.pack_name}" and set remaining visits to 0?`
+                        ? t('servicepacks.dialog.cancel_confirm', {
+                              name: cancelTarget.pack_name,
+                          })
                         : undefined
                 }
-                confirmText="Cancel Pack"
+                confirmText={t('servicepacks.dialog.confirm')}
                 confirmVariant="destructive"
                 loading={processing}
                 onConfirm={handleConfirmCancel}
@@ -227,10 +241,12 @@ export default function CustomerServicepacksIndex({
                         setDeleteTarget(null);
                     }
                 }}
-                title="Delete Service Pack"
+                title={t('servicepacks.dialog.delete_title')}
                 description={
                     deleteTarget
-                        ? `Permanently delete "${deleteTarget.pack_name}"? This action cannot be undone.`
+                        ? t('servicepacks.dialog.delete_confirm', {
+                              name: deleteTarget.pack_name,
+                          })
                         : undefined
                 }
                 loading={processing}
@@ -249,7 +265,9 @@ CustomerServicepacksIndex.layout = (props: {
             { title: 'Dashboard', href: dashboard() },
             { title: 'Customers', href: index() },
             {
-                title: `Service Packs - ${customer?.display_name ?? 'Customer'}`,
+                title: i18n.t('servicepacks.title', {
+                    name: customer?.display_name ?? 'Customer',
+                }),
             },
         ],
     };

@@ -792,5 +792,35 @@
             "scheduled_for": "निर्धारित समय",
             "duration": "अवधि"
         }
+    },
+    "servicepacks": {
+        "title": "सेवा पैक - {{name}}",
+        "purchased_packs": "खरीदे गए पैक",
+        "subtitle": "{{email}} के लिए खरीदे गए पैक और शेष विज़िट बैलेंस।",
+        "tabs": {
+            "all": "सभी",
+            "active": "सक्रिय",
+            "pending_payment": "भुगतान लंबित",
+            "exhausted": "समाप्त",
+            "cancelled": "रद्द"
+        },
+        "columns": {
+            "pack_name": "पैक का नाम",
+            "status": "स्थिति",
+            "visits": "विज़िट",
+            "remaining": "शेष विज़िट",
+            "actions": "क्रियाएँ"
+        },
+        "empty": "कोई सेवा पैक नहीं मिला।",
+        "search_placeholder": "पैक नाम खोजें...",
+        "btn_search": "खोजें",
+        "btn_reset": "रीसेट करें",
+        "dialog": {
+            "cancel_title": "सेवा पैक रद्द करें",
+            "cancel_confirm": "\"{{name}}\" रद्द करें और शेष विज़िट 0 सेट करें?",
+            "delete_title": "सेवा पैक हटाएं",
+            "delete_confirm": "\"{{name}}\" को स्थायी रूप से हटाएं? यह कार्रवाई पूर्ववत नहीं की जा सकती।",
+            "confirm": "रद्द करने की पुष्टि करें"
+        }
     }
 }
