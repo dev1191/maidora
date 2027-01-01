@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { HardDriveDownload, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
@@ -28,14 +29,15 @@ export default function AdminBackupsIndex({
     backupName: string;
     filters: { search?: string };
 }) {
+    const { t } = useTranslation('admin');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState<BackupRow | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [search, setSearch] = useState(filters.search ?? '');
 
     const columns = useMemo(
-        () => getBackupColumns((backup) => setDeleteTarget(backup)),
-        [],
+        () => getBackupColumns((backup) => setDeleteTarget(backup), t),
+        [t],
     );
 
     const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
@@ -63,41 +65,41 @@ export default function AdminBackupsIndex({
 
     return (
         <>
-            <Head title="Backups" />
+            <Head title={t('backups.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Database &amp; File Backups
+                            {t('backups.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Super Admin only. Archives are stored on disk{' '}
+                            {t('backups.subtitle_start')}
                             <code className="rounded bg-muted px-1 py-0.5 text-xs">
                                 {disk}/{backupName}
-                            </code>{' '}
-                            and run daily at 01:30.
+                            </code>
+                            {t('backups.subtitle_end')}
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
                         <Badge variant="secondary">
-                            {backups.total} archives
+                            {t('backups.total', { count: backups.total })}
                         </Badge>
                         <AppButton
                             type="button"
                             onClick={() => setDialogOpen(true)}
                         >
                             <HardDriveDownload className="mr-2 size-4" />
-                            Run Backup Now
+                            {t('backups.btn_run')}
                         </AppButton>
                     </div>
                 </div>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Backup Archives</CardTitle>
+                        <CardTitle>{t('backups.existing')}</CardTitle>
                         <CardDescription>
-                            Download or remove stored zip archives.
+                            {t('backups.subtitle_existing')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -121,7 +123,7 @@ export default function AdminBackupsIndex({
                                     />
                                 </form>
                             }
-                            emptyMessage="No backups found yet. Click “Run Backup Now” to create one."
+                            emptyMessage={t('backups.empty')}
                         />
                     </CardContent>
                 </Card>
@@ -136,10 +138,12 @@ export default function AdminBackupsIndex({
                         setDeleteTarget(null);
                     }
                 }}
-                title="Delete Backup"
+                title={t('backups.dialog.delete_title')}
                 description={
                     deleteTarget
-                        ? `Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.`
+                        ? t('backups.dialog.delete_confirm', {
+                              name: deleteTarget.name,
+                          })
                         : undefined
                 }
                 loading={deleting}

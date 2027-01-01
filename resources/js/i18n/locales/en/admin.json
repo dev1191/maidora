@@ -653,5 +653,38 @@
             "btn_send": "Send",
             "aria_delete": "Delete {{code}}"
         }
+    },
+    "backups": {
+        "title": "Database & File Backups",
+        "subtitle_start": "Super Admin only. Archives are stored on disk ",
+        "subtitle_end": " and run daily at 01:30.",
+        "total": "{{count}} archives",
+        "existing": "Backup Archives",
+        "subtitle_existing": "Download or remove stored zip archives.",
+        "empty": "No backups found yet. Click “Run Backup Now” to create one.",
+        "btn_run": "Run Backup Now",
+        "run_dialog_title": "Run Backup",
+        "run_dialog_description": "Choose what to include in this backup archive.",
+        "checkbox_db": "Database (SQL dump)",
+        "checkbox_files": "Backup Files (application & uploads)",
+        "btn_cancel": "Cancel",
+        "btn_queueing": "Queueing...",
+        "btn_start": "Start Backup",
+        "columns": {
+            "filename": "Filename",
+            "size": "Size",
+            "created_at": "Created At",
+            "actions": "Actions"
+        },
+        "actions": {
+            "download": "Download",
+            "delete": "Delete",
+            "aria_delete_actions": "Open backup actions"
+        },
+        "dialog": {
+            "delete_title": "Delete Backup",
+            "delete_confirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+            "search_placeholder": "Search archives..."
+        }
     }
 }

@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDialog } from '@/components/app-dialog';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,6 +13,7 @@ export function RunBackupDialog({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
+    const { t } = useTranslation('admin');
     const [includeDb, setIncludeDb] = useState(true);
     const [includeFiles, setIncludeFiles] = useState(true);
     const [running, setRunning] = useState(false);
@@ -40,8 +42,8 @@ export function RunBackupDialog({
         <AppDialog
             open={open}
             onOpenChange={onOpenChange}
-            title="Run Backup"
-            description="Choose what to include in this backup archive."
+            title={t('backups.run_dialog_title')}
+            description={t('backups.run_dialog_description')}
             footer={
                 <div className="flex items-center justify-end gap-2">
                     <AppButton
@@ -50,14 +52,16 @@ export function RunBackupDialog({
                         onClick={() => onOpenChange(false)}
                         disabled={running}
                     >
-                        Cancel
+                        {t('backups.btn_cancel')}
                     </AppButton>
                     <AppButton
                         type="button"
                         onClick={handleRunBackup}
                         disabled={running || (!includeDb && !includeFiles)}
                     >
-                        {running ? 'Queueing...' : 'Start Backup'}
+                        {running
+                            ? t('backups.btn_queueing')
+                            : t('backups.btn_start')}
                     </AppButton>
                 </div>
             }
@@ -72,7 +76,7 @@ export function RunBackupDialog({
                         }
                     />
                     <Label htmlFor="backup-db" className="cursor-pointer">
-                        Database (SQL dump)
+                        {t('backups.checkbox_db')}
                     </Label>
                 </div>
                 <div className="flex items-center gap-3">
@@ -84,7 +88,7 @@ export function RunBackupDialog({
                         }
                     />
                     <Label htmlFor="backup-files" className="cursor-pointer">
-                        Backup Files (application &amp; uploads)
+                        {t('backups.checkbox_files')}
                     </Label>
                 </div>
             </div>

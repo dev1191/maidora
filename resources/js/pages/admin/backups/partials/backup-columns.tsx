@@ -28,18 +28,19 @@ export function formatBytes(bytes: number): string {
 
 export function getBackupColumns(
     onDelete: (backup: BackupRow) => void,
+    t: any,
 ): AppDataTableColumnDef<BackupRow>[] {
     return [
         {
             accessorKey: 'name',
-            header: 'Filename',
+            header: t('backups.columns.filename'),
             cell: ({ row }) => (
                 <span className="font-mono text-xs">{row.original.name}</span>
             ),
         },
         {
             accessorKey: 'size_bytes',
-            header: 'Size',
+            header: t('backups.columns.size'),
             cell: ({ row }) => (
                 <span className="tabular-nums">
                     {formatBytes(row.original.size_bytes)}
@@ -48,14 +49,16 @@ export function getBackupColumns(
         },
         {
             accessorKey: 'created_at',
-            header: 'Created At',
+            header: t('backups.columns.created_at'),
             cell: ({ row }) => (
                 <span className="tabular-nums">{row.original.created_at}</span>
             ),
         },
         {
             id: 'actions',
-            header: () => <div className="text-right">Actions</div>,
+            header: () => (
+                <div className="text-right">{t('backups.columns.actions')}</div>
+            ),
             cell: ({ row }) => (
                 <div className="flex justify-end">
                     <DropdownMenu>
@@ -65,7 +68,9 @@ export function getBackupColumns(
                                 variant="ghost"
                                 size="icon"
                                 className="h-8 w-8"
-                                aria-label="Open backup actions"
+                                aria-label={t(
+                                    'backups.actions.aria_delete_actions',
+                                )}
                             >
                                 <MoreHorizontal className="size-4" />
                             </AppButton>
@@ -76,7 +81,7 @@ export function getBackupColumns(
                                     href={`/admin/backups/download?path=${encodeURIComponent(row.original.path)}`}
                                 >
                                     <Download className="mr-2 size-4" />
-                                    Download
+                                    {t('backups.actions.download')}
                                 </a>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
@@ -85,7 +90,7 @@ export function getBackupColumns(
                                 className="text-destructive focus:text-destructive"
                             >
                                 <Trash2 className="mr-2 size-4" />
-                                Delete
+                                {t('backups.actions.delete')}
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
