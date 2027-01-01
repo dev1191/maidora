@@ -297,5 +297,102 @@
                 "edit_title": "संपादित करें"
             }
         }
+    },
+    "dispatch": {
+        "title": "लाइव डिस्पैच",
+        "subtitle": "वर्कर लोकेशन और एक्टिव बुकिंग क्यू, लाइव अपडेट के साथ।",
+        "tabs": {
+            "queue": "एक्टिव क्यू ({{total}})",
+            "workers": "वर्कर ({{count}})"
+        },
+        "stats": {
+            "searching": "खोज जारी",
+            "failed_dispatch": "डिस्पैच विफल",
+            "in_flight": "प्रगति में",
+            "online_workers": "ऑनलाइन वर्कर"
+        },
+        "live_update": {
+            "live": "लाइव",
+            "paused": "रुका हुआ",
+            "resume_updates": "अपडेट रेज़्यूम करें",
+            "pause_updates": "अपडेट पॉज़ करें",
+            "updating": "अपडेट हो रहा है…"
+        },
+        "filters": {
+            "zone": "क्षेत्र",
+            "booking_status": "बुकिंग स्थिति",
+            "all_zones": "सभी क्षेत्र",
+            "all_statuses": "सभी एक्टिव स्थिति"
+        },
+        "queue": {
+            "title": "एक्टिव डिस्पैच क्यू",
+            "search_label": "इस पेज को खोजें",
+            "search_placeholder": "बुकिंग, ग्राहक, सेवा या वर्कर खोजें...",
+            "empty": "चुने गए फ़िल्टर से मेल खाने वाली कोई एक्टिव या पेंडिंग बुकिंग नहीं मिली।",
+            "no_match": "इस पेज पर कोई बुकिंग “{{search}}” से मेल नहीं खाती।",
+            "run_auto_dispatch": "ऑटो-डिस्पैच चलाएँ",
+            "try_again": "फिर से प्रयास करें",
+            "assign_worker": "वर्कर असाइन करें",
+            "worker": "वर्कर: {{name}} ({{code}}) — {{status}}",
+            "duration": "{{duration}} मि."
+        },
+        "manual_assign": {
+            "title": "मैन्युअल असाइन — {{booking_number}}",
+            "description": "एक उपलब्ध वर्कर चुनें और वैकल्पिक रूप से ओवरराइड कारण दें।",
+            "ranked_candidates": "रैंक किए गए उम्मीदवार",
+            "loading": "योग्य वर्कर लोड हो रहे हैं…",
+            "no_candidates": "रेंज में कोई रैंक किए गए उम्मीदवार नहीं; नीचे से स्वीकृत वर्कर चुनें।",
+            "label_worker": "वर्कर",
+            "select_worker": "वर्कर चुनें...",
+            "label_override_reason": "ओवरराइड कारण (वैकल्पिक)",
+            "placeholder_override_reason": "मैन्युअल ऑप्स ओवरराइड",
+            "btn_confirm": "असाइन की पुष्टि करें",
+            "btn_cancel": "रद्द करें"
+        },
+        "auto_dispatch": {
+            "title": "ऑटो-डिस्पैच चलाएँ — #{{booking_number}}",
+            "description": "यह बुकिंग ज़ोन में योग्य ऑनलाइन वर्कर को जॉब ऑफर खोजकर भेजेगा।",
+            "customer": "ग्राहक",
+            "zone": "क्षेत्र",
+            "service": "सेवा",
+            "online_workers": "ऑनलाइन वर्कर",
+            "nearby_workers": "निकटवर्ती ऑनलाइन वर्कर (दूरी के अनुसार)",
+            "loading": "निकटवर्ती वर्कर लोड हो रहे हैं...",
+            "no_eligible": "रेंज में अभी कोई योग्य वर्कर नहीं है।",
+            "btn_cancel": "रद्द करें",
+            "btn_search_workers": "वर्कर खोजें",
+            "btn_start": "ऑटो-डिस्पैच शुरू करें",
+            "btn_dispatching": "डिस्पैच कर रहा है..."
+        },
+        "map": {
+            "title": "लाइव वर्कर मैप",
+            "pinned": "{{count}} पिन किए गए",
+            "online_without_gps": "{{count}} GPS के बिना ऑनलाइन",
+            "worker_status": "वर्कर स्थिति",
+            "all_workers": "सभी वर्कर",
+            "online_idle": "ऑनलाइन (निष्क्रिय)",
+            "busy": "व्यस्त",
+            "stale_gps": "पुराना GPS",
+            "no_gps": "दिखाने के लिए GPS वाले कोई वर्कर नहीं",
+            "online_without_fix": "{{count}} GPS फिक्स के बिना ऑनलाइन — वर्कर टैब देखें।",
+            "no_online": "अभी कोई वर्कर ऑनलाइन नहीं है।",
+            "legend_online_idle": "ऑनलाइन (निष्क्रिय)",
+            "legend_busy": "व्यस्त",
+            "legend_stale": "पुराना GPS",
+            "legend_offline": "ऑफलाइन",
+            "view_worker": "वर्कर देखें",
+            "last_ping": "अंतिम पिंग: {{time}}",
+            "zone": "क्षेत्र: {{zone}}",
+            "status": "स्थिति: {{status}}",
+            "stale_gps_short": "पुराना GPS"
+        },
+        "workers_card": {
+            "title": "वर्कर ({{count}})",
+            "search_placeholder": "वर्कर का नाम, कोड या क्षेत्र खोजें...",
+            "no_workers": "अभी कोई वर्कर नहीं।",
+            "no_match": "कोई वर्कर आपकी खोज से मेल नहीं खाता।",
+            "no_home_zone": "कोई होम ज़ोन नहीं",
+            "rating": "रेटिंग {{rating}}"
+        }
     }
 }

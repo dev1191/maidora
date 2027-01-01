@@ -4,6 +4,7 @@ import { Head, router } from '@inertiajs/react';
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useEcho } from '@laravel/echo-react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppSelect } from '@/components/app-select';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
@@ -44,6 +45,7 @@ export default function AdminDispatchIndex({
     filters,
     stats,
 }: Props) {
+    const { t } = useTranslation('admin');
     const [selectedBooking, setSelectedBooking] =
         useState<DispatchBooking | null>(null);
     const [candidateList, setCandidateList] = useState<RankedCandidate[]>([]);
@@ -208,14 +210,14 @@ export default function AdminDispatchIndex({
 
     return (
         <>
-            <Head title="Live Dispatch" />
+            <Head title={t('dispatch.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1.5">
                         <div className="flex items-center gap-2.5">
                             <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-                                Live Operations Dispatch
+                                {t('dispatch.title')}
                             </h1>
                             <Badge
                                 variant={livePaused ? 'secondary' : 'success'}
@@ -229,12 +231,13 @@ export default function AdminDispatchIndex({
                                             : 'bg-emerald-500 motion-safe:animate-pulse motion-reduce:animate-none'
                                     }`}
                                 />
-                                {livePaused ? 'Paused' : 'Live'}
+                                {livePaused
+                                    ? t('dispatch.live_update.paused')
+                                    : t('dispatch.live_update.live')}
                             </Badge>
                         </div>
                         <p className="max-w-2xl text-sm text-muted-foreground">
-                            Worker locations and the active booking queue,
-                            updating live.
+                            {t('dispatch.subtitle')}
                         </p>
                     </div>
 
@@ -250,12 +253,16 @@ export default function AdminDispatchIndex({
                                 {livePaused ? (
                                     <>
                                         <Play className="mr-1.5 h-3.5 w-3.5" />
-                                        Resume updates
+                                        {t(
+                                            'dispatch.live_update.resume_updates',
+                                        )}
                                     </>
                                 ) : (
                                     <>
                                         <Pause className="mr-1.5 h-3.5 w-3.5" />
-                                        Pause updates
+                                        {t(
+                                            'dispatch.live_update.pause_updates',
+                                        )}
                                     </>
                                 )}
                             </AppButton>
@@ -263,11 +270,15 @@ export default function AdminDispatchIndex({
                                 aria-live="polite"
                                 className="text-xs text-muted-foreground"
                             >
-                                {isUpdating ? 'Updating…' : ''}
+                                {isUpdating
+                                    ? t('dispatch.live_update.updating')
+                                    : ''}
                             </span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <Label htmlFor="dispatch-zone-filter">Zone</Label>
+                            <Label htmlFor="dispatch-zone-filter">
+                                {t('dispatch.filters.zone')}
+                            </Label>
                             <AppSelect
                                 id="dispatch-zone-filter"
                                 containerClassName="w-36"
@@ -278,7 +289,10 @@ export default function AdminDispatchIndex({
                                     })
                                 }
                                 options={[
-                                    { value: 'all', label: 'All zones' },
+                                    {
+                                        value: 'all',
+                                        label: t('dispatch.filters.all_zones'),
+                                    },
                                     ...zones.map((zone) => ({
                                         value: String(zone.id),
                                         label: zone.name,
@@ -289,7 +303,7 @@ export default function AdminDispatchIndex({
 
                         <div className="flex items-center gap-2">
                             <Label htmlFor="dispatch-status-filter">
-                                Booking status
+                                {t('dispatch.filters.booking_status')}
                             </Label>
                             <AppSelect
                                 id="dispatch-status-filter"
@@ -303,7 +317,9 @@ export default function AdminDispatchIndex({
                                 options={[
                                     {
                                         value: 'all',
-                                        label: 'All active statuses',
+                                        label: t(
+                                            'dispatch.filters.all_statuses',
+                                        ),
                                     },
                                     { value: 'pending', label: 'Pending' },
                                     { value: 'searching', label: 'Searching' },
@@ -342,10 +358,14 @@ export default function AdminDispatchIndex({
                         >
                             <TabsList>
                                 <TabsTrigger value="queue">
-                                    Active queue ({activeBookings.total})
+                                    {t('dispatch.tabs.queue', {
+                                        total: activeBookings.total,
+                                    })}
                                 </TabsTrigger>
                                 <TabsTrigger value="workers">
-                                    Workers ({onlineWorkers.length})
+                                    {t('dispatch.tabs.workers', {
+                                        count: onlineWorkers.length,
+                                    })}
                                 </TabsTrigger>
                             </TabsList>
 

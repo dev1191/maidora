@@ -324,5 +324,102 @@
                 "edit_title": "Edit"
             }
         }
+    },
+    "dispatch": {
+        "title": "Live Dispatch",
+        "subtitle": "Worker locations and the active booking queue, updating live.",
+        "tabs": {
+            "queue": "Active queue ({{total}})",
+            "workers": "Workers ({{count}})"
+        },
+        "stats": {
+            "searching": "Searching",
+            "failed_dispatch": "Failed dispatch",
+            "in_flight": "In flight",
+            "online_workers": "Online workers"
+        },
+        "live_update": {
+            "live": "Live",
+            "paused": "Paused",
+            "resume_updates": "Resume updates",
+            "pause_updates": "Pause updates",
+            "updating": "Updating…"
+        },
+        "filters": {
+            "zone": "Zone",
+            "booking_status": "Booking status",
+            "all_zones": "All zones",
+            "all_statuses": "All active statuses"
+        },
+        "queue": {
+            "title": "Active dispatch queue",
+            "search_label": "Search this page",
+            "search_placeholder": "Booking, customer, service or worker...",
+            "empty": "No active or pending bookings match the selected filters.",
+            "no_match": "No bookings on this page match “{{search}}”.",
+            "run_auto_dispatch": "Run auto-dispatch",
+            "try_again": "Try again",
+            "assign_worker": "Assign worker",
+            "worker": "Worker: {{name}} ({{code}}) — {{status}}",
+            "duration": "{{duration}}m"
+        },
+        "manual_assign": {
+            "title": "Manual assign — {{booking_number}}",
+            "description": "Select an available worker and optionally provide an override reason.",
+            "ranked_candidates": "Ranked candidates",
+            "loading": "Loading eligible workers…",
+            "no_candidates": "No ranked candidates in range; choose from approved workers below.",
+            "label_worker": "Worker",
+            "select_worker": "Select worker...",
+            "label_override_reason": "Override reason (optional)",
+            "placeholder_override_reason": "Manual ops override",
+            "btn_confirm": "Confirm assignment",
+            "btn_cancel": "Cancel"
+        },
+        "auto_dispatch": {
+            "title": "Run Auto-Dispatch — #{{booking_number}}",
+            "description": "This will search and send job offers to eligible online workers in the booking zone.",
+            "customer": "Customer",
+            "zone": "Zone",
+            "service": "Service",
+            "online_workers": "Online Workers",
+            "nearby_workers": "Nearby Online Workers (by distance)",
+            "loading": "Loading nearby workers...",
+            "no_eligible": "No eligible workers in range right now.",
+            "btn_cancel": "Cancel",
+            "btn_search_workers": "Search Workers",
+            "btn_start": "Start Auto-Dispatch",
+            "btn_dispatching": "Dispatching..."
+        },
+        "map": {
+            "title": "Live Workers Map",
+            "pinned": "{{count}} pinned",
+            "online_without_gps": "{{count}} online without GPS",
+            "worker_status": "Worker status",
+            "all_workers": "All workers",
+            "online_idle": "Online (Idle)",
+            "busy": "Busy",
+            "stale_gps": "Stale GPS",
+            "no_gps": "No workers with GPS to show",
+            "online_without_fix": "{{count}} online without a GPS fix — see the Workers tab.",
+            "no_online": "No workers are online right now.",
+            "legend_online_idle": "Online (idle)",
+            "legend_busy": "Busy",
+            "legend_stale": "Stale GPS",
+            "legend_offline": "Offline",
+            "view_worker": "View worker",
+            "last_ping": "Last ping: {{time}}",
+            "zone": "Zone: {{zone}}",
+            "status": "Status: {{status}}",
+            "stale_gps_short": "Stale GPS"
+        },
+        "workers_card": {
+            "title": "Workers ({{count}})",
+            "search_placeholder": "Search worker name, code, or zone...",
+            "no_workers": "No workers right now.",
+            "no_match": "No workers match your search.",
+            "no_home_zone": "No home zone",
+            "rating": "Rating {{rating}}"
+        }
     }
 }

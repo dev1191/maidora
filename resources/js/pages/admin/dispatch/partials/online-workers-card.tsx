@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppInput } from '@/components/app-input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function OnlineWorkersCard({ workers }: Props) {
+    const { t } = useTranslation('admin');
     const [search, setSearch] = useState('');
 
     const filtered = useMemo(() => {
@@ -30,9 +32,13 @@ export function OnlineWorkersCard({ workers }: Props) {
     return (
         <Card>
             <CardHeader className="space-y-3">
-                <CardTitle>Workers ({filtered.length})</CardTitle>
+                <CardTitle>
+                    {t('dispatch.workers_card.title', {
+                        count: filtered.length,
+                    })}
+                </CardTitle>
                 <AppInput
-                    placeholder="Search worker name, code, or zone..."
+                    placeholder={t('dispatch.workers_card.search_placeholder')}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
@@ -41,8 +47,8 @@ export function OnlineWorkersCard({ workers }: Props) {
                 {filtered.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                         {workers.length === 0
-                            ? 'No workers right now.'
-                            : 'No workers match your search.'}
+                            ? t('dispatch.workers_card.no_workers')
+                            : t('dispatch.workers_card.no_match')}
                     </p>
                 ) : (
                     filtered.map((worker) => (
@@ -72,9 +78,15 @@ export function OnlineWorkersCard({ workers }: Props) {
                                             ? `${worker.phone}, `
                                             : ''}
                                         {worker.home_zone_name ??
-                                            'No home zone'}
-                                        {', Rating '}
-                                        {worker.rating_average.toFixed(1)}
+                                            t(
+                                                'dispatch.workers_card.no_home_zone',
+                                            )}
+                                        {', '}
+                                        {t('dispatch.workers_card.rating', {
+                                            rating: worker.rating_average.toFixed(
+                                                1,
+                                            ),
+                                        })}
                                     </p>
                                 </div>
                             </div>

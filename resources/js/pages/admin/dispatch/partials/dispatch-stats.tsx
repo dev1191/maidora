@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 type Props = {
     stats: {
         searching: number;
@@ -19,12 +21,25 @@ export function DispatchStats({
     onSelectStatus,
     onSelectWorkers,
 }: Props) {
+    const { t } = useTranslation('admin');
     const figures = [
-        { label: 'Searching', value: stats.searching, status: 'searching' },
-        { label: 'Failed dispatch', value: stats.failed, status: 'failed' },
-        { label: 'In flight', value: stats.in_flight, status: null },
         {
-            label: 'Online workers',
+            label: t('dispatch.stats.searching'),
+            value: stats.searching,
+            status: 'searching',
+        },
+        {
+            label: t('dispatch.stats.failed_dispatch'),
+            value: stats.failed,
+            status: 'failed',
+        },
+        {
+            label: t('dispatch.stats.in_flight'),
+            value: stats.in_flight,
+            status: null,
+        },
+        {
+            label: t('dispatch.stats.online_workers'),
             value: stats.online_workers,
             status: 'workers',
         },

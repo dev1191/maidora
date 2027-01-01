@@ -8,6 +8,7 @@ import {
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppSelect } from '@/components/app-select';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,23 +33,23 @@ function getMarkerImage(worker: OnlineWorker): string {
     return '/images/marker-offline.svg';
 }
 
-function getStatusLabel(worker: OnlineWorker): string {
+function getStatusLabel(worker: OnlineWorker, t: any): string {
     if (worker.is_stale) {
-        return 'Stale GPS';
+        return t('dispatch.map.stale_gps_short');
     }
     return worker.availability_status;
 }
 
-function markerLabel(worker: OnlineWorker): string {
-    return `${worker.display_name} (${getStatusLabel(worker)})`;
+function markerLabel(worker: OnlineWorker, t: any): string {
+    return `${worker.display_name} (${getStatusLabel(worker, t)})`;
 }
 
-function createMarkerElement(worker: OnlineWorker): HTMLButtonElement {
+function createMarkerElement(worker: OnlineWorker, t: any): HTMLButtonElement {
     const button = document.createElement('button');
     button.type = 'button';
     button.className =
         'block cursor-pointer border-0 bg-transparent p-0 leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-    button.setAttribute('aria-label', markerLabel(worker));
+    button.setAttribute('aria-label', markerLabel(worker, t));
 
     const img = document.createElement('img');
     img.src = getMarkerImage(worker);
@@ -60,7 +61,7 @@ function createMarkerElement(worker: OnlineWorker): HTMLButtonElement {
     return button;
 }
 
-function buildPopupContent(worker: OnlineWorker): HTMLDivElement {
+function buildPopupContent(worker: OnlineWorker, t: any): HTMLDivElement {
     const popupContent = document.createElement('div');
     popupContent.className =
         'min-w-[170px] text-xs leading-relaxed text-foreground';
@@ -77,19 +78,25 @@ function buildPopupContent(worker: OnlineWorker): HTMLDivElement {
 
     const status = document.createElement('div');
     status.className = 'mt-1 capitalize';
-    status.textContent = `Status: ${getStatusLabel(worker)}`;
+    status.textContent = `${t('dispatch.map.status', {
+        status: getStatusLabel(worker, t),
+    })}`;
     popupContent.append(status);
 
     if (worker.home_zone_name) {
         const zone = document.createElement('div');
-        zone.textContent = `Zone: ${worker.home_zone_name}`;
+        zone.textContent = `${t('dispatch.map.zone', {
+            zone: worker.home_zone_name,
+        })}`;
         popupContent.append(zone);
     }
 
     if (worker.location_updated_at) {
         const ping = document.createElement('div');
         ping.className = 'mt-0.5 text-muted-foreground tabular-nums';
-        ping.textContent = `Last ping: ${worker.location_updated_at}`;
+        ping.textContent = `${t('dispatch.map.last_ping', {
+            time: worker.location_updated_at,
+        })}`;
         popupContent.append(ping);
     }
 
@@ -97,13 +104,14 @@ function buildPopupContent(worker: OnlineWorker): HTMLDivElement {
     profileLink.href = workerShow(worker.id).url;
     profileLink.className =
         'mt-1.5 inline-block font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-    profileLink.textContent = 'View worker';
+    profileLink.textContent = t('dispatch.map.view_worker');
     popupContent.append(profileLink);
 
     return popupContent;
 }
 
 export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
+    const { t } = useTranslation('admin');
     const containerRef = useRef<HTMLDivElement | null>(null);
     const mapRef = useRef<MapLibreMap | null>(null);
     const markersRef = useRef<Map<number, Marker>>(new Map());
@@ -242,12 +250,12 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                 existing.setLngLat([lng, lat]);
                 existing.setPopup(
                     new Popup({ offset: 20 }).setDOMContent(
-                        buildPopupContent(worker),
+                        buildPopupContent(worker, t),
                     ),
                 );
 
                 const element = existing.getElement();
-                element.setAttribute('aria-label', markerLabel(worker));
+                element.setAttribute('aria-label', markerLabel(worker, t));
 
                 const image = element.querySelector('img');
                 if (image) {
@@ -262,11 +270,11 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
             }
 
             const popup = new Popup({ offset: 20 }).setDOMContent(
-                buildPopupContent(worker),
+                buildPopupContent(worker, t),
             );
 
             const marker = new Marker({
-                element: createMarkerElement(worker),
+                element: createMarkerElement(worker, t),
             })
                 .setLngLat([lng, lat])
                 .setPopup(popup)
@@ -325,20 +333,24 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
                 <div className="flex flex-wrap items-center gap-2">
                     <CardTitle className="text-base">
-                        Live Workers Map
+                        {t('dispatch.map.title')}
                     </CardTitle>
                     <Badge variant="secondary" className="tabular-nums">
-                        {plottedWorkers.length} pinned
+                        {t('dispatch.map.pinned', {
+                            count: plottedWorkers.length,
+                        })}
                     </Badge>
                     {onlineWithoutGpsCount > 0 && (
                         <Badge variant="warning" className="tabular-nums">
-                            {onlineWithoutGpsCount} online without GPS
+                            {t('dispatch.map.online_without_gps', {
+                                count: onlineWithoutGpsCount,
+                            })}
                         </Badge>
                     )}
                 </div>
                 <div className="flex items-center gap-2">
                     <Label htmlFor="map-worker-status-filter">
-                        Worker status
+                        {t('dispatch.map.worker_status')}
                     </Label>
                     <AppSelect
                         id="map-worker-status-filter"
@@ -347,10 +359,19 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                         value={statusFilter}
                         onValueChange={setStatusFilter}
                         options={[
-                            { value: 'all', label: 'All workers' },
-                            { value: 'online', label: 'Online (Idle)' },
-                            { value: 'busy', label: 'Busy' },
-                            { value: 'stale', label: 'Stale GPS' },
+                            {
+                                value: 'all',
+                                label: t('dispatch.map.all_workers'),
+                            },
+                            {
+                                value: 'online',
+                                label: t('dispatch.map.online_idle'),
+                            },
+                            { value: 'busy', label: t('dispatch.map.busy') },
+                            {
+                                value: 'stale',
+                                label: t('dispatch.map.stale_gps'),
+                            },
                         ]}
                     />
                 </div>
@@ -365,12 +386,14 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                             <div className="max-w-sm rounded-lg border border-border bg-background/95 px-4 py-3 text-center shadow-sm">
                                 <p className="text-sm font-medium">
-                                    No workers with GPS to show
+                                    {t('dispatch.map.no_gps')}
                                 </p>
                                 <p className="mt-1 text-xs text-muted-foreground">
                                     {onlineWithoutGpsCount > 0
-                                        ? `${onlineWithoutGpsCount} online without a GPS fix — see the Workers tab.`
-                                        : 'No workers are online right now.'}
+                                        ? t('dispatch.map.online_without_fix', {
+                                              count: onlineWithoutGpsCount,
+                                          })
+                                        : t('dispatch.map.no_online')}
                                 </p>
                             </div>
                         </div>
@@ -385,7 +408,7 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                                 alt=""
                                 className="h-5 w-4"
                             />
-                            Online (idle)
+                            {t('dispatch.map.legend_online_idle')}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                             <img
@@ -393,7 +416,7 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                                 alt=""
                                 className="h-5 w-4"
                             />
-                            Busy
+                            {t('dispatch.map.busy')}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                             <img
@@ -401,7 +424,7 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                                 alt=""
                                 className="h-5 w-4"
                             />
-                            Stale GPS
+                            {t('dispatch.map.legend_stale')}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                             <img
@@ -409,7 +432,7 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                                 alt=""
                                 className="h-5 w-4"
                             />
-                            Offline
+                            {t('dispatch.map.legend_offline')}
                         </span>
                     </div>
                 </div>

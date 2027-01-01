@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
@@ -23,6 +24,7 @@ export function DispatchQueueCard({
     onRunAutoDispatch,
     openAssignPanel,
 }: Props) {
+    const { t } = useTranslation('admin');
     const [search, setSearch] = useState('');
 
     const filtered = useMemo(() => {
@@ -50,11 +52,11 @@ export function DispatchQueueCard({
         <Card>
             <CardHeader className="space-y-3 pb-3">
                 <CardTitle className="text-base">
-                    Active dispatch queue
+                    {t('dispatch.queue.title')}
                 </CardTitle>
                 <AppInput
-                    label="Search this page"
-                    placeholder="Booking, customer, service or worker..."
+                    label={t('dispatch.queue.search_label')}
+                    placeholder={t('dispatch.queue.search_placeholder')}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
@@ -62,12 +64,11 @@ export function DispatchQueueCard({
             <CardContent className="divide-y divide-border">
                 {bookings.data.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        No active or pending bookings match the selected
-                        filters.
+                        {t('dispatch.queue.empty')}
                     </p>
                 ) : filtered.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        No bookings on this page match “{search}”.
+                        {t('dispatch.queue.no_match', { search })}
                     </p>
                 ) : (
                     <>
@@ -99,17 +100,13 @@ export function DispatchQueueCard({
                                     </p>
                                     {booking.assigned_worker && (
                                         <p className="text-xs text-muted-foreground">
-                                            Worker:{' '}
-                                            {
-                                                booking.assigned_worker
-                                                    .display_name
-                                            }{' '}
-                                            (
-                                            {
-                                                booking.assigned_worker
-                                                    .worker_code
-                                            }
-                                            ) — {booking.assignment_status}
+                                            {t('dispatch.queue.worker', {
+                                                name: booking.assigned_worker
+                                                    .display_name,
+                                                code: booking.assigned_worker
+                                                    .worker_code,
+                                                status: booking.assignment_status,
+                                            })}
                                         </p>
                                     )}
                                 </div>
@@ -130,8 +127,10 @@ export function DispatchQueueCard({
                                             }
                                         >
                                             {booking.status === 'failed'
-                                                ? 'Try again'
-                                                : 'Run auto-dispatch'}
+                                                ? t('dispatch.queue.try_again')
+                                                : t(
+                                                      'dispatch.queue.run_auto_dispatch',
+                                                  )}
                                         </AppButton>
                                     )}
                                     {[
@@ -148,7 +147,7 @@ export function DispatchQueueCard({
                                                 openAssignPanel(booking)
                                             }
                                         >
-                                            Assign worker
+                                            {t('dispatch.queue.assign_worker')}
                                         </AppButton>
                                     )}
                                 </div>

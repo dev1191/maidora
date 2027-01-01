@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { Loader2, Radio, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDialog } from '@/components/app-dialog';
 import { start } from '@/routes/admin/dispatch';
@@ -23,6 +24,7 @@ export function AutoDispatchDialog({
     onSearchWorkers,
     onClose,
 }: Props) {
+    const { t } = useTranslation('admin');
     const [starting, setStarting] = useState(false);
     const noWorkersForInstant =
         booking?.booking_type === 'instant' &&
@@ -41,10 +43,14 @@ export function AutoDispatchDialog({
             disableOutsideClick
             title={
                 booking
-                    ? `Run Auto-Dispatch — #${booking.booking_number}`
-                    : 'Run Auto-Dispatch'
+                    ? t('dispatch.auto_dispatch.title', {
+                          booking_number: booking.booking_number,
+                      })
+                    : t('dispatch.auto_dispatch.title', {
+                          booking_number: '',
+                      })
             }
-            description="This will search and send job offers to eligible online workers in the booking zone."
+            description={t('dispatch.auto_dispatch.description')}
             footer={
                 <div className="flex items-center justify-end gap-2">
                     <AppButton
@@ -54,7 +60,7 @@ export function AutoDispatchDialog({
                         disabled={starting}
                         onClick={onClose}
                     >
-                        Cancel
+                        {t('dispatch.auto_dispatch.btn_cancel')}
                     </AppButton>
                     {noWorkersForInstant && onSearchWorkers && (
                         <AppButton
@@ -65,7 +71,7 @@ export function AutoDispatchDialog({
                             onClick={onSearchWorkers}
                         >
                             <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                            Search Workers
+                            {t('dispatch.auto_dispatch.btn_search_workers')}
                         </AppButton>
                     )}
                     <AppButton
@@ -95,12 +101,12 @@ export function AutoDispatchDialog({
                         {starting ? (
                             <>
                                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                                Dispatching...
+                                {t('dispatch.auto_dispatch.btn_dispatching')}
                             </>
                         ) : (
                             <>
                                 <Radio className="mr-1.5 h-3.5 w-3.5" />
-                                Start Auto-Dispatch
+                                {t('dispatch.auto_dispatch.btn_start')}
                             </>
                         )}
                     </AppButton>
@@ -110,26 +116,32 @@ export function AutoDispatchDialog({
             {booking && (
                 <div className="space-y-2 rounded-lg border border-border bg-secondary/30 p-3 text-xs">
                     <div className="flex justify-between gap-2">
-                        <span className="text-muted-foreground">Customer</span>
+                        <span className="text-muted-foreground">
+                            {t('dispatch.auto_dispatch.customer')}
+                        </span>
                         <span className="font-medium text-foreground">
                             {booking.customer_name}
                         </span>
                     </div>
                     <div className="flex justify-between gap-2">
-                        <span className="text-muted-foreground">Zone</span>
+                        <span className="text-muted-foreground">
+                            {t('dispatch.auto_dispatch.zone')}
+                        </span>
                         <span className="font-medium text-foreground">
                             {booking.zone_name ?? '—'}
                         </span>
                     </div>
                     <div className="flex justify-between gap-2">
-                        <span className="text-muted-foreground">Service</span>
+                        <span className="text-muted-foreground">
+                            {t('dispatch.auto_dispatch.service')}
+                        </span>
                         <span className="max-w-[200px] truncate font-medium text-foreground">
                             {booking.items_summary}
                         </span>
                     </div>
                     <div className="flex justify-between gap-2 border-t border-border pt-2">
                         <span className="text-muted-foreground">
-                            Online Workers
+                            {t('dispatch.auto_dispatch.online_workers')}
                         </span>
                         <span className="font-semibold text-foreground tabular-nums">
                             {onlineWorkersCount}
@@ -138,11 +150,11 @@ export function AutoDispatchDialog({
                     {booking.booking_type === 'instant' && (
                         <div className="space-y-1.5 border-t border-border pt-2">
                             <p className="font-medium text-foreground">
-                                Nearby Online Workers (by distance)
+                                {t('dispatch.auto_dispatch.nearby_workers')}
                             </p>
                             {loadingCandidates ? (
                                 <p className="text-muted-foreground">
-                                    Loading nearby workers...
+                                    {t('dispatch.auto_dispatch.loading')}
                                 </p>
                             ) : candidates.length > 0 ? (
                                 <div className="max-h-36 space-y-1 overflow-y-auto">
@@ -175,7 +187,7 @@ export function AutoDispatchDialog({
                                 </div>
                             ) : (
                                 <p className="text-muted-foreground">
-                                    No eligible workers in range right now.
+                                    {t('dispatch.auto_dispatch.no_eligible')}
                                 </p>
                             )}
                         </div>
