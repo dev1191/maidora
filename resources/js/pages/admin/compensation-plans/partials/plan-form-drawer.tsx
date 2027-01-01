@@ -1,29 +1,52 @@
 import { useForm } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDrawer } from '@/components/app-drawer';
 import { AppInput } from '@/components/app-input';
+import {
+    AppLocaleTabs,
+    type TranslatableValue,
+} from '@/components/app-locale-tabs';
 import { AppSelect } from '@/components/app-select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import type { SupportedLocale } from '@/i18n';
 import { store, update } from '@/routes/admin/compensation-plans';
 import { formatBps, formatMinor, type PlanRow } from './compensation-types';
 
 type Props = {
     open: boolean;
-    plan: PlanRow | null;
+    plan: (PlanRow & {
+        name_translations?: Record<string, string>;
+        description_translations?: Record<string, string>;
+    }) | null;
     payModels: string[];
     onClose: () => void;
 };
 
 export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
     const { t } = useTranslation('admin');
-    const form = useForm({
+    const [activeLocale, setActiveLocale] = useState<SupportedLocale>('en');
+    const form = useForm<{
+        code: string;
+        name: TranslatableValue;
+        description: TranslatableValue;
+        pay_model: string;
+        currency: string;
+        hourly_rate_minor: number;
+        per_booking_flat_minor: number;
+        per_booking_percent_bps: number;
+        per_shift_flat_minor: number;
+        tier_rank: number;
+        min_bookings_30d: string;
+        min_rating: string;
+        active: boolean;
+    }>({
         code: '',
-        name: '',
-        description: '',
+        name: { en: '', hi: '' },
+        description: { en: '', hi: '' },
         pay_model: payModels[0] ?? 'hybrid',
         currency: 'INR',
         hourly_rate_minor: 0,
@@ -37,11 +60,21 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
     });
 
     useEffect(() => {
+        setActiveLocale('en');
         if (plan) {
             form.setData({
                 code: plan.code,
-                name: plan.name,
-                description: plan.description ?? '',
+                name: {
+                    en: plan.name_translations?.en ?? plan.name ?? '',
+                    hi: plan.name_translations?.hi ?? '',
+                },
+                description: {
+                    en:
+                        plan.description_translations?.en ??
+                        plan.description ??
+                        '',
+                    hi: plan.description_translations?.hi ?? '',
+                },
                 pay_model: plan.pay_model,
                 currency: plan.currency,
                 hourly_rate_minor: plan.hourly_rate_minor,
@@ -103,6 +136,10 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
             className="w-full sm:max-w-2xl!"
         >
             <form onSubmit={handleSubmit} className="space-y-4">
+                <AppLocaleTabs
+                    value={activeLocale}
+                    onChange={setActiveLocale}
+                />
                 <div className="grid gap-4 sm:grid-cols-2">
                     <AppInput
                         label={t('compensation_plans.form.label_code')}
@@ -115,14 +152,27 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         required
                     />
                     <AppInput
-                        label={t('compensation_plans.form.label_name')}
+                        label={`${t('compensation_plans.form.label_name')} (${activeLocale.toUpperCase()})`}
                         placeholder={t(
                             'compensation_plans.form.placeholder_name',
                         )}
-                        value={form.data.name}
-                        onChange={(e) => form.setData('name', e.target.value)}
-                        error={form.errors.name}
-                        required
+                        value={form.data.name[activeLocale] ?? ''}
+                        onChange={(e) =>
+                            form.setData('name', {
+                                ...form.data.name,
+                                [activeLocale]: e.target.value,
+                            })
+                        }
+                        error={
+                            (form.errors as Record<string, string | undefined>)[
+                                `name.${activeLocale}`
+                            ] ??
+                            (form.errors as Record<string, string | undefined>)[
+                                'name.en'
+                            ] ??
+                            form.errors.name
+                        }
+                        required={activeLocale === 'en'}
                     />
                     <AppSelect
                         label={t('compensation_plans.form.label_pay_model')}

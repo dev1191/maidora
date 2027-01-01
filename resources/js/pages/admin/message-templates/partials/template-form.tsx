@@ -1,10 +1,15 @@
 import { useForm } from '@inertiajs/react';
-import { type SyntheticEvent } from 'react';
+import { type SyntheticEvent, useState } from 'react';
 import { AppButton } from '@/components/app-button';
 import { AppDrawer } from '@/components/app-drawer';
 import { AppInput } from '@/components/app-input';
+import {
+    AppLocaleTabs,
+    type TranslatableValue,
+} from '@/components/app-locale-tabs';
 import { AppSelect } from '@/components/app-select';
 import { AppToggleGroup } from '@/components/app-toggle-group';
+import type { SupportedLocale } from '@/i18n';
 import { store, update } from '@/routes/admin/message-templates';
 
 export type NotificationTemplateItem = {
@@ -13,7 +18,9 @@ export type NotificationTemplateItem = {
     name: string;
     channel: 'email' | 'push' | 'sms' | 'in_app';
     subject: string | null;
+    subject_translations?: Record<string, string>;
     body: string;
+    body_translations?: Record<string, string>;
     variables: string[];
     is_active: boolean;
     updated_at: string | null;
@@ -39,12 +46,27 @@ export function TemplateForm({
     onCancel,
     onSuccess,
 }: Props) {
-    const form = useForm({
+    const [activeLocale, setActiveLocale] = useState<SupportedLocale>('en');
+    const form = useForm<{
+        key: string;
+        name: string;
+        channel: string;
+        subject: TranslatableValue;
+        body: TranslatableValue;
+        variables_text: string;
+        is_active: boolean;
+    }>({
         key: editing?.key ?? '',
         name: editing?.name ?? '',
         channel: editing?.channel ?? 'email',
-        subject: editing?.subject ?? '',
-        body: editing?.body ?? '',
+        subject: {
+            en: editing?.subject_translations?.en ?? editing?.subject ?? '',
+            hi: editing?.subject_translations?.hi ?? '',
+        },
+        body: {
+            en: editing?.body_translations?.en ?? editing?.body ?? '',
+            hi: editing?.body_translations?.hi ?? '',
+        },
         variables_text: editing ? editing.variables.join(', ') : '',
         is_active: editing?.is_active ?? true,
     });
@@ -61,7 +83,7 @@ export function TemplateForm({
             key: form.data.key,
             name: form.data.name,
             channel: form.data.channel,
-            subject: form.data.subject || null,
+            subject: form.data.subject,
             body: form.data.body,
             variables,
             is_active: form.data.is_active,
@@ -99,17 +121,27 @@ export function TemplateForm({
             className="sm:!max-w-4xl"
         >
             <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <AppLocaleTabs
+                        value={activeLocale}
+                        onChange={setActiveLocale}
+                    />
+                </div>
                 <div className="rounded-lg border bg-muted/40 p-3 text-sm">
                     <p className="mb-1 text-xs font-medium text-muted-foreground">
                         Message Preview (
                         {CHANNEL_LABELS[form.data.channel] ?? form.data.channel}
-                        )
+                        {' · '}
+                        {activeLocale.toUpperCase()})
                     </p>
-                    {form.data.subject && (
-                        <p className="font-semibold">{form.data.subject}</p>
+                    {form.data.subject[activeLocale] && (
+                        <p className="font-semibold">
+                            {form.data.subject[activeLocale]}
+                        </p>
                     )}
                     <p className="whitespace-pre-wrap text-muted-foreground">
-                        {form.data.body || 'Enter a message body to preview...'}
+                        {form.data.body[activeLocale] ||
+                            'Enter a message body to preview...'}
                     </p>
                 </div>
                 <div className="flex items-center justify-between">
@@ -163,13 +195,20 @@ export function TemplateForm({
 
                 <div className="grid gap-4 md:grid-cols-2">
                     <AppInput
-                        label="Subject (optional for SMS / Push)"
+                        label={`Subject (${activeLocale.toUpperCase()}, optional for SMS / Push)`}
                         placeholder="Booking #{{booking_number}} confirmed"
-                        value={form.data.subject}
+                        value={form.data.subject[activeLocale] ?? ''}
                         onChange={(e) =>
-                            form.setData('subject', e.target.value)
+                            form.setData('subject', {
+                                ...form.data.subject,
+                                [activeLocale]: e.target.value,
+                            })
                         }
-                        error={form.errors.subject}
+                        error={
+                            (form.errors as Record<string, string | undefined>)[
+                                `subject.${activeLocale}`
+                            ] ?? form.errors.subject
+                        }
                     />
                     <AppInput
                         label="Variables (comma-separated)"
@@ -187,19 +226,32 @@ export function TemplateForm({
 
                 <div>
                     <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-                        Body
+                        {`Body (${activeLocale.toUpperCase()})`}
                     </label>
                     <textarea
                         rows={5}
-                        value={form.data.body}
-                        onChange={(e) => form.setData('body', e.target.value)}
+                        value={form.data.body[activeLocale] ?? ''}
+                        onChange={(e) =>
+                            form.setData('body', {
+                                ...form.data.body,
+                                [activeLocale]: e.target.value,
+                            })
+                        }
                         className="focus:border-brand-500 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                         placeholder="Hi {{customer_name}}, ..."
-                        required
+                        required={activeLocale === 'en'}
                     />
-                    {form.errors.body && (
+                    {((form.errors as Record<string, string | undefined>)[
+                        `body.${activeLocale}`
+                    ] ??
+                        form.errors.body) && (
                         <p className="mt-1 text-xs text-red-600">
-                            {form.errors.body}
+                            {(
+                                form.errors as Record<
+                                    string,
+                                    string | undefined
+                                >
+                            )[`body.${activeLocale}`] ?? form.errors.body}
                         </p>
                     )}
                 </div>
