@@ -1,5 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/admin/status-badge';
 import InputError from '@/components/input-error';
 import {
@@ -43,6 +44,7 @@ type Props = {
 };
 
 export default function StaffIndex({ staff, roles, filters }: Props) {
+    const { t } = useTranslation('admin');
     const [search, setSearch] = useState(filters.search);
     const [roleFilter, setRoleFilter] = useState(filters.role);
     const [editing, setEditing] = useState<StaffRow | null>(null);
@@ -100,31 +102,31 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
 
     return (
         <>
-            <Head title="Team Members Management" />
+            <Head title={t('staff.title')} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">
-                        Team Members & Access Accounts
+                        {t('staff.title')}
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Provision team accounts and assign operational roles.
+                        {t('staff.subtitle')}
                     </p>
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Add Team Member</CardTitle>
+                            <CardTitle>{t('staff.form.title')}</CardTitle>
                             <CardDescription>
-                                Only team accounts can sign in at /admin/login.
+                                {t('staff.form.subtitle')}
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={submitCreate} className="space-y-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="staff-name">
-                                        Full Name
+                                        {t('staff.form.label_full_name')}
                                     </Label>
                                     <Input
                                         id="staff-name"
@@ -142,7 +144,9 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="staff-email">Email</Label>
+                                    <Label htmlFor="staff-email">
+                                        {t('staff.form.label_email')}
+                                    </Label>
                                     <Input
                                         id="staff-email"
                                         type="email"
@@ -161,7 +165,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="staff-phone">
-                                        Phone (optional)
+                                        {t('staff.form.label_phone')}
                                     </Label>
                                     <PhoneInput
                                         id="staff-phone"
@@ -176,7 +180,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="staff-password">
-                                        Password
+                                        {t('staff.form.label_password')}
                                     </Label>
                                     <Input
                                         id="staff-password"
@@ -195,7 +199,9 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="staff-role">Role</Label>
+                                    <Label htmlFor="staff-role">
+                                        {t('staff.form.label_role')}
+                                    </Label>
                                     <select
                                         id="staff-role"
                                         value={createForm.data.role}
@@ -222,7 +228,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                     loading={createForm.processing}
                                     className="w-full"
                                 >
-                                    Create Staff User
+                                    {t('staff.form.btn_create')}
                                 </AppButton>
                             </form>
                         </CardContent>
@@ -230,13 +236,15 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
 
                     <Card className="lg:col-span-2">
                         <CardHeader>
-                            <CardTitle>Staff Directory</CardTitle>
+                            <CardTitle>{t('staff.directory.title')}</CardTitle>
                             <form
                                 onSubmit={applyFilters}
                                 className="mt-2 flex flex-wrap gap-2"
                             >
                                 <Input
-                                    placeholder="Search name, email, phone..."
+                                    placeholder={t(
+                                        'staff.directory.search_placeholder',
+                                    )}
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     className="max-w-xs"
@@ -248,7 +256,9 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                     }
                                     className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                                 >
-                                    <option value="">All roles</option>
+                                    <option value="">
+                                        {t('staff.directory.placeholder_role')}
+                                    </option>
                                     {roles.map((role) => (
                                         <option key={role} value={role}>
                                             {role}
@@ -260,7 +270,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                     variant="secondary"
                                     size="sm"
                                 >
-                                    Filter
+                                    {t('staff.directory.btn_filter')}
                                 </Button>
                             </form>
                         </CardHeader>
@@ -272,7 +282,9 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                 >
                                     <div className="flex items-center justify-between">
                                         <span className="text-sm font-semibold">
-                                            Editing: {editing.email}
+                                            {t('staff.edit.label_editing', {
+                                                email: editing.email,
+                                            })}
                                         </span>
                                         <Button
                                             type="button"
@@ -280,7 +292,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                             variant="ghost"
                                             onClick={() => setEditing(null)}
                                         >
-                                            Cancel
+                                            {t('staff.edit.btn_cancel')}
                                         </Button>
                                     </div>
                                     <div className="grid gap-3 sm:grid-cols-3">
@@ -321,10 +333,10 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                                         >
                                             <option value="active">
-                                                active
+                                                {t('staff.edit.option_active')}
                                             </option>
                                             <option value="blocked">
-                                                blocked
+                                                {t('staff.edit.option_blocked')}
                                             </option>
                                         </select>
                                     </div>
@@ -339,7 +351,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                         size="sm"
                                         loading={editForm.processing}
                                     >
-                                        Save Changes
+                                        {t('staff.edit.btn_save')}
                                     </AppButton>
                                 </form>
                             )}
@@ -379,7 +391,7 @@ export default function StaffIndex({ staff, roles, filters }: Props) {
                                                 variant="outline"
                                                 onClick={() => openEdit(member)}
                                             >
-                                                Edit
+                                                {t('staff.directory.btn_edit')}
                                             </Button>
                                         </div>
                                     </div>

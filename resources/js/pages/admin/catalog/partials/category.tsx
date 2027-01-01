@@ -277,7 +277,7 @@ export function CategoryPartial({
                                             string | undefined
                                         >
                                     )[`description.${activeLocale}`] ??
-                                        categoryForm.errors.description,
+                                    categoryForm.errors.description,
                                 )}
                             />
                             <InputError

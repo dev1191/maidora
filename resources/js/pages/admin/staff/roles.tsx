@@ -1,6 +1,8 @@
 import { Head, useForm } from '@inertiajs/react';
 import { CheckCheck, Save, ShieldCheck, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -59,6 +61,7 @@ export default function RolesIndex({
     roles: RoleItem[];
     allPermissions: string[];
 }) {
+    const { t } = useTranslation('admin');
     const [selectedRoleId, setSelectedRoleId] = useState<number | null>(
         roles[0]?.id ?? null,
     );
@@ -73,22 +76,26 @@ export default function RolesIndex({
 
     return (
         <>
-            <Head title="Roles & Permissions" />
+            <Head title={t('roles.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Roles & Permissions
+                            {t('roles.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Configure granular permissions for each staff role.
+                            {t('roles.subtitle')}
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 tabular-nums">
-                        <Badge variant="secondary">{roles.length} roles</Badge>
+                        <Badge variant="secondary">
+                            {t('roles.total_roles', { count: roles.length })}
+                        </Badge>
                         <Badge variant="outline">
-                            {allPermissions.length} permissions
+                            {t('roles.total_permissions', {
+                                count: allPermissions.length,
+                            })}
                         </Badge>
                     </div>
                 </div>
@@ -96,16 +103,16 @@ export default function RolesIndex({
                 {!activeRole ? (
                     <Card>
                         <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                            No staff roles configured yet.
+                            {t('roles.no_roles')}
                         </CardContent>
                     </Card>
                 ) : (
                     <div className="grid items-start gap-6 lg:grid-cols-12">
                         <Card className="lg:col-span-4">
                             <CardHeader className="border-b border-border pb-4">
-                                <CardTitle>Staff Roles</CardTitle>
+                                <CardTitle>{t('roles.staff_roles')}</CardTitle>
                                 <CardDescription>
-                                    Select a role to manage its access matrix.
+                                    {t('roles.select_role_desc')}
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="divide-y divide-border pt-2">
@@ -143,16 +150,24 @@ export default function RolesIndex({
                                                     </span>
                                                 </div>
                                                 <p className="text-xs text-muted-foreground tabular-nums">
-                                                    {role.permissions.length} of{' '}
-                                                    {allPermissions.length}{' '}
-                                                    enabled
+                                                    {t(
+                                                        'roles.permissions_enabled',
+                                                        {
+                                                            enabled:
+                                                                role.permissions
+                                                                    .length,
+                                                            total: allPermissions.length,
+                                                        },
+                                                    )}
                                                 </p>
                                             </div>
                                             <Badge
                                                 variant="outline"
                                                 className="shrink-0 tabular-nums"
                                             >
-                                                {role.users_count} staff
+                                                {t('roles.staff_count', {
+                                                    count: role.users_count,
+                                                })}
                                             </Badge>
                                         </button>
                                     );
@@ -184,6 +199,7 @@ function RolePermissionEditor({
     allPermissions: string[];
     permissionGroups: PermissionGroup[];
 }) {
+    const { t } = useTranslation('admin');
     const { data, setData, put, processing, recentlySuccessful } = useForm({
         permissions: role.permissions,
     });
@@ -231,12 +247,16 @@ function RolePermissionEditor({
                     <CardTitle className="flex items-center gap-2">
                         <span>{role.name}</span>
                         <Badge variant="outline" className="tabular-nums">
-                            {role.users_count} staff
+                            {t('roles.staff_count', {
+                                count: role.users_count,
+                            })}
                         </Badge>
                     </CardTitle>
                     <CardDescription className="tabular-nums">
-                        {data.permissions.length} of {allPermissions.length}{' '}
-                        permissions enabled
+                        {t('roles.permissions_enabled', {
+                            enabled: data.permissions.length,
+                            total: allPermissions.length,
+                        })}
                     </CardDescription>
                 </div>
 
@@ -252,7 +272,7 @@ function RolePermissionEditor({
                         }
                         className="h-8"
                     >
-                        Enable all
+                        {t('roles.enable_all')}
                     </AppButton>
                     <AppButton
                         type="button"
@@ -263,7 +283,7 @@ function RolePermissionEditor({
                         disabled={data.permissions.length === 0}
                         className="h-8"
                     >
-                        Clear
+                        {t('roles.clear')}
                     </AppButton>
                 </div>
             </CardHeader>
@@ -303,8 +323,8 @@ function RolePermissionEditor({
                                             className="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none active:scale-[0.98]"
                                         >
                                             {allGroupEnabled
-                                                ? 'Deselect group'
-                                                : 'Select group'}
+                                                ? t('roles.deselect_group')
+                                                : t('roles.select_group')}
                                         </button>
                                     </div>
 
@@ -346,7 +366,7 @@ function RolePermissionEditor({
                     <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
                         {recentlySuccessful && (
                             <span className="text-xs font-medium text-muted-foreground">
-                                Saved
+                                {t('roles.saved')}
                             </span>
                         )}
                         <AppButton
@@ -354,7 +374,7 @@ function RolePermissionEditor({
                             loading={processing}
                             icon={<Save />}
                         >
-                            Save {role.name}
+                            {t('roles.save_role', { name: role.name })}
                         </AppButton>
                     </div>
                 </form>
@@ -366,6 +386,6 @@ function RolePermissionEditor({
 RolesIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Roles & Permissions', href: index() },
+        { title: i18n.t('roles.title'), href: index() },
     ],
 };

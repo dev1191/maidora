@@ -1243,6 +1243,7 @@
             },
             "edit": {
                 "title": "Edit Team Member",
+                "label_editing": "Editing: {{email}}",
                 "label_email": "Email",
                 "label_role": "Role",
                 "label_status": "Status",
@@ -1261,6 +1262,23 @@
                 "btn_edit": "Edit",
                 "empty": "No staff members found."
             }
+        },
+        "roles": {
+            "title": "Roles & Permissions",
+            "subtitle": "Configure granular permissions for each staff role.",
+            "total_roles": "{{count}} roles",
+            "total_permissions": "{{count}} permissions",
+            "no_roles": "No staff roles configured yet.",
+            "staff_roles": "Staff Roles",
+            "select_role_desc": "Select a role to manage its access matrix.",
+            "permissions_enabled": "{{enabled}} of {{total}} enabled",
+            "staff_count": "{{count}} staff",
+            "enable_all": "Enable all",
+            "clear": "Clear",
+            "deselect_group": "Deselect group",
+            "select_group": "Select group",
+            "saved": "Saved",
+            "save_role": "Save {{name}}"
         }
     }
 }
