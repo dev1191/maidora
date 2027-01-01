@@ -1,4 +1,4 @@
-import { Head, router } from "@inertiajs/react";
+import { Head, router } from '@inertiajs/react';
 import {
     Banknote,
     Calendar,
@@ -9,24 +9,24 @@ import {
     TrendingDown,
     TrendingUp,
     Wallet,
-} from "lucide-react";
-import { useMemo, useState } from "react";
-import { AppButton } from "@/components/app-button";
-import { AppDataTable } from "@/components/app-datatable";
-import { AppDateRangePicker } from "@/components/app-date-range";
-import { AppSelect } from "@/components/app-select";
-import { Badge } from "@/components/ui/badge";
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AppButton } from '@/components/app-button';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppDateRangePicker } from '@/components/app-date-range';
+import { AppSelect } from '@/components/app-select';
+import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { PnlCharts } from "./partials/pnl-charts";
-import { PnlStatementCard } from "./partials/pnl-statement-card";
-import type { PnlReport } from "./partials/pnl-types";
-import { createPnlZoneColumns } from "./partials/pnl-zone-columns";
+} from '@/components/ui/card';
+import { PnlCharts } from './partials/pnl-charts';
+import { PnlStatementCard } from './partials/pnl-statement-card';
+import type { PnlReport } from './partials/pnl-types';
+import { createPnlZoneColumns } from './partials/pnl-zone-columns';
 
 type ZoneOption = { id: number; name: string };
 
@@ -41,8 +41,8 @@ function ChangeBadge({ value }: { value: number | null }) {
         <span
             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium tabular-nums ${
                 up
-                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
-                    : "bg-destructive/10 text-destructive"
+                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
+                    : 'bg-destructive/10 text-destructive'
             }`}
         >
             {up ? (
@@ -50,7 +50,7 @@ function ChangeBadge({ value }: { value: number | null }) {
             ) : (
                 <TrendingDown className="size-3" />
             )}
-            {up ? "+" : ""}
+            {up ? '+' : ''}
             {value.toFixed(1)}%
         </span>
     );
@@ -69,7 +69,7 @@ export default function AdminProfitAndLossPage({
         from: filters.date_from,
         to: filters.date_to,
     });
-    const [zoneId, setZoneId] = useState(filters.zone_id || "all");
+    const [zoneId, setZoneId] = useState(filters.zone_id || 'all');
 
     const zoneColumns = useMemo(
         () => createPnlZoneColumns(report.currency),
@@ -82,17 +82,18 @@ export default function AdminProfitAndLossPage({
         const zone = next.zone ?? zoneId;
 
         router.get(
-            "/admin/finance/report",
+            '/admin/finance/report',
             {
                 date_from: date_from || undefined,
                 date_to: date_to || undefined,
-                zone_id: zone && zone !== "all" ? zone : undefined,
+                zone_id: zone && zone !== 'all' ? zone : undefined,
             },
             { preserveState: true, replace: true },
         );
     }
 
     const exportUrl = `/admin/finance/report/export?date_from=${encodeURIComponent(dateRange.from)}&date_to=${encodeURIComponent(dateRange.to)}&zone_id=${encodeURIComponent(zoneId)}`;
+    const pdfUrl = `/admin/finance/report/pdf?date_from=${encodeURIComponent(dateRange.from)}&date_to=${encodeURIComponent(dateRange.to)}&zone_id=${encodeURIComponent(zoneId)}`;
     const { summary, comparison } = report;
     const isProfitable = summary.net_profit >= 0;
 
@@ -138,7 +139,7 @@ export default function AdminProfitAndLossPage({
                             }}
                             placeholder="All zones"
                             options={[
-                                { value: "all", label: "All zones" },
+                                { value: 'all', label: 'All zones' },
                                 ...zones.map((z) => ({
                                     value: String(z.id),
                                     label: z.name,
@@ -151,14 +152,11 @@ export default function AdminProfitAndLossPage({
                                 Export CSV
                             </a>
                         </AppButton>
-                        <AppButton
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => window.print()}
-                        >
-                            <Printer className="mr-1.5 size-4" />
-                            Print / PDF
+                        <AppButton variant="outline" size="sm" asChild>
+                            <a href={pdfUrl} target="_blank" rel="noreferrer">
+                                <Printer className="mr-1.5 size-4" />
+                                Print / PDF
+                            </a>
                         </AppButton>
                     </div>
                 </div>
@@ -234,8 +232,8 @@ export default function AdminProfitAndLossPage({
                     <Card
                         className={
                             isProfitable
-                                ? "border-emerald-200/70 bg-emerald-50/30 dark:border-emerald-900/50 dark:bg-emerald-950/10"
-                                : "border-destructive/30 bg-destructive/5"
+                                ? 'border-emerald-200/70 bg-emerald-50/30 dark:border-emerald-900/50 dark:bg-emerald-950/10'
+                                : 'border-destructive/30 bg-destructive/5'
                         }
                     >
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -245,8 +243,8 @@ export default function AdminProfitAndLossPage({
                             <span
                                 className={`flex size-8 items-center justify-center rounded-md ${
                                     isProfitable
-                                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                                        : "bg-destructive/15 text-destructive"
+                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                                        : 'bg-destructive/15 text-destructive'
                                 }`}
                             >
                                 <PiggyBank className="size-4" />
@@ -256,8 +254,8 @@ export default function AdminProfitAndLossPage({
                             <p
                                 className={`text-2xl font-semibold tracking-tight tabular-nums ${
                                     isProfitable
-                                        ? "text-emerald-600 dark:text-emerald-400"
-                                        : "text-destructive"
+                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                        : 'text-destructive'
                                 }`}
                             >
                                 {summary.net_profit_formatted}

@@ -6,6 +6,7 @@ use App\Domain\Finance\Services\ProfitAndLossService;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Http\Controllers\Controller;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +30,23 @@ class AdminFinanceController extends Controller
                 'date_to' => $to->toDateString(),
                 'zone_id' => $zoneId ? (string) $zoneId : 'all',
             ],
+        ]);
+    }
+
+    public function printProfitAndLoss(Request $request, ProfitAndLossService $service): View
+    {
+        Gate::authorize('dashboard.analytics');
+
+        [$from, $to, $zoneId] = $this->resolveFilters($request);
+        $zoneName = $zoneId !== null
+            ? (ServiceZone::query()->whereKey($zoneId)->value('name') ?? "Zone #{$zoneId}")
+            : 'All Zones';
+
+        return view('admin.finance.report-pdf', [
+            'report' => $service->calculate($from, $to, $zoneId),
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
+            'zoneName' => $zoneName,
         ]);
     }
 

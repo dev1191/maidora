@@ -46,6 +46,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
     Route::get('/dashboard/analytics', [AdminDashboardController::class, 'analytics'])->name('dashboard.analytics');
     Route::get('/finance/report', [AdminFinanceController::class, 'profitAndLoss'])->name('finance.report');
     Route::get('/finance/report/export', [AdminFinanceController::class, 'exportProfitAndLoss'])->name('finance.report.export');
+    Route::get('/finance/report/pdf', [AdminFinanceController::class, 'printProfitAndLoss'])->name('finance.report.pdf');
     Route::post('/dashboard/refresh', [AdminDashboardController::class, 'refresh'])->name('dashboard.refresh');
     Route::get('/operations/queues', [AdminOperationsController::class, 'queues'])->name('operations.queues');
     Route::post('/operations/sos/{alert}/acknowledge', [AdminOperationsController::class, 'acknowledgeSos'])->name('operations.sos.acknowledge');
