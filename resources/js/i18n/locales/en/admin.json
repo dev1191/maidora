@@ -992,6 +992,13 @@
         },
         "worker": {
             "title": "Worker Settings",
+            "day_mon": "Monday",
+            "day_tue": "Tuesday",
+            "day_wed": "Wednesday",
+            "day_thu": "Thursday",
+            "day_fri": "Friday",
+            "day_sat": "Saturday",
+            "day_sun": "Sunday",
             "subtitle": "Control worker onboarding, document verification, live availability thresholds, and global default schedules.",
             "checkbox_onboarding": "Onboarding enabled",
             "checkbox_require_training": "Require training",
