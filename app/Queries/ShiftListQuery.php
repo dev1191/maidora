@@ -3,6 +3,7 @@
 namespace App\Queries;
 
 use App\Domain\Compensation\Models\WorkerShift;
+use App\Domain\Worker\Models\WorkerProfile;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -92,6 +93,24 @@ class ShiftListQuery extends ListQuery
         }
 
         return $filters;
+    }
+
+    /**
+     * Headline counts for the shifts page widgets.
+     *
+     * @return array{total_workers: int, checked_in_today: int, checked_out_today: int}
+     */
+    public function stats(): array
+    {
+        return [
+            'total_workers' => WorkerProfile::query()->count(),
+            'checked_in_today' => WorkerShift::query()
+                ->whereDate('check_in_at', today())
+                ->count(),
+            'checked_out_today' => WorkerShift::query()
+                ->whereDate('check_out_at', today())
+                ->count(),
+        ];
     }
 
     /**

@@ -6,7 +6,6 @@ use App\Domain\Compensation\Actions\ApproveShiftAttendanceAction;
 use App\Domain\Compensation\Jobs\BulkApproveShiftsJob;
 use App\Domain\Compensation\Models\WorkerLeave;
 use App\Domain\Compensation\Models\WorkerShift;
-use App\Domain\Worker\Models\WorkerProfile;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Enums\ShiftStatus;
 use App\Http\Controllers\Controller;
@@ -30,9 +29,9 @@ class AdminShiftController extends Controller
 
         return Inertia::render('admin/shifts/index', [
             'shifts' => $query->paginate($request, 20),
+            'stats' => $query->stats(),
             'filters' => $query->filters($request, ['search', 'status', 'zone_id', 'date_from', 'date_to']),
             'statuses' => array_map(fn (ShiftStatus $s): string => $s->value, ShiftStatus::cases()),
-            'workers' => WorkerProfile::query()->orderBy('display_name')->get(['id', 'display_name', 'worker_code']),
             'zones' => ServiceZone::query()->where('active', true)->orderBy('name')->get(['id', 'name']),
         ]);
     }

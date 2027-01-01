@@ -12,17 +12,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { index } from '@/routes/admin/shifts';
-import { ScheduleShiftForm } from './partials/schedule-shift-form';
 import { createShiftColumns, type ShiftRow } from './partials/shift-columns';
+import { ShiftStats, type ShiftStatsData } from './partials/shift-stats';
 
 export default function AdminShiftsIndex({
     shifts,
+    stats,
     filters,
     statuses,
-    workers,
     zones,
 }: {
     shifts: PaginatedResponse<ShiftRow>;
+    stats: ShiftStatsData;
     filters: {
         search: string;
         status: string;
@@ -31,7 +32,6 @@ export default function AdminShiftsIndex({
         date_to: string;
     };
     statuses: string[];
-    workers: { id: number; display_name: string; worker_code: string }[];
     zones: { id: number; name: string }[];
 }) {
     const [search, setSearch] = useState(filters.search);
@@ -141,12 +141,12 @@ export default function AdminShiftsIndex({
                         Worker Shifts & Attendance
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Schedule shifts, review check-in/check-out attendance,
-                        and trigger shift earning calculations.
+                        Review check-in/check-out attendance submitted from the
+                        worker app and trigger shift earning calculations.
                     </p>
                 </div>
 
-                <ScheduleShiftForm workers={workers} zones={zones} />
+                <ShiftStats stats={stats} />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <Tabs

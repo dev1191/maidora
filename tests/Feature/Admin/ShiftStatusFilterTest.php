@@ -21,9 +21,11 @@ it('filters shifts by status tab', function () {
     foreach (['approved', 'checked_out', 'scheduled'] as $i => $status) {
         WorkerShift::query()->create([
             'worker_profile_id' => $worker->id,
-            'shift_date' => now()->addDays($i)->toDateString(),
-            'scheduled_start_at' => now()->addDays($i),
-            'scheduled_end_at' => now()->addDays($i)->addHours(4),
+            'shift_date' => now()->toDateString(),
+            'scheduled_start_at' => now(),
+            'scheduled_end_at' => now()->addHours(4),
+            'check_in_at' => $status === 'scheduled' ? null : now(),
+            'check_out_at' => $status === 'approved' || $status === 'checked_out' ? now() : null,
             'status' => ShiftStatus::from($status),
         ]);
     }
@@ -53,5 +55,8 @@ it('filters shifts by status tab', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/shifts/index')
             ->where('shifts.total', 3)
+            ->where('stats.total_workers', 1)
+            ->where('stats.checked_in_today', 2)
+            ->where('stats.checked_out_today', 2)
         );
 });
