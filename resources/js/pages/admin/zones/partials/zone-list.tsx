@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
 import { Badge } from '@/components/ui/badge';
@@ -23,19 +24,17 @@ export function ZoneListPartial({
     selectedZoneId,
     onSelectZone,
 }: ZoneListPartialProps) {
+    const { t } = useTranslation('admin');
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Configured Zones</CardTitle>
-                <CardDescription>
-                    Select a zone to inspect or adjust its geofence on the map.
-                </CardDescription>
+                <CardTitle>{t('zones.list.title')}</CardTitle>
+                <CardDescription>{t('zones.list.desc')}</CardDescription>
             </CardHeader>
             <CardContent className="divide-y divide-border">
                 {zones.length === 0 ? (
                     <div className="py-10 text-center text-sm text-muted-foreground">
-                        No service zones configured yet. Place a center pin on
-                        the map and create your first zone.
+                        {t('zones.list.empty')}
                     </div>
                 ) : (
                     zones.map((zone) => {
@@ -63,8 +62,17 @@ export function ZoneListPartial({
                                         </Badge>
                                         <Badge variant="secondary">
                                             {hasPolygon
-                                                ? `Polygon (${zone.geometry?.length} pts)`
-                                                : `${zone.dispatch_radius_km} km`}
+                                                ? t(
+                                                      'zones.list.polygon_points',
+                                                      {
+                                                          count:
+                                                              zone.geometry
+                                                                  ?.length ?? 0,
+                                                      },
+                                                  )
+                                                : t('zones.list.radius', {
+                                                      radius: zone.dispatch_radius_km,
+                                                  })}
                                         </Badge>
                                         <StatusBadge
                                             status={
@@ -91,7 +99,9 @@ export function ZoneListPartial({
                                         }
                                         onClick={() => onSelectZone(zone.id)}
                                     >
-                                        {isSelected ? 'Editing' : 'Edit on Map'}
+                                        {isSelected
+                                            ? t('zones.list.btn_editing')
+                                            : t('zones.list.btn_edit_on_map')}
                                     </AppButton>
                                     <AppButton
                                         type="button"
@@ -118,7 +128,9 @@ export function ZoneListPartial({
                                             )
                                         }
                                     >
-                                        {zone.active ? 'Disable' : 'Enable'}
+                                        {zone.active
+                                            ? t('zones.list.btn_disable')
+                                            : t('zones.list.btn_enable')}
                                     </AppButton>
                                 </div>
                             </div>

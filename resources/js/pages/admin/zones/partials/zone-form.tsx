@@ -1,5 +1,6 @@
 import type { InertiaFormProps } from '@inertiajs/react';
 import { Plus, Save } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { LatLngPair } from '@/components/admin/zone-geofence-map';
 import { AppButton } from '@/components/app-button';
 import { AppCombobox } from '@/components/app-combobox';
@@ -74,6 +75,7 @@ export function ZoneFormPartial({
     onSubmit,
     onCancelEdit,
 }: ZoneFormPartialProps) {
+    const { t } = useTranslation('admin');
     const timezoneOptions = (
         timezones.includes(form.data.timezone) || !form.data.timezone
             ? timezones
@@ -87,20 +89,22 @@ export function ZoneFormPartial({
             <CardHeader>
                 <CardTitle>
                     {selectedZone
-                        ? `Edit ${selectedZone.name}`
-                        : 'Create Service Zone'}
+                        ? t('zones.form.edit_title', {
+                              name: selectedZone.name,
+                          })
+                        : t('zones.form.create_title')}
                 </CardTitle>
                 <CardDescription>
                     {selectedZone
-                        ? 'Update coordinates, dispatch radius, or polygon geofence.'
-                        : 'Adds 7-day default operating hours (07:00–20:00).'}
+                        ? t('zones.form.edit_desc')
+                        : t('zones.form.create_desc')}
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <form onSubmit={onSubmit} className="space-y-4">
                     <AppInput
                         id="zone-name"
-                        label="Zone Name"
+                        label={t('zones.form.label_zone_name')}
                         value={form.data.name}
                         onChange={(e) => form.setData('name', e.target.value)}
                         error={form.errors.name}
@@ -108,19 +112,19 @@ export function ZoneFormPartial({
                     />
                     <AppInput
                         id="zone-code"
-                        label="Code"
+                        label={t('zones.form.label_code')}
                         value={form.data.code}
                         onChange={(e) =>
                             form.setData('code', e.target.value.toUpperCase())
                         }
-                        placeholder="PATAN-CORE"
+                        placeholder={t('zones.form.placeholder_code')}
                         error={form.errors.code}
                         required
                     />
                     <div className="grid grid-cols-2 gap-3">
                         <AppInput
                             id="zone-lat"
-                            label="Center Lat"
+                            label={t('zones.form.label_center_lat')}
                             value={form.data.center_latitude}
                             onChange={(e) =>
                                 form.setData('center_latitude', e.target.value)
@@ -130,7 +134,7 @@ export function ZoneFormPartial({
                         />
                         <AppInput
                             id="zone-lng"
-                            label="Center Lng"
+                            label={t('zones.form.label_center_lng')}
                             value={form.data.center_longitude}
                             onChange={(e) =>
                                 form.setData('center_longitude', e.target.value)
@@ -142,7 +146,7 @@ export function ZoneFormPartial({
                     <div className="grid grid-cols-2 gap-3">
                         <AppInput
                             id="zone-radius"
-                            label="Radius (km)"
+                            label={t('zones.form.label_radius')}
                             type="number"
                             step="0.5"
                             min="0.5"
@@ -159,9 +163,9 @@ export function ZoneFormPartial({
                         />
                         <AppCombobox
                             id="zone-tz"
-                            label="Timezone"
-                            placeholder="Select timezone..."
-                            emptyText="No timezones found."
+                            label={t('zones.form.label_timezone')}
+                            placeholder={t('zones.form.placeholder_timezone')}
+                            emptyText={t('zones.form.empty_timezone')}
                             value={form.data.timezone}
                             onValueChange={(value) =>
                                 form.setData('timezone', value)
@@ -175,9 +179,13 @@ export function ZoneFormPartial({
                     {draftGeometryCount < 3 && (
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between text-xs text-muted-foreground">
-                                <span>Live Radius Preview</span>
+                                <span>
+                                    {t('zones.form.live_radius_preview')}
+                                </span>
                                 <span className="font-medium text-foreground tabular-nums">
-                                    {draftRadiusKm} km
+                                    {t('zones.form.radius_km', {
+                                        radius: draftRadiusKm,
+                                    })}
                                 </span>
                             </div>
                             <input
@@ -191,7 +199,7 @@ export function ZoneFormPartial({
                                         Number.parseFloat(e.target.value),
                                     )
                                 }
-                                aria-label="Dispatch radius in kilometers"
+                                aria-label={t('zones.form.aria_radius')}
                                 className="h-2 w-full cursor-pointer accent-primary focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50"
                             />
                         </div>
@@ -199,12 +207,16 @@ export function ZoneFormPartial({
 
                     <div className="flex items-center justify-between rounded-[10px] border border-border bg-secondary/40 px-3 py-2 text-xs">
                         <span className="text-muted-foreground">
-                            Geofence Boundary
+                            {t('zones.form.geofence_boundary')}
                         </span>
                         <Badge variant="outline">
                             {draftGeometryCount >= 3
-                                ? `Polygon (${draftGeometryCount} pts)`
-                                : `${draftRadiusKm} km radius`}
+                                ? t('zones.form.polygon_points', {
+                                      count: draftGeometryCount,
+                                  })
+                                : t('zones.form.radius_mode', {
+                                      radius: draftRadiusKm,
+                                  })}
                         </Badge>
                     </div>
 
@@ -215,7 +227,9 @@ export function ZoneFormPartial({
                             loading={form.processing}
                             icon={selectedZone ? <Save /> : <Plus />}
                         >
-                            {selectedZone ? 'Save Zone Changes' : 'Create Zone'}
+                            {selectedZone
+                                ? t('zones.form.btn_save_changes')
+                                : t('zones.form.btn_create')}
                         </AppButton>
                         {selectedZone && (
                             <AppButton
@@ -224,7 +238,7 @@ export function ZoneFormPartial({
                                 className="w-full"
                                 onClick={onCancelEdit}
                             >
-                                Cancel Editing
+                                {t('zones.form.btn_cancel_editing')}
                             </AppButton>
                         )}
                     </div>

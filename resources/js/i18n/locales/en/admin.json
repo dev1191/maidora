@@ -1279,6 +1279,74 @@
             "select_group": "Select group",
             "saved": "Saved",
             "save_role": "Save {{name}}"
+        },
+        "zones": {
+            "title": "Service Zones",
+            "subtitle": "Draw polygon geofences or configure center and dispatch radii on the map.",
+            "total_zones": "{{count}} zones",
+            "active_count": "{{count}} active",
+            "polygon_count": "{{count}} polygon",
+            "geometry_warning": "A polygon geofence requires at least 3 points, or clear it to use radius mode.",
+            "form": {
+                "edit_title": "Edit {{name}}",
+                "create_title": "Create Service Zone",
+                "edit_desc": "Update coordinates, dispatch radius, or polygon geofence.",
+                "create_desc": "Adds 7-day default operating hours (07:00–20:00).",
+                "label_zone_name": "Zone Name",
+                "label_code": "Code",
+                "placeholder_code": "PATAN-CORE",
+                "label_center_lat": "Center Lat",
+                "label_center_lng": "Center Lng",
+                "label_radius": "Radius (km)",
+                "label_timezone": "Timezone",
+                "placeholder_timezone": "Select timezone...",
+                "empty_timezone": "No timezones found.",
+                "live_radius_preview": "Live Radius Preview",
+                "radius_km": "{{radius}} km",
+                "aria_radius": "Dispatch radius in kilometers",
+                "geofence_boundary": "Geofence Boundary",
+                "polygon_points": "Polygon ({{count}} pts)",
+                "radius_mode": "{{radius}} km radius",
+                "btn_save_changes": "Save Zone Changes",
+                "btn_create": "Create Zone",
+                "btn_cancel_editing": "Cancel Editing"
+            },
+            "list": {
+                "title": "Configured Zones",
+                "desc": "Select a zone to inspect or adjust its geofence on the map.",
+                "empty": "No service zones configured yet. Place a center pin on the map and create your first zone.",
+                "polygon_points": "Polygon ({{count}} pts)",
+                "radius": "{{radius}} km",
+                "btn_editing": "Editing",
+                "btn_edit_on_map": "Edit on Map",
+                "btn_disable": "Disable",
+                "btn_enable": "Enable"
+            },
+            "map": {
+                "title": "Geofence Map",
+                "editing": "Editing {{code}}",
+                "new_zone": "New Zone",
+                "desc_polygon": "Click on the map to plot polygon vertices, then click the first point or double-click to finish.",
+                "desc_circle": "Click to place the center and drag outward to draw a dispatch radius circle.",
+                "desc_select": "Drag the center pin, click a saved zone, or click a drawn polygon to edit vertices.",
+                "btn_select": "Select",
+                "btn_circle": "Circle",
+                "btn_polygon": "Polygon",
+                "btn_clear": "Clear",
+                "btn_new": "New"
+            },
+            "waitlists": {
+                "title": "Waitlist Signups",
+                "subtitle": "Customers who requested notifications for areas not yet served.",
+                "guest": "Guest",
+                "columns": {
+                    "customer": "Customer",
+                    "pincode": "Pincode",
+                    "coordinates": "Coordinates",
+                    "requested_at": "Requested At"
+                },
+                "empty": "No waitlist signups yet."
+            }
         }
     }
 }

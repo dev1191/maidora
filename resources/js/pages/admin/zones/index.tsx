@@ -1,5 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import type {
     GeofenceDrawMode,
     LatLngPair,
@@ -23,6 +25,7 @@ export default function ZonesIndex({
     zones: ZoneItem[];
     timezones?: string[];
 }) {
+    const { t } = useTranslation('admin');
     const [selectedZoneId, setSelectedZoneId] = useState<number | null>(null);
     const [drawMode, setDrawMode] = useState<GeofenceDrawMode>('select');
     const [geometryWarning, setGeometryWarning] = useState<string | undefined>(
@@ -101,9 +104,7 @@ export default function ZonesIndex({
         e.preventDefault();
 
         if (draftGeometry.length > 0 && draftGeometry.length < 3) {
-            setGeometryWarning(
-                'A polygon geofence requires at least 3 points, or clear it to use radius mode.',
-            );
+            setGeometryWarning(t('zones.geometry_warning'));
             return;
         }
 
@@ -129,23 +130,28 @@ export default function ZonesIndex({
 
     return (
         <>
-            <Head title="Service Zones" />
+            <Head title={t('zones.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Service Zones
+                            {t('zones.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Draw polygon geofences or configure center and
-                            dispatch radii on the map.
+                            {t('zones.subtitle')}
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="secondary">{zones.length} zones</Badge>
-                        <Badge variant="outline">{activeCount} active</Badge>
-                        <Badge variant="outline">{polygonCount} polygon</Badge>
+                        <Badge variant="secondary">
+                            {t('zones.total_zones', { count: zones.length })}
+                        </Badge>
+                        <Badge variant="outline">
+                            {t('zones.active_count', { count: activeCount })}
+                        </Badge>
+                        <Badge variant="outline">
+                            {t('zones.polygon_count', { count: polygonCount })}
+                        </Badge>
                     </div>
                 </div>
 
@@ -195,6 +201,6 @@ export default function ZonesIndex({
 ZonesIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Service Zones', href: index() },
+        { title: i18n.t('zones.title'), href: index() },
     ],
 };

@@ -6,6 +6,7 @@ import {
     Plus,
     Trash2,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
     type GeofenceDrawMode,
     type LatLngPair,
@@ -56,25 +57,28 @@ export function ZoneMapCard({
     onSelectZone,
     onStartCreate,
 }: ZoneMapCardProps) {
+    const { t } = useTranslation('admin');
     return (
         <Card className="lg:col-span-8">
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
                     <CardTitle className="flex items-center gap-2">
                         <MapPin className="size-4 text-primary" />
-                        <span>Geofence Map</span>
+                        <span>{t('zones.map.title')}</span>
                         <Badge variant="secondary">
                             {selectedZone
-                                ? `Editing ${selectedZone.code}`
-                                : 'New Zone'}
+                                ? t('zones.map.editing', {
+                                      code: selectedZone.code,
+                                  })
+                                : t('zones.map.new_zone')}
                         </Badge>
                     </CardTitle>
                     <CardDescription>
                         {drawMode === 'polygon'
-                            ? 'Click on the map to plot polygon vertices, then click the first point or double-click to finish.'
+                            ? t('zones.map.desc_polygon')
                             : drawMode === 'circle'
-                              ? 'Click to place the center and drag outward to draw a dispatch radius circle.'
-                              : 'Drag the center pin, click a saved zone, or click a drawn polygon to edit vertices.'}
+                              ? t('zones.map.desc_circle')
+                              : t('zones.map.desc_select')}
                     </CardDescription>
                 </div>
 
@@ -86,7 +90,7 @@ export function ZoneMapCard({
                         icon={<MousePointer2 />}
                         onClick={() => onDrawModeChange('select')}
                     >
-                        Select
+                        {t('zones.map.btn_select')}
                     </AppButton>
                     <AppButton
                         type="button"
@@ -95,7 +99,7 @@ export function ZoneMapCard({
                         icon={<CircleDot />}
                         onClick={() => onDrawModeChange('circle')}
                     >
-                        Circle
+                        {t('zones.map.btn_circle')}
                     </AppButton>
                     <AppButton
                         type="button"
@@ -104,7 +108,7 @@ export function ZoneMapCard({
                         icon={<Pentagon />}
                         onClick={() => onDrawModeChange('polygon')}
                     >
-                        Polygon
+                        {t('zones.map.btn_polygon')}
                         {draftGeometry.length > 0 &&
                             ` (${draftGeometry.length})`}
                     </AppButton>
@@ -116,7 +120,7 @@ export function ZoneMapCard({
                             icon={<Trash2 />}
                             onClick={onClearPolygon}
                         >
-                            Clear
+                            {t('zones.map.btn_clear')}
                         </AppButton>
                     )}
                     {selectedZone && (
@@ -127,7 +131,7 @@ export function ZoneMapCard({
                             icon={<Plus />}
                             onClick={onStartCreate}
                         >
-                            New
+                            {t('zones.map.btn_new')}
                         </AppButton>
                     )}
                 </div>

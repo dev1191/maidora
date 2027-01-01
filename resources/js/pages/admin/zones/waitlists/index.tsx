@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { AppDataTable } from '@/components/app-datatable';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { dashboard } from '@/routes/admin';
@@ -22,17 +24,19 @@ export default function ZoneWaitlistsIndex({
 }: {
     waitlists: PaginatedResponse<WaitlistRow>;
 }) {
+    const { t } = useTranslation('admin');
     const columns = useMemo(
         () => [
             {
                 accessorKey: 'user_name',
-                header: 'Customer',
+                header: t('zones.waitlists.columns.customer'),
                 cell: ({ row }: { row: { original: WaitlistRow } }) => {
                     const rowData = row.original;
                     return (
                         <div className="flex flex-col">
                             <span className="font-medium">
-                                {rowData.user_name || 'Guest'}
+                                {rowData.user_name ||
+                                    t('zones.waitlists.guest')}
                             </span>
                             <span className="text-xs text-muted-foreground">
                                 {rowData.user_phone || rowData.phone || '—'}
@@ -43,7 +47,7 @@ export default function ZoneWaitlistsIndex({
             },
             {
                 accessorKey: 'pincode',
-                header: 'Pincode',
+                header: t('zones.waitlists.columns.pincode'),
                 cell: ({ row }: { row: { original: WaitlistRow } }) => (
                     <span className="tabular-nums">
                         {row.original.pincode || '—'}
@@ -52,7 +56,7 @@ export default function ZoneWaitlistsIndex({
             },
             {
                 accessorKey: 'latitude',
-                header: 'Coordinates',
+                header: t('zones.waitlists.columns.coordinates'),
                 cell: ({ row }: { row: { original: WaitlistRow } }) => {
                     const rowData = row.original;
                     return (
@@ -65,7 +69,7 @@ export default function ZoneWaitlistsIndex({
             },
             {
                 accessorKey: 'created_at',
-                header: 'Requested At',
+                header: t('zones.waitlists.columns.requested_at'),
                 cell: ({ row }: { row: { original: WaitlistRow } }) => (
                     <span className="text-sm text-muted-foreground tabular-nums">
                         {row.original.created_at}
@@ -73,7 +77,7 @@ export default function ZoneWaitlistsIndex({
                 ),
             },
         ],
-        [],
+        [t],
     );
 
     return (
@@ -81,11 +85,10 @@ export default function ZoneWaitlistsIndex({
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">
-                        Waitlist Signups
+                        {t('zones.waitlists.title')}
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Customers who requested notifications for areas not yet
-                        served.
+                        {t('zones.waitlists.subtitle')}
                     </p>
                 </div>
             </div>
@@ -95,7 +98,7 @@ export default function ZoneWaitlistsIndex({
                 data={waitlists.data}
                 paginated={waitlists}
                 showColumnToggle
-                emptyMessage="No waitlist signups yet."
+                emptyMessage={t('zones.waitlists.empty')}
             />
         </div>
     );
@@ -104,7 +107,7 @@ export default function ZoneWaitlistsIndex({
 ZoneWaitlistsIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Service Zones', href: zones.index() },
-        { title: 'Waitlist Signups', href: '' },
+        { title: i18n.t('zones.title'), href: zones.index() },
+        { title: i18n.t('zones.waitlists.title'), href: '' },
     ],
 };
