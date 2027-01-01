@@ -38,6 +38,7 @@ Schedule::call(function (): void {
 Schedule::command('backup:clean')->daily()->at('01:00');
 Schedule::command('backup:run')->daily()->at('01:30');
 Schedule::command('exchange-rates:sync')->daily()->at('03:00');
+Schedule::command('shifts:send-checkin-reminders')->everyFiveMinutes();
 Schedule::command('shifts:send-checkout-reminders')->everyFifteenMinutes();
 Schedule::command('shifts:auto-close-missed')->hourly();
 Schedule::command('workers:evaluate-tiers')->monthlyOn(1, '03:00');

@@ -262,6 +262,36 @@ class NotificationTemplateSeeder extends Seeder
                 'variables' => ['worker_name', 'booking_number'],
                 'is_active' => true,
             ],
+            [
+                'key' => 'shift_checkin_reminder',
+                'name' => 'Shift Check-In Reminder (Push)',
+                'channel' => 'push',
+                'subject' => [
+                    'en' => 'Shift Starting Soon — Check In',
+                    'hi' => 'शिफ्ट जल्द शुरू हो रही है — चेक-इन करें',
+                ],
+                'body' => [
+                    'en' => 'Your shift starts soon. Please open the app and check in.',
+                    'hi' => 'आपकी शिफ्ट जल्द शुरू होने वाली है। कृपया ऐप खोलें और चेक-इन करें।',
+                ],
+                'variables' => [],
+                'is_active' => true,
+            ],
+            [
+                'key' => 'shift_checkout_reminder',
+                'name' => 'Shift Check-Out Reminder (Push)',
+                'channel' => 'push',
+                'subject' => [
+                    'en' => 'Shift Ended — Check Out',
+                    'hi' => 'शिफ्ट समाप्त — चेक-आउट करें',
+                ],
+                'body' => [
+                    'en' => 'Your scheduled shift has ended. Please open the app and check out.',
+                    'hi' => 'आपकी निर्धारित शिफ्ट समाप्त हो गई है। कृपया ऐप खोलें और चेक-आउट करें।',
+                ],
+                'variables' => [],
+                'is_active' => true,
+            ],
         ];
 
         foreach ($templates as $template) {

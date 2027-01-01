@@ -1,62 +1,41 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands;
 
 use App\Domain\Compensation\Models\WorkerShift;
-use App\Domain\Notification\Actions\SendUserPushAction;
+use App\Domain\Notification\Jobs\SendShiftCheckoutReminderBatchJob;
 use App\Enums\ShiftStatus;
 use App\Settings\WorkerSettings;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Cache;
 
 class SendShiftCheckoutRemindersCommand extends Command
 {
     protected $signature = 'shifts:send-checkout-reminders';
 
-    protected $description = 'Send push reminders to workers who forgot to check out after their shift ended.';
+    protected $description = 'Queue push reminders for workers who forgot to check out after their shift ended.';
 
-    public function handle(WorkerSettings $settings, SendUserPushAction $pushAction): int
+    public function handle(WorkerSettings $settings): int
     {
         $cutoff = now()->subMinutes($settings->checkout_reminder_minutes);
+        $queuedBatches = 0;
 
-        $shifts = WorkerShift::query()
-            ->with('worker.user')
+        WorkerShift::query()
+            ->select(['id'])
             ->where('status', ShiftStatus::CheckedIn)
             ->whereNotNull('check_in_at')
             ->whereNull('check_out_at')
             ->where('scheduled_end_at', '<=', $cutoff)
-            ->get();
+            ->chunkById(500, function ($shifts) use (&$queuedBatches): void {
+                $shiftIds = $shifts->pluck('id')->all();
+                if ($shiftIds !== []) {
+                    SendShiftCheckoutReminderBatchJob::dispatch($shiftIds);
+                    $queuedBatches++;
+                }
+            });
 
-        $sent = 0;
-
-        foreach ($shifts as $shift) {
-            $user = $shift->worker?->user;
-            if ($user === null) {
-                continue;
-            }
-
-            if (! Cache::add("shift_checkout_reminder:{$shift->id}", true, now()->addHours(24))) {
-                continue;
-            }
-
-            try {
-                $pushAction->execute(
-                    user: $user,
-                    eventType: 'shift_checkout_reminder',
-                    title: 'Shift Ended — Check Out',
-                    body: 'Your scheduled shift has ended. Please open the app and check out.',
-                    data: [
-                        'type' => 'shift_checkout_reminder',
-                        'shift_id' => (string) $shift->id,
-                    ],
-                );
-                $sent++;
-            } catch (\Throwable) {
-                // Continue reminding remaining workers if one push fails.
-            }
-        }
-
-        $this->info("Sent {$sent} shift check-out reminder(s).");
+        $this->info("Queued {$queuedBatches} shift check-out reminder batch(es).");
 
         return self::SUCCESS;
     }

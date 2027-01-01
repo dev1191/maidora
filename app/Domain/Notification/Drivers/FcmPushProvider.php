@@ -77,4 +77,64 @@ class FcmPushProvider implements PushProvider
 
         return is_string($result['name'] ?? null) ? $result['name'] : null;
     }
+
+    /**
+     * Send a push notification to up to 500 device tokens per FCM multicast call.
+     *
+     * @param  array<int, string>  $deviceTokens
+     * @param  array<string, mixed>  $data
+     * @return array{success: int, failure: int}
+     */
+    public function sendMulticast(
+        array $deviceTokens,
+        string $title,
+        string $body,
+        array $data = [],
+    ): array {
+        $tokens = array_values(array_unique(array_filter($deviceTokens, fn (string $t): bool => trim($t) !== '')));
+        if ($tokens === []) {
+            return ['success' => 0, 'failure' => 0];
+        }
+
+        $messaging = $this->resolveMessaging();
+
+        $stringData = [];
+        foreach ($data as $key => $value) {
+            if ($key === '') {
+                continue;
+            }
+            $stringData[(string) $key] = is_scalar($value) ? (string) $value : (json_encode($value) ?: '');
+        }
+
+        $message = CloudMessage::new()
+            ->withNotification(Notification::create($title, $body))
+            ->withData($stringData);
+
+        $success = 0;
+        $failure = 0;
+        $invalidTokens = [];
+
+        foreach (array_chunk($tokens, 500) as $chunk) {
+            $report = $messaging->sendMulticast($message, $chunk);
+            $success += $report->successes()->count();
+            $failure += $report->failures()->count();
+
+            foreach ($report->unknownTokens() as $token) {
+                $invalidTokens[] = $token;
+            }
+            foreach ($report->invalidTokens() as $token) {
+                $invalidTokens[] = $token;
+            }
+        }
+
+        if ($invalidTokens !== []) {
+            $hashes = array_map(fn (string $t): string => hash('sha256', $t), array_unique($invalidTokens));
+            UserDevice::query()
+                ->whereIn('push_token_hash', $hashes)
+                ->whereNull('revoked_at')
+                ->update(['revoked_at' => now()]);
+        }
+
+        return ['success' => $success, 'failure' => $failure];
+    }
 }
