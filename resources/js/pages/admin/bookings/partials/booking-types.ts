@@ -52,6 +52,15 @@ export type BookingStatusHistoryEntry = {
     created_at: string;
 };
 
+export type BookingReviewDetail = {
+    id: number;
+    rating: number;
+    comment: string | null;
+    tags: string[];
+    is_published?: boolean;
+    created_at: string | null;
+};
+
 export type BookingDetail = {
     id: number;
     booking_number: string;
@@ -99,6 +108,8 @@ export type BookingDetail = {
         finish_at: string | null;
         arrival_verification_method: string | null;
     } | null;
+    customer_review: BookingReviewDetail | null;
+    worker_review: BookingReviewDetail | null;
     created_at: string | null;
 };
 

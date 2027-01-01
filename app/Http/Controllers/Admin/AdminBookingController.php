@@ -6,6 +6,8 @@ use App\Domain\Booking\Actions\CancelBookingAction;
 use App\Domain\Booking\Models\Booking;
 use App\Domain\Booking\Models\BookingItem;
 use App\Domain\Booking\Models\BookingStatusHistory;
+use App\Domain\Support\Models\BookingWorkerReview;
+use App\Domain\Support\Models\CustomerReview;
 use App\Domain\Zone\Models\ServiceZone;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -101,6 +103,13 @@ class AdminBookingController extends Controller
             'execution',
         ]);
 
+        $customerReview = CustomerReview::query()
+            ->where('booking_id', $booking->id)
+            ->first();
+        $workerReview = BookingWorkerReview::query()
+            ->where('booking_id', $booking->id)
+            ->first();
+
         return Inertia::render('admin/bookings/show', [
             'booking' => [
                 'id' => $booking->id,
@@ -167,6 +176,21 @@ class AdminBookingController extends Controller
                     'start_at' => format_datetime($booking->execution->start_at),
                     'finish_at' => format_datetime($booking->execution->finish_at),
                     'arrival_verification_method' => $booking->execution->arrival_verification_method,
+                ] : null,
+                'customer_review' => $customerReview !== null ? [
+                    'id' => $customerReview->id,
+                    'rating' => $customerReview->rating,
+                    'comment' => $customerReview->comment,
+                    'tags' => $customerReview->tags ?? [],
+                    'is_published' => (bool) $customerReview->is_published,
+                    'created_at' => format_datetime($customerReview->created_at),
+                ] : null,
+                'worker_review' => $workerReview !== null ? [
+                    'id' => $workerReview->id,
+                    'rating' => $workerReview->rating,
+                    'comment' => $workerReview->comment,
+                    'tags' => $workerReview->tags ?? [],
+                    'created_at' => format_datetime($workerReview->created_at),
                 ] : null,
                 'created_at' => format_datetime($booking->created_at),
             ],

@@ -5,6 +5,7 @@ import { AppButton } from '@/components/app-button';
 import { Badge } from '@/components/ui/badge';
 import { index, invoice } from '@/routes/admin/bookings';
 import { BookingPricingCard } from './partials/booking-pricing-card';
+import { BookingReviewsCard } from './partials/booking-reviews-card';
 import { BookingSidebarCards } from './partials/booking-sidebar-cards';
 import { BookingTimelineCard } from './partials/booking-timeline-card';
 import {
@@ -105,6 +106,7 @@ export default function BookingShow({ booking }: { booking: BookingDetail }) {
                 <div className="grid items-start gap-6 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-8">
                         <BookingPricingCard booking={booking} />
+                        <BookingReviewsCard booking={booking} />
                         <BookingTimelineCard booking={booking} />
                     </div>
 
