@@ -1,4 +1,6 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppAvatar } from '@/components/app-avatar';
 import { AppButton } from '@/components/app-button';
@@ -66,6 +68,7 @@ export default function WorkerShow({
         rating_count: number;
     };
 }) {
+    const { t } = useTranslation('admin');
     const approvalForm = useForm({
         approval_status: 'approved',
         reason: '',
@@ -98,7 +101,9 @@ export default function WorkerShow({
 
     return (
         <>
-            <Head title={`Worker ${worker.display_name}`} />
+            <Head
+                title={t('worker_show.title', { name: worker.display_name })}
+            />
 
             <div className="worker-case">
                 <header className="case-header">
@@ -114,11 +119,17 @@ export default function WorkerShow({
                                 {worker.display_name} ({worker.worker_code})
                             </h1>
                             <p className="case-meta">
-                                <span>{worker.user.phone ?? 'No phone'}</span>
+                                <span>
+                                    {worker.user.phone ??
+                                        t('worker_show.no_phone')}
+                                </span>
                                 <span aria-hidden="true">·</span>
                                 <span>
-                                    Zone:{' '}
-                                    {worker.home_zone?.name ?? 'Unassigned'}
+                                    {t('worker_show.zone', {
+                                        zone:
+                                            worker.home_zone?.name ??
+                                            t('worker_show.unassigned'),
+                                    })}
                                 </span>
                                 {worker.user.email && (
                                     <>
@@ -138,51 +149,65 @@ export default function WorkerShow({
                     <div className="case-header-actions">
                         <AppButton asChild variant="outline" size="sm">
                             <Link href={`/admin/workers/${worker.id}/edit`}>
-                                Edit Worker
+                                {t('worker_show.btn_edit_worker')}
                             </Link>
                         </AppButton>
                     </div>
                 </header>
 
-                <dl className="case-ledger" aria-label="Readiness summary">
+                <dl
+                    className="case-ledger"
+                    aria-label={t('worker_show.aria_summary')}
+                >
                     <div className="case-ledger-item">
-                        <dt className="case-ledger-label">Required KYC</dt>
+                        <dt className="case-ledger-label">
+                            {t('worker_show.required_kyc')}
+                        </dt>
                         <dd className="case-ledger-value">
                             {approvedRequiredDocuments.length} /{' '}
                             {requiredDocuments.length}
                             <span className="case-ledger-unit">
                                 {pendingRequiredDocuments === 0
-                                    ? 'approved'
-                                    : `${pendingRequiredDocuments} pending`}
+                                    ? t('worker_show.approved_suffix')
+                                    : t('worker_show.pending_count', {
+                                          count: pendingRequiredDocuments,
+                                      })}
                             </span>
                         </dd>
                     </div>
                     <div className="case-ledger-item">
                         <dt className="case-ledger-label">
-                            Service eligibility
+                            {t('worker_show.service_eligibility')}
                         </dt>
                         <dd className="case-ledger-value">
                             {approvedServices.length} / {services.length}
-                            <span className="case-ledger-unit">approved</span>
+                            <span className="case-ledger-unit">
+                                {t('worker_show.approved_suffix')}
+                            </span>
                         </dd>
                     </div>
                     <div className="case-ledger-item">
-                        <dt className="case-ledger-label">Approval decision</dt>
+                        <dt className="case-ledger-label">
+                            {t('worker_show.approval_decision')}
+                        </dt>
                         <dd className="case-ledger-value">
                             <span className="case-capitalize">
                                 {worker.approval_status.replace(/_/g, ' ')}
                             </span>
                             <span className="case-ledger-unit">
                                 {canApproveWorker
-                                    ? 'KYC complete'
-                                    : 'KYC outstanding'}
+                                    ? t('worker_show.kyc_complete')
+                                    : t('worker_show.kyc_outstanding')}
                             </span>
                         </dd>
                     </div>
                 </dl>
 
                 <div className="case-grid">
-                    <aside className="case-rail" aria-label="Decision rail">
+                    <aside
+                        className="case-rail"
+                        aria-label={t('worker_show.aria_decision_rail')}
+                    >
                         <section
                             className="case-card case-card--decision case-decision"
                             aria-labelledby="decision-title"
@@ -193,11 +218,10 @@ export default function WorkerShow({
                                         className="case-card-title"
                                         id="decision-title"
                                     >
-                                        Verification &amp; Approval Decision
+                                        {t('worker_show.decision_title')}
                                     </h2>
                                     <p className="case-card-desc">
-                                        All active required KYC documents must
-                                        be approved before approving the worker.
+                                        {t('worker_show.decision_desc')}
                                     </p>
                                 </div>
                             </div>
@@ -206,7 +230,7 @@ export default function WorkerShow({
                                 <div className="case-field-group">
                                     <AppInput
                                         id="approval-reason"
-                                        label="Reason (required for rejection or suspension)"
+                                        label={t('worker_show.label_reason')}
                                         value={approvalForm.data.reason}
                                         onChange={(e) =>
                                             approvalForm.setData(
@@ -214,7 +238,9 @@ export default function WorkerShow({
                                                 e.target.value,
                                             )
                                         }
-                                        placeholder="Enter verification or suspension note..."
+                                        placeholder={t(
+                                            'worker_show.placeholder_reason',
+                                        )}
                                         error={
                                             approvalForm.errors
                                                 .approval_status ||
@@ -231,7 +257,7 @@ export default function WorkerShow({
                                             submitApproval('approved')
                                         }
                                     >
-                                        Approve Worker
+                                        {t('worker_show.btn_approve_worker')}
                                     </AppButton>
                                     <AppButton
                                         type="button"
@@ -240,7 +266,7 @@ export default function WorkerShow({
                                             submitApproval('rejected')
                                         }
                                     >
-                                        Reject
+                                        {t('worker_show.btn_reject')}
                                     </AppButton>
                                     <AppButton
                                         type="button"
@@ -249,13 +275,12 @@ export default function WorkerShow({
                                             submitApproval('suspended')
                                         }
                                     >
-                                        Suspend
+                                        {t('worker_show.btn_suspend')}
                                     </AppButton>
                                 </div>
                                 {!canApproveWorker && (
                                     <p className="case-note">
-                                        Approval requires every active required
-                                        KYC document to be approved.
+                                        {t('worker_show.approval_note')}
                                     </p>
                                 )}
                             </div>
@@ -271,11 +296,10 @@ export default function WorkerShow({
                                         className="case-card-title"
                                         id="hours-title"
                                     >
-                                        Working Hours &amp; Lunch
+                                        {t('worker_show.hours_title')}
                                     </h2>
                                     <p className="case-card-desc">
-                                        Configure the partner&apos;s daily
-                                        1-hour lunch window.
+                                        {t('worker_show.hours_desc')}
                                     </p>
                                 </div>
                             </div>
@@ -344,7 +368,9 @@ export default function WorkerShow({
                                 <div className="case-schedule-fields">
                                     <AppInput
                                         id="lunch_start"
-                                        label="Lunch Start (HH:MM)"
+                                        label={t(
+                                            'worker_show.label_lunch_start',
+                                        )}
                                         defaultValue={
                                             (
                                                 worker as {
@@ -355,7 +381,7 @@ export default function WorkerShow({
                                     />
                                     <AppInput
                                         id="lunch_end"
-                                        label="Lunch End (HH:MM)"
+                                        label={t('worker_show.label_lunch_end')}
                                         defaultValue={
                                             (
                                                 worker as {
@@ -382,12 +408,12 @@ export default function WorkerShow({
                                             ).instant_enabled,
                                         )}
                                     />
-                                    Enable instant bookings
+                                    {t('worker_show.enable_instant')}
                                 </label>
 
                                 <div className="mt-3 space-y-1.5 border-t border-border pt-3">
                                     <span className="text-xs text-muted-foreground">
-                                        Working hours (HH:MM)
+                                        {t('worker_show.working_hours')}
                                     </span>
                                     <div className="space-y-1.5">
                                         {(
@@ -450,7 +476,7 @@ export default function WorkerShow({
                                     variant="outline"
                                     className="case-schedule-submit mt-4"
                                 >
-                                    Save Schedule
+                                    {t('worker_show.btn_save_schedule')}
                                 </AppButton>
                             </form>
                         </section>
@@ -467,17 +493,18 @@ export default function WorkerShow({
                                         className="case-card-title"
                                         id="report-title"
                                     >
-                                        Worker Report
+                                        {t('worker_show.report_title')}
                                     </h2>
                                     <p className="case-card-desc">
-                                        Hours worked, shifts, earnings, and
-                                        rating summary.
+                                        {t('worker_show.report_desc')}
                                     </p>
                                 </div>
                                 <div
                                     className="case-segment"
                                     role="group"
-                                    aria-label="Report period"
+                                    aria-label={t(
+                                        'worker_show.aria_report_period',
+                                    )}
                                 >
                                     {(
                                         ['daily', 'weekly', 'monthly'] as const
@@ -500,10 +527,14 @@ export default function WorkerShow({
                                             }
                                         >
                                             {p === 'daily'
-                                                ? 'Today'
+                                                ? t('worker_show.period_daily')
                                                 : p === 'weekly'
-                                                  ? 'Weekly'
-                                                  : 'Monthly'}
+                                                  ? t(
+                                                        'worker_show.period_weekly',
+                                                    )
+                                                  : t(
+                                                        'worker_show.period_monthly',
+                                                    )}
                                         </button>
                                     ))}
                                 </div>
@@ -512,7 +543,7 @@ export default function WorkerShow({
                             <dl className="case-figures">
                                 <div className="case-figure">
                                     <dt className="case-figure-label">
-                                        Hours worked
+                                        {t('worker_show.figure_hours')}
                                     </dt>
                                     <dd className="case-figure-value">
                                         {report.hours_worked}h
@@ -520,7 +551,7 @@ export default function WorkerShow({
                                 </div>
                                 <div className="case-figure">
                                     <dt className="case-figure-label">
-                                        Shifts
+                                        {t('worker_show.figure_shifts')}
                                     </dt>
                                     <dd className="case-figure-value">
                                         {report.shifts_count}
@@ -528,7 +559,7 @@ export default function WorkerShow({
                                 </div>
                                 <div className="case-figure">
                                     <dt className="case-figure-label">
-                                        Earnings
+                                        {t('worker_show.figure_earnings')}
                                     </dt>
                                     <dd className="case-figure-value">
                                         ₹{report.earnings_inr.toFixed(2)}
@@ -536,7 +567,7 @@ export default function WorkerShow({
                                 </div>
                                 <div className="case-figure">
                                     <dt className="case-figure-label">
-                                        Rating
+                                        {t('worker_show.figure_rating')}
                                     </dt>
                                     <dd className="case-figure-value">
                                         {report.rating_average.toFixed(1)} (
@@ -556,7 +587,7 @@ export default function WorkerShow({
                                         className="case-card-title"
                                         id="documents-title"
                                     >
-                                        Submitted KYC Documents
+                                        {t('worker_show.documents_title')}
                                     </h2>
                                 </div>
                                 {worker.documents.some(
@@ -575,14 +606,14 @@ export default function WorkerShow({
                                             )
                                         }
                                     >
-                                        Approve All
+                                        {t('worker_show.btn_approve_all')}
                                     </AppButton>
                                 )}
                             </div>
 
                             {worker.documents.length === 0 ? (
                                 <p className="case-empty">
-                                    No documents submitted yet.
+                                    {t('worker_show.documents_empty')}
                                 </p>
                             ) : (
                                 <div className="case-list">
@@ -597,20 +628,32 @@ export default function WorkerShow({
                                                 </div>
                                                 <p className="case-row-meta">
                                                     <span>
-                                                        File:{' '}
-                                                        {doc.original_filename}
+                                                        {t(
+                                                            'worker_show.file_label',
+                                                            {
+                                                                name: doc.original_filename,
+                                                            },
+                                                        )}
                                                     </span>
                                                     {doc.expires_at && (
                                                         <span>
-                                                            Expires:{' '}
-                                                            {doc.expires_at}
+                                                            {t(
+                                                                'worker_show.expires_label',
+                                                                {
+                                                                    date: doc.expires_at,
+                                                                },
+                                                            )}
                                                         </span>
                                                     )}
                                                 </p>
                                                 {doc.rejection_reason && (
                                                     <p className="case-row-reason">
-                                                        Reason:{' '}
-                                                        {doc.rejection_reason}
+                                                        {t(
+                                                            'worker_show.reason_label',
+                                                            {
+                                                                reason: doc.rejection_reason,
+                                                            },
+                                                        )}
                                                     </p>
                                                 )}
                                             </div>
@@ -627,7 +670,9 @@ export default function WorkerShow({
                                                         target="_blank"
                                                         rel="noreferrer"
                                                     >
-                                                        View Private File
+                                                        {t(
+                                                            'worker_show.btn_view_private_file',
+                                                        )}
                                                     </a>
                                                 </AppButton>
                                                 <AppButton
@@ -647,7 +692,9 @@ export default function WorkerShow({
                                                         )
                                                     }
                                                 >
-                                                    Approve
+                                                    {t(
+                                                        'worker_show.btn_approve',
+                                                    )}
                                                 </AppButton>
                                             </div>
                                         </div>
@@ -666,7 +713,7 @@ export default function WorkerShow({
                                         className="case-card-title"
                                         id="services-title"
                                     >
-                                        Service Eligibility
+                                        {t('worker_show.services_title')}
                                     </h2>
                                 </div>
                                 {services.some(
@@ -686,14 +733,14 @@ export default function WorkerShow({
                                             )
                                         }
                                     >
-                                        Approve All
+                                        {t('worker_show.btn_approve_all')}
                                     </AppButton>
                                 )}
                             </div>
 
                             {services.length === 0 ? (
                                 <p className="case-empty">
-                                    No service preferences requested yet.
+                                    {t('worker_show.services_empty')}
                                 </p>
                             ) : (
                                 <div className="case-list">
@@ -732,7 +779,9 @@ export default function WorkerShow({
                                                         )
                                                     }
                                                 >
-                                                    Approve
+                                                    {t(
+                                                        'worker_show.btn_approve',
+                                                    )}
                                                 </AppButton>
                                                 <AppButton
                                                     type="button"
@@ -755,7 +804,9 @@ export default function WorkerShow({
                                                         )
                                                     }
                                                 >
-                                                    Reject
+                                                    {t(
+                                                        'worker_show.btn_reject_service',
+                                                    )}
                                                 </AppButton>
                                             </div>
                                         </div>
@@ -774,6 +825,6 @@ WorkerShow.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
         { title: 'Workers', href: index() },
-        { title: 'Worker Details', href: show(1) },
+        { title: i18n.t('worker_show.breadcrumb'), href: show(1) },
     ],
 };
