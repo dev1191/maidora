@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { type FormEvent, useEffect } from 'react';
 import { AppButton } from '@/components/app-button';
 import { AppDrawer } from '@/components/app-drawer';
@@ -14,6 +15,7 @@ export function WalletAdjustDrawer({
     wallet: WalletRow | null;
     onClose: () => void;
 }) {
+    const { t } = useTranslation('admin');
     const form = useForm({
         direction: 'credit',
         amount: '',
@@ -49,10 +51,17 @@ export function WalletAdjustDrawer({
                     onClose();
                 }
             }}
-            title={wallet ? `Adjust ${wallet.customer_name}` : 'Adjust Wallet'}
+            title={
+                wallet
+                    ? t('wallets.adjust.title', { name: wallet.customer_name })
+                    : t('wallets.adjust.title_fallback')
+            }
             description={
                 wallet
-                    ? `Current balance: ${wallet.currency} ${wallet.balance.toFixed(2)}. Customer receives a Firebase push notification.`
+                    ? t('wallets.adjust.description', {
+                          currency: wallet.currency,
+                          balance: wallet.balance.toFixed(2),
+                      })
                     : undefined
             }
             footer={
@@ -62,14 +71,14 @@ export function WalletAdjustDrawer({
                         variant="outline"
                         onClick={onClose}
                     >
-                        Cancel
+                        {t('wallets.adjust.btn_cancel')}
                     </AppButton>
                     <AppButton
                         type="submit"
                         form="wallet-adjust-form"
                         loading={form.processing}
                     >
-                        Apply Adjustment
+                        {t('wallets.adjust.btn_apply')}
                     </AppButton>
                 </div>
             }
@@ -80,29 +89,35 @@ export function WalletAdjustDrawer({
                 className="flex flex-col gap-5"
             >
                 <AppSelect
-                    label="Direction"
+                    label={t('wallets.adjust.label_direction')}
                     value={form.data.direction}
                     onValueChange={(value) => form.setData('direction', value)}
                     options={[
-                        { label: 'Credit (Add)', value: 'credit' },
-                        { label: 'Debit (Deduct)', value: 'debit' },
+                        {
+                            label: t('wallets.adjust.option_credit'),
+                            value: 'credit',
+                        },
+                        {
+                            label: t('wallets.adjust.option_debit'),
+                            value: 'debit',
+                        },
                     ]}
                     error={form.errors.direction}
                 />
                 <AppInput
-                    label="Amount"
+                    label={t('wallets.adjust.label_amount')}
                     type="number"
                     step="0.01"
                     min="0.01"
-                    placeholder="100.00"
+                    placeholder={t('wallets.adjust.placeholder_amount')}
                     value={form.data.amount}
                     onChange={(e) => form.setData('amount', e.target.value)}
                     error={form.errors.amount}
                     required
                 />
                 <AppInput
-                    label="Audit Reason"
-                    placeholder="Refund goodwill credit..."
+                    label={t('wallets.adjust.label_reason')}
+                    placeholder={t('wallets.adjust.placeholder_reason')}
                     value={form.data.reason}
                     onChange={(e) => form.setData('reason', e.target.value)}
                     error={form.errors.reason}

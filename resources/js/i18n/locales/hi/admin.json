@@ -1320,6 +1320,53 @@
                 },
                 "empty": "अभी तक कोई प्रतीक्षा सूची साइनअप नहीं हुआ है।"
             }
+        },
+        "wallets": {
+            "title": "ग्राहक वॉलेट",
+            "subtitle": "ग्राहक वॉलेट फ़्रीज़ या अनफ़्रीज़ करें और फायरबेस पुश सूचनाओं के साथ ऑडिटेड बैलेंस समायोजन लागू करें।",
+            "summary": {
+                "total_wallets": "कुल वॉलेट",
+                "active_on_page": "पेज पर सक्रिय",
+                "frozen_on_page": "पेज पर फ़्रीज़",
+                "page_balance": "पेज बैलेंस"
+            },
+            "directory": {
+                "title": "वॉलेट निर्देशिका",
+                "empty": "कोई ग्राहक वॉलेट आपके फ़िल्टर से मेल नहीं खाता।",
+                "search_placeholder": "ग्राहक या फ़ोन खोजें...",
+                "status_all": "सभी स्थितियाँ",
+                "status_active": "सक्रिय",
+                "status_frozen": "फ़्रीज़"
+            },
+            "recent_transactions": {
+                "title": "हाल के लेन-देन",
+                "empty": "कोई हाल का लेन-देन नहीं।"
+            },
+            "columns": {
+                "customer": "ग्राहक",
+                "balance": "बैलेंस",
+                "status": "स्थिति",
+                "actions": "क्रियाएँ",
+                "active": "सक्रिय",
+                "frozen": "फ़्रीज़",
+                "btn_adjust": "समायोजित करें",
+                "btn_freeze": "फ़्रीज़ करें",
+                "btn_unfreeze": "अनफ़्रीज़ करें"
+            },
+            "adjust": {
+                "title": "{{name}} समायोजित करें",
+                "title_fallback": "वॉलेट समायोजित करें",
+                "description": "वर्तमान बैलेंस: {{currency}} {{balance}}। ग्राहक को फायरबेस पुश सूचना मिलती है।",
+                "label_direction": "दिशा",
+                "option_credit": "क्रेडिट (जोड़ें)",
+                "option_debit": "डेबिट (घटाएं)",
+                "label_amount": "राशि",
+                "placeholder_amount": "100.00",
+                "label_reason": "ऑडिट कारण",
+                "placeholder_reason": "सद्भावना क्रेडिट रिफंड...",
+                "btn_cancel": "रद्द करें",
+                "btn_apply": "समायोजन लागू करें"
+            }
         }
     }
 }

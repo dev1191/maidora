@@ -1347,6 +1347,53 @@
                 },
                 "empty": "No waitlist signups yet."
             }
+        },
+        "wallets": {
+            "title": "Customer Wallets",
+            "subtitle": "Freeze or unfreeze customer wallets and apply audited balance adjustments with Firebase push notifications.",
+            "summary": {
+                "total_wallets": "Total wallets",
+                "active_on_page": "Active on page",
+                "frozen_on_page": "Frozen on page",
+                "page_balance": "Page balance"
+            },
+            "directory": {
+                "title": "Wallet directory",
+                "empty": "No customer wallets match your filters.",
+                "search_placeholder": "Search customer or phone...",
+                "status_all": "All statuses",
+                "status_active": "Active",
+                "status_frozen": "Frozen"
+            },
+            "recent_transactions": {
+                "title": "Recent transactions",
+                "empty": "No recent transactions."
+            },
+            "columns": {
+                "customer": "Customer",
+                "balance": "Balance",
+                "status": "Status",
+                "actions": "Actions",
+                "active": "Active",
+                "frozen": "Frozen",
+                "btn_adjust": "Adjust",
+                "btn_freeze": "Freeze",
+                "btn_unfreeze": "Unfreeze"
+            },
+            "adjust": {
+                "title": "Adjust {{name}}",
+                "title_fallback": "Adjust Wallet",
+                "description": "Current balance: {{currency}} {{balance}}. Customer receives a Firebase push notification.",
+                "label_direction": "Direction",
+                "option_credit": "Credit (Add)",
+                "option_debit": "Debit (Deduct)",
+                "label_amount": "Amount",
+                "placeholder_amount": "100.00",
+                "label_reason": "Audit Reason",
+                "placeholder_reason": "Refund goodwill credit...",
+                "btn_cancel": "Cancel",
+                "btn_apply": "Apply Adjustment"
+            }
         }
     }
 }

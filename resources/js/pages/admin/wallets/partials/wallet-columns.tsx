@@ -8,11 +8,12 @@ import type { WalletRow } from './wallet-types';
 
 export function createWalletColumns(
     onAdjust: (wallet: WalletRow) => void,
+    t: any,
 ): AppDataTableColumnDef<WalletRow>[] {
     return [
         {
             accessorKey: 'customer_name',
-            header: 'Customer',
+            header: t('wallets.columns.customer'),
             cell: ({ row }) => (
                 <div>
                     <p className="font-medium text-foreground">
@@ -26,7 +27,7 @@ export function createWalletColumns(
         },
         {
             accessorKey: 'balance',
-            header: 'Balance',
+            header: t('wallets.columns.balance'),
             cell: ({ row }) => (
                 <span className="font-medium text-foreground tabular-nums">
                     {row.original.currency} {row.original.balance.toFixed(2)}
@@ -35,14 +36,16 @@ export function createWalletColumns(
         },
         {
             accessorKey: 'is_frozen',
-            header: 'Status',
+            header: t('wallets.columns.status'),
             cell: ({ row }) => (
                 <Badge
                     variant={
                         row.original.is_frozen ? 'destructive' : 'secondary'
                     }
                 >
-                    {row.original.is_frozen ? 'Frozen' : 'Active'}
+                    {row.original.is_frozen
+                        ? t('wallets.columns.frozen')
+                        : t('wallets.columns.active')}
                 </Badge>
             ),
         },
@@ -50,7 +53,9 @@ export function createWalletColumns(
             id: 'actions',
             enableSorting: false,
             enableHiding: false,
-            header: () => <div className="text-right">Actions</div>,
+            header: () => (
+                <div className="text-right">{t('wallets.columns.actions')}</div>
+            ),
             cell: ({ row }) => {
                 const wallet = row.original;
 
@@ -63,7 +68,7 @@ export function createWalletColumns(
                             icon={<Wallet className="size-3.5" />}
                             onClick={() => onAdjust(wallet)}
                         >
-                            Adjust
+                            {t('wallets.columns.btn_adjust')}
                         </AppButton>
                         <AppButton
                             type="button"
@@ -79,7 +84,9 @@ export function createWalletColumns(
                                 )
                             }
                         >
-                            {wallet.is_frozen ? 'Unfreeze' : 'Freeze'}
+                            {wallet.is_frozen
+                                ? t('wallets.columns.btn_unfreeze')
+                                : t('wallets.columns.btn_freeze')}
                         </AppButton>
                     </div>
                 );

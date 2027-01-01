@@ -1,4 +1,6 @@
 import { Head } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { useMemo, useState } from 'react';
 import { AppDataTable } from '@/components/app-datatable';
 import { AppInput } from '@/components/app-input';
@@ -18,6 +20,7 @@ export default function AdminWalletsIndex({
     wallets: PaginatedResponse<WalletRow>;
     recentTransactions: WalletTransactionRow[];
 }) {
+    const { t } = useTranslation('admin');
     const [selectedWallet, setSelectedWallet] = useState<WalletRow | null>(
         null,
     );
@@ -30,11 +33,20 @@ export default function AdminWalletsIndex({
     const primaryCurrency = wallets.data[0]?.currency ?? '';
 
     const summary = [
-        { label: 'Total wallets', value: String(wallets.total) },
-        { label: 'Active on page', value: String(activeCount) },
-        { label: 'Frozen on page', value: String(frozenCount) },
         {
-            label: 'Page balance',
+            label: t('wallets.summary.total_wallets'),
+            value: String(wallets.total),
+        },
+        {
+            label: t('wallets.summary.active_on_page'),
+            value: String(activeCount),
+        },
+        {
+            label: t('wallets.summary.frozen_on_page'),
+            value: String(frozenCount),
+        },
+        {
+            label: t('wallets.summary.page_balance'),
             value: primaryCurrency
                 ? `${primaryCurrency} ${totalBalance.toFixed(2)}`
                 : totalBalance.toFixed(2),
@@ -63,22 +75,21 @@ export default function AdminWalletsIndex({
     }, [wallets.data, search, statusFilter]);
 
     const columns = useMemo(
-        () => createWalletColumns((wallet) => setSelectedWallet(wallet)),
-        [],
+        () => createWalletColumns((wallet) => setSelectedWallet(wallet), t),
+        [t],
     );
 
     return (
         <>
-            <Head title="Customer Wallets" />
+            <Head title={t('wallets.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-6">
                 <header className="space-y-2 border-b border-border pb-6">
                     <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:break-word] text-foreground">
-                        Customer wallets
+                        {t('wallets.title')}
                     </h1>
                     <p className="max-w-2xl text-sm text-muted-foreground">
-                        Freeze or unfreeze customer wallets and apply audited
-                        balance adjustments with Firebase push notifications.
+                        {t('wallets.subtitle')}
                     </p>
                 </header>
 
@@ -102,7 +113,7 @@ export default function AdminWalletsIndex({
                     <Card className="lg:col-span-8">
                         <CardHeader>
                             <CardTitle className="text-base">
-                                Wallet directory
+                                {t('wallets.directory.title')}
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
@@ -110,12 +121,14 @@ export default function AdminWalletsIndex({
                                 columns={columns}
                                 data={filteredWallets}
                                 paginated={wallets}
-                                emptyMessage="No customer wallets match your filters."
+                                emptyMessage={t('wallets.directory.empty')}
                                 toolbar={
                                     <div className="flex flex-wrap items-center gap-2">
                                         <AppInput
                                             containerClassName="w-56"
-                                            placeholder="Search customer or phone..."
+                                            placeholder={t(
+                                                'wallets.directory.search_placeholder',
+                                            )}
                                             value={search}
                                             onChange={(e) =>
                                                 setSearch(e.target.value)
@@ -125,19 +138,27 @@ export default function AdminWalletsIndex({
                                             containerClassName="w-36"
                                             value={statusFilter}
                                             onValueChange={setStatusFilter}
-                                            placeholder="All statuses"
+                                            placeholder={t(
+                                                'wallets.directory.status_all',
+                                            )}
                                             options={[
                                                 {
                                                     value: 'all',
-                                                    label: 'All statuses',
+                                                    label: t(
+                                                        'wallets.directory.status_all',
+                                                    ),
                                                 },
                                                 {
                                                     value: 'active',
-                                                    label: 'Active',
+                                                    label: t(
+                                                        'wallets.directory.status_active',
+                                                    ),
                                                 },
                                                 {
                                                     value: 'frozen',
-                                                    label: 'Frozen',
+                                                    label: t(
+                                                        'wallets.directory.status_frozen',
+                                                    ),
                                                 },
                                             ]}
                                         />
@@ -150,13 +171,13 @@ export default function AdminWalletsIndex({
                     <Card className="lg:col-span-4">
                         <CardHeader>
                             <CardTitle className="text-base">
-                                Recent transactions
+                                {t('wallets.recent_transactions.title')}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="divide-y divide-border">
                             {recentTransactions.length === 0 ? (
                                 <p className="py-6 text-center text-sm text-muted-foreground">
-                                    No recent transactions.
+                                    {t('wallets.recent_transactions.empty')}
                                 </p>
                             ) : (
                                 recentTransactions.map((tx) => (
@@ -203,6 +224,6 @@ export default function AdminWalletsIndex({
 AdminWalletsIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Wallets', href: index() },
+        { title: i18n.t('wallets.title'), href: index() },
     ],
 };
