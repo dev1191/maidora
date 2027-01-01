@@ -297,7 +297,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
 
                 <div className="space-y-1.5">
                     <Label htmlFor="plan-description">
-                        {t('compensation_plans.form.label_description')}
+                        {`${t('compensation_plans.form.label_description')} (${activeLocale.toUpperCase()})`}
                     </Label>
                     <Textarea
                         id="plan-description"
@@ -305,14 +305,35 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         placeholder={t(
                             'compensation_plans.form.placeholder_description',
                         )}
-                        value={form.data.description}
+                        value={form.data.description[activeLocale] ?? ''}
                         onChange={(e) =>
-                            form.setData('description', e.target.value)
+                            form.setData('description', {
+                                ...form.data.description,
+                                [activeLocale]: e.target.value,
+                            })
                         }
                     />
-                    {form.errors.description && (
+                    {((form.errors as Record<string, string | undefined>)[
+                        `description.${activeLocale}`
+                    ] ??
+                        (form.errors as Record<string, string | undefined>)[
+                            'description.en'
+                        ] ??
+                        form.errors.description) && (
                         <p className="text-xs text-destructive">
-                            {form.errors.description}
+                            {(
+                                form.errors as Record<
+                                    string,
+                                    string | undefined
+                                >
+                            )[`description.${activeLocale}`] ??
+                                (
+                                    form.errors as Record<
+                                        string,
+                                        string | undefined
+                                    >
+                                )['description.en'] ??
+                                form.errors.description}
                         </p>
                     )}
                 </div>

@@ -61,8 +61,12 @@ class AdminCompensationPlanController extends Controller
 
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:60', 'unique:worker_compensation_plans,code'],
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'name' => ['required', 'array'],
+            'name.en' => ['required', 'string', 'max:120'],
+            'name.hi' => ['nullable', 'string', 'max:120'],
+            'description' => ['nullable', 'array'],
+            'description.en' => ['nullable', 'string', 'max:1000'],
+            'description.hi' => ['nullable', 'string', 'max:1000'],
             'pay_model' => ['required', Rule::enum(CompensationModel::class)],
             'currency' => ['required', 'string', 'size:3'],
             'hourly_rate_minor' => ['required', 'integer', 'min:0'],
@@ -115,8 +119,12 @@ class AdminCompensationPlanController extends Controller
 
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:60', 'unique:worker_compensation_plans,code,'.$plan->id],
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'name' => ['required', 'array'],
+            'name.en' => ['required', 'string', 'max:120'],
+            'name.hi' => ['nullable', 'string', 'max:120'],
+            'description' => ['nullable', 'array'],
+            'description.en' => ['nullable', 'string', 'max:1000'],
+            'description.hi' => ['nullable', 'string', 'max:1000'],
             'pay_model' => ['required', Rule::enum(CompensationModel::class)],
             'currency' => ['required', 'string', 'size:3'],
             'hourly_rate_minor' => ['required', 'integer', 'min:0'],
