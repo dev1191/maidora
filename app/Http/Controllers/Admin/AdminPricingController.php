@@ -57,7 +57,10 @@ class AdminPricingController extends Controller
                     'active' => $rule->active,
                 ]),
             'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name', 'code']),
-            'services' => Service::query()->orderBy('name')->get(['id', 'name']),
+            'services' => Service::query()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Service $service): array => ['id' => $service->id, 'name' => $service->name])
+                ->values()
+                ->all(),
         ]);
     }
 

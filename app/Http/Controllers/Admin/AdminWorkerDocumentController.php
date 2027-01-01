@@ -38,7 +38,19 @@ class AdminWorkerDocumentController extends Controller
         $documentTypes = WorkerDocumentType::query()
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->get(['id', 'name', 'slug', 'description', 'is_required', 'requires_expiry', 'is_active', 'sort_order']);
+            ->get(['id', 'name', 'slug', 'description', 'is_required', 'requires_expiry', 'is_active', 'sort_order'])
+            ->map(fn (WorkerDocumentType $type): array => [
+                'id' => $type->id,
+                'name' => $type->name,
+                'slug' => $type->slug,
+                'description' => $type->description,
+                'is_required' => $type->is_required,
+                'requires_expiry' => $type->requires_expiry,
+                'is_active' => $type->is_active,
+                'sort_order' => $type->sort_order,
+            ])
+            ->values()
+            ->all();
 
         return Inertia::render('admin/workers/document-types', [
             'documentTypes' => $documentTypes,

@@ -135,8 +135,14 @@ class AdminWorkerController extends Controller
             ],
             'services' => $allServices,
             'zones' => ServiceZone::query()->orderBy('name')->get(['id', 'name']),
-            'compensationPlans' => WorkerCompensationPlan::query()->orderBy('id')->get(['id', 'name']),
-            'documentTypes' => WorkerDocumentType::query()->orderBy('name')->get(['id', 'name']),
+            'compensationPlans' => WorkerCompensationPlan::query()->orderBy('id')->get(['id', 'name'])
+                ->map(fn (WorkerCompensationPlan $plan): array => ['id' => $plan->id, 'name' => $plan->name])
+                ->values()
+                ->all(),
+            'documentTypes' => WorkerDocumentType::query()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (WorkerDocumentType $type): array => ['id' => $type->id, 'name' => $type->name])
+                ->values()
+                ->all(),
         ]);
     }
 
