@@ -478,5 +478,130 @@
             "btn_enable": "Enable",
             "aria_delete": "Delete {{code}}"
         }
+    },
+    "compensation_plans": {
+        "title": "Worker Plans",
+        "subtitle": "Configure hourly, per-shift, per-booking, and hybrid worker pay models.",
+        "total": "{{count}} Plans",
+        "empty": "No worker plans configured yet.",
+        "new_plan": "New Plan",
+        "columns": {
+            "plan": "Plan",
+            "pay_model": "Pay Model",
+            "hourly_rate": "Hourly Rate",
+            "shift_flat": "Shift Flat",
+            "booking_bonus": "Booking Bonus",
+            "workers": "Workers",
+            "status": "Status",
+            "actions": "Actions"
+        },
+        "actions": {
+            "edit_plan": "Edit Plan"
+        },
+        "form": {
+            "title": "Create Worker Plan",
+            "title_edit": "Edit Plan · {{plan_name}}",
+            "description": "Amounts are in minor units (1000 = 10.00). Percentages are in basis points (1000 bps = 10%).",
+            "label_code": "Code",
+            "placeholder_code": "SILVER",
+            "label_name": "Name",
+            "placeholder_name": "Silver Plan",
+            "label_pay_model": "Pay Model",
+            "label_currency": "Currency",
+            "placeholder_currency": "INR",
+            "label_hourly_rate": "Hourly Rate (minor)",
+            "helper_hourly_rate": "= {rate} / hr",
+            "label_shift_flat": "Per Shift Flat (minor)",
+            "helper_shift_flat": "= {rate} / shift",
+            "label_booking_flat": "Per Booking Flat (minor)",
+            "helper_booking_flat": "= {rate} / booking",
+            "label_booking_pct": "Per Booking % (bps)",
+            "helper_booking_pct": "= {bps} of booking total",
+            "label_description": "Description (shown in worker app)",
+            "placeholder_description": "e.g. Priority dispatch + ₹15 bonus per booking",
+            "label_tier_rank": "Tier Rank",
+            "helper_tier_rank": "Higher = better tier",
+            "label_min_bookings": "Min Bookings (30d)",
+            "placeholder_min_bookings": "Optional",
+            "label_min_rating": "Min Rating",
+            "placeholder_min_rating": "Optional",
+            "active": "Active (available for worker assignments)",
+            "btn_save_changes": "Save Changes",
+            "btn_create": "Create Plan",
+            "btn_cancel": "Cancel",
+            "loading_update": "Updating...",
+            "loading_create": "Creating..."
+        },
+        "pay_model_guide": {
+            "title": "How Worker Earnings Are Calculated",
+            "subtitle": "Every worker follows one active worker plan. Use hybrid (shift base pay + per-booking bonus).",
+            "when_label": "When:",
+            "example_label": "Example:",
+            "alert_title": "Important Notes",
+            "amounts_note": "Amounts are stored in minor units (paise/paisa): 1000 = 10.00, 6000 = 60.00. Percentages use basis points (bps): 1000 bps = 10%, 500 bps = 5%.",
+            "idempotent_note": "Each earning entry is created once (idempotent) with status available and rolls up into Admin → Earnings.",
+            "hourly": {
+                "title": "Hourly",
+                "badge": "Shift-based",
+                "when": "Approved shift attendance (auto-approved on clean check-out)",
+                "formula": "eligible_minutes × hourly_rate ÷ 60",
+                "example": "8 hr shift (480 min) at ₹60/hr = ₹480.00. Bookings pay ₹0."
+            },
+            "per_shift": {
+                "title": "Per Shift",
+                "badge": "Shift-based",
+                "when": "Approved shift attendance",
+                "formula": "per_shift_flat",
+                "example": "1 approved shift with ₹300 flat = ₹300.00. Bookings pay ₹0."
+            },
+            "per_booking": {
+                "title": "Per Booking",
+                "badge": "Job-based",
+                "when": "Immediately when a booking is marked Completed",
+                "formula": "per_booking_flat + (booking_total × percent_bps ÷ 10,000)",
+                "example": "₹10 flat + 10% (1000 bps) of ₹103.95 = ₹20.40. Shifts pay ₹0."
+            },
+            "hybrid": {
+                "title": "Hybrid",
+                "badge": "Recommended",
+                "when": "Shift base on approved shift + bonus on each completed booking",
+                "formula": "(per_shift_flat + hourly) + (per_booking_flat + % of booking)",
+                "example": "Shift (₹30 flat + 0 min) + Booking #16 (₹10 + 10% of ₹103.95) = ₹50.40."
+            }
+        },
+        "assignments": {
+            "title": "Worker Assignments",
+            "subtitle": "Assign worker plans to workers with non-overlapping effective dates.",
+            "total": "{{count}} assignments",
+            "form": {
+                "title": "Assign Plan to Worker",
+                "title_edit": "Edit Worker Assignment",
+                "description": "Overlapping effective dates for the same worker are rejected automatically.",
+                "label_find_worker": "Find Worker",
+                "placeholder_find_worker": "Search by name or code...",
+                "label_worker": "Worker",
+                "placeholder_worker": "Select worker",
+                "label_plan": "Worker Plan",
+                "placeholder_plan": "Select plan",
+                "label_notes": "Notes",
+                "placeholder_notes": "Optional assignment note",
+                "label_effective_from": "Effective From",
+                "label_effective_to": "Effective To (Optional)",
+                "btn_assign": "Assign Plan",
+                "btn_save_changes": "Save Changes",
+                "btn_cancel": "Cancel"
+            },
+            "table": {
+                "title": "Worker Assignments",
+                "worker": "Worker",
+                "plan": "Plan",
+                "model": "Model",
+                "effective_window": "Effective Window",
+                "notes": "Notes",
+                "actions": "Actions",
+                "ongoing": "Ongoing",
+                "btn_edit": "Edit"
+            }
+        }
     }
 }

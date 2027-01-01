@@ -1,6 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import { Edit } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import {
     AppDataTable,
@@ -67,6 +68,7 @@ export default function AdminCompensationPlanAssignments({
     plans: PlanOption[];
     filters?: { search?: string };
 }) {
+    const { t } = useTranslation('admin');
     const [editingAssignmentId, setEditingAssignmentId] = useState<
         number | null
     >(null);
@@ -147,7 +149,7 @@ export default function AdminCompensationPlanAssignments({
     const columns: AppDataTableColumnDef<AssignmentRow>[] = [
         {
             accessorKey: 'worker_name',
-            header: 'Worker',
+            header: t('compensation_plans.assignments.table.worker'),
             cell: ({ row }) => (
                 <span className="font-medium">
                     {row.original.worker_name} (
@@ -157,7 +159,7 @@ export default function AdminCompensationPlanAssignments({
         },
         {
             accessorKey: 'plan_name',
-            header: 'Plan',
+            header: t('compensation_plans.assignments.table.plan'),
             cell: ({ row }) => (
                 <span>
                     {row.original.plan_name} ({row.original.plan_code ?? '—'})
@@ -166,24 +168,25 @@ export default function AdminCompensationPlanAssignments({
         },
         {
             accessorKey: 'pay_model',
-            header: 'Model',
+            header: t('compensation_plans.assignments.table.model'),
             cell: ({ row }) => (
                 <Badge variant="outline">{row.original.pay_model}</Badge>
             ),
         },
         {
             id: 'effective_window',
-            header: 'Effective Window',
+            header: t('compensation_plans.assignments.table.effective_window'),
             cell: ({ row }) => (
                 <span className="tabular-nums">
                     {row.original.effective_from} →{' '}
-                    {row.original.effective_to ?? 'Ongoing'}
+                    {row.original.effective_to ??
+                        t('compensation_plans.assignments.table.ongoing')}
                 </span>
             ),
         },
         {
             accessorKey: 'notes',
-            header: 'Notes',
+            header: t('compensation_plans.assignments.table.notes'),
             cell: ({ row }) => (
                 <span className="text-muted-foreground">
                     {row.original.notes ?? '—'}
@@ -192,7 +195,11 @@ export default function AdminCompensationPlanAssignments({
         },
         {
             id: 'actions',
-            header: () => <div className="text-right">Actions</div>,
+            header: () => (
+                <div className="text-right">
+                    {t('compensation_plans.assignments.table.actions')}
+                </div>
+            ),
             cell: ({ row }) => (
                 <div className="text-right">
                     <AppButton
@@ -202,7 +209,7 @@ export default function AdminCompensationPlanAssignments({
                         onClick={() => startEditingAssignment(row.original)}
                     >
                         <Edit className="mr-1.5 size-3.5" />
-                        Edit
+                        {t('compensation_plans.assignments.table.btn_edit')}
                     </AppButton>
                 </div>
             ),
@@ -211,21 +218,22 @@ export default function AdminCompensationPlanAssignments({
 
     return (
         <>
-            <Head title="Worker Assignments" />
+            <Head title={t('compensation_plans.assignments.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Worker Compensation Assignments
+                            {t('compensation_plans.assignments.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Assign worker plans to workers with non-overlapping
-                            effective dates.
+                            {t('compensation_plans.assignments.subtitle')}
                         </p>
                     </div>
                     <Badge variant="secondary">
-                        {assignments.total} assignments
+                        {t('compensation_plans.assignments.total', {
+                            count: assignments.total,
+                        })}
                     </Badge>
                 </div>
 
@@ -233,12 +241,17 @@ export default function AdminCompensationPlanAssignments({
                     <CardHeader>
                         <CardTitle>
                             {editingAssignmentId !== null
-                                ? 'Edit Worker Assignment'
-                                : 'Assign Plan to Worker'}
+                                ? t(
+                                      'compensation_plans.assignments.form.title_edit',
+                                  )
+                                : t(
+                                      'compensation_plans.assignments.form.title',
+                                  )}
                         </CardTitle>
                         <CardDescription>
-                            Overlapping effective dates for the same worker are
-                            rejected automatically.
+                            {t(
+                                'compensation_plans.assignments.form.description',
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -264,8 +277,12 @@ export default function AdminCompensationPlanAssignments({
                         >
                             <AppInput
                                 id="worker_search"
-                                label="Find Worker"
-                                placeholder="Search by name or code..."
+                                label={t(
+                                    'compensation_plans.assignments.form.label_find_worker',
+                                )}
+                                placeholder={t(
+                                    'compensation_plans.assignments.form.placeholder_find_worker',
+                                )}
                                 value={workerSearch}
                                 onChange={(e) =>
                                     setWorkerSearch(e.target.value)
@@ -273,8 +290,12 @@ export default function AdminCompensationPlanAssignments({
                             />
                             <AppSelect
                                 id="worker_profile_id"
-                                label="Worker"
-                                placeholder="Select worker"
+                                label={t(
+                                    'compensation_plans.assignments.form.label_worker',
+                                )}
+                                placeholder={t(
+                                    'compensation_plans.assignments.form.placeholder_worker',
+                                )}
                                 value={assignForm.data.worker_profile_id}
                                 onValueChange={(value) =>
                                     assignForm.setData(
@@ -290,8 +311,12 @@ export default function AdminCompensationPlanAssignments({
                             />
                             <AppSelect
                                 id="compensation_plan_id"
-                                label="Worker Plan"
-                                placeholder="Select plan"
+                                label={t(
+                                    'compensation_plans.assignments.form.label_plan',
+                                )}
+                                placeholder={t(
+                                    'compensation_plans.assignments.form.placeholder_plan',
+                                )}
                                 value={assignForm.data.compensation_plan_id}
                                 onValueChange={(value) =>
                                     assignForm.setData(
@@ -307,16 +332,22 @@ export default function AdminCompensationPlanAssignments({
                             />
                             <AppInput
                                 id="notes"
-                                label="Notes"
+                                label={t(
+                                    'compensation_plans.assignments.form.label_notes',
+                                )}
                                 value={assignForm.data.notes}
                                 onChange={(e) =>
                                     assignForm.setData('notes', e.target.value)
                                 }
-                                placeholder="Optional assignment note"
+                                placeholder={t(
+                                    'compensation_plans.assignments.form.placeholder_notes',
+                                )}
                                 error={assignForm.errors.notes}
                             />
                             <AppDatePicker
-                                label="Effective From"
+                                label={t(
+                                    'compensation_plans.assignments.form.label_effective_from',
+                                )}
                                 value={assignForm.data.effective_from}
                                 onChange={(value) =>
                                     assignForm.setData('effective_from', value)
@@ -324,7 +355,9 @@ export default function AdminCompensationPlanAssignments({
                                 error={assignForm.errors.effective_from}
                             />
                             <AppDatePicker
-                                label="Effective To (Optional)"
+                                label={t(
+                                    'compensation_plans.assignments.form.label_effective_to',
+                                )}
                                 value={assignForm.data.effective_to}
                                 onChange={(value) =>
                                     assignForm.setData('effective_to', value)
@@ -338,8 +371,12 @@ export default function AdminCompensationPlanAssignments({
                                     disabled={assignForm.processing}
                                 >
                                     {editingAssignmentId !== null
-                                        ? 'Save Changes'
-                                        : 'Assign Plan'}
+                                        ? t(
+                                              'compensation_plans.assignments.form.btn_save_changes',
+                                          )
+                                        : t(
+                                              'compensation_plans.assignments.form.btn_assign',
+                                          )}
                                 </AppButton>
                                 {editingAssignmentId !== null && (
                                     <AppButton
@@ -347,7 +384,9 @@ export default function AdminCompensationPlanAssignments({
                                         variant="outline"
                                         onClick={cancelEditingAssignment}
                                     >
-                                        Cancel
+                                        {t(
+                                            'compensation_plans.assignments.form.btn_cancel',
+                                        )}
                                     </AppButton>
                                 )}
                             </div>
@@ -357,7 +396,9 @@ export default function AdminCompensationPlanAssignments({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Worker Assignments</CardTitle>
+                        <CardTitle>
+                            {t('compensation_plans.assignments.table.title')}
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <AppDataTable

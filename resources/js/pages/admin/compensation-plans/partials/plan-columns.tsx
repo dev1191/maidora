@@ -13,11 +13,12 @@ import { formatBps, formatMinor, type PlanRow } from './compensation-types';
 
 export function createPlanColumns(
     onEdit: (plan: PlanRow) => void,
+    t: any,
 ): AppDataTableColumnDef<PlanRow>[] {
     return [
         {
             accessorKey: 'name',
-            header: 'Plan',
+            header: t('compensation_plans.columns.plan'),
             cell: ({ row }) => (
                 <div>
                     <p className="font-medium text-foreground">
@@ -31,7 +32,7 @@ export function createPlanColumns(
         },
         {
             accessorKey: 'pay_model',
-            header: 'Pay Model',
+            header: t('compensation_plans.columns.pay_model'),
             cell: ({ row }) => (
                 <Badge
                     variant={
@@ -47,7 +48,7 @@ export function createPlanColumns(
         },
         {
             accessorKey: 'hourly_rate_minor',
-            header: 'Hourly Rate',
+            header: t('compensation_plans.columns.hourly_rate'),
             cell: ({ row }) => (
                 <span className="tabular-nums">
                     {formatMinor(
@@ -59,7 +60,7 @@ export function createPlanColumns(
         },
         {
             accessorKey: 'per_shift_flat_minor',
-            header: 'Shift Flat',
+            header: t('compensation_plans.columns.shift_flat'),
             cell: ({ row }) => (
                 <span className="tabular-nums">
                     {formatMinor(
@@ -71,7 +72,7 @@ export function createPlanColumns(
         },
         {
             accessorKey: 'per_booking_flat_minor',
-            header: 'Booking Bonus',
+            header: t('compensation_plans.columns.booking_bonus'),
             cell: ({ row }) => (
                 <span className="tabular-nums">
                     {formatMinor(
@@ -84,7 +85,7 @@ export function createPlanColumns(
         },
         {
             accessorKey: 'assignments_count',
-            header: 'Workers',
+            header: t('compensation_plans.columns.workers'),
             cell: ({ row }) => (
                 <span className="tabular-nums">
                     {row.original.assignments_count}
@@ -93,7 +94,7 @@ export function createPlanColumns(
         },
         {
             accessorKey: 'active',
-            header: 'Status',
+            header: t('compensation_plans.columns.status'),
             cell: ({ row }) => (
                 <StatusBadge
                     status={row.original.active ? 'active' : 'inactive'}
@@ -102,7 +103,11 @@ export function createPlanColumns(
         },
         {
             id: 'actions',
-            header: () => <div className="text-right">Actions</div>,
+            header: () => (
+                <div className="text-right">
+                    {t('compensation_plans.columns.actions')}
+                </div>
+            ),
             cell: ({ row }) => (
                 <div className="flex justify-end">
                     <DropdownMenu>
@@ -122,7 +127,7 @@ export function createPlanColumns(
                                 onSelect={() => onEdit(row.original)}
                             >
                                 <Pencil className="mr-2 size-4" />
-                                Edit Plan
+                                {t('compensation_plans.actions.edit_plan')}
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>

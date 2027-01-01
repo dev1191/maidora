@@ -451,5 +451,130 @@
             "btn_enable": "सक्षम करें",
             "aria_delete": "{{code}} हटाएँ"
         }
+    },
+    "compensation_plans": {
+        "title": "वर्कर योजनाएँ",
+        "subtitle": "वर्कर भुगतान मॉडल कॉन्फ़िगर करें: घंटे के अनुसार, प्रति शिफ्ट, प्रति बुकिंग और हाइब्रिड।",
+        "total": "{{count}} योजनाएँ",
+        "empty": "अभी कोई वर्कर योजना कॉन्फ़िगर नहीं की गई है।",
+        "new_plan": "नई योजना",
+        "columns": {
+            "plan": "योजना",
+            "pay_model": "भुगतान मॉडल",
+            "hourly_rate": "घंटे की दर",
+            "shift_flat": "शिफ्ट समतल",
+            "booking_bonus": "बुकिंग बोनस",
+            "workers": "वर्कर",
+            "status": "स्थिति",
+            "actions": "क्रियाएँ"
+        },
+        "actions": {
+            "edit_plan": "योजना संपादित करें"
+        },
+        "form": {
+            "title": "वर्कर योजना बनाएँ",
+            "title_edit": "योजना संपादित करें · {{plan_name}}",
+            "description": "राशि लघु इकाइयों में हैं (1000 = 10.00)। प्रतिशत आधार अंकों में हैं (1000 bps = 10%)।",
+            "label_code": "कोड",
+            "placeholder_code": "SILVER",
+            "label_name": "नाम",
+            "placeholder_name": "सिल्वर योजना",
+            "label_pay_model": "भुगतान मॉडल",
+            "label_currency": "मुद्रा",
+            "placeholder_currency": "INR",
+            "label_hourly_rate": "घंटे की दर (लघु)",
+            "helper_hourly_rate": "= {rate} / hr",
+            "label_shift_flat": "प्रति शिफ्ट समतल (लघु)",
+            "helper_shift_flat": "= {rate} / शिफ्ट",
+            "label_booking_flat": "प्रति बुकिंग समतल (लघु)",
+            "helper_booking_flat": "= {rate} / बुकिंग",
+            "label_booking_pct": "प्रति बुकिंग % (bps)",
+            "helper_booking_pct": "= {bps} बुकिंग कुल का",
+            "label_description": "विवरण (वर्कर ऐप में दिखाया जाता है)",
+            "placeholder_description": "उदा. प्राथमिकता डिस्पैच + ₹15 बोनस प्रति बुकिंग",
+            "label_tier_rank": "टियर रैंक",
+            "helper_tier_rank": "अधिक = बेहतर टियर",
+            "label_min_bookings": "न्यूनतम बुकिंग (30d)",
+            "placeholder_min_bookings": "वैकल्पिक",
+            "label_min_rating": "न्यूनतम रेटिंग",
+            "placeholder_min_rating": "वैकल्पिक",
+            "active": "सक्रिय (वर्कर असाइनमेंट के लिए उपलब्ध)",
+            "btn_save_changes": "परिवर्तन सहेजें",
+            "btn_create": "योजना बनाएँ",
+            "btn_cancel": "रद्द करें",
+            "loading_update": "अपडेट हो रहा है...",
+            "loading_create": "बन रहा है..."
+        },
+        "pay_model_guide": {
+            "title": "वर्कर कमाई की गणना कैसे की जाती है",
+            "subtitle": "हर वर्कर एक सक्रिय वर्कर योजना का पालन करता है। हाइब्रिड (शिफ्ट आधार वेतन + प्रति बुकिंग बोनस) का उपयोग करें।",
+            "when_label": "जब:",
+            "example_label": "उदाहरण:",
+            "alert_title": "महत्वपूर्ण नोट्स",
+            "amounts_note": "राशि लघु इकाइयों में संग्रहीत की जाती है (पैसे/पैसा): 1000 = 10.00, 6000 = 60.00। प्रतिशत आधार अंकों का उपयोग करते हैं (bps): 1000 bps = 10%, 500 bps = 5%。",
+            "idempotent_note": "प्रत्येक कमाई प्रविष्टि एक बार (idemponent) स्थिति उपलब्ध के साथ बनाई जाती है और एडमिन → कमाई में लपेटती है।",
+            "hourly": {
+                "title": "घंटे के अनुसार",
+                "badge": "शिफ्ट-आधारित",
+                "when": "अनुमोदित शिफ्ट उपस्थिति (स्वच्छ चेक-आउट पर स्वतः अनुमोदित)",
+                "formula": "पात्र मिनट × घंटे की दर ÷ 60",
+                "example": "8 घंटे शिफ्ट (480 मिनट) ₹60/घंटा पर = ₹480.00। बुकिंग ₹0 भुगतान करती है।"
+            },
+            "per_shift": {
+                "title": "प्रति शिफ्ट",
+                "badge": "शिफ्ट-आधारित",
+                "when": "अनुमोदित शिफ्ट उपस्थिति",
+                "formula": "per_shift_flat",
+                "example": "1 अनुमोदित शिफ्ट ₹300 समतल पर = ₹300.00। बुकिंग ₹0 भुगतान करती है।"
+            },
+            "per_booking": {
+                "title": "प्रति बुकिंग",
+                "badge": "कार्य-आधारित",
+                "when": "तुरंत जब बुकिंग पूरी के रूप में चिह्नित की जाती है",
+                "formula": "per_booking_flat + (बुकिंग कुल × प्रतिशत bps ÷ 10,000)",
+                "example": "₹10 समतल + 10% (1000 bps) ₹103.95 का = ₹20.40। शिफ्ट ₹0 भुगतान करती है।"
+            },
+            "hybrid": {
+                "title": "हाइब्रिड",
+                "badge": "अनुशंसित",
+                "when": "अनुमोदित शिफ्ट पर शिफ्ट आधार + प्रत्येक पूरी बुकिंग पर बोनस",
+                "formula": "(per_shift_flat + घंटे) + (per_booking_flat + % बुकिंग)",
+                "example": "शिफ्ट (₹30 समतल + 0 मिनट) + बुकिंग #16 (₹10 + ₹103.95 का 10%) = ₹50.40।"
+            }
+        },
+        "assignments": {
+            "title": "वर्कर असाइनमेंट",
+            "subtitle": "गैर-ओवरलैपिंग प्रभावी तिथियों के साथ वर्कर को वर्कर योजनाएँ असाइन करें।",
+            "total": "{{count}} असाइनमेंट",
+            "form": {
+                "title": "वर्कर को योजना असाइन करें",
+                "title_edit": "वर्कर असाइनमेंट संपादित करें",
+                "description": "उसी वर्कर के लिए ओवरलैपिंग प्रभावी तिथियाँ स्वतः खारिज कर दी जाती हैं।",
+                "label_find_worker": "वर्कर खोजें",
+                "placeholder_find_worker": "नाम या कोड द्वारा खोजें...",
+                "label_worker": "वर्कर",
+                "placeholder_worker": "वर्कर चुनें",
+                "label_plan": "वर्कर योजना",
+                "placeholder_plan": "योजना चुनें",
+                "label_notes": "नोट्स",
+                "placeholder_notes": "वैकल्पिक असाइनमेंट नोट",
+                "label_effective_from": "प्रभावी से",
+                "label_effective_to": "प्रभावी तक (वैकल्पिक)",
+                "btn_assign": "योजना असाइन करें",
+                "btn_save_changes": "परिवर्तन सहेजें",
+                "btn_cancel": "रद्द करें"
+            },
+            "table": {
+                "title": "वर्कर असाइनमेंट",
+                "worker": "वर्कर",
+                "plan": "योजना",
+                "model": "मॉडल",
+                "effective_window": "प्रभावी विंडो",
+                "notes": "नोट्स",
+                "actions": "क्रियाएँ",
+                "ongoing": "चल रहा",
+                "btn_edit": "संपादित करें"
+            }
+        }
     }
 }

@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDrawer } from '@/components/app-drawer';
 import { AppInput } from '@/components/app-input';
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
+    const { t } = useTranslation('admin');
     const form = useForm({
         code: '',
         name: '',
@@ -90,30 +92,40 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                     onClose();
                 }
             }}
-            title={plan ? `Edit Plan · ${plan.name}` : 'Create Worker Plan'}
-            description="Amounts are in minor units (1000 = 10.00). Percentages are in basis points (1000 bps = 10%)."
+            title={
+                plan
+                    ? t('compensation_plans.form.title_edit', {
+                          plan_name: plan.name,
+                      })
+                    : t('compensation_plans.form.title')
+            }
+            description={t('compensation_plans.form.description')}
             className="w-full sm:max-w-2xl!"
         >
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                     <AppInput
-                        label="Code"
-                        placeholder="SILVER"
+                        label={t('compensation_plans.form.label_code')}
+                        placeholder={t(
+                            'compensation_plans.form.placeholder_code',
+                        )}
                         value={form.data.code}
                         onChange={(e) => form.setData('code', e.target.value)}
                         error={form.errors.code}
                         required
                     />
                     <AppInput
-                        label="Name"
-                        placeholder="Silver Plan"
+                        label={t('compensation_plans.form.label_name')}
+                        placeholder={t(
+                            'compensation_plans.form.placeholder_name',
+                        )}
                         value={form.data.name}
                         onChange={(e) => form.setData('name', e.target.value)}
                         error={form.errors.name}
                         required
                     />
                     <AppSelect
-                        label="Pay Model"
+                        label={t('compensation_plans.form.label_pay_model')}
                         value={form.data.pay_model}
                         onValueChange={(value) =>
                             form.setData('pay_model', value)
@@ -125,8 +137,10 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         error={form.errors.pay_model}
                     />
                     <AppInput
-                        label="Currency"
-                        placeholder="INR"
+                        label={t('compensation_plans.form.label_currency')}
+                        placeholder={t(
+                            'compensation_plans.form.placeholder_currency',
+                        )}
                         maxLength={3}
                         value={form.data.currency}
                         onChange={(e) =>
@@ -142,7 +156,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <AppInput
-                        label="Hourly Rate (minor)"
+                        label={t('compensation_plans.form.label_hourly_rate')}
                         type="number"
                         min="0"
                         value={String(form.data.hourly_rate_minor)}
@@ -152,11 +166,19 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                                 Number(e.target.value) || 0,
                             )
                         }
-                        helperText={`= ${formatMinor(form.data.hourly_rate_minor, currency)} / hr`}
+                        helperText={t(
+                            'compensation_plans.form.helper_hourly_rate',
+                            {
+                                rate: formatMinor(
+                                    form.data.hourly_rate_minor,
+                                    currency,
+                                ),
+                            },
+                        )}
                         error={form.errors.hourly_rate_minor}
                     />
                     <AppInput
-                        label="Per Shift Flat (minor)"
+                        label={t('compensation_plans.form.label_shift_flat')}
                         type="number"
                         min="0"
                         value={String(form.data.per_shift_flat_minor)}
@@ -166,11 +188,19 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                                 Number(e.target.value) || 0,
                             )
                         }
-                        helperText={`= ${formatMinor(form.data.per_shift_flat_minor, currency)} / shift`}
+                        helperText={t(
+                            'compensation_plans.form.helper_shift_flat',
+                            {
+                                rate: formatMinor(
+                                    form.data.per_shift_flat_minor,
+                                    currency,
+                                ),
+                            },
+                        )}
                         error={form.errors.per_shift_flat_minor}
                     />
                     <AppInput
-                        label="Per Booking Flat (minor)"
+                        label={t('compensation_plans.form.label_booking_flat')}
                         type="number"
                         min="0"
                         value={String(form.data.per_booking_flat_minor)}
@@ -180,11 +210,19 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                                 Number(e.target.value) || 0,
                             )
                         }
-                        helperText={`= ${formatMinor(form.data.per_booking_flat_minor, currency)} / booking`}
+                        helperText={t(
+                            'compensation_plans.form.helper_booking_flat',
+                            {
+                                rate: formatMinor(
+                                    form.data.per_booking_flat_minor,
+                                    currency,
+                                ),
+                            },
+                        )}
                         error={form.errors.per_booking_flat_minor}
                     />
                     <AppInput
-                        label="Per Booking % (bps)"
+                        label={t('compensation_plans.form.label_booking_pct')}
                         type="number"
                         min="0"
                         max="10000"
@@ -195,19 +233,28 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                                 Number(e.target.value) || 0,
                             )
                         }
-                        helperText={`= ${formatBps(form.data.per_booking_percent_bps)} of booking total`}
+                        helperText={t(
+                            'compensation_plans.form.helper_booking_pct',
+                            {
+                                bps: formatBps(
+                                    form.data.per_booking_percent_bps,
+                                ),
+                            },
+                        )}
                         error={form.errors.per_booking_percent_bps}
                     />
                 </div>
 
                 <div className="space-y-1.5">
                     <Label htmlFor="plan-description">
-                        Description (shown in worker app)
+                        {t('compensation_plans.form.label_description')}
                     </Label>
                     <Textarea
                         id="plan-description"
                         rows={3}
-                        placeholder="e.g. Priority dispatch + ₹15 bonus per booking"
+                        placeholder={t(
+                            'compensation_plans.form.placeholder_description',
+                        )}
                         value={form.data.description}
                         onChange={(e) =>
                             form.setData('description', e.target.value)
@@ -222,7 +269,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                     <AppInput
-                        label="Tier Rank"
+                        label={t('compensation_plans.form.label_tier_rank')}
                         type="number"
                         min="0"
                         value={String(form.data.tier_rank)}
@@ -232,14 +279,18 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                                 Number(e.target.value) || 0,
                             )
                         }
-                        helperText="Higher = better tier"
+                        helperText={t(
+                            'compensation_plans.form.helper_tier_rank',
+                        )}
                         error={form.errors.tier_rank}
                     />
                     <AppInput
-                        label="Min Bookings (30d)"
+                        label={t('compensation_plans.form.label_min_bookings')}
                         type="number"
                         min="0"
-                        placeholder="Optional"
+                        placeholder={t(
+                            'compensation_plans.form.placeholder_min_bookings',
+                        )}
                         value={form.data.min_bookings_30d}
                         onChange={(e) =>
                             form.setData('min_bookings_30d', e.target.value)
@@ -247,12 +298,14 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         error={form.errors.min_bookings_30d}
                     />
                     <AppInput
-                        label="Min Rating"
+                        label={t('compensation_plans.form.label_min_rating')}
                         type="number"
                         step="0.1"
                         min="0"
                         max="5"
-                        placeholder="Optional"
+                        placeholder={t(
+                            'compensation_plans.form.placeholder_min_rating',
+                        )}
                         value={form.data.min_rating}
                         onChange={(e) =>
                             form.setData('min_rating', e.target.value)
@@ -268,7 +321,7 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                             form.setData('active', checked === true)
                         }
                     />
-                    Active (available for worker assignments)
+                    {t('compensation_plans.form.active')}
                 </label>
 
                 <div className="flex justify-end gap-2 pt-2">
@@ -278,10 +331,12 @@ export function PlanFormDrawer({ open, plan, payModels, onClose }: Props) {
                         onClick={onClose}
                         disabled={form.processing}
                     >
-                        Cancel
+                        {t('compensation_plans.form.btn_cancel')}
                     </AppButton>
                     <AppButton type="submit" disabled={form.processing}>
-                        {plan ? 'Save Changes' : 'Create Plan'}
+                        {plan
+                            ? t('compensation_plans.form.btn_save_changes')
+                            : t('compensation_plans.form.btn_create')}
                     </AppButton>
                 </div>
             </form>

@@ -8,6 +8,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useTranslation } from 'react-i18next';
 import { PAY_MODEL_GUIDES } from './compensation-types';
 
 const CARD_STYLES: Record<string, string> = {
@@ -20,17 +21,16 @@ const CARD_STYLES: Record<string, string> = {
 };
 
 export function PayModelGuide() {
+    const { t } = useTranslation('admin');
     return (
         <Card>
             <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">
                     <BookOpen className="size-4 text-muted-foreground" />
-                    How Worker Earnings Are Calculated
+                    {t('compensation_plans.pay_model_guide.title')}
                 </CardTitle>
                 <CardDescription>
-                    Every worker follows one active worker plan. Use{' '}
-                    <strong>hybrid</strong> (shift base pay + per-booking
-                    bonus).
+                    {t('compensation_plans.pay_model_guide.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -42,7 +42,9 @@ export function PayModelGuide() {
                         >
                             <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-foreground">
-                                    {guide.title}
+                                    {t(
+                                        `compensation_plans.pay_model_guide.${guide.key}.title`,
+                                    )}
                                 </span>
                                 <Badge
                                     variant={
@@ -52,24 +54,36 @@ export function PayModelGuide() {
                                     }
                                     className="text-[10px]"
                                 >
-                                    {guide.badge}
+                                    {t(
+                                        `compensation_plans.pay_model_guide.${guide.key}.badge`,
+                                    )}
                                 </Badge>
                             </div>
                             <div className="space-y-1.5 text-xs">
                                 <p className="text-muted-foreground">
                                     <span className="font-medium text-foreground">
-                                        When:
+                                        {t(
+                                            'compensation_plans.pay_model_guide.when_label',
+                                        )}
                                     </span>{' '}
-                                    {guide.when}
+                                    {t(
+                                        `compensation_plans.pay_model_guide.${guide.key}.when`,
+                                    )}
                                 </p>
                                 <p className="rounded border border-border bg-card px-2 py-1 font-mono text-[11px] text-foreground">
-                                    {guide.formula}
+                                    {t(
+                                        `compensation_plans.pay_model_guide.${guide.key}.formula`,
+                                    )}
                                 </p>
                                 <p className="text-muted-foreground">
                                     <span className="font-medium text-foreground">
-                                        Example:
+                                        {t(
+                                            'compensation_plans.pay_model_guide.example_label',
+                                        )}
                                     </span>{' '}
-                                    {guide.example}
+                                    {t(
+                                        `compensation_plans.pay_model_guide.${guide.key}.example`,
+                                    )}
                                 </p>
                             </div>
                         </div>
@@ -78,16 +92,14 @@ export function PayModelGuide() {
 
                 <Alert className="border-sky-200/70 bg-sky-50/60 dark:border-sky-900/60 dark:bg-sky-950/20">
                     <Info className="size-4" />
-                    <AlertTitle>Important Notes</AlertTitle>
+                    <AlertTitle>
+                        {t('compensation_plans.pay_model_guide.alert_title')}
+                    </AlertTitle>
                     <AlertDescription className="block">
-                        Amounts are stored in <strong>minor units</strong>{' '}
-                        (paise/paisa): <code>1000 = 10.00</code>,{' '}
-                        <code>6000 = 60.00</code>. Percentages use{' '}
-                        <strong>basis points (bps)</strong>:{' '}
-                        <code>1000 bps = 10%</code>, <code>500 bps = 5%</code>.
-                        Each earning entry is created once (idempotent) with
-                        status <code>available</code> and rolls up into{' '}
-                        <strong>Admin → Earnings</strong>.
+                        {t('compensation_plans.pay_model_guide.amounts_note')}{' '}
+                        {t(
+                            'compensation_plans.pay_model_guide.idempotent_note',
+                        )}
                     </AlertDescription>
                 </Alert>
             </CardContent>
