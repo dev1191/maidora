@@ -11,6 +11,7 @@ import {
     Wallet,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
 import { AppDateRangePicker } from '@/components/app-date-range';
@@ -72,6 +73,7 @@ export default function AdminProfitAndLossPage({
     });
     const [zoneId, setZoneId] = useState(filters.zone_id || 'all');
     const [loading, setLoading] = useState(false);
+    const { t } = useTranslation(['admin', 'common']);
 
     const zoneColumns = useMemo(
         () => createPnlZoneColumns(report.currency),
@@ -106,14 +108,14 @@ export default function AdminProfitAndLossPage({
 
     return (
         <>
-            <Head title="Finance Report" />
+            <Head title={t('admin:finance.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between print:border-none">
                     <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
                             <h1 className="text-2xl font-semibold tracking-tight">
-                                Finance Report
+                                {t('admin:finance.title')}
                             </h1>
                             <Badge
                                 variant="secondary"
@@ -124,8 +126,7 @@ export default function AdminProfitAndLossPage({
                             </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">
-                            Revenue, worker payouts, discounts, refunds, and net
-                            profit across service zones.
+                            {t('admin:finance.subtitle')}
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -156,13 +157,13 @@ export default function AdminProfitAndLossPage({
                         <AppButton variant="outline" size="sm" asChild>
                             <a href={exportUrl}>
                                 <Download className="mr-1.5 size-4" />
-                                Export CSV
+                                {t('common:export_csv')}
                             </a>
                         </AppButton>
                         <AppButton variant="outline" size="sm" asChild>
                             <a href={pdfUrl} target="_blank" rel="noreferrer">
                                 <Printer className="mr-1.5 size-4" />
-                                Print / PDF
+                                {t('common:print_pdf')}
                             </a>
                         </AppButton>
                     </div>

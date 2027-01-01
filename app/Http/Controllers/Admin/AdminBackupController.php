@@ -82,7 +82,7 @@ class AdminBackupController extends Controller
             onlyFiles: (bool) ($validated['only_files'] ?? false),
         );
 
-        return back()->with('success', 'Backup job queued. Refresh in a moment to see the new archive.');
+        return back()->with('success', __('messages.backup.queued'));
     }
 
     public function download(Request $request): StreamedResponse
@@ -122,7 +122,7 @@ class AdminBackupController extends Controller
             $disk->delete($path);
         }
 
-        return back()->with('success', 'Backup deleted.');
+        return back()->with('success', __('messages.backup.deleted'));
     }
 
     private function authorizeSuperAdmin(Request $request): void

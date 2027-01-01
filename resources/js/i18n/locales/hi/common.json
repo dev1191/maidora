@@ -1,0 +1,21 @@
+{
+    "save": "सहेजें",
+    "cancel": "रद्द करें",
+    "delete": "हटाएँ",
+    "edit": "संपादित करें",
+    "search": "खोजें",
+    "filter": "फ़िल्टर",
+    "refresh": "ताज़ा करें",
+    "export_csv": "CSV निर्यात करें",
+    "print_pdf": "प्रिंट / PDF",
+    "back": "वापस",
+    "language": "भाषा",
+    "status": {
+        "pending": "लंबित",
+        "completed": "पूर्ण",
+        "cancelled": "रद्द",
+        "paid": "भुगतान हुआ",
+        "active": "सक्रिय",
+        "inactive": "निष्क्रिय"
+    }
+}

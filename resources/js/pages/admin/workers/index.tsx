@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppDataTable } from '@/components/app-datatable';
 import { AppSelect } from '@/components/app-select';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
@@ -50,28 +51,32 @@ export default function WorkersIndex({ workers, zones, filters }: Props) {
     }
 
     const columns = useMemo(() => createWorkerColumns(), []);
+    const { t } = useTranslation('admin');
 
     return (
         <>
-            <Head title="Workers" />
+            <Head title={t('workers.title')} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">
-                            Workers
+                            {t('workers.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Review worker onboarding, verification status, and
-                            assigned home zones.
+                            {t('workers.subtitle')}
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
                         <Button variant="outline" asChild>
-                            <a href="/admin/workers/export">Export Excel</a>
+                            <a href="/admin/workers/export">
+                                {t('workers.export_excel')}
+                            </a>
                         </Button>
                         <Button asChild>
-                            <Link href="/admin/workers/create">Add Worker</Link>
+                            <Link href="/admin/workers/create">
+                                {t('workers.add_worker')}
+                            </Link>
                         </Button>
                     </div>
                 </div>

@@ -80,6 +80,6 @@ class AdminPaymentGatewayController extends Controller
             ])
             ->log("Updated {$paymentGateway->name} payment gateway settings");
 
-        return back()->with('success', "{$paymentGateway->name} settings updated successfully.");
+        return back()->with('success', __('messages.gateway.updated', ['name' => $paymentGateway->name]));
     }
 }

@@ -6,6 +6,8 @@ import {
     type CSSProperties,
     type PropsWithChildren,
 } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AppLangSwitch } from '@/components/app-lang-switch';
 import AppLogo from '@/components/app-logo';
 import { AppStoreButtons } from '@/components/app-store-buttons';
 import { AppearanceSync } from '@/components/appearance-sync';
@@ -41,6 +43,7 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
     }>().props;
     const { url } = usePage();
     const { isCurrentUrl } = useCurrentUrl();
+    const { t } = useTranslation('website');
     const [mobileOpen, setMobileOpen] = useState(false);
 
     useEffect(() => {
@@ -48,12 +51,12 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
     }, [url]);
 
     const navLinks = [
-        { label: 'Pricing', href: pricing() },
-        { label: 'Areas', href: areas() },
-        { label: 'FAQ', href: faq() },
-        { label: 'About', href: about() },
-        { label: 'Blog', href: blogIndex() },
-        { label: 'Contact', href: contact() },
+        { label: t('nav.pricing'), href: pricing() },
+        { label: t('nav.areas'), href: areas() },
+        { label: t('nav.faq'), href: faq() },
+        { label: t('nav.about'), href: about() },
+        { label: t('nav.blog'), href: blogIndex() },
+        { label: t('nav.contact'), href: contact() },
     ];
 
     return (
@@ -93,6 +96,7 @@ export default function WebsiteLayout({ children }: PropsWithChildren) {
                     </nav>
 
                     <div className="hidden items-center gap-3 lg:flex">
+                        <AppLangSwitch variant="button" />
                         <Link
                             href={pricing()}
                             className="inline-flex items-center justify-center rounded-full bg-[var(--hm-accent)] px-5 py-2 text-sm font-semibold text-[var(--hm-accent-ink)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hm-accent)]"

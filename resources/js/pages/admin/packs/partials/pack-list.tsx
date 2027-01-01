@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { Pencil, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -29,15 +30,17 @@ export function PackListPartial({
     onEdit,
     onCancelEdit,
 }: Props) {
+    const { t } = useTranslation('admin');
+
     return (
         <Card className="lg:col-span-2">
             <CardHeader>
-                <CardTitle>Service Packs</CardTitle>
+                <CardTitle>{t('packs.title')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
                 {packs.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        No service packs yet.
+                        {t('packs.empty')}
                     </p>
                 ) : (
                     packs.map((pack) => (
@@ -54,7 +57,7 @@ export function PackListPartial({
                                     <p className="font-medium">{pack.name}</p>
                                     {!pack.is_active && (
                                         <span className="text-xs text-muted-foreground">
-                                            Inactive
+                                            {t('packs.inactive')}
                                         </span>
                                     )}
                                 </div>
@@ -79,14 +82,16 @@ export function PackListPartial({
                                 <AppButton
                                     size="icon"
                                     variant="ghost"
-                                    aria-label="Edit pack"
+                                    aria-label={t('packs.aria_edit')}
                                     onClick={() => onEdit(pack)}
                                 >
                                     <Pencil className="size-4" />
                                 </AppButton>
                                 <AppAlertDialog
-                                    title="Delete service pack?"
-                                    description={`Are you sure you want to delete "${pack.name}"? This action cannot be undone.`}
+                                    title={t('packs.delete_title')}
+                                    description={t('packs.delete_confirm', {
+                                        name: pack.name,
+                                    })}
                                     onConfirm={() => {
                                         if (editingId === pack.id) {
                                             onCancelEdit();
@@ -102,7 +107,7 @@ export function PackListPartial({
                                         <AppButton
                                             size="icon"
                                             variant="ghost"
-                                            aria-label="Delete pack"
+                                            aria-label={t('packs.aria_delete')}
                                             className="text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/20"
                                         >
                                             <Trash2 className="size-4" />

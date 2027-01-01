@@ -31,14 +31,14 @@ class AdminCampaignController extends Controller
     {
         $this->campaignService->create($request->validated(), $request);
 
-        return back()->with('success', 'Campaign created.');
+        return back()->with('success', __('messages.campaign.created'));
     }
 
     public function update(SaveCampaignRequest $request, Campaign $campaign): RedirectResponse
     {
         $this->campaignService->update($campaign, $request->validated(), $request);
 
-        return back()->with('success', 'Campaign updated.');
+        return back()->with('success', __('messages.campaign.updated'));
     }
 
     public function updateStatus(Request $request, Campaign $campaign): RedirectResponse
@@ -51,7 +51,7 @@ class AdminCampaignController extends Controller
 
         $this->campaignService->updateStatus($campaign, (string) $validated['status']);
 
-        return back()->with('success', 'Campaign status updated.');
+        return back()->with('success', __('messages.campaign.status_updated'));
     }
 
     public function destroy(Campaign $campaign): RedirectResponse
@@ -60,7 +60,7 @@ class AdminCampaignController extends Controller
 
         $this->campaignService->delete($campaign);
 
-        return back()->with('success', 'Campaign deleted.');
+        return back()->with('success', __('messages.campaign.deleted'));
     }
 
     public function send(Campaign $campaign): RedirectResponse
@@ -69,6 +69,6 @@ class AdminCampaignController extends Controller
 
         $this->campaignService->send($campaign);
 
-        return back()->with('success', "Campaign [{$campaign->code}] queued for {$campaign->channel->value} delivery.");
+        return back()->with('success', __('messages.campaign.queued', ['code' => $campaign->code, 'channel' => $campaign->channel->value]));
     }
 }

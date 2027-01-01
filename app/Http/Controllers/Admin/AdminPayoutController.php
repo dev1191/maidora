@@ -57,7 +57,7 @@ class AdminPayoutController extends Controller
 
         ProcessPayoutJob::dispatch($payout->id)->onQueue('payments');
 
-        return back()->with('success', 'Payout queued for processing.');
+        return back()->with('success', __('messages.payout.queued'));
     }
 
     public function verifyAccount(Request $request, WorkerPayoutAccount $account): RedirectResponse
@@ -73,6 +73,6 @@ class AdminPayoutController extends Controller
             'verified_at' => now(),
         ]);
 
-        return back()->with('success', 'Worker payout account verified.');
+        return back()->with('success', __('messages.payout.account_verified'));
     }
 }

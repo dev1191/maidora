@@ -89,7 +89,7 @@ class AdminIssueController extends Controller
             isInternalNote: (bool) ($validated['is_internal_note'] ?? false),
         );
 
-        return back()->with('success', 'Message posted to support ticket.');
+        return back()->with('success', __('messages.issue.message_posted'));
     }
 
     public function resolve(
@@ -120,6 +120,6 @@ class AdminIssueController extends Controller
             holdPayout: (bool) ($validated['hold_payout'] ?? false),
         );
 
-        return back()->with('success', 'Booking issue updated.');
+        return back()->with('success', __('messages.issue.updated'));
     }
 }

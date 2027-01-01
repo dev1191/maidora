@@ -187,7 +187,7 @@ class AdminCustomerController extends Controller
                 ->log("Updated customer status to {$targetStatus->value}");
         }
 
-        return back()->with('success', 'Customer account status updated.');
+        return back()->with('success', __('messages.customer.status_updated'));
     }
 
     public function update(
@@ -207,7 +207,7 @@ class AdminCustomerController extends Controller
 
         $action->execute($customer, $validated);
 
-        return back()->with('success', 'Customer updated.');
+        return back()->with('success', __('messages.customer.updated'));
     }
 
     public function storeAddress(
@@ -241,7 +241,7 @@ class AdminCustomerController extends Controller
 
         $action->execute($user, $validated);
 
-        return back()->with('success', 'Customer address added.');
+        return back()->with('success', __('messages.customer.address_added'));
     }
 
     public function updateAddress(
@@ -275,7 +275,7 @@ class AdminCustomerController extends Controller
 
         $action->execute($address, $validated);
 
-        return back()->with('success', 'Customer address updated.');
+        return back()->with('success', __('messages.customer.address_updated'));
     }
 
     public function destroy(CustomerProfile $customer): RedirectResponse
@@ -283,12 +283,12 @@ class AdminCustomerController extends Controller
         Gate::authorize('customers.manage');
 
         if (Booking::query()->where('customer_id', $customer->user_id)->exists()) {
-            return back()->with('error', 'Cannot delete customer with existing bookings.');
+            return back()->with('error', __('messages.customer.cannot_delete_with_bookings'));
         }
 
         $customer->delete();
 
-        return back()->with('success', 'Customer deleted.');
+        return back()->with('success', __('messages.customer.deleted'));
     }
 
     public function bookings(Request $request, CustomerProfile $customer): Response
@@ -401,14 +401,14 @@ class AdminCustomerController extends Controller
         });
 
         if ($refundedAmount === -1.0) {
-            return back()->with('error', 'Service pack cannot be cancelled.');
+            return back()->with('error', __('messages.customer.pack_cannot_cancel'));
         }
 
         if ($refundedAmount !== null && $refundedAmount > 0) {
-            return back()->with('success', 'Service pack cancelled and '.number_format($refundedAmount, 2).' refunded to customer wallet.');
+            return back()->with('success', __('messages.customer.pack_cancelled_refunded', ['amount' => number_format($refundedAmount, 2)]));
         }
 
-        return back()->with('success', 'Service pack cancelled.');
+        return back()->with('success', __('messages.customer.pack_cancelled'));
     }
 
     public function destroyServicePack(CustomerProfile $customer, int $customerPack): RedirectResponse
@@ -421,9 +421,9 @@ class AdminCustomerController extends Controller
             ->delete();
 
         if (! $deleted) {
-            return back()->with('error', 'Service pack not found.');
+            return back()->with('error', __('messages.customer.pack_not_found'));
         }
 
-        return back()->with('success', 'Service pack deleted.');
+        return back()->with('success', __('messages.customer.pack_deleted'));
     }
 }

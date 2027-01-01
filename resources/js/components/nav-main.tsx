@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Collapsible,
     CollapsibleContent,
@@ -25,6 +26,16 @@ export const navItemClassName =
 
 export function NavMain({ items }: { items: NavItem[] }) {
     const { currentUrl, isCurrentUrl } = useCurrentUrl();
+    const { t } = useTranslation('admin');
+
+    const navLabel = (title: string): string => {
+        const key = `nav.${title
+            .toLowerCase()
+            .replaceAll('&', '')
+            .replace(/[^a-z0-9]+/g, '_')
+            .replace(/^_+|_+$/g, '')}`;
+        return t(key, { defaultValue: title });
+    };
 
     const activeGroupTitle = useMemo(
         () =>
@@ -56,7 +67,16 @@ export function NavMain({ items }: { items: NavItem[] }) {
         <>
             {grouped.map(([groupLabel, groupItems]) => (
                 <SidebarGroup key={groupLabel} className="px-2 py-0">
-                    <SidebarGroupLabel>{groupLabel}</SidebarGroupLabel>
+                    <SidebarGroupLabel>
+                        {t(
+                            `groups.${groupLabel
+                                .toLowerCase()
+                                .replaceAll('&', '')
+                                .replace(/[^a-z0-9]+/g, '_')
+                                .replace(/^_+|_+$/g, '')}`,
+                            { defaultValue: groupLabel },
+                        )}
+                    </SidebarGroupLabel>
                     <SidebarMenu>
                         {groupItems.map((item) => {
                             if (item.items && item.items.length > 0) {
@@ -82,11 +102,15 @@ export function NavMain({ items }: { items: NavItem[] }) {
                                                     isActive={isGroupActive}
                                                     className={navItemClassName}
                                                     tooltip={{
-                                                        children: item.title,
+                                                        children: navLabel(
+                                                            item.title,
+                                                        ),
                                                     }}
                                                 >
                                                     {item.icon && <item.icon />}
-                                                    <span>{item.title}</span>
+                                                    <span>
+                                                        {navLabel(item.title)}
+                                                    </span>
                                                     <ChevronRight className="ml-auto duration-200 group-data-[state=open]/collapsible:rotate-90 motion-safe:transition-transform" />
                                                 </SidebarMenuButton>
                                             </CollapsibleTrigger>
@@ -115,9 +139,9 @@ export function NavMain({ items }: { items: NavItem[] }) {
                                                                         prefetch
                                                                     >
                                                                         <span>
-                                                                            {
-                                                                                subItem.title
-                                                                            }
+                                                                            {navLabel(
+                                                                                subItem.title,
+                                                                            )}
                                                                         </span>
                                                                     </Link>
                                                                 </SidebarMenuSubButton>
@@ -137,11 +161,13 @@ export function NavMain({ items }: { items: NavItem[] }) {
                                         asChild
                                         isActive={isCurrentUrl(item.href)}
                                         className={navItemClassName}
-                                        tooltip={{ children: item.title }}
+                                        tooltip={{
+                                            children: navLabel(item.title),
+                                        }}
                                     >
                                         <Link href={item.href} prefetch>
                                             {item.icon && <item.icon />}
-                                            <span>{item.title}</span>
+                                            <span>{navLabel(item.title)}</span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>

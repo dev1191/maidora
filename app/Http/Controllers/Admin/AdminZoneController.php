@@ -97,7 +97,7 @@ class AdminZoneController extends Controller
     ): RedirectResponse {
         $createServiceZone->execute($request->validated());
 
-        return back()->with('success', 'Service zone created.');
+        return back()->with('success', __('messages.zone.created'));
     }
 
     public function update(
@@ -107,7 +107,7 @@ class AdminZoneController extends Controller
     ): RedirectResponse {
         $updated = $updateServiceZone->execute($zone, $request->validated());
 
-        return back()->with('success', "Updated zone [{$updated->name}].");
+        return back()->with('success', __('messages.zone.updated', ['name' => $updated->name]));
     }
 
     public function destroy(ServiceZone $zone): RedirectResponse
@@ -120,11 +120,11 @@ class AdminZoneController extends Controller
             ->count();
 
         if ($bookingCount > 0) {
-            return back()->with('error', "Cannot delete zone [{$zone->name}] - it has {$bookingCount} associated bookings.");
+            return back()->with('error', __('messages.zone.cannot_delete_with_bookings', ['name' => $zone->name, 'count' => $bookingCount]));
         }
 
         $zone->delete();
 
-        return back()->with('success', "Deleted zone [{$zone->name}].");
+        return back()->with('success', __('messages.zone.deleted', ['name' => $zone->name]));
     }
 }

@@ -65,6 +65,6 @@ class AdminDashboardController extends Controller
 
         return redirect()
             ->route($redirectRoute, $params)
-            ->with('success', 'Dashboard metrics refreshed.');
+            ->with('success', __('messages.dashboard.refreshed'));
     }
 }

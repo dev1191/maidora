@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
 import { AppInput } from '@/components/app-input';
@@ -42,6 +43,7 @@ export default function AdminEarningsIndex({
     const [search, setSearch] = useState(filters.search);
     const [entrySearch, setEntrySearch] = useState('');
     const [entryDirection, setEntryDirection] = useState('all');
+    const { t } = useTranslation('admin');
 
     function applyFilter(
         patch: Partial<{ period: string; search: string; zone_id: string }>,
@@ -92,17 +94,16 @@ export default function AdminEarningsIndex({
 
     return (
         <>
-            <Head title="Worker Earnings" />
+            <Head title={t('earnings.head_title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Worker Earnings &amp; Daily Statements
+                            {t('earnings.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Immutable earning entries and rebuilt daily worker
-                            statements.
+                            {t('earnings.subtitle')}
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -118,13 +119,7 @@ export default function AdminEarningsIndex({
                                     }
                                     onClick={() => applyFilter({ period: p })}
                                 >
-                                    {p === 'daily'
-                                        ? 'Today'
-                                        : p === 'weekly'
-                                          ? 'Weekly'
-                                          : p === 'monthly'
-                                            ? 'Monthly'
-                                            : 'All'}
+                                    {t(`earnings.${p}`)}
                                 </AppButton>
                             ),
                         )}

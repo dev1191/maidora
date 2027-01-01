@@ -1,5 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     DEFAULT_PACK_FORM,
     type PackFormData,
@@ -9,6 +10,7 @@ import { type PackItem, PackListPartial } from './partials/pack-list';
 
 export default function AdminPacksIndex({ packs }: { packs: PackItem[] }) {
     const [editingId, setEditingId] = useState<number | null>(null);
+    const { t } = useTranslation('admin');
 
     const form = useForm<PackFormData>(DEFAULT_PACK_FORM);
 
@@ -53,16 +55,15 @@ export default function AdminPacksIndex({ packs }: { packs: PackItem[] }) {
 
     return (
         <>
-            <Head title="Service Packs" />
+            <Head title={t('packs.title')} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">
-                        Service Packs
+                        {t('packs.title')}
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Manage multi-visit starter packs and passes for
-                        customers.
+                        {t('packs.subtitle')}
                     </p>
                 </div>
 

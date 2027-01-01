@@ -49,7 +49,7 @@ class AdminPayoutPeriodController extends Controller
             zoneId: $validated['zone_id'] ?? null,
         );
 
-        return back()->with('success', 'Payout period opened.');
+        return back()->with('success', __('messages.payout_period.opened'));
     }
 
     public function build(PayoutPeriod $payoutPeriod, BuildPayoutPeriodAction $action): RedirectResponse
@@ -58,7 +58,7 @@ class AdminPayoutPeriodController extends Controller
 
         $action->execute($payoutPeriod);
 
-        return back()->with('success', 'Payout period calculated and available earnings reserved.');
+        return back()->with('success', __('messages.payout_period.calculated'));
     }
 
     public function approve(Request $request, PayoutPeriod $payoutPeriod, ApprovePayoutPeriodAction $action): RedirectResponse
@@ -69,7 +69,7 @@ class AdminPayoutPeriodController extends Controller
         $actor = $request->user();
         $action->execute($payoutPeriod, $actor);
 
-        return back()->with('success', 'Payout period approved and payout jobs dispatched.');
+        return back()->with('success', __('messages.payout_period.approved'));
     }
 
     public function close(PayoutPeriod $payoutPeriod): RedirectResponse
@@ -81,6 +81,6 @@ class AdminPayoutPeriodController extends Controller
             'closed_at' => now(),
         ]);
 
-        return back()->with('success', 'Payout period closed.');
+        return back()->with('success', __('messages.payout_period.closed'));
     }
 }

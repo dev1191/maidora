@@ -47,7 +47,7 @@ class AdminStaffController extends Controller
             'role' => (string) $validated['role'],
         ], $actor);
 
-        return back()->with('success', 'Staff member created successfully.');
+        return back()->with('success', __('messages.staff.created'));
     }
 
     public function update(UpdateStaffUserRequest $request, User $staff, UpdateStaffUserAction $action): RedirectResponse
@@ -63,7 +63,7 @@ class AdminStaffController extends Controller
             'status' => UserStatus::from((string) $validated['status']),
         ], $actor);
 
-        return back()->with('success', 'Staff member updated.');
+        return back()->with('success', __('messages.staff.updated'));
     }
 
     public function destroy(Request $request, User $staff, DeleteStaffUserAction $action): RedirectResponse
@@ -79,6 +79,6 @@ class AdminStaffController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "Deleted staff [{$staff->name}].");
+        return back()->with('success', __('messages.staff.deleted', ['name' => $staff->name]));
     }
 }

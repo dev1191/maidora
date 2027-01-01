@@ -88,7 +88,7 @@ class AdminWorkerController extends Controller
 
         $action->execute($validated, $documentFiles);
 
-        return redirect()->route('admin.workers.index')->with('success', 'Worker created successfully.');
+        return redirect()->route('admin.workers.index')->with('success', __('messages.worker.created'));
     }
 
     public function edit(WorkerProfile $worker): Response
@@ -173,7 +173,7 @@ class AdminWorkerController extends Controller
 
         $action->execute($worker, $validated, $documentFiles);
 
-        return redirect()->route('admin.workers.index')->with('success', 'Worker updated successfully.');
+        return redirect()->route('admin.workers.index')->with('success', __('messages.worker.updated'));
     }
 
     public function show(Request $request, WorkerProfile $worker): Response
@@ -279,12 +279,12 @@ class AdminWorkerController extends Controller
         Gate::authorize('workers.manage');
 
         if (Booking::query()->where('customer_id', $worker->user_id)->exists()) {
-            return back()->with('error', 'Cannot delete worker with existing bookings.');
+            return back()->with('error', __('messages.worker.cannot_delete_with_bookings'));
         }
 
         $worker->user?->delete();
 
-        return back()->with('success', 'Worker deleted.');
+        return back()->with('success', __('messages.worker.deleted'));
     }
 
     public function reviewService(
@@ -312,7 +312,7 @@ class AdminWorkerController extends Controller
             WorkerServiceEligibilityStatus::from((string) $validated['eligibility_status']),
         );
 
-        return back()->with('success', 'Worker service eligibility updated.');
+        return back()->with('success', __('messages.worker.service_eligibility_updated'));
     }
 
     public function updateApproval(
@@ -338,7 +338,7 @@ class AdminWorkerController extends Controller
 
         $action->execute($worker, $actor, $targetStatus, $validated['reason'] ?? null);
 
-        return back()->with('success', "Worker status updated to [{$targetStatus->value}].");
+        return back()->with('success', __('messages.worker.status_updated', ['status' => $targetStatus->value]));
     }
 
     public function approveAllDocuments(Request $request, WorkerProfile $worker): RedirectResponse
@@ -365,7 +365,7 @@ class AdminWorkerController extends Controller
             );
         }
 
-        return back()->with('success', "{$updated} KYC document(s) approved.");
+        return back()->with('success', __('messages.worker.documents_approved', ['count' => $updated]));
     }
 
     public function approveAllServices(
@@ -391,7 +391,7 @@ class AdminWorkerController extends Controller
             );
         }
 
-        return back()->with('success', "{$services->count()} service(s) approved.");
+        return back()->with('success', __('messages.worker.services_approved', ['count' => $services->count()]));
     }
 
     public function updateSchedule(Request $request, WorkerProfile $worker): RedirectResponse
@@ -414,6 +414,6 @@ class AdminWorkerController extends Controller
             'working_hours' => $validated['working_hours'] ?? $worker->working_hours,
         ])->save();
 
-        return back()->with('success', 'Worker schedule updated.');
+        return back()->with('success', __('messages.worker.schedule_updated'));
     }
 }

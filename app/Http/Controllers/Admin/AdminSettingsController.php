@@ -30,7 +30,7 @@ class AdminSettingsController extends Controller
 
         $this->settingsService->update($request, $request->validated());
 
-        return back()->with('success', 'Platform settings updated successfully.');
+        return back()->with('success', __('messages.settings.updated'));
     }
 
     public function updateSla(Request $request): RedirectResponse
@@ -55,6 +55,6 @@ class AdminSettingsController extends Controller
 
         $this->settingsService->updateSla($validated);
 
-        return back()->with('success', 'Operations SLA settings updated.');
+        return back()->with('success', __('messages.settings.sla_updated'));
     }
 }

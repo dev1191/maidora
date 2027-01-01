@@ -38,7 +38,7 @@ class AdminCatalogController extends Controller
     ): RedirectResponse {
         $action->execute($request->validated(), $request->file('image'));
 
-        return back()->with('success', 'Service category created.');
+        return back()->with('success', __('messages.catalog.category_created'));
     }
 
     public function updateCategory(
@@ -48,7 +48,7 @@ class AdminCatalogController extends Controller
     ): RedirectResponse {
         $action->execute($request->validated(), $request->file('image'), $category);
 
-        return back()->with('success', 'Service category updated.');
+        return back()->with('success', __('messages.catalog.category_updated'));
     }
 
     public function toggleCategory(ServiceCategory $category): RedirectResponse
@@ -56,7 +56,7 @@ class AdminCatalogController extends Controller
         Gate::authorize('catalog.manage');
         $category->update(['active' => ! $category->active]);
 
-        return back()->with('success', 'Category status updated.');
+        return back()->with('success', __('messages.catalog.category_status_updated'));
     }
 
     public function storeService(
@@ -65,7 +65,7 @@ class AdminCatalogController extends Controller
     ): RedirectResponse {
         $action->execute($request->validated(), $request->file('image'));
 
-        return back()->with('success', 'Service created.');
+        return back()->with('success', __('messages.catalog.service_created'));
     }
 
     public function updateService(
@@ -75,7 +75,7 @@ class AdminCatalogController extends Controller
     ): RedirectResponse {
         $action->execute($request->validated(), $request->file('image'), $service);
 
-        return back()->with('success', 'Service updated.');
+        return back()->with('success', __('messages.catalog.service_updated'));
     }
 
     public function uploadServiceImage(
@@ -84,7 +84,7 @@ class AdminCatalogController extends Controller
     ): RedirectResponse {
         $service->addMediaFromRequest('image')->toMediaCollection('image');
 
-        return back()->with('success', 'Service image updated.');
+        return back()->with('success', __('messages.catalog.service_image_updated'));
     }
 
     public function toggleService(Service $service): RedirectResponse
@@ -92,7 +92,7 @@ class AdminCatalogController extends Controller
         Gate::authorize('catalog.manage');
         $service->update(['active' => ! $service->active]);
 
-        return back()->with('success', 'Service status updated.');
+        return back()->with('success', __('messages.catalog.service_status_updated'));
     }
 
     public function storePackage(
@@ -101,7 +101,7 @@ class AdminCatalogController extends Controller
     ): RedirectResponse {
         $action->execute($request->validated());
 
-        return back()->with('success', 'Service package created.');
+        return back()->with('success', __('messages.catalog.package_created'));
     }
 
     public function updatePackage(
@@ -111,7 +111,7 @@ class AdminCatalogController extends Controller
     ): RedirectResponse {
         $action->execute($request->validated(), $package);
 
-        return back()->with('success', 'Service package updated.');
+        return back()->with('success', __('messages.catalog.package_updated'));
     }
 
     public function togglePackage(ServicePackage $package): RedirectResponse
@@ -119,7 +119,7 @@ class AdminCatalogController extends Controller
         Gate::authorize('catalog.manage');
         $package->update(['active' => ! $package->active]);
 
-        return back()->with('success', 'Package status updated.');
+        return back()->with('success', __('messages.catalog.package_status_updated'));
     }
 
     public function storeAddon(
@@ -128,7 +128,7 @@ class AdminCatalogController extends Controller
     ): RedirectResponse {
         $action->execute($request->validated(), $request->file('image'));
 
-        return back()->with('success', 'Add-on created.');
+        return back()->with('success', __('messages.catalog.addon_created'));
     }
 
     public function updateAddon(
@@ -138,7 +138,7 @@ class AdminCatalogController extends Controller
     ): RedirectResponse {
         $action->execute($request->validated(), $request->file('image'), $addon);
 
-        return back()->with('success', 'Add-on updated.');
+        return back()->with('success', __('messages.catalog.addon_updated'));
     }
 
     public function toggleAddon(Addon $addon): RedirectResponse
@@ -146,7 +146,7 @@ class AdminCatalogController extends Controller
         Gate::authorize('catalog.manage');
         $addon->update(['active' => ! $addon->active]);
 
-        return back()->with('success', 'Add-on status updated.');
+        return back()->with('success', __('messages.catalog.addon_status_updated'));
     }
 
     public function destroyCategory(ServiceCategory $category): RedirectResponse
@@ -154,12 +154,12 @@ class AdminCatalogController extends Controller
         Gate::authorize('catalog.manage');
 
         if ($category->services()->exists()) {
-            return back()->with('error', 'Cannot delete a category that has services. Disable it instead.');
+            return back()->with('error', __('messages.catalog.category_cannot_delete'));
         }
 
         $category->delete();
 
-        return back()->with('success', 'Category deleted.');
+        return back()->with('success', __('messages.catalog.category_deleted'));
     }
 
     public function destroyService(Service $service): RedirectResponse
@@ -167,11 +167,11 @@ class AdminCatalogController extends Controller
         Gate::authorize('catalog.manage');
 
         if (BookingItem::query()->where('service_id', $service->id)->exists()) {
-            return back()->with('error', 'Cannot delete a service with existing bookings. Disable it instead.');
+            return back()->with('error', __('messages.catalog.service_cannot_delete'));
         }
 
         $service->delete();
 
-        return back()->with('success', 'Service deleted.');
+        return back()->with('success', __('messages.catalog.service_deleted'));
     }
 }

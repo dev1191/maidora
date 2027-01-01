@@ -43,9 +43,9 @@ class AdminPaymentController extends Controller
         try {
             $verifyAndCapture->execute($payment);
         } catch (ValidationException $e) {
-            return back()->with('error', collect($e->errors())->flatten()->first() ?? 'Payment verification failed.');
+            return back()->with('error', collect($e->errors())->flatten()->first() ?? __('messages.payment.verification_failed'));
         }
 
-        return back()->with('success', 'Payment verified with gateway and marked as captured.');
+        return back()->with('success', __('messages.payment.captured'));
     }
 }

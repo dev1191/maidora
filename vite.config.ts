@@ -27,6 +27,9 @@ export default defineConfig({
                 'php artisan wayfinder:generate',
         }),
     ]),
+    resolve: {
+        dedupe: ['react', 'react-dom'],
+    },
     server: {
         watch: {
             ignored: [

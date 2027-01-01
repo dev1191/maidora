@@ -69,7 +69,7 @@ class AdminRefundController extends Controller
             requestedBy: $admin,
         );
 
-        return back()->with('success', 'Refund request created.');
+        return back()->with('success', __('messages.refund.created'));
     }
 
     public function approve(
@@ -91,7 +91,7 @@ class AdminRefundController extends Controller
 
         $processRefund->approveAndProcess($refund, $admin, $destination);
 
-        return back()->with('success', 'Refund approved and processed.');
+        return back()->with('success', __('messages.refund.approved'));
     }
 
     public function reject(
@@ -109,6 +109,6 @@ class AdminRefundController extends Controller
         $admin = $request->user();
         $processRefund->reject($refund, $admin, (string) $validated['rejection_reason']);
 
-        return back()->with('success', 'Refund rejected.');
+        return back()->with('success', __('messages.refund.rejected'));
     }
 }

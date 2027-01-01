@@ -225,7 +225,7 @@ class AdminBookingController extends Controller
             note: $validated['note'] ?? null,
         );
 
-        return back()->with('success', 'Booking cancelled.');
+        return back()->with('success', __('messages.booking.cancelled'));
     }
 
     public function invoice(Request $request, Booking $booking): \Illuminate\Http\Response

@@ -48,7 +48,7 @@ class AdminWalletController extends Controller
             reason: (string) $validated['reason'],
         );
 
-        return back()->with('success', 'Wallet balance adjusted.');
+        return back()->with('success', __('messages.wallet.adjusted'));
     }
 
     public function toggleFreeze(Request $request, CustomerWallet $wallet): RedirectResponse

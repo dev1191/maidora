@@ -1,5 +1,6 @@
 import type { InertiaFormProps } from '@inertiajs/react';
 import { Plus, Save } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import InputError from '@/components/input-error';
@@ -38,26 +39,30 @@ type Props = {
 };
 
 export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
+    const { t } = useTranslation('admin');
+
     return (
         <Card>
             <CardHeader>
                 <CardTitle>
                     {editingId !== null
-                        ? 'Edit Service Pack'
-                        : 'Create Service Pack'}
+                        ? t('packs.edit_title')
+                        : t('packs.create_title')}
                 </CardTitle>
             </CardHeader>
             <CardContent>
                 <form onSubmit={onSubmit} className="space-y-3">
                     <AppInput
-                        label="Name"
+                        label={t('packs.label_name')}
                         value={form.data.name}
                         onChange={(e) => form.setData('name', e.target.value)}
                         error={form.errors.name}
                         required
                     />
                     <div className="grid gap-2">
-                        <Label htmlFor="description">Description</Label>
+                        <Label htmlFor="description">
+                            {t('packs.label_description')}
+                        </Label>
                         <Textarea
                             id="description"
                             rows={3}
@@ -65,14 +70,14 @@ export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
                             onChange={(e) =>
                                 form.setData('description', e.target.value)
                             }
-                            placeholder="Describe what this pack includes..."
+                            placeholder={t('packs.placeholder_description')}
                             aria-invalid={Boolean(form.errors.description)}
                         />
                         <InputError message={form.errors.description} />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <AppInput
-                            label="Visits"
+                            label={t('packs.label_visits')}
                             type="number"
                             min={1}
                             value={form.data.visit_count}
@@ -85,7 +90,7 @@ export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
                             error={form.errors.visit_count}
                         />
                         <AppInput
-                            label="Duration (min)"
+                            label={t('packs.label_duration')}
                             type="number"
                             min={15}
                             value={form.data.duration_minutes}
@@ -98,7 +103,7 @@ export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
                             error={form.errors.duration_minutes}
                         />
                         <AppInput
-                            label="Validity (days)"
+                            label={t('packs.label_validity')}
                             type="number"
                             min={1}
                             value={form.data.validity_days}
@@ -111,7 +116,7 @@ export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
                             error={form.errors.validity_days}
                         />
                         <AppInput
-                            label="Price (₹)"
+                            label={t('packs.label_price')}
                             type="number"
                             min={0}
                             value={form.data.price}
@@ -121,7 +126,7 @@ export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
                             error={form.errors.price}
                         />
                         <AppInput
-                            label="Original Price (₹)"
+                            label={t('packs.label_original_price')}
                             type="number"
                             min={0}
                             value={form.data.original_price}
@@ -142,7 +147,9 @@ export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
                                 form.setData('is_active', checked === true)
                             }
                         />
-                        <Label htmlFor="is_active">Active</Label>
+                        <Label htmlFor="is_active">
+                            {t('packs.label_active')}
+                        </Label>
                     </div>
                     <div className="flex flex-col gap-2">
                         <AppButton
@@ -152,8 +159,8 @@ export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
                             icon={editingId !== null ? <Save /> : <Plus />}
                         >
                             {editingId !== null
-                                ? 'Save Changes'
-                                : 'Create Pack'}
+                                ? t('packs.btn_save_changes')
+                                : t('packs.btn_create_pack')}
                         </AppButton>
                         {editingId !== null && (
                             <AppButton
@@ -162,7 +169,7 @@ export function PackFormPartial({ form, editingId, onSubmit, onReset }: Props) {
                                 className="w-full"
                                 onClick={onReset}
                             >
-                                Cancel Editing
+                                {t('packs.btn_cancel_editing')}
                             </AppButton>
                         )}
                     </div>

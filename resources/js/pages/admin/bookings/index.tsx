@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
 import { AppDateRangePicker } from '@/components/app-date-range';
@@ -30,6 +31,7 @@ const ACTIVE_STATUSES = [
 ];
 
 export default function BookingsIndex({ bookings, zones, filters }: Props) {
+    const { t } = useTranslation('admin');
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [bookingType, setBookingType] = useState(filters.booking_type);
@@ -54,11 +56,20 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
     ).length;
 
     const summary = [
-        { label: 'Total bookings', value: String(bookings.total) },
-        { label: 'Active on page', value: String(activeCount) },
-        { label: 'Scheduled on page', value: String(scheduledCount) },
-        { label: 'Completed on page', value: String(completedCount) },
-        { label: 'Cancelled on page', value: String(cancelledCount) },
+        { label: t('bookings.total'), value: String(bookings.total) },
+        { label: t('bookings.active_on_page'), value: String(activeCount) },
+        {
+            label: t('bookings.scheduled_on_page'),
+            value: String(scheduledCount),
+        },
+        {
+            label: t('bookings.completed_on_page'),
+            value: String(completedCount),
+        },
+        {
+            label: t('bookings.cancelled_on_page'),
+            value: String(cancelledCount),
+        },
     ];
 
     function submitFilters(nextStatus = status) {
@@ -88,16 +99,15 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
 
     return (
         <>
-            <Head title="Bookings" />
+            <Head title={t('bookings.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-6">
                 <header className="space-y-2 border-b border-border pb-6">
                     <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:break-word] text-foreground">
-                        Bookings
+                        {t('bookings.title')}
                     </h1>
                     <p className="max-w-2xl text-sm text-muted-foreground">
-                        Monitor instant and scheduled bookings across service
-                        zones.
+                        {t('bookings.subtitle')}
                     </p>
                 </header>
 
@@ -128,14 +138,35 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
                 >
                     <TabsList>
                         {[
-                            { value: 'all', label: 'All' },
-                            { value: 'pending', label: 'Pending' },
-                            { value: 'searching', label: 'Searching' },
-                            { value: 'assigned', label: 'Assigned' },
-                            { value: 'accepted', label: 'Accepted' },
-                            { value: 'in_progress', label: 'In progress' },
-                            { value: 'completed', label: 'Completed' },
-                            { value: 'cancelled', label: 'Cancelled' },
+                            { value: 'all', label: t('bookings.tabs.all') },
+                            {
+                                value: 'pending',
+                                label: t('bookings.tabs.pending'),
+                            },
+                            {
+                                value: 'searching',
+                                label: t('bookings.tabs.searching'),
+                            },
+                            {
+                                value: 'assigned',
+                                label: t('bookings.tabs.assigned'),
+                            },
+                            {
+                                value: 'accepted',
+                                label: t('bookings.tabs.accepted'),
+                            },
+                            {
+                                value: 'in_progress',
+                                label: t('bookings.tabs.in_progress'),
+                            },
+                            {
+                                value: 'completed',
+                                label: t('bookings.tabs.completed'),
+                            },
+                            {
+                                value: 'cancelled',
+                                label: t('bookings.tabs.cancelled'),
+                            },
                         ].map((tab) => (
                             <TabsTrigger key={tab.value} value={tab.value}>
                                 {tab.label}

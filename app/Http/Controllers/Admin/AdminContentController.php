@@ -49,7 +49,7 @@ class AdminContentController extends Controller
             'is_published' => (bool) ($validated['is_published'] ?? true),
         ]);
 
-        return back()->with('success', 'FAQ added.');
+        return back()->with('success', __('messages.content.faq_added'));
     }
 
     public function storePage(Request $request): RedirectResponse
@@ -74,7 +74,7 @@ class AdminContentController extends Controller
             'updated_by' => $request->user()?->id,
         ]);
 
-        return back()->with('success', "Page [{$page->title}] created.");
+        return back()->with('success', __('messages.content.page_created', ['title' => $page->title]));
     }
 
     public function updateFaq(Request $request, Faq $faq): RedirectResponse
@@ -91,7 +91,7 @@ class AdminContentController extends Controller
             'is_published' => (bool) ($validated['is_published'] ?? $faq->is_published),
         ]);
 
-        return back()->with('success', 'FAQ updated.');
+        return back()->with('success', __('messages.content.faq_updated'));
     }
 
     /**
@@ -114,7 +114,7 @@ class AdminContentController extends Controller
 
         $faq->delete();
 
-        return back()->with('success', 'FAQ removed.');
+        return back()->with('success', __('messages.content.faq_deleted'));
     }
 
     public function updatePage(Request $request, CmsPage $page): RedirectResponse
@@ -137,7 +137,7 @@ class AdminContentController extends Controller
             'updated_by' => $request->user()?->id,
         ]);
 
-        return back()->with('success', "Updated [{$page->title}].");
+        return back()->with('success', __('messages.content.page_updated', ['title' => $page->title]));
     }
 
     public function updateSubmissionStatus(Request $request, ContactSubmission $submission): RedirectResponse
@@ -152,6 +152,6 @@ class AdminContentController extends Controller
             'status' => ContactSubmissionStatus::from((string) $validated['status']),
         ]);
 
-        return back()->with('success', 'Submission status updated.');
+        return back()->with('success', __('messages.content.submission_status_updated'));
     }
 }

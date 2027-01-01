@@ -22,11 +22,11 @@ class AdminOptimizeController extends Controller
         if ($validated['action'] === 'optimize') {
             Artisan::call('optimize');
 
-            return back()->with('success', 'Application optimized and caches warmed.');
+            return back()->with('success', __('messages.optimize.warmed'));
         }
 
         Artisan::call('optimize:clear');
 
-        return back()->with('success', 'All application caches cleared.');
+        return back()->with('success', __('messages.optimize.cleared'));
     }
 }

@@ -1,6 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
 import { Pencil, Plus } from 'lucide-react';
 import { type SyntheticEvent, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
 import {
@@ -47,6 +48,7 @@ type Props = {
 };
 
 export function PricingRulesCard({ pricingRules, zones, services }: Props) {
+    const { t } = useTranslation('admin');
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<PricingRuleItem | null>(null);
     const [search, setSearch] = useState('');
@@ -160,7 +162,7 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
         () => [
             {
                 accessorKey: 'name',
-                header: 'Rule',
+                header: t('pricing.pricing_overrides.table.rule'),
                 cell: ({ row }) => (
                     <div>
                         <p className="font-medium text-foreground">
@@ -174,7 +176,7 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
             },
             {
                 accessorKey: 'zone_name',
-                header: 'Zone',
+                header: t('pricing.pricing_overrides.table.zone'),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground">
                         {row.original.zone_name}
@@ -183,7 +185,7 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
             },
             {
                 accessorKey: 'service_name',
-                header: 'Service',
+                header: t('pricing.pricing_overrides.table.service'),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground">
                         {row.original.service_name}
@@ -192,7 +194,7 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
             },
             {
                 accessorKey: 'modifier_value',
-                header: 'Modifier',
+                header: t('pricing.pricing_overrides.table.modifier'),
                 cell: ({ row }) => (
                     <span className="text-sm tabular-nums">
                         {row.original.modifier_type === 'percentage'
@@ -203,7 +205,7 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
             },
             {
                 accessorKey: 'policy_version',
-                header: 'Version',
+                header: t('pricing.pricing_overrides.table.version'),
                 cell: ({ row }) => (
                     <span className="text-xs text-muted-foreground">
                         {row.original.policy_version}
@@ -212,7 +214,7 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
             },
             {
                 accessorKey: 'active',
-                header: 'Status',
+                header: t('pricing.pricing_overrides.table.status'),
                 cell: ({ row }) => (
                     <StatusBadge
                         status={row.original.active ? 'active' : 'inactive'}
@@ -223,7 +225,11 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                 id: 'actions',
                 enableSorting: false,
                 enableHiding: false,
-                header: () => <div className="text-right">Actions</div>,
+                header: () => (
+                    <div className="text-right">
+                        {t('pricing.pricing_overrides.table.actions')}
+                    </div>
+                ),
                 cell: ({ row }) => {
                     const rule = row.original;
 
@@ -234,7 +240,9 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => openEdit(rule)}
-                                title="Edit"
+                                title={t(
+                                    'pricing.pricing_overrides.table.edit_title',
+                                )}
                             >
                                 <Pencil className="h-3.5 w-3.5" />
                             </AppButton>
@@ -250,7 +258,13 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                                     )
                                 }
                             >
-                                {rule.active ? 'Disable' : 'Enable'}
+                                {rule.active
+                                    ? t(
+                                          'pricing.pricing_overrides.table.disable',
+                                      )
+                                    : t(
+                                          'pricing.pricing_overrides.table.enable',
+                                      )}
                             </AppButton>
                         </div>
                     );
@@ -266,11 +280,10 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                 <CardHeader className="flex flex-row items-start justify-between gap-4">
                     <div className="space-y-1">
                         <CardTitle className="text-base">
-                            Zone pricing overrides
+                            {t('pricing.pricing_overrides.title')}
                         </CardTitle>
                         <CardDescription>
-                            Override price modifiers, tax rates, and platform
-                            fees per zone and service.
+                            {t('pricing.pricing_overrides.subtitle')}
                         </CardDescription>
                     </div>
                     <AppButton
@@ -279,18 +292,20 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                         icon={<Plus />}
                         onClick={openCreate}
                     >
-                        Add pricing rule
+                        {t('pricing.pricing_overrides.btn_add')}
                     </AppButton>
                 </CardHeader>
                 <CardContent>
                     <AppDataTable
                         columns={columns}
                         data={filteredRules}
-                        emptyMessage="No pricing overrides match your filters."
+                        emptyMessage={t('pricing.pricing_overrides.empty')}
                         toolbar={
                             <div className="flex flex-wrap items-center gap-2">
                                 <Input
-                                    placeholder="Search rule, code, zone, or service..."
+                                    placeholder={t(
+                                        'pricing.pricing_overrides.placeholder_search',
+                                    )}
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     className="w-64"
@@ -335,8 +350,12 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                         closeDrawer();
                     }
                 }}
-                title={editing ? 'Edit pricing rule' : 'Add pricing rule'}
-                description="Override pricing modifiers for a specific zone and service."
+                title={
+                    editing
+                        ? t('pricing.pricing_overrides.form.title_edit')
+                        : t('pricing.pricing_overrides.form.title')
+                }
+                description={t('pricing.pricing_overrides.form.description')}
                 footer={
                     <div className="flex items-center justify-end gap-2">
                         <AppButton
@@ -344,7 +363,7 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                             variant="outline"
                             onClick={closeDrawer}
                         >
-                            Cancel
+                            {t('pricing.pricing_overrides.form.btn_cancel')}
                         </AppButton>
                         <AppButton
                             type="submit"
@@ -352,8 +371,10 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                             loading={form.processing}
                         >
                             {editing
-                                ? 'Update pricing rule'
-                                : 'Create pricing rule'}
+                                ? t('pricing.pricing_overrides.form.btn_update')
+                                : t(
+                                      'pricing.pricing_overrides.form.btn_create',
+                                  )}
                         </AppButton>
                     </div>
                 }
@@ -364,23 +385,29 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                     className="flex flex-col gap-5"
                 >
                     <AppInput
-                        label="Rule name"
-                        placeholder="Peak Zone Surge"
+                        label={t(
+                            'pricing.pricing_overrides.form.label_rule_name',
+                        )}
+                        placeholder={t(
+                            'pricing.pricing_overrides.form.placeholder_rule_name',
+                        )}
                         value={form.data.name}
                         onChange={(e) => form.setData('name', e.target.value)}
                         error={form.errors.name}
                         required
                     />
                     <AppInput
-                        label="Code"
-                        placeholder="KTM_PEAK_10"
+                        label={t('pricing.pricing_overrides.form.label_code')}
+                        placeholder={t(
+                            'pricing.pricing_overrides.form.placeholder_code',
+                        )}
                         value={form.data.code}
                         onChange={(e) => form.setData('code', e.target.value)}
                         error={form.errors.code}
                         required
                     />
                     <AppSelect
-                        label="Zone"
+                        label={t('pricing.pricing_overrides.form.label_zone')}
                         value={form.data.zone_id}
                         onValueChange={(v) => form.setData('zone_id', v)}
                         options={zones.map((z) => ({
@@ -390,13 +417,20 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                         error={form.errors.zone_id}
                     />
                     <AppSelect
-                        label="Service"
+                        label={t(
+                            'pricing.pricing_overrides.form.label_service',
+                        )}
                         value={form.data.service_id ?? 'all'}
                         onValueChange={(v) =>
                             form.setData('service_id', v === 'all' ? null : v)
                         }
                         options={[
-                            { value: 'all', label: 'All services' },
+                            {
+                                value: 'all',
+                                label: t(
+                                    'pricing.pricing_overrides.form.option_all_services',
+                                ),
+                            },
                             ...services.map((s) => ({
                                 value: String(s.id),
                                 label: s.name,
@@ -405,20 +439,31 @@ export function PricingRulesCard({ pricingRules, zones, services }: Props) {
                         error={form.errors.service_id}
                     />
                     <AppSelect
-                        label="Modifier type"
+                        label={t(
+                            'pricing.pricing_overrides.form.label_modifier_type',
+                        )}
                         value={form.data.modifier_type}
                         onValueChange={(v) => form.setData('modifier_type', v)}
                         options={[
                             {
                                 value: 'percentage',
-                                label: 'Percentage (%)',
+                                label: t(
+                                    'pricing.pricing_overrides.form.option_percentage',
+                                ),
                             },
-                            { value: 'fixed_fee', label: 'Fixed Fee' },
+                            {
+                                value: 'fixed_fee',
+                                label: t(
+                                    'pricing.pricing_overrides.form.option_fixed_fee',
+                                ),
+                            },
                         ]}
                         error={form.errors.modifier_type}
                     />
                     <AppInput
-                        label="Modifier value"
+                        label={t(
+                            'pricing.pricing_overrides.form.label_modifier_value',
+                        )}
                         type="number"
                         step="0.01"
                         value={form.data.modifier_value}

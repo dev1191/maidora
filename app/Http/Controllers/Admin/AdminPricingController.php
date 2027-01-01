@@ -89,7 +89,7 @@ class AdminPricingController extends Controller
             ],
         );
 
-        return back()->with('success', 'Zone service rule saved.');
+        return back()->with('success', __('messages.pricing.zone_rule_saved'));
     }
 
     public function updateZoneRule(Request $request, ZoneServiceRule $zoneServiceRule): RedirectResponse
@@ -128,7 +128,7 @@ class AdminPricingController extends Controller
             'capacity_limit' => $validated['capacity_limit'] ?? null,
         ]);
 
-        return back()->with('success', 'Zone service rule updated.');
+        return back()->with('success', __('messages.pricing.zone_rule_updated'));
     }
 
     public function destroyZoneRule(ZoneServiceRule $zoneServiceRule): RedirectResponse
@@ -137,7 +137,7 @@ class AdminPricingController extends Controller
 
         $zoneServiceRule->delete();
 
-        return back()->with('success', 'Zone service rule deleted.');
+        return back()->with('success', __('messages.pricing.zone_rule_deleted'));
     }
 
     public function storePricingRule(Request $request): RedirectResponse
@@ -173,7 +173,7 @@ class AdminPricingController extends Controller
             'active' => true,
         ]);
 
-        return back()->with('success', 'Pricing rule created.');
+        return back()->with('success', __('messages.pricing.rule_created'));
     }
 
     public function togglePricingRule(PricingRule $pricingRule): RedirectResponse
@@ -181,7 +181,7 @@ class AdminPricingController extends Controller
         Gate::authorize('pricing.manage');
         $pricingRule->update(['active' => ! $pricingRule->active]);
 
-        return back()->with('success', 'Pricing rule status updated.');
+        return back()->with('success', __('messages.pricing.rule_status_updated'));
     }
 
     public function updatePricingRule(Request $request, PricingRule $pricingRule): RedirectResponse
@@ -200,6 +200,6 @@ class AdminPricingController extends Controller
 
         $pricingRule->update($validated);
 
-        return back()->with('success', 'Pricing rule updated.');
+        return back()->with('success', __('messages.pricing.rule_updated'));
     }
 }

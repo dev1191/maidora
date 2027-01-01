@@ -1,3 +1,4 @@
+import { AppLangSwitch } from '@/components/app-lang-switch';
 import { AppOptimize } from '@/components/app-optimize';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { NotificationBell } from '@/components/notification-bell';
@@ -16,6 +17,7 @@ export function AppSidebarHeader({
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
             <div className="flex items-center gap-1">
+                <AppLangSwitch />
                 <AppOptimize />
                 <NotificationBell />
             </div>

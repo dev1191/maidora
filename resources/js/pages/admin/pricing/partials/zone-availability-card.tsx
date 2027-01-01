@@ -1,6 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { type SyntheticEvent, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
@@ -47,6 +48,7 @@ type Props = {
 };
 
 export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
+    const { t } = useTranslation('admin');
     const [open, setOpen] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [search, setSearch] = useState('');
@@ -146,25 +148,27 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
         () => [
             {
                 accessorKey: 'service_name',
-                header: 'Service',
+                header: t('pricing.zone_availability.table.service'),
                 cell: ({ row }) => (
                     <span className="font-medium text-foreground">
-                        {row.original.service_name ?? 'Service'}
+                        {row.original.service_name ??
+                            t('pricing.zone_availability.table.service')}
                     </span>
                 ),
             },
             {
                 accessorKey: 'zone_name',
-                header: 'Zone',
+                header: t('pricing.zone_availability.table.zone'),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground">
-                        {row.original.zone_name ?? 'Zone'}
+                        {row.original.zone_name ??
+                            t('pricing.zone_availability.table.zone')}
                     </span>
                 ),
             },
             {
                 accessorKey: 'min_notice_minutes',
-                header: 'Notice',
+                header: t('pricing.zone_availability.table.notice'),
                 cell: ({ row }) => (
                     <span className="text-sm tabular-nums">
                         {row.original.min_notice_minutes}m
@@ -173,34 +177,39 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
             },
             {
                 accessorKey: 'instant_enabled',
-                header: 'Instant',
+                header: t('pricing.zone_availability.table.instant'),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground">
-                        {row.original.instant_enabled ? 'Yes' : 'No'}
+                        {row.original.instant_enabled
+                            ? t('pricing.zone_availability.table.yes')
+                            : t('pricing.zone_availability.table.no')}
                     </span>
                 ),
             },
             {
                 accessorKey: 'scheduled_enabled',
-                header: 'Scheduled',
+                header: t('pricing.zone_availability.table.scheduled'),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground">
-                        {row.original.scheduled_enabled ? 'Yes' : 'No'}
+                        {row.original.scheduled_enabled
+                            ? t('pricing.zone_availability.table.yes')
+                            : t('pricing.zone_availability.table.no')}
                     </span>
                 ),
             },
             {
                 accessorKey: 'capacity_limit',
-                header: 'Capacity',
+                header: t('pricing.zone_availability.table.capacity'),
                 cell: ({ row }) => (
                     <span className="text-sm text-muted-foreground tabular-nums">
-                        {row.original.capacity_limit ?? 'Unlimited'}
+                        {row.original.capacity_limit ??
+                            t('pricing.zone_availability.table.unlimited')}
                     </span>
                 ),
             },
             {
                 accessorKey: 'active',
-                header: 'Status',
+                header: t('pricing.zone_availability.table.status'),
                 cell: ({ row }) => (
                     <StatusBadge
                         status={row.original.active ? 'active' : 'inactive'}
@@ -211,7 +220,11 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                 id: 'actions',
                 enableSorting: false,
                 enableHiding: false,
-                header: () => <div className="text-right">Actions</div>,
+                header: () => (
+                    <div className="text-right">
+                        {t('pricing.zone_availability.table.actions')}
+                    </div>
+                ),
                 cell: ({ row }) => {
                     const rule = row.original;
 
@@ -227,8 +240,24 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                                 <Pencil className="h-3.5 w-3.5" />
                             </AppButton>
                             <AppAlertDialog
-                                title="Delete zone rule?"
-                                description={`Are you sure you want to delete the availability rule for "${rule.service_name ?? 'Service'} — ${rule.zone_name ?? 'Zone'}"? This action cannot be undone.`}
+                                title={t(
+                                    'pricing.zone_availability.table.delete_zone_rule',
+                                )}
+                                description={t(
+                                    'pricing.zone_availability.table.delete_confirm',
+                                    {
+                                        service:
+                                            rule.service_name ??
+                                            t(
+                                                'pricing.zone_availability.table.service',
+                                            ),
+                                        zone:
+                                            rule.zone_name ??
+                                            t(
+                                                'pricing.zone_availability.table.zone',
+                                            ),
+                                    },
+                                )}
                                 onConfirm={() => {
                                     if (editingId === rule.id) {
                                         closeDrawer();
@@ -243,7 +272,9 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                                         type="button"
                                         size="sm"
                                         variant="ghost"
-                                        title="Delete"
+                                        title={t(
+                                            'pricing.zone_availability.table.delete_title',
+                                        )}
                                         className="text-destructive hover:bg-destructive/10 hover:text-destructive active:bg-destructive/20"
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
@@ -264,11 +295,10 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                 <CardHeader className="flex flex-row items-start justify-between gap-4">
                     <div className="space-y-1">
                         <CardTitle className="text-base">
-                            Zone service availability
+                            {t('pricing.zone_availability.title')}
                         </CardTitle>
                         <CardDescription>
-                            Enable or restrict instant and scheduled bookings
-                            per zone.
+                            {t('pricing.zone_availability.subtitle')}
                         </CardDescription>
                     </div>
                     <AppButton
@@ -277,18 +307,20 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                         icon={<Plus />}
                         onClick={openCreate}
                     >
-                        Add zone rule
+                        {t('pricing.zone_availability.btn_add')}
                     </AppButton>
                 </CardHeader>
                 <CardContent>
                     <AppDataTable
                         columns={columns}
                         data={filteredRules}
-                        emptyMessage="No zone availability rules match your filters."
+                        emptyMessage={t('pricing.zone_availability.empty')}
                         toolbar={
                             <div className="flex flex-wrap items-center gap-2">
                                 <Input
-                                    placeholder="Search service or zone..."
+                                    placeholder={t(
+                                        'pricing.zone_availability.placeholder_search',
+                                    )}
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     className="w-60"
@@ -333,8 +365,12 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                         closeDrawer();
                     }
                 }}
-                title={editingId !== null ? 'Edit zone rule' : 'Add zone rule'}
-                description="Configure booking availability, notice period, and capacity for a service in a zone."
+                title={
+                    editingId !== null
+                        ? t('pricing.zone_availability.form.title_edit')
+                        : t('pricing.zone_availability.form.title')
+                }
+                description={t('pricing.zone_availability.form.description')}
                 footer={
                     <div className="flex items-center justify-end gap-2">
                         <AppButton
@@ -342,7 +378,7 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                             variant="outline"
                             onClick={closeDrawer}
                         >
-                            Cancel
+                            {t('pricing.zone_availability.form.btn_cancel')}
                         </AppButton>
                         <AppButton
                             type="submit"
@@ -350,8 +386,8 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                             loading={form.processing}
                         >
                             {editingId !== null
-                                ? 'Update zone rule'
-                                : 'Save zone rule'}
+                                ? t('pricing.zone_availability.form.btn_update')
+                                : t('pricing.zone_availability.form.btn_save')}
                         </AppButton>
                     </div>
                 }
@@ -362,7 +398,7 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                     className="flex flex-col gap-5"
                 >
                     <AppSelect
-                        label="Zone"
+                        label={t('pricing.zone_availability.form.label_zone')}
                         value={form.data.zone_id}
                         onValueChange={(v) => form.setData('zone_id', v)}
                         options={zones.map((z) => ({
@@ -372,7 +408,9 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                         error={form.errors.zone_id}
                     />
                     <AppSelect
-                        label="Service"
+                        label={t(
+                            'pricing.zone_availability.form.label_service',
+                        )}
                         value={form.data.service_id}
                         onValueChange={(v) => form.setData('service_id', v)}
                         options={services.map((s) => ({
@@ -382,7 +420,9 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                         error={form.errors.service_id}
                     />
                     <AppInput
-                        label="Min notice (mins)"
+                        label={t(
+                            'pricing.zone_availability.form.label_min_notice',
+                        )}
                         type="number"
                         min="0"
                         value={form.data.min_notice_minutes}
@@ -392,10 +432,14 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                         error={form.errors.min_notice_minutes}
                     />
                     <AppInput
-                        label="Capacity limit (optional)"
+                        label={t(
+                            'pricing.zone_availability.form.label_capacity',
+                        )}
                         type="number"
                         min="1"
-                        placeholder="Unlimited"
+                        placeholder={t(
+                            'pricing.zone_availability.form.placeholder_capacity',
+                        )}
                         value={form.data.capacity_limit}
                         onChange={(e) =>
                             form.setData('capacity_limit', e.target.value)
@@ -412,7 +456,7 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                                 }
                             />
                             <Label className="cursor-pointer font-normal">
-                                Active
+                                {t('pricing.zone_availability.form.active')}
                             </Label>
                         </label>
                         <label className="flex cursor-pointer items-center gap-2 text-sm">
@@ -423,7 +467,9 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                                 }
                             />
                             <Label className="cursor-pointer font-normal">
-                                Instant bookings enabled
+                                {t(
+                                    'pricing.zone_availability.form.instant_bookings',
+                                )}
                             </Label>
                         </label>
                         <label className="flex cursor-pointer items-center gap-2 text-sm">
@@ -437,7 +483,9 @@ export function ZoneAvailabilityCard({ zoneRules, zones, services }: Props) {
                                 }
                             />
                             <Label className="cursor-pointer font-normal">
-                                Scheduled bookings enabled
+                                {t(
+                                    'pricing.zone_availability.form.scheduled_bookings',
+                                )}
                             </Label>
                         </label>
                     </div>

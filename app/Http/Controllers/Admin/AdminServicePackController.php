@@ -43,7 +43,7 @@ class AdminServicePackController extends Controller
             'updated_at' => now(),
         ]);
 
-        return back()->with('success', 'Service pack created.');
+        return back()->with('success', __('messages.service_pack.created'));
     }
 
     public function update(Request $request, int $pack): RedirectResponse
@@ -67,7 +67,7 @@ class AdminServicePackController extends Controller
             'updated_at' => now(),
         ]);
 
-        return back()->with('success', 'Service pack updated.');
+        return back()->with('success', __('messages.service_pack.updated'));
     }
 
     public function destroy(int $pack): RedirectResponse
@@ -76,6 +76,6 @@ class AdminServicePackController extends Controller
 
         DB::table('service_packs')->where('id', $pack)->delete();
 
-        return back()->with('success', 'Service pack deleted.');
+        return back()->with('success', __('messages.service_pack.deleted'));
     }
 }

@@ -51,7 +51,7 @@ class AdminBlogController extends Controller
 
         $blog = $this->blogService->create($validated, $request->user()?->id);
 
-        return back()->with('success', "Blog post [{$blog->title}] created.");
+        return back()->with('success', __('messages.blog.created', ['title' => $blog->title]));
     }
 
     public function edit(Blog $blog): Response
@@ -99,7 +99,7 @@ class AdminBlogController extends Controller
 
         $blog = $this->blogService->update($blog, $validated);
 
-        return back()->with('success', "Blog post [{$blog->title}] updated.");
+        return back()->with('success', __('messages.blog.updated', ['title' => $blog->title]));
     }
 
     public function destroy(Blog $blog): RedirectResponse
@@ -108,6 +108,6 @@ class AdminBlogController extends Controller
 
         $this->blogService->delete($blog);
 
-        return back()->with('success', "Blog post [{$blog->title}] deleted.");
+        return back()->with('success', __('messages.blog.deleted', ['title' => $blog->title]));
     }
 }

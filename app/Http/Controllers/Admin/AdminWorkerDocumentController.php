@@ -67,7 +67,7 @@ class AdminWorkerDocumentController extends Controller
             $validated['rejection_reason'] ?? null,
         );
 
-        return back()->with('success', 'Document review saved.');
+        return back()->with('success', __('messages.document.review_saved'));
     }
 
     public function download(Request $request, WorkerDocument $document): StreamedResponse
@@ -107,7 +107,7 @@ class AdminWorkerDocumentController extends Controller
             'sort_order' => (int) WorkerDocumentType::query()->max('sort_order') + 1,
         ]);
 
-        return back()->with('success', 'Document type added.');
+        return back()->with('success', __('messages.document.type_added'));
     }
 
     public function updateType(Request $request, WorkerDocumentType $documentType): RedirectResponse
@@ -125,7 +125,7 @@ class AdminWorkerDocumentController extends Controller
             'requires_expiry' => (bool) ($validated['requires_expiry'] ?? $documentType->requires_expiry),
         ]);
 
-        return back()->with('success', 'Document type updated.');
+        return back()->with('success', __('messages.document.type_updated'));
     }
 
     public function toggleType(WorkerDocumentType $documentType): RedirectResponse
@@ -136,7 +136,7 @@ class AdminWorkerDocumentController extends Controller
             'is_active' => ! $documentType->is_active,
         ]);
 
-        return back()->with('success', 'Document type status updated.');
+        return back()->with('success', __('messages.document.type_status_updated'));
     }
 
     public function destroyType(WorkerDocumentType $documentType): RedirectResponse
@@ -144,12 +144,12 @@ class AdminWorkerDocumentController extends Controller
         Gate::authorize('worker_document_types.manage');
 
         if (WorkerDocument::query()->where('document_type_id', $documentType->id)->exists()) {
-            return back()->with('error', 'Cannot delete a document type that has submitted worker documents.');
+            return back()->with('error', __('messages.document.type_cannot_delete'));
         }
 
         $documentType->delete();
 
-        return back()->with('success', 'Document type removed.');
+        return back()->with('success', __('messages.document.type_deleted'));
     }
 
     /**

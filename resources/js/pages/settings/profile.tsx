@@ -1,5 +1,6 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Save } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
@@ -29,6 +30,7 @@ export default function Profile({
     status?: string;
 }) {
     const { auth } = usePage<PageProps>().props;
+    const { t } = useTranslation('admin');
     const getInitials = useInitials();
 
     const form = useForm({
@@ -60,16 +62,16 @@ export default function Profile({
 
     return (
         <>
-            <Head title="Profile settings" />
+            <Head title={t('profile.title')} />
 
-            <h1 className="sr-only">Profile settings</h1>
+            <h1 className="sr-only">{t('profile.title')}</h1>
 
             <div className="space-y-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Profile Information</CardTitle>
+                        <CardTitle>{t('profile.title')}</CardTitle>
                         <CardDescription>
-                            Update your profile photo, name, and email address.
+                            {t('profile.subtitle')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -77,8 +79,8 @@ export default function Profile({
                             <AppUploader
                                 id="avatar"
                                 variant="avatar"
-                                label="Profile photo"
-                                description="JPG, PNG, WEBP or SVG up to 2 MB"
+                                label={t('profile.photo')}
+                                description={t('profile.photo_desc')}
                                 accept="image/jpeg,image/png,image/webp,image/svg+xml"
                                 maxSizeMB={2}
                                 fallback={getInitials(auth.user.name)}
@@ -103,7 +105,7 @@ export default function Profile({
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <AppInput
                                     id="name"
-                                    label="Name"
+                                    label={t('profile.name')}
                                     value={form.data.name}
                                     onChange={(e) =>
                                         form.setData('name', e.target.value)
@@ -111,14 +113,14 @@ export default function Profile({
                                     name="name"
                                     required
                                     autoComplete="name"
-                                    placeholder="Full name"
+                                    placeholder={t('profile.name_placeholder')}
                                     error={form.errors.name}
                                 />
 
                                 <AppInput
                                     id="email"
                                     type="email"
-                                    label="Email address"
+                                    label={t('profile.email')}
                                     value={form.data.email}
                                     onChange={(e) =>
                                         form.setData('email', e.target.value)
@@ -126,7 +128,7 @@ export default function Profile({
                                     name="email"
                                     required
                                     autoComplete="username"
-                                    placeholder="Email address"
+                                    placeholder={t('profile.email')}
                                     error={form.errors.email}
                                 />
                             </div>
@@ -135,22 +137,22 @@ export default function Profile({
                                 auth.user.email_verified_at === null && (
                                     <div className="rounded-lg border border-border bg-secondary/40 p-3 text-sm">
                                         <p className="text-muted-foreground">
-                                            Your email address is unverified.{' '}
+                                            {t('profile.unverified')}{' '}
                                             <Link
                                                 href={send()}
                                                 as="button"
                                                 className="font-medium text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-ring active:opacity-80 disabled:pointer-events-none disabled:opacity-50"
                                             >
-                                                Click here to re-send the
-                                                verification email.
+                                                {t(
+                                                    'profile.resend_verification',
+                                                )}
                                             </Link>
                                         </p>
 
                                         {status ===
                                             'verification-link-sent' && (
                                             <p className="mt-2 text-xs font-medium text-primary">
-                                                A new verification link has been
-                                                sent to your email address.
+                                                {t('profile.verification_sent')}
                                             </p>
                                         )}
                                     </div>
@@ -159,7 +161,7 @@ export default function Profile({
                             <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
                                 {form.recentlySuccessful && (
                                     <span className="text-xs font-medium text-muted-foreground">
-                                        Saved
+                                        {t('profile.saved')}
                                     </span>
                                 )}
                                 <AppButton
@@ -168,7 +170,7 @@ export default function Profile({
                                     icon={<Save />}
                                     data-test="update-profile-button"
                                 >
-                                    Save Profile
+                                    {t('profile.save')}
                                 </AppButton>
                             </div>
                         </form>

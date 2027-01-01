@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Website\ContactController;
 use App\Http\Controllers\Website\WebsiteController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/locale', LocaleController::class)->name('locale.update');
 
 // Public informational website (no customer/worker web login or registration).
 Route::get('/sitemap.xml', [WebsiteController::class, 'sitemap'])->name('website.sitemap');

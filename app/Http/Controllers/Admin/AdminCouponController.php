@@ -28,14 +28,14 @@ class AdminCouponController extends Controller
     {
         $this->couponService->create($request->validated(), $request->user()?->id);
 
-        return back()->with('success', 'Coupon created.');
+        return back()->with('success', __('messages.coupon.created'));
     }
 
     public function update(SaveCouponRequest $request, Coupon $coupon): RedirectResponse
     {
         $this->couponService->update($coupon, $request->validated());
 
-        return back()->with('success', 'Coupon updated.');
+        return back()->with('success', __('messages.coupon.updated'));
     }
 
     public function toggle(Coupon $coupon): RedirectResponse
@@ -44,7 +44,7 @@ class AdminCouponController extends Controller
 
         $this->couponService->toggle($coupon);
 
-        return back()->with('success', 'Coupon status updated.');
+        return back()->with('success', __('messages.coupon.status_updated'));
     }
 
     public function destroy(Coupon $coupon): RedirectResponse
@@ -53,6 +53,6 @@ class AdminCouponController extends Controller
 
         $this->couponService->delete($coupon);
 
-        return back()->with('success', 'Coupon deleted.');
+        return back()->with('success', __('messages.coupon.deleted'));
     }
 }

@@ -98,6 +98,6 @@ class AdminExportController extends Controller
             },
         ]);
 
-        return back()->with('success', 'Export queued. You will be notified when it is ready.');
+        return back()->with('success', __('messages.export.queued'));
     }
 }

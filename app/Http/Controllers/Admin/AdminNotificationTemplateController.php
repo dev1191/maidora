@@ -38,7 +38,7 @@ class AdminNotificationTemplateController extends Controller
     {
         $this->templateService->create($request->validated());
 
-        return back()->with('success', 'Notification template created.');
+        return back()->with('success', __('messages.notification_template.created'));
     }
 
     public function update(
@@ -47,7 +47,7 @@ class AdminNotificationTemplateController extends Controller
     ): RedirectResponse {
         $this->templateService->update($notificationTemplate, $request->validated());
 
-        return back()->with('success', 'Notification template updated.');
+        return back()->with('success', __('messages.notification_template.updated'));
     }
 
     public function toggle(Request $request, NotificationTemplate $notificationTemplate): RedirectResponse
@@ -56,7 +56,7 @@ class AdminNotificationTemplateController extends Controller
 
         $this->templateService->toggle($notificationTemplate);
 
-        return back()->with('success', 'Template status updated.');
+        return back()->with('success', __('messages.notification_template.status_updated'));
     }
 
     public function destroy(Request $request, NotificationTemplate $notificationTemplate): RedirectResponse
@@ -65,7 +65,7 @@ class AdminNotificationTemplateController extends Controller
 
         $this->templateService->delete($notificationTemplate);
 
-        return back()->with('success', 'Notification template deleted.');
+        return back()->with('success', __('messages.notification_template.deleted'));
     }
 
     public function sendTest(Request $request, NotificationTemplate $notificationTemplate): RedirectResponse
@@ -78,7 +78,7 @@ class AdminNotificationTemplateController extends Controller
             $request->integer('user_id') ?: null,
         );
 
-        return back()->with('success', "Test {$notificationTemplate->channel} notification queued.");
+        return back()->with('success', __('messages.notification_template.test_queued', ['channel' => $notificationTemplate->channel]));
     }
 
     public function broadcast(Request $request, NotificationTemplate $notificationTemplate): RedirectResponse
@@ -87,6 +87,6 @@ class AdminNotificationTemplateController extends Controller
 
         $this->templateService->broadcast($notificationTemplate);
 
-        return back()->with('success', "Broadcast queued for {$notificationTemplate->name}.");
+        return back()->with('success', __('messages.notification_template.broadcast_queued', ['name' => $notificationTemplate->name]));
     }
 }

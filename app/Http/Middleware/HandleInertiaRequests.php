@@ -101,10 +101,13 @@ class HandleInertiaRequests extends Middleware
 
         $user = $request->user();
 
+        $locale = app()->getLocale();
+
         return [
             ...parent::share($request),
             'name' => $platformName,
             'tagline' => $tagline,
+            'locale' => $locale,
             'appLinks' => $appLinks,
             'branding' => $branding,
             'appearance' => $appearance,

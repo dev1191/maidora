@@ -1,5 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import { Save } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
@@ -48,6 +49,7 @@ const THEME_OPTIONS: Array<{ label: string; value: ThemeMode }> = [
 
 export default function Appearance({ appearance }: AppearanceProps) {
     const { updateAppearance } = useAppearance();
+    const { t } = useTranslation('admin');
 
     const { data, setData, put, processing, errors, recentlySuccessful } =
         useForm({
@@ -71,15 +73,15 @@ export default function Appearance({ appearance }: AppearanceProps) {
 
     return (
         <>
-            <Head title="Appearance settings" />
+            <Head title={t('appearance.title')} />
 
-            <h1 className="sr-only">Appearance settings</h1>
+            <h1 className="sr-only">{t('appearance.title')}</h1>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Appearance Settings</CardTitle>
+                    <CardTitle>{t('appearance.title')}</CardTitle>
                     <CardDescription>
-                        Customize theme mode, brand colors, and border radius.
+                        {t('appearance.subtitle')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -87,7 +89,7 @@ export default function Appearance({ appearance }: AppearanceProps) {
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="grid gap-2">
                                 <Label htmlFor="primary_color">
-                                    Primary Color
+                                    {t('appearance.primary_color')}
                                 </Label>
                                 <div className="flex items-center gap-2">
                                     <input
@@ -121,7 +123,7 @@ export default function Appearance({ appearance }: AppearanceProps) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="secondary_color">
-                                    Secondary Color
+                                    {t('appearance.secondary_color')}
                                 </Label>
                                 <div className="flex items-center gap-2">
                                     <input
@@ -157,7 +159,7 @@ export default function Appearance({ appearance }: AppearanceProps) {
                         <div className="grid gap-4 sm:grid-cols-2">
                             <AppSelect
                                 id="radius"
-                                label="Border Radius"
+                                label={t('appearance.border_radius')}
                                 value={data.radius}
                                 onValueChange={(value) =>
                                     setData('radius', value)
@@ -167,7 +169,7 @@ export default function Appearance({ appearance }: AppearanceProps) {
                             />
 
                             <div className="grid gap-2">
-                                <Label>Theme Mode</Label>
+                                <Label>{t('appearance.theme_mode')}</Label>
                                 <div className="inline-flex h-10 gap-1 rounded-[10px] bg-muted p-1">
                                     {THEME_OPTIONS.map((option) => (
                                         <button
@@ -183,7 +185,7 @@ export default function Appearance({ appearance }: AppearanceProps) {
                                                     : 'text-muted-foreground hover:text-foreground'
                                             }`}
                                         >
-                                            {option.label}
+                                            {t(`appearance.${option.value}`)}
                                         </button>
                                     ))}
                                 </div>
@@ -194,7 +196,7 @@ export default function Appearance({ appearance }: AppearanceProps) {
                         <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
                             {recentlySuccessful && (
                                 <span className="text-xs font-medium text-muted-foreground">
-                                    Saved
+                                    {t('appearance.saved')}
                                 </span>
                             )}
                             <AppButton
@@ -202,7 +204,7 @@ export default function Appearance({ appearance }: AppearanceProps) {
                                 loading={processing}
                                 icon={<Save />}
                             >
-                                Save Appearance
+                                {t('appearance.save')}
                             </AppButton>
                         </div>
                     </form>

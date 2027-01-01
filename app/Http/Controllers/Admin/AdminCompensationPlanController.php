@@ -77,7 +77,7 @@ class AdminCompensationPlanController extends Controller
 
         $this->planService->createPlan($validated);
 
-        return back()->with('success', 'Compensation plan created.');
+        return back()->with('success', __('messages.compensation_plan.created'));
     }
 
     public function assign(Request $request, AssignCompensationPlanAction $action): RedirectResponse
@@ -106,7 +106,7 @@ class AdminCompensationPlanController extends Controller
             notes: $validated['notes'] ?? null,
         );
 
-        return back()->with('success', 'Compensation plan assigned to worker.');
+        return back()->with('success', __('messages.compensation_plan.assigned'));
     }
 
     public function update(Request $request, WorkerCompensationPlan $plan): RedirectResponse
@@ -131,7 +131,7 @@ class AdminCompensationPlanController extends Controller
 
         $plan = $this->planService->updatePlan($plan, $validated);
 
-        return back()->with('success', "Compensation plan [{$plan->name}] updated.");
+        return back()->with('success', __('messages.compensation_plan.updated', ['name' => $plan->name]));
     }
 
     public function updateAssignment(Request $request, WorkerCompensationPlanAssignment $assignment): RedirectResponse
@@ -148,6 +148,6 @@ class AdminCompensationPlanController extends Controller
 
         $this->planService->updateAssignment($assignment, $validated);
 
-        return back()->with('success', 'Worker compensation assignment updated.');
+        return back()->with('success', __('messages.compensation_plan.assignment_updated'));
     }
 }

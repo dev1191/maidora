@@ -41,7 +41,7 @@ class AdminEarningController extends Controller
 
         $action->execute($entry, $validated['reason']);
 
-        return back()->with('success', 'Earning entry reversed and daily statement rebuilt.');
+        return back()->with('success', __('messages.earning.reversed'));
     }
 
     public function export(Request $request): BinaryFileResponse

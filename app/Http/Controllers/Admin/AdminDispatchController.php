@@ -86,7 +86,7 @@ class AdminDispatchController extends Controller
         $admin = $request->user();
         $startDispatch->execute($booking, 'admin', $admin->id);
 
-        return back()->with('success', 'Dispatch started for booking.');
+        return back()->with('success', __('messages.dispatch.started'));
     }
 
     public function assign(
@@ -114,7 +114,7 @@ class AdminDispatchController extends Controller
             overrideReason: is_string($reason) ? $reason : null,
         );
 
-        return back()->with('success', 'Worker assigned to booking.');
+        return back()->with('success', __('messages.dispatch.assigned'));
     }
 
     public function reassign(
@@ -141,6 +141,6 @@ class AdminDispatchController extends Controller
             reason: (string) $validated['override_reason'],
         );
 
-        return back()->with('success', 'Worker reassigned to booking.');
+        return back()->with('success', __('messages.dispatch.reassigned'));
     }
 }

@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppDataTable } from '@/components/app-datatable';
 import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Button } from '@/components/ui/button';
@@ -48,29 +49,32 @@ export default function CustomersIndex({
         [],
     );
 
+    const { t } = useTranslation('admin');
+
     return (
         <>
-            <Head title="Customers" />
+            <Head title={t('customers.title')} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">
-                            Customers
+                            {t('customers.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Staff view of customer accounts and saved service
-                            addresses.
+                            {t('customers.subtitle')}
                         </p>
                     </div>
                     <Button variant="outline" asChild>
-                        <a href="/admin/customers/export">Export Excel</a>
+                        <a href="/admin/customers/export">
+                            {t('customers.export_excel')}
+                        </a>
                     </Button>
                 </div>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Customer Directory</CardTitle>
+                        <CardTitle>{t('customers.directory')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <AppDataTable
@@ -78,7 +82,7 @@ export default function CustomersIndex({
                             data={customers.data}
                             paginated={customers}
                             showColumnToggle
-                            emptyMessage="No customers found."
+                            emptyMessage={t('customers.empty')}
                             loading={tableLoading}
                             toolbar={
                                 <form

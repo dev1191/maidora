@@ -1,5 +1,6 @@
 import { Head, usePage } from '@inertiajs/react';
 import { FolderTree, Sparkles } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dashboard } from '@/routes/admin';
@@ -14,6 +15,7 @@ type Props = {
 
 export default function AdminCatalogIndex({ categories, services }: Props) {
     const { auth } = usePage().props;
+    const { t } = useTranslation('admin');
     const permissions = new Set(auth.permissions ?? []);
     const isSuperAdmin = (auth.roles ?? []).includes('super_admin');
     const canManage = isSuperAdmin || permissions.has('catalog.manage');
@@ -22,24 +24,29 @@ export default function AdminCatalogIndex({ categories, services }: Props) {
     const activeCategories = categories.filter((c) => c.active).length;
 
     const summary = [
-        { label: 'Total services', value: String(services.length) },
-        { label: 'Active services', value: String(activeServices) },
-        { label: 'Total categories', value: String(categories.length) },
-        { label: 'Active categories', value: String(activeCategories) },
+        { label: t('catalog.total_services'), value: String(services.length) },
+        { label: t('catalog.active_services'), value: String(activeServices) },
+        {
+            label: t('catalog.total_categories'),
+            value: String(categories.length),
+        },
+        {
+            label: t('catalog.active_categories'),
+            value: String(activeCategories),
+        },
     ];
 
     return (
         <>
-            <Head title="Services & Categories" />
+            <Head title={t('catalog.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-6">
                 <header className="space-y-2 border-b border-border pb-6">
                     <h1 className="min-w-0 text-3xl font-semibold tracking-tight text-foreground">
-                        Services &amp; Categories
+                        {t('catalog.title')}
                     </h1>
                     <p className="max-w-2xl text-sm text-muted-foreground">
-                        Create and edit the services and categories that make up
-                        the service catalog.
+                        {t('catalog.subtitle')}
                     </p>
                 </header>
 
@@ -63,7 +70,7 @@ export default function AdminCatalogIndex({ categories, services }: Props) {
                     <TabsList>
                         <TabsTrigger value="services">
                             <Sparkles className="size-4" />
-                            Services
+                            {t('catalog.services')}
                             <Badge
                                 variant="secondary"
                                 className="px-1.5 py-0 text-[11px] tabular-nums"
@@ -73,7 +80,7 @@ export default function AdminCatalogIndex({ categories, services }: Props) {
                         </TabsTrigger>
                         <TabsTrigger value="categories">
                             <FolderTree className="size-4" />
-                            Categories
+                            {t('catalog.categories')}
                             <Badge
                                 variant="secondary"
                                 className="px-1.5 py-0 text-[11px] tabular-nums"

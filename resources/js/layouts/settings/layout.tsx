@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Palette, ShieldCheck, User } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { edit as editAppearance } from '@/routes/appearance';
@@ -9,20 +10,17 @@ import { edit as editSecurity } from '@/routes/security';
 
 const sidebarNavItems = [
     {
-        title: 'Profile',
-        description: 'Name & email address',
+        key: 'profile',
         href: edit(),
         icon: User,
     },
     {
-        title: 'Security',
-        description: 'Password, 2FA & passkeys',
+        key: 'security',
         href: editSecurity(),
         icon: ShieldCheck,
     },
     {
-        title: 'Appearance',
-        description: 'Theme, colors & radius',
+        key: 'appearance',
         href: editAppearance(),
         icon: Palette,
     },
@@ -31,17 +29,17 @@ const sidebarNavItems = [
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { auth, appearance } = usePage().props;
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { t } = useTranslation('admin');
 
     return (
         <div className="max-w-8xl mx-auto flex w-full flex-col gap-6 p-4 md:p-6">
             <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
                 <div className="space-y-1">
                     <h1 className="text-2xl font-bold tracking-tight">
-                        Account Settings
+                        {t('account.title')}
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Manage your profile, security credentials, and workspace
-                        appearance.
+                        {t('account.subtitle')}
                     </p>
                 </div>
 
@@ -51,7 +49,11 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                     )}
                     {appearance?.theme && (
                         <Badge variant="secondary" className="capitalize">
-                            Theme: {appearance.theme}
+                            {t('account.theme_badge', {
+                                theme: t(`appearance.${appearance.theme}`, {
+                                    defaultValue: appearance.theme,
+                                }),
+                            })}
                         </Badge>
                     )}
                 </div>
@@ -59,7 +61,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
                 <nav
-                    aria-label="Account settings"
+                    aria-label={t('account.title')}
                     className="flex shrink-0 gap-2 overflow-x-auto pb-1 lg:w-64 lg:flex-col lg:overflow-visible lg:pb-0"
                 >
                     {sidebarNavItems.map((item) => {
@@ -68,7 +70,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
                         return (
                             <Link
-                                key={item.title}
+                                key={item.key}
                                 href={item.href}
                                 aria-current={active ? 'page' : undefined}
                                 className={`flex min-w-44 items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.99] ${
@@ -86,10 +88,10 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                 />
                                 <span>
                                     <span className="block text-sm font-semibold">
-                                        {item.title}
+                                        {t(`account.nav.${item.key}`)}
                                     </span>
                                     <span className="mt-0.5 block text-xs text-muted-foreground">
-                                        {item.description}
+                                        {t(`account.nav.${item.key}_desc`)}
                                     </span>
                                 </span>
                             </Link>

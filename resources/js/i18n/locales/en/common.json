@@ -1,0 +1,21 @@
+{
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "filter": "Filter",
+    "refresh": "Refresh",
+    "export_csv": "Export CSV",
+    "print_pdf": "Print / PDF",
+    "back": "Back",
+    "language": "Language",
+    "status": {
+        "pending": "Pending",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "paid": "Paid",
+        "active": "Active",
+        "inactive": "Inactive"
+    }
+}

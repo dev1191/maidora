@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { LayoutGrid, MapPin, RefreshCw } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppSelect } from '@/components/app-select';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -54,6 +55,7 @@ export default function AdminDashboardAnalytics({
     lastUpdatedAt = null,
 }: Props) {
     const { name } = usePage().props;
+    const { t } = useTranslation(['admin', 'common']);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [isFiltering, setIsFiltering] = useState(false);
 
@@ -135,14 +137,21 @@ export default function AdminDashboardAnalytics({
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                            {name} Analytics
+                            {t('admin:dashboard.analytics_title', { name })}
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             {selectedZoneName
-                                ? `Finance, ratings, and ${selectedDays}-day trends for ${selectedZoneName}.`
-                                : `Finance, ratings, and ${selectedDays}-day platform trends.`}
+                                ? t('admin:dashboard.analytics_subtitle_zone', {
+                                      zone: selectedZoneName,
+                                      days: selectedDays,
+                                  })
+                                : t('admin:dashboard.analytics_subtitle', {
+                                      days: selectedDays,
+                                  })}
                             {formattedLastUpdated
-                                ? ` Updated ${formattedLastUpdated}.`
+                                ? ` ${t('admin:dashboard.updated_at', {
+                                      time: formattedLastUpdated,
+                                  })}`
                                 : ''}
                         </p>
                     </div>
@@ -192,12 +201,12 @@ export default function AdminDashboardAnalytics({
                             loading={isRefreshing}
                         >
                             <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                            Refresh
+                            {t('common:refresh')}
                         </AppButton>
                         <AppButton asChild size="sm" variant="outline">
                             <Link href={dashboard()}>
                                 <LayoutGrid className="mr-1.5 h-3.5 w-3.5" />
-                                Overview
+                                {t('admin:nav.overview')}
                             </Link>
                         </AppButton>
                     </div>

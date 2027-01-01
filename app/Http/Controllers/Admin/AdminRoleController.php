@@ -68,6 +68,6 @@ class AdminRoleController extends Controller
             ])
             ->log("Updated permissions for role [{$role->name}]");
 
-        return back()->with('success', "Updated permissions for [{$role->name}].");
+        return back()->with('success', __('messages.role.permissions_updated', ['name' => $role->name]));
     }
 }

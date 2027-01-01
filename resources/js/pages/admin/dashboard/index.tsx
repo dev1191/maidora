@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
 import { BarChart3, FileText, MapPin, RefreshCw, Settings } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppSelect } from '@/components/app-select';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -41,6 +42,7 @@ export default function AdminDashboard({
     lastUpdatedAt = null,
 }: Props) {
     const { name, auth } = usePage().props;
+    const { t } = useTranslation(['admin', 'common']);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [isFiltering, setIsFiltering] = useState(false);
 
@@ -67,13 +69,13 @@ export default function AdminDashboard({
 
     const zoneOptions = useMemo(
         () => [
-            { value: 'all', label: 'All service areas' },
+            { value: 'all', label: t('admin:dashboard.all_service_areas') },
             ...zones.map((zone) => ({
                 value: String(zone.id),
                 label: zone.name,
             })),
         ],
-        [zones],
+        [zones, t],
     );
 
     const selectedZoneName = useMemo(() => {
@@ -135,14 +137,18 @@ export default function AdminDashboard({
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                            {name} Overview
+                            {t('admin:dashboard.overview_title', { name })}
                         </h1>
                         <p className="text-sm text-muted-foreground">
                             {selectedZoneName
-                                ? `Showing live operations for ${selectedZoneName}.`
-                                : 'Live operations, dispatch fulfilment, and platform activity.'}
+                                ? t('admin:dashboard.overview_subtitle_zone', {
+                                      zone: selectedZoneName,
+                                  })
+                                : t('admin:dashboard.overview_subtitle')}
                             {formattedLastUpdated
-                                ? ` Updated ${formattedLastUpdated}.`
+                                ? ` ${t('admin:dashboard.updated_at', {
+                                      time: formattedLastUpdated,
+                                  })}`
                                 : ''}
                         </p>
                     </div>
@@ -172,13 +178,13 @@ export default function AdminDashboard({
                             loading={isRefreshing}
                         >
                             <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                            Refresh
+                            {t('common:refresh')}
                         </AppButton>
                         {can('dashboard.analytics') && (
                             <AppButton asChild size="sm" variant="outline">
                                 <Link href={analyticsHref}>
                                     <BarChart3 className="mr-1.5 h-3.5 w-3.5" />
-                                    Analytics
+                                    {t('admin:nav.analytics')}
                                 </Link>
                             </AppButton>
                         )}
@@ -186,7 +192,7 @@ export default function AdminDashboard({
                             <AppButton asChild size="sm" variant="outline">
                                 <Link href={contentIndex()}>
                                     <FileText className="mr-1.5 h-3.5 w-3.5" />
-                                    Content
+                                    {t('admin:nav.content')}
                                 </Link>
                             </AppButton>
                         )}
@@ -194,7 +200,7 @@ export default function AdminDashboard({
                             <AppButton asChild size="sm">
                                 <Link href={settingsEdit()}>
                                     <Settings className="mr-1.5 h-3.5 w-3.5" />
-                                    Settings
+                                    {t('admin:nav.settings')}
                                 </Link>
                             </AppButton>
                         )}

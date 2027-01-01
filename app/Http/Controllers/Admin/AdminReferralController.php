@@ -50,7 +50,7 @@ class AdminReferralController extends Controller
             'is_active' => ! $referralCode->is_active,
         ]);
 
-        return back()->with('success', 'Referral code status updated.');
+        return back()->with('success', __('messages.referral.status_updated'));
     }
 
     public function markRewarded(Referral $referral): RedirectResponse
@@ -58,7 +58,7 @@ class AdminReferralController extends Controller
         Gate::authorize('referrals.manage');
 
         if ($referral->status === ReferralStatus::Rewarded) {
-            return back()->with('success', 'Referral is already rewarded.');
+            return back()->with('success', __('messages.referral.already_rewarded'));
         }
 
         DB::transaction(function () use ($referral): void {
@@ -71,6 +71,6 @@ class AdminReferralController extends Controller
             $referral->referralCode()->increment('total_reward_earned', (float) $referral->referrer_reward_amount);
         });
 
-        return back()->with('success', 'Referral marked as rewarded.');
+        return back()->with('success', __('messages.referral.marked_rewarded'));
     }
 }

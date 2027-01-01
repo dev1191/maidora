@@ -31,7 +31,7 @@ class AdminOperationsController extends Controller
 
         $this->operationsService->acknowledgeSos($alert, $request->user()?->id);
 
-        return back()->with('success', 'SOS alert acknowledged.');
+        return back()->with('success', __('messages.operations.sos_acknowledged'));
     }
 
     public function claimTicket(Request $request, SupportTicket $ticket): RedirectResponse
@@ -43,7 +43,7 @@ class AdminOperationsController extends Controller
 
         $this->operationsService->claimTicket($ticket, $actor);
 
-        return back()->with('success', 'Ticket claimed.');
+        return back()->with('success', __('messages.operations.ticket_claimed'));
     }
 
     public function assignTicket(Request $request, SupportTicket $ticket): RedirectResponse
@@ -59,6 +59,6 @@ class AdminOperationsController extends Controller
 
         $this->operationsService->assignTicket($ticket, $actor, (int) $validated['assigned_to']);
 
-        return back()->with('success', 'Ticket assigned.');
+        return back()->with('success', __('messages.operations.ticket_assigned'));
     }
 }

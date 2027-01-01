@@ -1,0 +1,16 @@
+{
+    "nav": {
+        "home": "Home",
+        "about": "About",
+        "pricing": "Pricing",
+        "areas": "Areas",
+        "faq": "FAQ",
+        "blog": "Blog",
+        "contact": "Contact"
+    },
+    "footer": {
+        "privacy_policy": "Privacy Policy",
+        "terms": "Terms",
+        "cancellation_policy": "Cancellation Policy"
+    }
+}

@@ -37,7 +37,7 @@ class AdminApiCredentialController extends Controller
             $request->file('credentials_file'),
         );
 
-        return back()->with('success', 'API credentials saved.');
+        return back()->with('success', __('messages.api_credential.saved'));
     }
 
     public function destroy(string $provider): RedirectResponse
@@ -46,6 +46,6 @@ class AdminApiCredentialController extends Controller
 
         $this->credentialService->destroy($provider);
 
-        return back()->with('success', 'API credentials removed.');
+        return back()->with('success', __('messages.api_credential.removed'));
     }
 }

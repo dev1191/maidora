@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useTranslation } from 'react-i18next';
 import {
     type PricingRuleItem,
     PricingRulesCard,
@@ -22,6 +23,7 @@ export default function PricingIndex({
     zones,
     services,
 }: Props) {
+    const { t } = useTranslation('admin');
     const activeZoneRules = zoneRules.filter((rule) => rule.active).length;
     const activePricingRules = pricingRules.filter(
         (rule) => rule.active,
@@ -29,36 +31,34 @@ export default function PricingIndex({
 
     const summary = [
         {
-            label: 'Active availability rules',
+            label: t('pricing.summary.active_availability_rules'),
             value: `${activeZoneRules} / ${zoneRules.length}`,
         },
         {
-            label: 'Active pricing overrides',
+            label: t('pricing.summary.active_pricing_overrides'),
             value: `${activePricingRules} / ${pricingRules.length}`,
         },
         {
-            label: 'Service zones',
+            label: t('pricing.summary.service_zones'),
             value: String(zones.length),
         },
         {
-            label: 'Catalog services',
+            label: t('pricing.summary.catalog_services'),
             value: String(services.length),
         },
     ];
 
     return (
         <>
-            <Head title="Zone Pricing & Availability" />
+            <Head title={t('pricing.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-6">
                 <header className="space-y-2 border-b border-border pb-6">
                     <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:break-word] text-foreground">
-                        Zone pricing &amp; availability
+                        {t('pricing.title')}
                     </h1>
                     <p className="max-w-2xl text-sm text-muted-foreground">
-                        Control which services are active per zone and override
-                        global pricing and tax settings for specific zones or
-                        services.
+                        {t('pricing.subtitle')}
                     </p>
                 </header>
 
@@ -81,13 +81,13 @@ export default function PricingIndex({
                 <Tabs defaultValue="availability" className="w-full space-y-4">
                     <TabsList>
                         <TabsTrigger value="availability">
-                            Zone availability
+                            {t('pricing.tabs.availability')}
                             <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-white tabular-nums">
                                 {zoneRules.length}
                             </span>
                         </TabsTrigger>
                         <TabsTrigger value="pricing">
-                            Pricing overrides
+                            {t('pricing.tabs.pricing')}
                             <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-white tabular-nums">
                                 {pricingRules.length}
                             </span>

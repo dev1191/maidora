@@ -69,7 +69,7 @@ class AdminShiftController extends Controller
             'status' => ShiftStatus::Scheduled,
         ]);
 
-        return back()->with('success', 'Worker shift scheduled.');
+        return back()->with('success', __('messages.shift.scheduled'));
     }
 
     public function bulkApprove(Request $request): RedirectResponse
@@ -90,7 +90,7 @@ class AdminShiftController extends Controller
             approverId: $actor->id,
         );
 
-        return back()->with('success', "Queued bulk approval for {$count} shift(s).");
+        return back()->with('success', __('messages.shift.bulk_approve_queued', ['count' => $count]));
     }
 
     public function approve(
@@ -113,7 +113,7 @@ class AdminShiftController extends Controller
             overrideEligibleMinutes: $validated['eligible_minutes'] ?? null,
         );
 
-        return back()->with('success', 'Shift attendance approved.');
+        return back()->with('success', __('messages.shift.approved'));
     }
 
     public function reject(
@@ -136,7 +136,7 @@ class AdminShiftController extends Controller
             rejectionReason: $validated['rejection_reason'],
         );
 
-        return back()->with('success', 'Shift attendance rejected.');
+        return back()->with('success', __('messages.shift.rejected'));
     }
 
     public function update(Request $request, WorkerShift $shift): RedirectResponse
@@ -161,7 +161,7 @@ class AdminShiftController extends Controller
             'status' => $validated['status'] ?? $shift->status,
         ]);
 
-        return back()->with('success', 'Shift updated.');
+        return back()->with('success', __('messages.shift.updated'));
     }
 
     public function destroy(WorkerShift $shift): RedirectResponse
@@ -170,7 +170,7 @@ class AdminShiftController extends Controller
 
         $shift->delete();
 
-        return back()->with('success', 'Shift deleted.');
+        return back()->with('success', __('messages.shift.deleted'));
     }
 
     public function approveLeave(int $leave): RedirectResponse
@@ -181,7 +181,7 @@ class AdminShiftController extends Controller
             ->where('id', $leave)
             ->update(['status' => 'approved', 'updated_at' => now()]);
 
-        return back()->with('success', 'Leave approved.');
+        return back()->with('success', __('messages.shift.leave_approved'));
     }
 
     public function rejectLeave(int $leave): RedirectResponse
@@ -192,7 +192,7 @@ class AdminShiftController extends Controller
             ->where('id', $leave)
             ->update(['status' => 'rejected', 'updated_at' => now()]);
 
-        return back()->with('success', 'Leave rejected.');
+        return back()->with('success', __('messages.shift.leave_rejected'));
     }
 
     public function approveAppeal(WorkerShift $shift): RedirectResponse
@@ -204,7 +204,7 @@ class AdminShiftController extends Controller
             'status' => ShiftStatus::Approved,
         ]);
 
-        return back()->with('success', 'Attendance appeal approved.');
+        return back()->with('success', __('messages.shift.appeal_approved'));
     }
 
     public function rejectAppeal(WorkerShift $shift): RedirectResponse
@@ -215,6 +215,6 @@ class AdminShiftController extends Controller
             'appeal_status' => 'rejected',
         ]);
 
-        return back()->with('success', 'Attendance appeal rejected.');
+        return back()->with('success', __('messages.shift.appeal_rejected'));
     }
 }

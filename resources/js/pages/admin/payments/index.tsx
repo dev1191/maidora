@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDateRangePicker } from '@/components/app-date-range';
 import { AppInput } from '@/components/app-input';
@@ -44,6 +45,7 @@ export default function AdminPaymentsIndex({
         filters.type === 'servicepacks' ? 'servicepacks' : 'bookings',
     );
     const [tableLoading, setTableLoading] = useState(false);
+    const { t } = useTranslation('admin');
 
     const columns = useMemo(() => createPaymentColumns(activeTab), [activeTab]);
 
@@ -94,17 +96,16 @@ export default function AdminPaymentsIndex({
 
     return (
         <>
-            <Head title="Payments" />
+            <Head title={t('payments.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1">
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Payments
+                            {t('payments.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Track gateway, wallet, and cash payment records
-                            decoupled from booking status.
+                            {t('payments.subtitle')}
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 tabular-nums">
@@ -114,13 +115,19 @@ export default function AdminPaymentsIndex({
                             asChild
                             className="focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.995]"
                         >
-                            <a href="/admin/payments/export">Export Excel</a>
+                            <a href="/admin/payments/export">
+                                {t('payments.export_excel')}
+                            </a>
                         </AppButton>
                         <Badge variant="secondary">
-                            {stats.paid_count} paid
+                            {t('payments.paid_count', {
+                                count: stats.paid_count,
+                            })}
                         </Badge>
                         <Badge variant="outline">
-                            {stats.pending_count} pending
+                            {t('payments.pending_count', {
+                                count: stats.pending_count,
+                            })}
                         </Badge>
                         <Badge variant="outline">
                             {stats.refunded_count} refunded
