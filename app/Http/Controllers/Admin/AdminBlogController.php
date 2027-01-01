@@ -39,10 +39,16 @@ class AdminBlogController extends Controller
         Gate::authorize('content.manage');
 
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'array'],
+            'title.en' => ['required', 'string', 'max:255'],
+            'title.hi' => ['nullable', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:blogs,slug'],
-            'excerpt' => ['nullable', 'string', 'max:500'],
-            'content' => ['required', 'string'],
+            'excerpt' => ['nullable', 'array'],
+            'excerpt.en' => ['nullable', 'string', 'max:500'],
+            'excerpt.hi' => ['nullable', 'string', 'max:500'],
+            'content' => ['required', 'array'],
+            'content.en' => ['required', 'string'],
+            'content.hi' => ['nullable', 'string'],
             'featured_image' => ['nullable', 'string'],
             'category' => ['nullable', 'string', 'max:100'],
             'status' => ['required', 'in:draft,published'],
@@ -62,9 +68,12 @@ class AdminBlogController extends Controller
             'blog' => [
                 'id' => $blog->id,
                 'title' => $blog->title,
+                'title_translations' => $blog->getTranslations('title'),
                 'slug' => $blog->slug,
                 'excerpt' => $blog->excerpt,
+                'excerpt_translations' => $blog->getTranslations('excerpt'),
                 'content' => $blog->content,
+                'content_translations' => $blog->getTranslations('content'),
                 'featured_image' => $blog->featured_image,
                 'category' => $blog->category,
                 'status' => $blog->status,
@@ -87,10 +96,16 @@ class AdminBlogController extends Controller
         Gate::authorize('content.manage');
 
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'array'],
+            'title.en' => ['required', 'string', 'max:255'],
+            'title.hi' => ['nullable', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:blogs,slug,'.$blog->id],
-            'excerpt' => ['nullable', 'string', 'max:500'],
-            'content' => ['required', 'string'],
+            'excerpt' => ['nullable', 'array'],
+            'excerpt.en' => ['nullable', 'string', 'max:500'],
+            'excerpt.hi' => ['nullable', 'string', 'max:500'],
+            'content' => ['required', 'array'],
+            'content.en' => ['required', 'string'],
+            'content.hi' => ['nullable', 'string'],
             'featured_image' => ['nullable', 'string'],
             'category' => ['nullable', 'string', 'max:100'],
             'status' => ['required', 'in:draft,published'],

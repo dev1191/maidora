@@ -1,11 +1,17 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Save } from 'lucide-react';
+import { useState } from 'react';
 import { AppButton } from '@/components/app-button';
 import { AppDatePicker } from '@/components/app-date-picker';
 import { AppEditor } from '@/components/app-editor';
 import { AppInput } from '@/components/app-input';
+import {
+    AppLocaleTabs,
+    type TranslatableValue,
+} from '@/components/app-locale-tabs';
 import { AppSelect } from '@/components/app-select';
 import { AppUploader } from '@/components/app-uploader';
+import type { SupportedLocale } from '@/i18n';
 import {
     Card,
     CardContent,
@@ -21,9 +27,12 @@ import {
 type BlogPost = {
     id: number;
     title: string;
+    title_translations?: Record<string, string>;
     slug: string;
     excerpt: string | null;
+    excerpt_translations?: Record<string, string>;
     content: string;
+    content_translations?: Record<string, string>;
     featured_image: string | null;
     category: string | null;
     status: string;
@@ -35,13 +44,33 @@ type Props = {
 };
 
 export default function AdminBlogsEdit({ blog }: Props) {
-    const form = useForm({
-        _method: 'put' as const,
-        title: blog.title,
+    const [activeLocale, setActiveLocale] = useState<SupportedLocale>('en');
+    const form = useForm<{
+        _method: 'put';
+        title: TranslatableValue;
+        slug: string;
+        excerpt: TranslatableValue;
+        content: TranslatableValue;
+        featured_image: File | string | null;
+        category: string;
+        status: string;
+        published_at: string;
+    }>({
+        _method: 'put',
+        title: {
+            en: blog.title_translations?.en ?? blog.title ?? '',
+            hi: blog.title_translations?.hi ?? '',
+        },
         slug: blog.slug,
-        excerpt: blog.excerpt ?? '',
-        content: blog.content,
-        featured_image: (blog.featured_image ?? null) as File | string | null,
+        excerpt: {
+            en: blog.excerpt_translations?.en ?? blog.excerpt ?? '',
+            hi: blog.excerpt_translations?.hi ?? '',
+        },
+        content: {
+            en: blog.content_translations?.en ?? blog.content ?? '',
+            hi: blog.content_translations?.hi ?? '',
+        },
+        featured_image: blog.featured_image ?? null,
         category: blog.category ?? '',
         status: blog.status,
         published_at: blog.published_at ?? '',
@@ -106,16 +135,37 @@ export default function AdminBlogsEdit({ blog }: Props) {
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-5">
+                            <AppLocaleTabs
+                                value={activeLocale}
+                                onChange={setActiveLocale}
+                            />
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <AppInput
                                     id="title"
-                                    label="Title"
-                                    value={form.data.title}
+                                    label={`Title (${activeLocale.toUpperCase()})`}
+                                    value={form.data.title[activeLocale] ?? ''}
                                     onChange={(e) =>
-                                        form.setData('title', e.target.value)
+                                        form.setData('title', {
+                                            ...form.data.title,
+                                            [activeLocale]: e.target.value,
+                                        })
                                     }
-                                    error={form.errors.title}
-                                    required
+                                    error={
+                                        (
+                                            form.errors as Record<
+                                                string,
+                                                string | undefined
+                                            >
+                                        )[`title.${activeLocale}`] ??
+                                        (
+                                            form.errors as Record<
+                                                string,
+                                                string | undefined
+                                            >
+                                        )['title.en'] ??
+                                        form.errors.title
+                                    }
+                                    required={activeLocale === 'en'}
                                 />
                                 <AppInput
                                     id="slug"
@@ -131,28 +181,57 @@ export default function AdminBlogsEdit({ blog }: Props) {
 
                             <AppInput
                                 id="excerpt"
-                                label="Excerpt"
+                                label={`Excerpt (${activeLocale.toUpperCase()})`}
                                 placeholder="Short summary shown in blog cards and search previews"
-                                value={form.data.excerpt}
+                                value={form.data.excerpt[activeLocale] ?? ''}
                                 onChange={(e) =>
-                                    form.setData('excerpt', e.target.value)
+                                    form.setData('excerpt', {
+                                        ...form.data.excerpt,
+                                        [activeLocale]: e.target.value,
+                                    })
                                 }
-                                error={form.errors.excerpt}
+                                error={
+                                    (
+                                        form.errors as Record<
+                                            string,
+                                            string | undefined
+                                        >
+                                    )[`excerpt.${activeLocale}`] ??
+                                    form.errors.excerpt
+                                }
                             />
 
                             <div className="space-y-2">
                                 <span className="text-sm font-medium">
-                                    Content
+                                    {`Content (${activeLocale.toUpperCase()})`}
                                 </span>
                                 <AppEditor
-                                    value={form.data.content}
+                                    key={`${blog.id}-${activeLocale}`}
+                                    value={
+                                        form.data.content[activeLocale] ?? ''
+                                    }
                                     onChange={(value) =>
-                                        form.setData('content', value)
+                                        form.setData('content', {
+                                            ...form.data.content,
+                                            [activeLocale]: value,
+                                        })
                                     }
                                 />
-                                {form.errors.content && (
+                                {((
+                                    form.errors as Record<
+                                        string,
+                                        string | undefined
+                                    >
+                                )[`content.${activeLocale}`] ??
+                                    form.errors.content) && (
                                     <p className="text-sm text-destructive">
-                                        {form.errors.content}
+                                        {(
+                                            form.errors as Record<
+                                                string,
+                                                string | undefined
+                                            >
+                                        )[`content.${activeLocale}`] ??
+                                            form.errors.content}
                                     </p>
                                 )}
                             </div>

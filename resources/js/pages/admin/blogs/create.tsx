@@ -5,8 +5,13 @@ import { AppButton } from '@/components/app-button';
 import { AppDatePicker } from '@/components/app-date-picker';
 import { AppEditor } from '@/components/app-editor';
 import { AppInput } from '@/components/app-input';
+import {
+    AppLocaleTabs,
+    type TranslatableValue,
+} from '@/components/app-locale-tabs';
 import { AppSelect } from '@/components/app-select';
 import { AppUploader } from '@/components/app-uploader';
+import type { SupportedLocale } from '@/i18n';
 import {
     Card,
     CardContent,
@@ -27,13 +32,23 @@ function slugify(value: string): string {
 
 export default function AdminBlogsCreate() {
     const [slugTouched, setSlugTouched] = useState(false);
+    const [activeLocale, setActiveLocale] = useState<SupportedLocale>('en');
 
-    const form = useForm({
-        title: '',
+    const form = useForm<{
+        title: TranslatableValue;
+        slug: string;
+        excerpt: TranslatableValue;
+        content: TranslatableValue;
+        featured_image: File | string | null;
+        category: string;
+        status: string;
+        published_at: string;
+    }>({
+        title: { en: '', hi: '' },
         slug: '',
-        excerpt: '',
-        content: '',
-        featured_image: null as File | string | null,
+        excerpt: { en: '', hi: '' },
+        content: { en: '', hi: '' },
+        featured_image: null,
         category: '',
         status: 'published',
         published_at: '',
@@ -98,24 +113,47 @@ export default function AdminBlogsCreate() {
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-5">
+                            <AppLocaleTabs
+                                value={activeLocale}
+                                onChange={setActiveLocale}
+                            />
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <AppInput
                                     id="title"
-                                    label="Title"
+                                    label={`Title (${activeLocale.toUpperCase()})`}
                                     placeholder="e.g. 5 Ways to Keep Your Kitchen Spotless"
-                                    value={form.data.title}
+                                    value={form.data.title[activeLocale] ?? ''}
                                     onChange={(e) => {
                                         const nextTitle = e.target.value;
                                         form.setData((prev) => ({
                                             ...prev,
-                                            title: nextTitle,
-                                            slug: slugTouched
-                                                ? prev.slug
-                                                : slugify(nextTitle),
+                                            title: {
+                                                ...prev.title,
+                                                [activeLocale]: nextTitle,
+                                            },
+                                            slug:
+                                                slugTouched ||
+                                                activeLocale !== 'en'
+                                                    ? prev.slug
+                                                    : slugify(nextTitle),
                                         }));
                                     }}
-                                    error={form.errors.title}
-                                    required
+                                    error={
+                                        (
+                                            form.errors as Record<
+                                                string,
+                                                string | undefined
+                                            >
+                                        )[`title.${activeLocale}`] ??
+                                        (
+                                            form.errors as Record<
+                                                string,
+                                                string | undefined
+                                            >
+                                        )['title.en'] ??
+                                        form.errors.title
+                                    }
+                                    required={activeLocale === 'en'}
                                 />
                                 <AppInput
                                     id="slug"
@@ -133,28 +171,57 @@ export default function AdminBlogsCreate() {
 
                             <AppInput
                                 id="excerpt"
-                                label="Excerpt"
+                                label={`Excerpt (${activeLocale.toUpperCase()})`}
                                 placeholder="Short summary shown in blog cards and search previews"
-                                value={form.data.excerpt}
+                                value={form.data.excerpt[activeLocale] ?? ''}
                                 onChange={(e) =>
-                                    form.setData('excerpt', e.target.value)
+                                    form.setData('excerpt', {
+                                        ...form.data.excerpt,
+                                        [activeLocale]: e.target.value,
+                                    })
                                 }
-                                error={form.errors.excerpt}
+                                error={
+                                    (
+                                        form.errors as Record<
+                                            string,
+                                            string | undefined
+                                        >
+                                    )[`excerpt.${activeLocale}`] ??
+                                    form.errors.excerpt
+                                }
                             />
 
                             <div className="space-y-2">
                                 <span className="text-sm font-medium">
-                                    Content
+                                    {`Content (${activeLocale.toUpperCase()})`}
                                 </span>
                                 <AppEditor
-                                    value={form.data.content}
+                                    key={`create-${activeLocale}`}
+                                    value={
+                                        form.data.content[activeLocale] ?? ''
+                                    }
                                     onChange={(value) =>
-                                        form.setData('content', value)
+                                        form.setData('content', {
+                                            ...form.data.content,
+                                            [activeLocale]: value,
+                                        })
                                     }
                                 />
-                                {form.errors.content && (
+                                {((
+                                    form.errors as Record<
+                                        string,
+                                        string | undefined
+                                    >
+                                )[`content.${activeLocale}`] ??
+                                    form.errors.content) && (
                                     <p className="text-sm text-destructive">
-                                        {form.errors.content}
+                                        {(
+                                            form.errors as Record<
+                                                string,
+                                                string | undefined
+                                            >
+                                        )[`content.${activeLocale}`] ??
+                                            form.errors.content}
                                     </p>
                                 )}
                             </div>
