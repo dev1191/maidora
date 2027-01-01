@@ -79,9 +79,13 @@ class AdminContentController extends Controller
 
         $validated = $request->validate([
             'slug' => ['required', 'string', 'max:255', 'unique:cms_pages,slug'],
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'array'],
+            'title.en' => ['required', 'string', 'max:255'],
+            'title.hi' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
-            'content' => ['required', 'string'],
+            'content' => ['required', 'array'],
+            'content.en' => ['required', 'string'],
+            'content.hi' => ['nullable', 'string'],
             'is_published' => ['sometimes', 'boolean'],
         ]);
 
@@ -122,8 +126,12 @@ class AdminContentController extends Controller
     {
         return $request->validate([
             'category' => ['nullable', 'string', 'max:64'],
-            'question' => ['required', 'string', 'max:255'],
-            'answer' => ['required', 'string', 'max:2000'],
+            'question' => ['required', 'array'],
+            'question.en' => ['required', 'string', 'max:255'],
+            'question.hi' => ['nullable', 'string', 'max:255'],
+            'answer' => ['required', 'array'],
+            'answer.en' => ['required', 'string', 'max:2000'],
+            'answer.hi' => ['nullable', 'string', 'max:2000'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:1000'],
             'is_published' => ['sometimes', 'boolean'],
         ]);
@@ -143,9 +151,13 @@ class AdminContentController extends Controller
         Gate::authorize('content.manage');
 
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'array'],
+            'title.en' => ['required', 'string', 'max:255'],
+            'title.hi' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
-            'content' => ['required', 'string'],
+            'content' => ['required', 'array'],
+            'content.en' => ['required', 'string'],
+            'content.hi' => ['nullable', 'string'],
             'is_published' => ['required', 'boolean'],
         ]);
 

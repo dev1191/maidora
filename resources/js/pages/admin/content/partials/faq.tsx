@@ -4,7 +4,12 @@ import { useMemo, useState } from 'react';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
+import {
+    AppLocaleTabs,
+    type TranslatableValue,
+} from '@/components/app-locale-tabs';
 import InputError from '@/components/input-error';
+import type { SupportedLocale } from '@/i18n';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -25,7 +30,9 @@ export type FaqItem = {
     id: number;
     category: string | null;
     question: string;
+    question_translations?: Record<string, string>;
     answer: string;
+    answer_translations?: Record<string, string>;
     sort_order: number;
     is_published: boolean;
 };
@@ -38,6 +45,15 @@ export function FaqManagerPartial({ faqs }: FaqManagerPartialProps) {
     const [activeCategory, setActiveCategory] = useState<string>('all');
     const [editingFaqId, setEditingFaqId] = useState<number | null>(null);
     const [published, setPublished] = useState<boolean>(true);
+    const [activeLocale, setActiveLocale] = useState<SupportedLocale>('en');
+    const [question, setQuestion] = useState<TranslatableValue>({
+        en: '',
+        hi: '',
+    });
+    const [answer, setAnswer] = useState<TranslatableValue>({
+        en: '',
+        hi: '',
+    });
 
     const editingFaq = useMemo(
         () => faqs.find((faq) => faq.id === editingFaqId) ?? null,
@@ -64,11 +80,23 @@ export function FaqManagerPartial({ faqs }: FaqManagerPartialProps) {
     function startEdit(faq: FaqItem) {
         setEditingFaqId(faq.id);
         setPublished(faq.is_published);
+        setActiveLocale('en');
+        setQuestion({
+            en: faq.question_translations?.en ?? faq.question ?? '',
+            hi: faq.question_translations?.hi ?? '',
+        });
+        setAnswer({
+            en: faq.answer_translations?.en ?? faq.answer ?? '',
+            hi: faq.answer_translations?.hi ?? '',
+        });
     }
 
     function cancelEdit() {
         setEditingFaqId(null);
         setPublished(true);
+        setActiveLocale('en');
+        setQuestion({ en: '', hi: '' });
+        setAnswer({ en: '', hi: '' });
     }
 
     return (
@@ -100,6 +128,31 @@ export function FaqManagerPartial({ faqs }: FaqManagerPartialProps) {
                                     name="is_published"
                                     value={published ? '1' : '0'}
                                 />
+                                <input
+                                    type="hidden"
+                                    name="question[en]"
+                                    value={question.en}
+                                />
+                                <input
+                                    type="hidden"
+                                    name="question[hi]"
+                                    value={question.hi ?? ''}
+                                />
+                                <input
+                                    type="hidden"
+                                    name="answer[en]"
+                                    value={answer.en}
+                                />
+                                <input
+                                    type="hidden"
+                                    name="answer[hi]"
+                                    value={answer.hi ?? ''}
+                                />
+
+                                <AppLocaleTabs
+                                    value={activeLocale}
+                                    onChange={setActiveLocale}
+                                />
 
                                 <AppInput
                                     id="category"
@@ -112,24 +165,46 @@ export function FaqManagerPartial({ faqs }: FaqManagerPartialProps) {
 
                                 <AppInput
                                     id="question"
-                                    name="question"
-                                    label="Question"
-                                    defaultValue={editingFaq?.question ?? ''}
-                                    error={errors.question}
-                                    required
+                                    label={`Question (${activeLocale.toUpperCase()})`}
+                                    value={question[activeLocale] ?? ''}
+                                    onChange={(e) =>
+                                        setQuestion((prev) => ({
+                                            ...prev,
+                                            [activeLocale]: e.target.value,
+                                        }))
+                                    }
+                                    error={
+                                        errors[`question.${activeLocale}`] ??
+                                        errors['question.en'] ??
+                                        errors.question
+                                    }
+                                    required={activeLocale === 'en'}
                                 />
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="answer">Answer</Label>
+                                    <Label htmlFor="answer">
+                                        {`Answer (${activeLocale.toUpperCase()})`}
+                                    </Label>
                                     <textarea
                                         id="answer"
-                                        name="answer"
                                         rows={4}
-                                        defaultValue={editingFaq?.answer ?? ''}
-                                        required
+                                        value={answer[activeLocale] ?? ''}
+                                        onChange={(e) =>
+                                            setAnswer((prev) => ({
+                                                ...prev,
+                                                [activeLocale]: e.target.value,
+                                            }))
+                                        }
+                                        required={activeLocale === 'en'}
                                         className="flex w-full rounded-[10px] border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20"
                                     />
-                                    <InputError message={errors.answer} />
+                                    <InputError
+                                        message={
+                                            errors[`answer.${activeLocale}`] ??
+                                            errors['answer.en'] ??
+                                            errors.answer
+                                        }
+                                    />
                                 </div>
 
                                 <AppInput
