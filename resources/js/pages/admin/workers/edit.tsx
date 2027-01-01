@@ -1,5 +1,6 @@
 import { Head, Link, useForm, router } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { index } from '@/routes/admin/workers';
 import { review as reviewService } from '@/routes/admin/workers/services';
 import {
@@ -40,6 +41,7 @@ export default function WorkersEdit({
     compensationPlans,
     documentTypes,
 }: Props) {
+    const { t } = useTranslation('admin');
     const form = useForm({
         _method: 'patch',
         display_name: worker.display_name,
@@ -113,15 +115,15 @@ export default function WorkersEdit({
 
     const selectedZoneName =
         zones.find((z) => String(z.id) === form.data.home_zone_id)?.name ??
-        'Unassigned';
+        t('workers.edit.unassigned');
     const selectedPlanName =
         compensationPlans.find(
             (p) => String(p.id) === form.data.compensation_plan_id,
-        )?.name ?? 'Default';
+        )?.name ?? t('workers.edit.default_plan');
 
     return (
         <>
-            <Head title={`Edit Worker: ${worker.display_name}`} />
+            <Head title={t('workers.edit.head_title', { name: worker.display_name })} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-8">
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b pb-6">
@@ -131,14 +133,13 @@ export default function WorkersEdit({
                             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
                         >
                             <ArrowLeft className="size-4" />
-                            <span>Workers</span>
+                            <span>{t('workers.edit.link_workers')}</span>
                         </Link>
                         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-                            Edit worker
+                            {t('workers.edit.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Update account details, operational zone, eligible
-                            services, and verification documents.
+                            {t('workers.edit.subtitle')}
                         </p>
                     </div>
                 </header>

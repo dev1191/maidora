@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     services: Array<{
@@ -17,19 +18,23 @@ export function WorkerServicesSection({
     onToggle,
     onReview,
 }: Props) {
+    const { t } = useTranslation('admin');
+
     return (
         <section className="space-y-4 rounded-xl border bg-card p-6">
             <div className="flex items-center justify-between gap-2">
                 <div className="space-y-1">
                     <h2 className="text-base font-semibold">
-                        Eligible services
+                        {t('workers.edit.services.title')}
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                        Select the services this worker is qualified to perform.
+                        {t('workers.edit.services.subtitle')}
                     </p>
                 </div>
                 <span className="text-xs font-medium text-muted-foreground">
-                    {selectedIds.length} selected
+                    {t('workers.edit.services.selected', {
+                        count: selectedIds.length,
+                    })}
                 </span>
             </div>
 
@@ -56,7 +61,7 @@ export function WorkerServicesSection({
                             {service.eligibility_status && (
                                 <div className="flex items-center justify-between gap-2 pt-1">
                                     <span className="text-xs font-medium text-muted-foreground">
-                                        Eligibility:
+                                        {t('workers.edit.services.eligibility')}
                                     </span>
                                     <span className="text-xs">
                                         {service.eligibility_status}
@@ -72,7 +77,7 @@ export function WorkerServicesSection({
                                             }
                                             className="rounded border border-green-100 bg-green-50 px-2 py-1 text-xs text-green-700 hover:bg-green-100"
                                         >
-                                            Approve
+                                            {t('workers.edit.services.approve')}
                                         </button>
                                         <button
                                             type="button"
@@ -84,7 +89,7 @@ export function WorkerServicesSection({
                                             }
                                             className="rounded border border-red-100 bg-red-50 px-2 py-1 text-xs text-red-700 hover:bg-red-100"
                                         >
-                                            Reject
+                                            {t('workers.edit.services.reject')}
                                         </button>
                                     </div>
                                 </div>

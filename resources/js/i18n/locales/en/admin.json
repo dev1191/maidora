@@ -89,7 +89,75 @@
         "title": "Workers",
         "subtitle": "Review worker onboarding, verification status, and assigned home zones.",
         "export_excel": "Export Excel",
-        "add_worker": "Add Worker"
+        "add_worker": "Add Worker",
+        "edit": {
+            "title": "Edit worker",
+            "head_title": "Edit Worker: {{name}}",
+            "subtitle": "Update account details, operational zone, eligible services, and verification documents.",
+            "link_workers": "Workers",
+            "unassigned": "Unassigned",
+            "default_plan": "Default",
+            "identity": {
+                "title": "Identity & access",
+                "subtitle": "Basic contact details used for worker app login and dispatch.",
+                "profile_photo": "Profile photo",
+                "full_name": "Full name",
+                "full_name_placeholder": "e.g. Chandra Kali",
+                "phone": "Phone number",
+                "email": "Email (optional)",
+                "email_placeholder": "worker@example.com",
+                "password": "Password (optional)",
+                "password_placeholder": "Auto-generated if left blank"
+            },
+            "operations": {
+                "title": "Operations & compensation",
+                "subtitle": "Assign home zone, initial approval state, and payout tier.",
+                "home_zone": "Home zone",
+                "home_zone_placeholder": "Select home zone",
+                "compensation_plan": "Compensation plan",
+                "compensation_plan_placeholder": "Select plan",
+                "approval_status": "Approval status",
+                "approved": "Approved",
+                "pending": "Pending",
+                "initial_availability": "Initial availability",
+                "offline": "Offline",
+                "online": "Online"
+            },
+            "services": {
+                "title": "Eligible services",
+                "subtitle": "Select the services this worker is qualified to perform.",
+                "selected": "{{count}} selected",
+                "eligibility": "Eligibility:",
+                "approve": "Approve",
+                "reject": "Reject"
+            },
+            "documents": {
+                "title": "Verification documents",
+                "subtitle": "Attach Aadhaar, PAN, or background check files (JPG, PNG, or PDF).",
+                "add_document": "Add document",
+                "no_documents": "No documents attached yet",
+                "no_documents_desc": "Upload one or more ID documents.",
+                "document_type": "Document type",
+                "document_type_placeholder": "Select type",
+                "file": "File",
+                "remove_document": "Remove document"
+            },
+            "summary": {
+                "new_worker": "New worker",
+                "phone_not_set": "Phone not set",
+                "zone": "Zone",
+                "plan": "Plan",
+                "status": "Status",
+                "services": "Services",
+                "documents": "Documents",
+                "documents_approved_note": "Uploaded documents are marked approved on creation.",
+                "creating": "Creating worker...",
+                "updating": "Updating worker...",
+                "create_worker": "Create worker",
+                "update_worker": "Update worker",
+                "cancel": "Cancel"
+            }
+        }
     },
     "customers": {
         "title": "Customers",

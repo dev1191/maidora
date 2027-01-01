@@ -89,7 +89,75 @@
         "title": "वर्कर",
         "subtitle": "वर्कर ऑनबोर्डिंग, सत्यापन स्थिति और निर्दिष्ट होम ज़ोन की समीक्षा करें।",
         "export_excel": "Excel निर्यात करें",
-        "add_worker": "वर्कर जोड़ें"
+        "add_worker": "वर्कर जोड़ें",
+        "edit": {
+            "title": "वर्कर संपादित करें",
+            "head_title": "वर्कर संपादित करें: {{name}}",
+            "subtitle": "खाता विवरण, परिचालन क्षेत्र, पात्र सेवाएँ और सत्यापन दस्तावेज़ अपडेट करें।",
+            "link_workers": "वर्कर",
+            "unassigned": "असाइन नहीं किया गया",
+            "default_plan": "डिफ़ॉल्ट",
+            "identity": {
+                "title": "पहचान और एक्सेस",
+                "subtitle": "वर्कर ऐप लॉगिन और डिस्पैच के लिए उपयोग किए जाने वाले मूल संपर्क विवरण।",
+                "profile_photo": "प्रोफ़ाइल फोटो",
+                "full_name": "पूरा नाम",
+                "full_name_placeholder": "उदा. चंद्रा कली",
+                "phone": "फ़ोन नंबर",
+                "email": "ईमेल (वैकल्पिक)",
+                "email_placeholder": "कर्मचारी@example.com",
+                "password": "पासवर्ड (वैकल्पिक)",
+                "password_placeholder": "खाली छोड़ने पर स्वतः जनरेट होगा।"
+            },
+            "operations": {
+                "title": "संचालन और मुआवज़ा",
+                "subtitle": "होम ज़ोन, प्रारंभिक स्वीकृति स्थिति और भुगतान स्तर निर्दिष्ट करें।",
+                "home_zone": "होम ज़ोन",
+                "home_zone_placeholder": "होम ज़ोन चुनें",
+                "compensation_plan": "मुआवज़ा योजना",
+                "compensation_plan_placeholder": "योजना चुनें",
+                "approval_status": "स्वीकृति स्थिति",
+                "approved": "स्वीकृत",
+                "pending": "लंबित",
+                "initial_availability": "प्रारंभिक उपलब्धता",
+                "offline": "ऑफ़लाइन",
+                "online": "ऑनलाइन"
+            },
+            "services": {
+                "title": "पात्र सेवाएँ",
+                "subtitle": "उन सेवाओं का चयन करें जिन्हें करने के लिए वर्कर योग्य है।",
+                "selected": "{{count}} चयनित",
+                "eligibility": "पात्रता:",
+                "approve": "स्वीकृत करें",
+                "reject": "अस्वीकार करें"
+            },
+            "documents": {
+                "title": "सत्यापन दस्तावेज़",
+                "subtitle": "आधार, पैन, या बैकग्राउंड जांच फ़ाइलें संलग्न करें (JPG, PNG, या PDF)।",
+                "add_document": "दस्तावेज़ जोड़ें",
+                "no_documents": "अभी तक कोई दस्तावेज़ संलग्न नहीं किया गया है।",
+                "no_documents_desc": "एक या अधिक पहचान दस्तावेज़ अपलोड करें।",
+                "document_type": "दस्तावेज़ प्रकार",
+                "document_type_placeholder": "प्रकार चुनें",
+                "file": "फ़ाइल",
+                "remove_document": "दस्तावेज़ हटाएं"
+            },
+            "summary": {
+                "new_worker": "नया वर्कर",
+                "phone_not_set": "फ़ोन सेट नहीं है",
+                "zone": "क्षेत्र",
+                "plan": "योजना",
+                "status": "स्थिति",
+                "services": "सेवाएँ",
+                "documents": "दस्तावेज़",
+                "documents_approved_note": "निर्माण पर अपलोड किए गए दस्तावेज़ स्वीकृत के रूप में चिह्नित किए जाते हैं।",
+                "creating": "वर्कर बनाया जा रहा है...",
+                "updating": "वर्कर अपडेट किया जा रहा है...",
+                "create_worker": "वर्कर बनाएं",
+                "update_worker": "वर्कर अपडेट करें",
+                "cancel": "रद्द करें"
+            }
+        }
     },
     "customers": {
         "title": "ग्राहक",

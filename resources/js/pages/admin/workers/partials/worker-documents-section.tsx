@@ -2,6 +2,7 @@ import { FileText, Plus, Trash2 } from 'lucide-react';
 import { AppButton } from '@/components/app-button';
 import { AppSelect } from '@/components/app-select';
 import { AppUploader } from '@/components/app-uploader';
+import { useTranslation } from 'react-i18next';
 
 export type WorkerDocumentRow = {
     document_type_id: string;
@@ -23,16 +24,17 @@ export function WorkerDocumentsSection({
     onRemove,
     onUpdate,
 }: Props) {
+    const { t } = useTranslation('admin');
+
     return (
         <section className="space-y-4 rounded-xl border bg-card p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                     <h2 className="text-base font-semibold">
-                        Verification documents
+                        {t('workers.edit.documents.title')}
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                        Attach Aadhaar, PAN, or background check files (JPG,
-                        PNG, or PDF).
+                        {t('workers.edit.documents.subtitle')}
                     </p>
                 </div>
                 <AppButton
@@ -42,7 +44,7 @@ export function WorkerDocumentsSection({
                     icon={<Plus className="size-4" />}
                     onClick={onAdd}
                 >
-                    Add document
+                    {t('workers.edit.documents.add_document')}
                 </AppButton>
             </div>
 
@@ -50,11 +52,10 @@ export function WorkerDocumentsSection({
                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-8 text-center">
                     <FileText className="mb-2 size-6 text-muted-foreground" />
                     <p className="text-sm font-medium">
-                        No documents attached yet
+                        {t('workers.edit.documents.no_documents')}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                        Click &ldquo;Add document&rdquo; to upload one or more
-                        IDs.
+                        {t('workers.edit.documents.no_documents_desc')}
                     </p>
                 </div>
             ) : (
@@ -65,8 +66,8 @@ export function WorkerDocumentsSection({
                             className="grid items-end gap-3 rounded-lg border bg-background p-3 md:grid-cols-[1fr_1fr_auto]"
                         >
                             <AppSelect
-                                label="Document type"
-                                placeholder="Select type"
+                                label={t('workers.edit.documents.document_type')}
+                                placeholder={t('workers.edit.documents.document_type_placeholder')}
                                 value={doc.document_type_id || undefined}
                                 onValueChange={(val) =>
                                     onUpdate(idx, { document_type_id: val })
@@ -77,7 +78,7 @@ export function WorkerDocumentsSection({
                                 }))}
                             />
                             <AppUploader
-                                label="File"
+                                label={t('workers.edit.documents.file')}
                                 value={doc.document_file}
                                 accept=".jpg,.jpeg,.png,.pdf"
                                 maxSizeMB={5}
@@ -90,7 +91,7 @@ export function WorkerDocumentsSection({
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                aria-label="Remove document"
+                                aria-label={t('workers.edit.documents.remove_document')}
                                 onClick={() => onRemove(idx)}
                             >
                                 <Trash2 className="size-4 text-muted-foreground" />

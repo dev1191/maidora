@@ -1,6 +1,7 @@
 import { AppInput } from '@/components/app-input';
 import { AppPhoneInput } from '@/components/app-phone-input';
 import { AppUploader } from '@/components/app-uploader';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     data: {
@@ -29,22 +30,23 @@ export function WorkerIdentitySection({
     onChange,
     onAvatarChange,
 }: Props) {
+    const { t } = useTranslation('admin');
+
     return (
         <section className="space-y-4 rounded-xl border bg-card p-6">
             <div className="space-y-1">
                 <h2 className="text-base font-semibold">
-                    Identity &amp; access
+                    {t('workers.edit.identity.title')}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                    Basic contact details used for worker app login and
-                    dispatch.
+                    {t('workers.edit.identity.subtitle')}
                 </p>
             </div>
 
             {onAvatarChange && (
                 <AppUploader
                     variant="avatar"
-                    label="Profile photo"
+                    label={t('workers.edit.identity.profile_photo')}
                     value={data.avatar ?? null}
                     accept="image/*"
                     maxSizeMB={2}
@@ -56,8 +58,8 @@ export function WorkerIdentitySection({
             <div className="grid gap-4 md:grid-cols-2">
                 <AppInput
                     id="worker-name"
-                    label="Full name"
-                    placeholder="e.g. Chandra Kali"
+                    label={t('workers.edit.identity.full_name')}
+                    placeholder={t('workers.edit.identity.full_name_placeholder')}
                     value={data.display_name}
                     onChange={(e) => onChange('display_name', e.target.value)}
                     error={errors.display_name}
@@ -65,7 +67,7 @@ export function WorkerIdentitySection({
                 />
                 <AppPhoneInput
                     id="worker-phone"
-                    label="Phone number"
+                    label={t('workers.edit.identity.phone')}
                     value={data.phone}
                     onChange={(val) => onChange('phone', val ?? '')}
                     error={errors.phone}
@@ -73,18 +75,18 @@ export function WorkerIdentitySection({
                 />
                 <AppInput
                     id="worker-email"
-                    label="Email (optional)"
+                    label={t('workers.edit.identity.email')}
                     type="email"
-                    placeholder="worker@example.com"
+                    placeholder={t('workers.edit.identity.email_placeholder')}
                     value={data.email}
                     onChange={(e) => onChange('email', e.target.value)}
                     error={errors.email}
                 />
                 <AppInput
                     id="worker-password"
-                    label="Password (optional)"
+                    label={t('workers.edit.identity.password')}
                     type="password"
-                    placeholder="Auto-generated if left blank"
+                    placeholder={t('workers.edit.identity.password_placeholder')}
                     value={data.password}
                     onChange={(e) => onChange('password', e.target.value)}
                     error={errors.password}
