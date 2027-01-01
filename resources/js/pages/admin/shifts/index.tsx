@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { CheckCheck, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
@@ -34,6 +35,7 @@ export default function AdminShiftsIndex({
     statuses: string[];
     zones: { id: number; name: string }[];
 }) {
+    const { t } = useTranslation('admin');
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [zoneId, setZoneId] = useState(filters.zone_id);
@@ -129,20 +131,22 @@ export default function AdminShiftsIndex({
         router.get(index().url, {}, { preserveState: true, replace: true });
     }
 
-    const columns = useMemo(() => createShiftColumns({ statuses }), [statuses]);
+    const columns = useMemo(
+        () => createShiftColumns({ statuses, t }),
+        [statuses, t],
+    );
 
     return (
         <>
-            <Head title="Worker Shifts" />
+            <Head title={t('shifts.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="space-y-1 border-b border-border pb-5">
                     <h1 className="text-2xl font-semibold tracking-tight">
-                        Worker Shifts & Attendance
+                        {t('shifts.heading')}
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Review check-in/check-out attendance submitted from the
-                        worker app and trigger shift earning calculations.
+                        {t('shifts.subtitle')}
                     </p>
                 </div>
 
@@ -154,15 +158,21 @@ export default function AdminShiftsIndex({
                         onValueChange={handleTabChange}
                     >
                         <TabsList className="flex h-auto flex-wrap justify-start">
-                            <TabsTrigger value="all">All</TabsTrigger>
+                            <TabsTrigger value="all">
+                                {t('shifts.tabs.all')}
+                            </TabsTrigger>
                             <TabsTrigger value="checked_out">
-                                Needs Review
+                                {t('shifts.tabs.checked_out')}
                             </TabsTrigger>
                             <TabsTrigger value="checked_in">
-                                Checked In
+                                {t('shifts.tabs.checked_in')}
                             </TabsTrigger>
-                            <TabsTrigger value="approved">Approved</TabsTrigger>
-                            <TabsTrigger value="rejected">Rejected</TabsTrigger>
+                            <TabsTrigger value="approved">
+                                {t('shifts.tabs.approved')}
+                            </TabsTrigger>
+                            <TabsTrigger value="rejected">
+                                {t('shifts.tabs.rejected')}
+                            </TabsTrigger>
                         </TabsList>
                     </Tabs>
 
@@ -173,21 +183,23 @@ export default function AdminShiftsIndex({
                             onClick={() => setBulkConfirmOpen(true)}
                         >
                             <CheckCheck className="mr-1.5 size-4" />
-                            Bulk Approve ({reviewableShiftIds.length})
+                            {t('shifts.bulk_approve', {
+                                count: reviewableShiftIds.length,
+                            })}
                         </AppButton>
                     )}
                 </div>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Shift Roster</CardTitle>
+                        <CardTitle>{t('shifts.roster')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <AppDataTable
                             columns={columns}
                             data={shifts.data}
                             paginated={shifts}
-                            emptyMessage="No shifts found."
+                            emptyMessage={t('shifts.empty')}
                             showColumnToggle
                             loading={tableLoading}
                             toolbar={
@@ -198,7 +210,9 @@ export default function AdminShiftsIndex({
                                     <div className="relative w-56">
                                         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                         <Input
-                                            placeholder="Search name, code, or zone..."
+                                            placeholder={t(
+                                                'shifts.search_placeholder',
+                                            )}
                                             value={search}
                                             onChange={(e) =>
                                                 setSearch(e.target.value)
@@ -215,11 +229,11 @@ export default function AdminShiftsIndex({
                                                 value === 'all' ? '' : value,
                                             )
                                         }
-                                        placeholder="All zones"
+                                        placeholder={t('shifts.zone_all')}
                                         options={[
                                             {
                                                 value: 'all',
-                                                label: 'All zones',
+                                                label: t('shifts.zone_all'),
                                             },
                                             ...zones.map((z) => ({
                                                 value: String(z.id),
@@ -233,7 +247,7 @@ export default function AdminShiftsIndex({
                                             setDateFrom(from);
                                             setDateTo(to);
                                         }}
-                                        placeholder="Date range"
+                                        placeholder={t('shifts.date_range')}
                                         clearable
                                         containerClassName="w-60"
                                     />
@@ -242,7 +256,7 @@ export default function AdminShiftsIndex({
                                         size="sm"
                                         variant="secondary"
                                     >
-                                        Filter
+                                        {t('shifts.btn_filter')}
                                     </Button>
                                     {hasFilters && (
                                         <Button
@@ -251,7 +265,7 @@ export default function AdminShiftsIndex({
                                             variant="ghost"
                                             onClick={resetFilters}
                                         >
-                                            Reset
+                                            {t('shifts.btn_reset')}
                                         </Button>
                                     )}
                                 </form>
@@ -264,9 +278,11 @@ export default function AdminShiftsIndex({
             <AppAlertDialog
                 open={bulkConfirmOpen}
                 onOpenChange={setBulkConfirmOpen}
-                title={`Bulk approve ${reviewableShiftIds.length} shift(s)?`}
-                description="All checked-out / checked-in shifts on this page will be marked approved and shift earnings will be calculated immediately."
-                confirmText="Approve All"
+                title={t('shifts.dialog.title', {
+                    count: reviewableShiftIds.length,
+                })}
+                description={t('shifts.dialog.description')}
+                confirmText={t('shifts.dialog.confirm')}
                 loading={bulkApproving}
                 onConfirm={handleBulkApprove}
             />

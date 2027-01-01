@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { AppDataTable } from '@/components/app-datatable';
 import { AppSelect } from '@/components/app-select';
@@ -24,18 +25,19 @@ export default function AdminShiftLeavesIndex({
     filters: { search: string; status: string };
     statuses: string[];
 }) {
+    const { t } = useTranslation('admin');
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const hasFilters = search !== '' || status !== '';
 
     function applyFilters(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        const params = new URLSearchParams();
-        if (search !== '') params.set('filter[search]', search);
-        if (status !== '') params.set('filter[status]', status);
         router.get(
-            params.size ? `${leavesIndex().url}?${params}` : leavesIndex().url,
-            {},
+            leavesIndex().url,
+            {
+                'filter[search]': search.trim() || undefined,
+                'filter[status]': status || undefined,
+            },
             { preserveState: true, replace: true },
         );
     }
@@ -50,27 +52,27 @@ export default function AdminShiftLeavesIndex({
         );
     }
 
-    const columns = useMemo(() => createLeaveColumns(), []);
+    const columns = useMemo(() => createLeaveColumns(t), [t]);
 
     return (
         <>
-            <Head title="Worker Leave Requests" />
+            <Head title={t('shifts.leaves.title')} />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="space-y-1 border-b border-border pb-5">
                     <h1 className="text-2xl font-semibold tracking-tight">
-                        Worker Leave Requests
+                        {t('shifts.leaves.title')}
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Review and approve or reject worker time-off requests.
+                        {t('shifts.leaves.subtitle')}
                     </p>
                 </div>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Leave Requests</CardTitle>
+                        <CardTitle>{t('shifts.leaves.card_title')}</CardTitle>
                         <CardDescription>
-                            Recent time-off requests from workers.
+                            {t('shifts.leaves.card_desc')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -78,7 +80,7 @@ export default function AdminShiftLeavesIndex({
                             columns={columns}
                             data={leaves.data}
                             paginated={leaves}
-                            emptyMessage="No leave requests found."
+                            emptyMessage={t('shifts.leaves.empty')}
                             showColumnToggle
                             toolbar={
                                 <form
@@ -86,7 +88,9 @@ export default function AdminShiftLeavesIndex({
                                     className="flex flex-wrap items-center gap-2"
                                 >
                                     <Input
-                                        placeholder="Search name, code, or reason..."
+                                        placeholder={t(
+                                            'shifts.leaves.search_placeholder',
+                                        )}
                                         value={search}
                                         onChange={(e) =>
                                             setSearch(e.target.value)
@@ -101,11 +105,15 @@ export default function AdminShiftLeavesIndex({
                                                 value === 'all' ? '' : value,
                                             )
                                         }
-                                        placeholder="All statuses"
+                                        placeholder={t(
+                                            'shifts.leaves.status_all',
+                                        )}
                                         options={[
                                             {
                                                 value: 'all',
-                                                label: 'All statuses',
+                                                label: t(
+                                                    'shifts.leaves.status_all',
+                                                ),
                                             },
                                             ...statuses.map((s) => ({
                                                 value: s,
@@ -118,7 +126,7 @@ export default function AdminShiftLeavesIndex({
                                         size="sm"
                                         variant="secondary"
                                     >
-                                        Filter
+                                        {t('shifts.leaves.btn_filter')}
                                     </Button>
                                     {hasFilters && (
                                         <Button
@@ -127,7 +135,7 @@ export default function AdminShiftLeavesIndex({
                                             variant="ghost"
                                             onClick={resetFilters}
                                         >
-                                            Reset
+                                            {t('shifts.leaves.btn_reset')}
                                         </Button>
                                     )}
                                 </form>

@@ -38,14 +38,19 @@ export type ShiftRow = {
 
 export function createShiftColumns({
     statuses,
+    t,
 }: {
     statuses: string[];
+    t: any;
 }): AppDataTableColumnDef<ShiftRow>[] {
     return [
         {
             accessorKey: 'shift_date',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Date" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('shifts.columns.date')}
+                />
             ),
             cell: ({ row }) => (
                 <span className="tabular-nums">{row.original.shift_date}</span>
@@ -54,7 +59,10 @@ export function createShiftColumns({
         {
             accessorKey: 'worker_name',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Worker" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('shifts.columns.worker')}
+                />
             ),
             cell: ({ row }) => (
                 <div>
@@ -68,14 +76,20 @@ export function createShiftColumns({
         {
             accessorKey: 'zone_name',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Zone" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('shifts.columns.zone')}
+                />
             ),
             cell: ({ row }) => <span>{row.original.zone_name ?? '—'}</span>,
         },
         {
             accessorKey: 'eligible_minutes',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Eligible Mins" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('shifts.columns.eligible_minutes')}
+                />
             ),
             cell: ({ row }) => (
                 <span className="tabular-nums">
@@ -86,7 +100,10 @@ export function createShiftColumns({
         {
             accessorKey: 'status',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Status" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('shifts.columns.status')}
+                />
             ),
             cell: ({ row }) => <StatusBadge status={row.original.status} />,
         },
@@ -94,7 +111,9 @@ export function createShiftColumns({
             id: 'actions',
             enableSorting: false,
             enableHiding: false,
-            header: () => <div className="text-right">Actions</div>,
+            header: () => (
+                <div className="text-right">{t('shifts.columns.actions')}</div>
+            ),
             cell: ({ row }) => {
                 const shift = row.original;
                 const canReview =
@@ -110,16 +129,20 @@ export function createShiftColumns({
                                     size="icon"
                                     className="size-8"
                                 >
-                                    <span className="sr-only">Open menu</span>
+                                    <span className="sr-only">
+                                        {t('shifts.columns.open_menu')}
+                                    </span>
                                     <MoreHorizontal className="size-4" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DropdownMenuLabel>
+                                    {t('shifts.columns.actions')}
+                                </DropdownMenuLabel>
                                 <DropdownMenuSub>
                                     <DropdownMenuSubTrigger>
                                         <RefreshCw className="mr-2 size-4" />
-                                        Change status
+                                        {t('shifts.columns.change_status')}
                                     </DropdownMenuSubTrigger>
                                     <DropdownMenuSubContent>
                                         <DropdownMenuRadioGroup
@@ -155,22 +178,23 @@ export function createShiftColumns({
                                             }
                                         >
                                             <Check className="mr-2 size-4" />
-                                            Approve
+                                            {t('shifts.columns.approve')}
                                         </DropdownMenuItem>
                                         <DropdownMenuItem
                                             onClick={() =>
                                                 router.post(
                                                     reject.url(shift.id),
                                                     {
-                                                        rejection_reason:
-                                                            'Attendance exception rejected',
+                                                        rejection_reason: t(
+                                                            'shifts.columns.rejection_reason',
+                                                        ),
                                                     },
                                                     { preserveScroll: true },
                                                 )
                                             }
                                         >
                                             <X className="mr-2 size-4" />
-                                            Reject
+                                            {t('shifts.columns.reject')}
                                         </DropdownMenuItem>
                                     </>
                                 )}
@@ -178,7 +202,13 @@ export function createShiftColumns({
                                 <DropdownMenuItem
                                     variant="destructive"
                                     onClick={() => {
-                                        if (confirm('Delete this shift?')) {
+                                        if (
+                                            confirm(
+                                                t(
+                                                    'shifts.columns.delete_confirm',
+                                                ),
+                                            )
+                                        ) {
                                             router.delete(
                                                 destroy.url(shift.id),
                                                 { preserveScroll: true },
@@ -187,7 +217,7 @@ export function createShiftColumns({
                                     }}
                                 >
                                     <Trash2 className="mr-2 size-4" />
-                                    Delete
+                                    {t('shifts.columns.delete')}
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>

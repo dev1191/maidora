@@ -1,4 +1,5 @@
 import { LogIn, LogOut, Users } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export type ShiftStatsData = {
@@ -8,19 +9,20 @@ export type ShiftStatsData = {
 };
 
 export function ShiftStats({ stats }: { stats: ShiftStatsData }) {
+    const { t } = useTranslation('admin');
     const cards = [
         {
-            title: 'Total workers',
+            title: t('shifts.stats.total_workers'),
             value: stats.total_workers,
             icon: Users,
         },
         {
-            title: 'Checked in today',
+            title: t('shifts.stats.checked_in_today'),
             value: stats.checked_in_today,
             icon: LogIn,
         },
         {
-            title: 'Checked out today',
+            title: t('shifts.stats.checked_out_today'),
             value: stats.checked_out_today,
             icon: LogOut,
         },

@@ -24,12 +24,15 @@ export type LeaveRow = {
     worker_code: string | null;
 };
 
-export function createLeaveColumns(): AppDataTableColumnDef<LeaveRow>[] {
+export function createLeaveColumns(t: any): AppDataTableColumnDef<LeaveRow>[] {
     return [
         {
             accessorKey: 'worker_name',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Worker" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('shifts.columns.worker')}
+                />
             ),
             cell: ({ row }) => (
                 <div>
@@ -43,7 +46,10 @@ export function createLeaveColumns(): AppDataTableColumnDef<LeaveRow>[] {
         {
             accessorKey: 'leave_date',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Date" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('shifts.columns.date')}
+                />
             ),
             cell: ({ row }) => (
                 <span className="tabular-nums">{row.original.leave_date}</span>
@@ -52,7 +58,10 @@ export function createLeaveColumns(): AppDataTableColumnDef<LeaveRow>[] {
         {
             accessorKey: 'reason',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Reason" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('shifts.leaves.columns.reason')}
+                />
             ),
             cell: ({ row }) => (
                 <span className="text-muted-foreground">
@@ -63,7 +72,10 @@ export function createLeaveColumns(): AppDataTableColumnDef<LeaveRow>[] {
         {
             accessorKey: 'status',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Status" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('shifts.columns.status')}
+                />
             ),
             cell: ({ row }) => <StatusBadge status={row.original.status} />,
         },
@@ -71,7 +83,9 @@ export function createLeaveColumns(): AppDataTableColumnDef<LeaveRow>[] {
             id: 'actions',
             enableSorting: false,
             enableHiding: false,
-            header: () => <div className="text-right">Actions</div>,
+            header: () => (
+                <div className="text-right">{t('shifts.columns.actions')}</div>
+            ),
             cell: ({ row }) => {
                 const leave = row.original;
 
@@ -84,12 +98,16 @@ export function createLeaveColumns(): AppDataTableColumnDef<LeaveRow>[] {
                                     size="icon"
                                     className="size-8"
                                 >
-                                    <span className="sr-only">Open menu</span>
+                                    <span className="sr-only">
+                                        {t('shifts.leaves.columns.open_menu')}
+                                    </span>
                                     <MoreHorizontal className="size-4" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DropdownMenuLabel>
+                                    {t('shifts.columns.actions')}
+                                </DropdownMenuLabel>
                                 <DropdownMenuItem
                                     onClick={() =>
                                         router.post(
@@ -100,7 +118,7 @@ export function createLeaveColumns(): AppDataTableColumnDef<LeaveRow>[] {
                                     }
                                 >
                                     <Check className="mr-2 size-4" />
-                                    Approve
+                                    {t('shifts.leaves.columns.approve')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                     onClick={() =>
@@ -112,7 +130,7 @@ export function createLeaveColumns(): AppDataTableColumnDef<LeaveRow>[] {
                                     }
                                 >
                                     <X className="mr-2 size-4" />
-                                    Reject
+                                    {t('shifts.leaves.columns.reject')}
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>

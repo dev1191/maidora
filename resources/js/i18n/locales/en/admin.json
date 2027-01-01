@@ -1401,6 +1401,72 @@
                 "btn_cancel": "Cancel",
                 "btn_apply": "Apply Adjustment"
             }
+        },
+        "shifts": {
+            "title": "Worker Shifts",
+            "heading": "Worker Shifts & Attendance",
+            "subtitle": "Review check-in/check-out attendance submitted from the worker app and trigger shift earning calculations.",
+            "stats": {
+                "total_workers": "Total workers",
+                "checked_in_today": "Checked in today",
+                "checked_out_today": "Checked out today"
+            },
+            "tabs": {
+                "all": "All",
+                "checked_out": "Needs Review",
+                "checked_in": "Checked In",
+                "approved": "Approved",
+                "rejected": "Rejected"
+            },
+            "bulk_approve": "Bulk Approve ({{count}})",
+            "roster": "Shift Roster",
+            "empty": "No shifts found.",
+            "search_placeholder": "Search name, code, or zone...",
+            "zone_all": "All zones",
+            "date_range": "Date range",
+            "btn_filter": "Filter",
+            "btn_reset": "Reset",
+            "dialog": {
+                "title": "Bulk approve {{count}} shift(s)?",
+                "description": "All checked-out / checked-in shifts on this page will be marked approved and shift earnings will be calculated immediately.",
+                "confirm": "Approve All"
+            },
+            "columns": {
+                "date": "Date",
+                "worker": "Worker",
+                "zone": "Zone",
+                "eligible_minutes": "Eligible Mins",
+                "status": "Status",
+                "actions": "Actions",
+                "open_menu": "Open menu",
+                "change_status": "Change status",
+                "approve": "Approve",
+                "reject": "Reject",
+                "delete": "Delete",
+                "delete_confirm": "Delete this shift?",
+                "rejection_reason": "Attendance exception rejected"
+            },
+            "leaves": {
+                "title": "Worker Leave Requests",
+                "subtitle": "Review and approve or reject worker time-off requests.",
+                "card_title": "Leave Requests",
+                "card_desc": "Recent time-off requests from workers.",
+                "empty": "No leave requests found.",
+                "search_placeholder": "Search name, code, or reason...",
+                "status_all": "All statuses",
+                "btn_filter": "Filter",
+                "btn_reset": "Reset",
+                "columns": {
+                    "worker": "Worker",
+                    "date": "Date",
+                    "reason": "Reason",
+                    "status": "Status",
+                    "actions": "Actions",
+                    "open_menu": "Open menu",
+                    "approve": "Approve",
+                    "reject": "Reject"
+                }
+            }
         }
     }
 }
