@@ -603,5 +603,55 @@
                 "btn_edit": "Edit"
             }
         }
+    },
+    "campaigns": {
+        "title": "Promotional Campaigns",
+        "subtitle": "Manage push, SMS, email, and in-app campaigns linked to coupons and service zones.",
+        "total": "{{count}} Campaigns",
+        "empty": "No campaigns created yet.",
+        "existing": "Campaigns",
+        "new_campaign": "New Campaign",
+        "create_campaign": "Create Campaign",
+        "edit_campaign": "Edit Campaign",
+        "form": {
+            "label_name": "Name",
+            "placeholder_name": "Monsoon Deep Clean",
+            "label_code": "Code",
+            "placeholder_code": "MONSOON26",
+            "label_channel": "Channel",
+            "label_status": "Status",
+            "label_audience": "Audience",
+            "label_linked_coupon": "Linked Coupon",
+            "option_none": "None",
+            "label_subject": "Subject / Title",
+            "placeholder_subject": "Optional email or push title",
+            "label_message": "Message",
+            "placeholder_message": "Write the promotional message...",
+            "label_starts_at": "Starts At",
+            "placeholder_starts_at": "Optional start",
+            "label_ends_at": "Ends At",
+            "placeholder_ends_at": "Optional end",
+            "label_image": "Campaign Banner Image",
+            "description_image": "PNG, JPG or WEBP · Fixed 1200×600 banner (2:1)",
+            "label_target_zones": "Target Zones (none = all zones)",
+            "btn_new": "New",
+            "btn_update": "Update Campaign",
+            "btn_create": "Create Campaign",
+            "btn_cancel": "Cancel",
+            "loading_update": "Updating...",
+            "loading_create": "Creating..."
+        },
+        "list": {
+            "coupon": "Coupon: {{code}}",
+            "audience": "Audience",
+            "zones": "Zones",
+            "all_zones": "All",
+            "sent": "Sent: {{count}}",
+            "btn_edit": "Edit",
+            "btn_pause": "Pause",
+            "btn_activate": "Activate",
+            "btn_send": "Send",
+            "aria_delete": "Delete {{code}}"
+        }
     }
 }

@@ -576,5 +576,55 @@
                 "btn_edit": "संपादित करें"
             }
         }
+    },
+    "campaigns": {
+        "title": "प्रचार अभियान",
+        "subtitle": "कूपन और सेवा क्षेत्रों से जुड़े पुश, एसएमएस, ईमेल और इन-ऐप अभियान प्रबंधित करें।",
+        "total": "{{count}} अभियान",
+        "empty": "अभी कोई अभियान नहीं बनाया गया है।",
+        "existing": "अभियान",
+        "new_campaign": "नया अभियान",
+        "create_campaign": "अभियान बनाएँ",
+        "edit_campaign": "अभियान संपादित करें",
+        "form": {
+            "label_name": "नाम",
+            "placeholder_name": "मानसून डीप क्लीन",
+            "label_code": "कोड",
+            "placeholder_code": "MONSOON26",
+            "label_channel": "चैनल",
+            "label_status": "स्थिति",
+            "label_audience": "दर्शक",
+            "label_linked_coupon": "लिंक किया गया कूपन",
+            "option_none": "कोई नहीं",
+            "label_subject": "विषय / शीर्षक",
+            "placeholder_subject": "वैकल्पिक ईमेल या पुश शीर्षक",
+            "label_message": "संदेश",
+            "placeholder_message": "प्रचार संदेश लिखें...",
+            "label_starts_at": "शुरू होता है",
+            "placeholder_starts_at": "वैकल्पिक प्रारंभ",
+            "label_ends_at": "समाप्त होता है",
+            "placeholder_ends_at": "वैकल्पिक समाप्ति",
+            "label_image": "अभियान बैनर छवि",
+            "description_image": "PNG, JPG या WEBP · निश्चित 1200×600 बैनर (2:1)",
+            "label_target_zones": "लक्ष्य क्षेत्र (कोई नहीं = सभी क्षेत्र)",
+            "btn_new": "नया",
+            "btn_update": "अभियान अपडेट करें",
+            "btn_create": "अभियान बनाएँ",
+            "btn_cancel": "रद्द करें",
+            "loading_update": "अपडेट हो रहा है...",
+            "loading_create": "बन रहा है..."
+        },
+        "list": {
+            "coupon": "कूपन: {{code}}",
+            "audience": "दर्शक",
+            "zones": "क्षेत्र",
+            "all_zones": "सभी",
+            "sent": "भेजा गया: {{count}}",
+            "btn_edit": "संपादित करें",
+            "btn_pause": "रोकें",
+            "btn_activate": "सक्रिय करें",
+            "btn_send": "भेजें",
+            "aria_delete": "{{code}} हटाएँ"
+        }
     }
 }

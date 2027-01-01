@@ -1,5 +1,6 @@
 import type { InertiaFormProps } from '@inertiajs/react';
 import { Plus, Save, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDatePicker } from '@/components/app-date-picker';
 import { AppInput } from '@/components/app-input';
@@ -91,6 +92,7 @@ export function CampaignFormPartial({
     onSubmit,
     onReset,
 }: Props) {
+    const { t } = useTranslation('admin');
     const toggleZone = (zoneId: number, checked: boolean) => {
         const current = form.data.zone_ids;
         form.setData(
@@ -105,7 +107,9 @@ export function CampaignFormPartial({
         <Card className="lg:col-span-5">
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
                 <CardTitle>
-                    {editingId !== null ? 'Edit Campaign' : 'Create Campaign'}
+                    {editingId !== null
+                        ? t('campaigns.form.edit_campaign')
+                        : t('campaigns.form.create_campaign')}
                 </CardTitle>
                 {editingId !== null && (
                     <AppButton
@@ -115,7 +119,7 @@ export function CampaignFormPartial({
                         icon={<Plus className="h-4 w-4" />}
                         onClick={onReset}
                     >
-                        New
+                        {t('campaigns.form.btn_new')}
                     </AppButton>
                 )}
             </CardHeader>
@@ -124,17 +128,17 @@ export function CampaignFormPartial({
                     <div className="grid grid-cols-2 gap-3">
                         <AppInput
                             id="campaign-name"
-                            label="Name"
+                            label={t('campaigns.form.label_name')}
                             value={form.data.name}
                             onChange={(e) =>
                                 form.setData('name', e.target.value)
                             }
-                            placeholder="Monsoon Deep Clean"
+                            placeholder={t('campaigns.form.placeholder_name')}
                             error={form.errors.name}
                         />
                         <AppInput
                             id="campaign-code"
-                            label="Code"
+                            label={t('campaigns.form.label_code')}
                             value={form.data.code}
                             onChange={(e) =>
                                 form.setData(
@@ -142,7 +146,7 @@ export function CampaignFormPartial({
                                     e.target.value.toUpperCase(),
                                 )
                             }
-                            placeholder="MONSOON26"
+                            placeholder={t('campaigns.form.placeholder_code')}
                             error={form.errors.code}
                         />
                     </div>
@@ -150,7 +154,7 @@ export function CampaignFormPartial({
                     <div className="grid grid-cols-2 gap-3">
                         <AppSelect
                             id="campaign-channel"
-                            label="Channel"
+                            label={t('campaigns.form.label_channel')}
                             value={form.data.channel}
                             onValueChange={(value) =>
                                 form.setData(
@@ -163,7 +167,7 @@ export function CampaignFormPartial({
                         />
                         <AppSelect
                             id="campaign-status"
-                            label="Status"
+                            label={t('campaigns.form.label_status')}
                             value={form.data.status}
                             onValueChange={(value) =>
                                 form.setData(
@@ -179,7 +183,7 @@ export function CampaignFormPartial({
                     <div className="grid grid-cols-2 gap-3">
                         <AppSelect
                             id="campaign-audience"
-                            label="Audience"
+                            label={t('campaigns.form.label_audience')}
                             value={form.data.audience_type}
                             onValueChange={(value) =>
                                 form.setData(
@@ -192,7 +196,7 @@ export function CampaignFormPartial({
                         />
                         <AppSelect
                             id="campaign-coupon"
-                            label="Linked Coupon"
+                            label={t('campaigns.form.label_linked_coupon')}
                             value={form.data.coupon_id || 'none'}
                             onValueChange={(value) =>
                                 form.setData(
@@ -201,7 +205,10 @@ export function CampaignFormPartial({
                                 )
                             }
                             options={[
-                                { value: 'none', label: 'None' },
+                                {
+                                    value: 'none',
+                                    label: t('campaigns.form.option_none'),
+                                },
                                 ...coupons.map((coupon) => ({
                                     value: String(coupon.id),
                                     label: `${coupon.code} — ${coupon.name}`,
@@ -213,17 +220,19 @@ export function CampaignFormPartial({
 
                     <AppInput
                         id="campaign-subject"
-                        label="Subject / Title"
+                        label={t('campaigns.form.label_subject')}
                         value={form.data.subject}
                         onChange={(e) =>
                             form.setData('subject', e.target.value)
                         }
-                        placeholder="Optional email or push title"
+                        placeholder={t('campaigns.form.placeholder_subject')}
                         error={form.errors.subject}
                     />
 
                     <div className="grid gap-2">
-                        <Label htmlFor="campaign-message">Message</Label>
+                        <Label htmlFor="campaign-message">
+                            {t('campaigns.form.label_message')}
+                        </Label>
                         <textarea
                             id="campaign-message"
                             rows={3}
@@ -231,7 +240,9 @@ export function CampaignFormPartial({
                             onChange={(e) =>
                                 form.setData('message', e.target.value)
                             }
-                            placeholder="Write the promotional message..."
+                            placeholder={t(
+                                'campaigns.form.placeholder_message',
+                            )}
                             className="w-full rounded-[10px] border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25"
                         />
                         <InputError message={form.errors.message} />
@@ -240,10 +251,12 @@ export function CampaignFormPartial({
                     <div className="grid grid-cols-2 gap-3">
                         <AppDatePicker
                             id="campaign-starts-at"
-                            label="Starts At"
+                            label={t('campaigns.form.label_starts_at')}
                             withTime
                             clearable
-                            placeholder="Optional start"
+                            placeholder={t(
+                                'campaigns.form.placeholder_starts_at',
+                            )}
                             value={form.data.starts_at}
                             onChange={(value) =>
                                 form.setData('starts_at', value)
@@ -252,10 +265,12 @@ export function CampaignFormPartial({
                         />
                         <AppDatePicker
                             id="campaign-ends-at"
-                            label="Ends At"
+                            label={t('campaigns.form.label_ends_at')}
                             withTime
                             clearable
-                            placeholder="Optional end"
+                            placeholder={t(
+                                'campaigns.form.placeholder_ends_at',
+                            )}
                             value={form.data.ends_at}
                             onChange={(value) => form.setData('ends_at', value)}
                             error={form.errors.ends_at}
@@ -264,8 +279,8 @@ export function CampaignFormPartial({
 
                     <AppUploader
                         id="campaign-image"
-                        label="Campaign Banner Image"
-                        description="PNG, JPG or WEBP · Fixed 1200×600 banner (2:1)"
+                        label={t('campaigns.form.label_image')}
+                        description={t('campaigns.form.description_image')}
                         maxSizeMB={4}
                         value={form.data.image}
                         defaultValue={
@@ -287,7 +302,7 @@ export function CampaignFormPartial({
                     {zones.length > 0 && (
                         <div className="space-y-2 rounded-md border p-3">
                             <Label className="text-xs tracking-wide text-muted-foreground uppercase">
-                                Target Zones (none = all zones)
+                                {t('campaigns.form.label_target_zones')}
                             </Label>
                             <div className="grid max-h-32 grid-cols-2 gap-2 overflow-y-auto">
                                 {zones.map((zone) => (
@@ -321,8 +336,8 @@ export function CampaignFormPartial({
                             loading={form.processing}
                             loadingText={
                                 editingId !== null
-                                    ? 'Updating...'
-                                    : 'Creating...'
+                                    ? t('campaigns.form.loading_update')
+                                    : t('campaigns.form.loading_create')
                             }
                             icon={
                                 editingId !== null ? (
@@ -333,8 +348,8 @@ export function CampaignFormPartial({
                             }
                         >
                             {editingId !== null
-                                ? 'Update Campaign'
-                                : 'Create Campaign'}
+                                ? t('campaigns.form.btn_update')
+                                : t('campaigns.form.btn_create')}
                         </AppButton>
                         {editingId !== null && (
                             <AppButton
@@ -343,7 +358,7 @@ export function CampaignFormPartial({
                                 icon={<X className="h-4 w-4" />}
                                 onClick={onReset}
                             >
-                                Cancel
+                                {t('campaigns.form.btn_cancel')}
                             </AppButton>
                         )}
                     </div>

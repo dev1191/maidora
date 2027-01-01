@@ -7,6 +7,7 @@ import {
     Send,
     Trash2,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
 import { Badge } from '@/components/ui/badge';
@@ -60,15 +61,16 @@ type Props = {
 };
 
 export function CampaignListPartial({ campaigns, canManage, onEdit }: Props) {
+    const { t } = useTranslation('admin');
     return (
         <Card className={canManage ? 'lg:col-span-7' : ''}>
             <CardHeader>
-                <CardTitle>Campaigns</CardTitle>
+                <CardTitle>{t('campaigns.list.existing')}</CardTitle>
             </CardHeader>
             <CardContent>
                 {campaigns.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        No campaigns created yet.
+                        {t('campaigns.list.empty')}
                     </p>
                 ) : (
                     <div className="space-y-3">
@@ -107,8 +109,12 @@ export function CampaignListPartial({ campaigns, canManage, onEdit }: Props) {
                                             </Badge>
                                             {campaign.coupon_code && (
                                                 <Badge variant="secondary">
-                                                    Coupon:{' '}
-                                                    {campaign.coupon_code}
+                                                    {t(
+                                                        'campaigns.list.coupon',
+                                                        {
+                                                            code: campaign.coupon_code,
+                                                        },
+                                                    )}
                                                 </Badge>
                                             )}
                                         </div>
@@ -119,7 +125,7 @@ export function CampaignListPartial({ campaigns, canManage, onEdit }: Props) {
 
                                         <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                                             <span>
-                                                Audience:{' '}
+                                                {t('campaigns.list.audience')}:{' '}
                                                 {campaign.audience_type.replaceAll(
                                                     '_',
                                                     ' ',
@@ -127,16 +133,20 @@ export function CampaignListPartial({ campaigns, canManage, onEdit }: Props) {
                                             </span>
                                             <span>·</span>
                                             <span>
-                                                Zones:{' '}
+                                                {t('campaigns.list.zones')}:{' '}
                                                 {campaign.zone_names.length > 0
                                                     ? campaign.zone_names.join(
                                                           ', ',
                                                       )
-                                                    : 'All'}
+                                                    : t(
+                                                          'campaigns.list.all_zones',
+                                                      )}
                                             </span>
                                             <span>·</span>
                                             <span>
-                                                Sent: {campaign.sent_count}
+                                                {t('campaigns.list.sent', {
+                                                    count: campaign.sent_count,
+                                                })}
                                             </span>
                                         </div>
                                     </div>
@@ -153,7 +163,7 @@ export function CampaignListPartial({ campaigns, canManage, onEdit }: Props) {
                                             }
                                             onClick={() => onEdit(campaign)}
                                         >
-                                            Edit
+                                            {t('campaigns.list.btn_edit')}
                                         </AppButton>
                                         <AppButton
                                             type="button"
@@ -183,8 +193,10 @@ export function CampaignListPartial({ campaigns, canManage, onEdit }: Props) {
                                             }
                                         >
                                             {campaign.status === 'active'
-                                                ? 'Pause'
-                                                : 'Activate'}
+                                                ? t('campaigns.list.btn_pause')
+                                                : t(
+                                                      'campaigns.list.btn_activate',
+                                                  )}
                                         </AppButton>
                                         <AppButton
                                             type="button"
@@ -201,13 +213,18 @@ export function CampaignListPartial({ campaigns, canManage, onEdit }: Props) {
                                                 )
                                             }
                                         >
-                                            Send
+                                            {t('campaigns.list.btn_send')}
                                         </AppButton>
                                         <AppButton
                                             type="button"
                                             size="icon"
                                             variant="destructive"
-                                            aria-label={`Delete ${campaign.code}`}
+                                            aria-label={t(
+                                                'campaigns.list.aria_delete',
+                                                {
+                                                    code: campaign.code,
+                                                },
+                                            )}
                                             icon={
                                                 <Trash2 className="h-3.5 w-3.5" />
                                             }

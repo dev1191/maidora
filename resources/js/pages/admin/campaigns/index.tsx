@@ -1,5 +1,6 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import {
     store as storeCampaign,
@@ -49,6 +50,7 @@ export default function CampaignsIndex({
     channels,
     statuses,
 }: Props) {
+    const { t } = useTranslation('admin');
     const { auth } = usePage().props;
     const permissions = new Set(auth.permissions ?? []);
     const isSuperAdmin = (auth.roles ?? []).includes('super_admin');
@@ -120,21 +122,20 @@ export default function CampaignsIndex({
 
     return (
         <>
-            <Head title="Campaigns" />
+            <Head title={t('campaigns.title')} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Promotional Campaigns
+                            {t('campaigns.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Manage push, SMS, email, and in-app campaigns linked
-                            to coupons and service zones.
+                            {t('campaigns.subtitle')}
                         </p>
                     </div>
                     <Badge variant="secondary">
-                        {campaigns.length} Campaigns
+                        {t('campaigns.total', { count: campaigns.length })}
                     </Badge>
                 </div>
 
