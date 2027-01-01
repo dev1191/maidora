@@ -849,5 +849,42 @@
             "delete_confirm": "Permanently delete \"{{name}}\"? This action cannot be undone.",
             "confirm": "Confirm Cancel"
         }
+    },
+    "customer_bookings": {
+        "title": "Bookings - {{name}}",
+        "subtitle": "Bookings for {{email}}.",
+        "export_excel": "Export Excel",
+        "tabs": {
+            "all": "All",
+            "pending": "Pending",
+            "confirmed": "Confirmed",
+            "assigned": "Assigned",
+            "in_progress": "In Progress",
+            "failed": "Failed",
+            "completed": "Completed",
+            "cancelled": "Cancelled"
+        },
+        "columns": {
+            "booking_number": "Booking #",
+            "customer": "Customer",
+            "zone": "Zone",
+            "type": "Type",
+            "status": "Status",
+            "total": "Total",
+            "created_at": "Created",
+            "actions": "Actions"
+        },
+        "empty": "No bookings found.",
+        "search_placeholder": "Search booking #...",
+        "type_all": "All types",
+        "type_instant": "Instant",
+        "type_scheduled": "Scheduled",
+        "btn_search": "Search",
+        "btn_reset": "Reset",
+        "no_phone": "No phone",
+        "dialog": {
+            "view": "View"
+        },
+        "history": "Booking History"
     }
 }

@@ -30,12 +30,17 @@ export type CustomerBookingRow = {
     scheduled_start_at: string | null;
 };
 
-export function getCustomerBookingColumns(): AppDataTableColumnDef<CustomerBookingRow>[] {
+export function getCustomerBookingColumns(
+    t: any,
+): AppDataTableColumnDef<CustomerBookingRow>[] {
     return [
         {
             accessorKey: 'booking_number',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Booking #" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('customer_bookings.columns.booking_number')}
+                />
             ),
             cell: ({ row }) => (
                 <div>
@@ -53,13 +58,17 @@ export function getCustomerBookingColumns(): AppDataTableColumnDef<CustomerBooki
         {
             accessorKey: 'customer_name',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Customer" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('customer_bookings.columns.customer')}
+                />
             ),
             cell: ({ row }) => (
                 <div>
                     <p className="font-medium">{row.original.customer_name}</p>
                     <p className="text-xs text-muted-foreground">
-                        {row.original.customer_phone ?? 'No phone'}
+                        {row.original.customer_phone ??
+                            t('customer_bookings.no_phone')}
                     </p>
                 </div>
             ),
@@ -67,7 +76,10 @@ export function getCustomerBookingColumns(): AppDataTableColumnDef<CustomerBooki
         {
             accessorKey: 'zone_name',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Zone" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('customer_bookings.columns.zone')}
+                />
             ),
             cell: ({ row }) => (
                 <span className="tabular-nums">
@@ -78,7 +90,10 @@ export function getCustomerBookingColumns(): AppDataTableColumnDef<CustomerBooki
         {
             accessorKey: 'booking_type',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Type" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('customer_bookings.columns.type')}
+                />
             ),
             cell: ({ row }) => (
                 <span className="text-sm capitalize">
@@ -89,14 +104,20 @@ export function getCustomerBookingColumns(): AppDataTableColumnDef<CustomerBooki
         {
             accessorKey: 'status',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Status" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('customer_bookings.columns.status')}
+                />
             ),
             cell: ({ row }) => <StatusBadge status={row.original.status} />,
         },
         {
             accessorKey: 'total_amount',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Total" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('customer_bookings.columns.total')}
+                />
             ),
             cell: ({ row }) => (
                 <span className="font-medium tabular-nums">
@@ -108,7 +129,10 @@ export function getCustomerBookingColumns(): AppDataTableColumnDef<CustomerBooki
         {
             accessorKey: 'created_at',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Created" />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('customer_bookings.columns.created_at')}
+                />
             ),
             cell: ({ row }) => (
                 <span className="text-xs text-muted-foreground tabular-nums">
@@ -120,7 +144,11 @@ export function getCustomerBookingColumns(): AppDataTableColumnDef<CustomerBooki
             id: 'actions',
             enableSorting: false,
             enableHiding: false,
-            header: () => <div className="text-right">Actions</div>,
+            header: () => (
+                <div className="text-right">
+                    {t('customer_bookings.columns.actions')}
+                </div>
+            ),
             cell: ({ row }) => {
                 const booking = row.original;
 
@@ -133,16 +161,20 @@ export function getCustomerBookingColumns(): AppDataTableColumnDef<CustomerBooki
                                     size="icon"
                                     className="size-8"
                                 >
-                                    <span className="sr-only">Open menu</span>
+                                    <span className="sr-only">
+                                        {t('customer_bookings.dialog.view')}
+                                    </span>
                                     <MoreHorizontal className="size-4" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                <DropdownMenuLabel>
+                                    {t('customer_bookings.columns.actions')}
+                                </DropdownMenuLabel>
                                 <DropdownMenuItem asChild>
                                     <Link href={show(booking.id)}>
                                         <Eye className="mr-2 size-4" />
-                                        View
+                                        {t('customer_bookings.dialog.view')}
                                     </Link>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>

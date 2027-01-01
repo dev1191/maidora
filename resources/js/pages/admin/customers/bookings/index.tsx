@@ -1,5 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDataTable } from '@/components/app-datatable';
 import { AppInput } from '@/components/app-input';
@@ -16,14 +18,14 @@ import {
 import type { CustomerRow } from '../partials/types';
 
 const STATUS_TABS = [
-    { value: 'all', label: 'All' },
-    { value: 'pending', label: 'Pending' },
-    { value: 'confirmed', label: 'Confirmed' },
-    { value: 'assigned', label: 'Assigned' },
-    { value: 'in_progress', label: 'In Progress' },
-    { value: 'failed', label: 'Failed' },
-    { value: 'completed', label: 'Completed' },
-    { value: 'cancelled', label: 'Cancelled' },
+    { value: 'all', label: 'all' },
+    { value: 'pending', label: 'pending' },
+    { value: 'confirmed', label: 'confirmed' },
+    { value: 'assigned', label: 'assigned' },
+    { value: 'in_progress', label: 'in_progress' },
+    { value: 'failed', label: 'failed' },
+    { value: 'completed', label: 'completed' },
+    { value: 'cancelled', label: 'cancelled' },
 ];
 
 export default function CustomerBookingsIndex({
@@ -35,6 +37,7 @@ export default function CustomerBookingsIndex({
     bookings: PaginatedResponse<CustomerBookingRow>;
     filters: { search: string; status: string; booking_type: string };
 }) {
+    const { t } = useTranslation('admin');
     const [search, setSearch] = useState(filters.search ?? '');
     const [status, setStatus] = useState(filters.status || 'all');
     const [bookingType, setBookingType] = useState(
@@ -79,24 +82,34 @@ export default function CustomerBookingsIndex({
         navigateFilters({ search });
     }
 
-    const columns = useMemo(() => getCustomerBookingColumns(), []);
+    const columns = useMemo(() => getCustomerBookingColumns(t), []);
 
     return (
         <>
-            <Head title={`Bookings - ${customer.display_name}`} />
+            <Head
+                title={t('customer_bookings.title', {
+                    name: customer.display_name,
+                })}
+            />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">
-                            {customer.display_name}'s Bookings
+                            {t('customer_bookings.title', {
+                                name: customer.display_name,
+                            })}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Bookings for {customer.email ?? 'No email'}
+                            {t('customer_bookings.subtitle', {
+                                email: customer.email ?? 'No email',
+                            })}
                         </p>
                     </div>
                     <AppButton variant="outline" asChild>
-                        <a href="/admin/bookings/export">Export Excel</a>
+                        <a href="/admin/bookings/export">
+                            {t('customer_bookings.export_excel')}
+                        </a>
                     </AppButton>
                 </div>
 
@@ -111,7 +124,7 @@ export default function CustomerBookingsIndex({
                     <TabsList className="flex h-auto flex-wrap justify-start">
                         {STATUS_TABS.map((tab) => (
                             <TabsTrigger key={tab.value} value={tab.value}>
-                                {tab.label}
+                                {t(`customer_bookings.tabs.${tab.value}`)}
                             </TabsTrigger>
                         ))}
                     </TabsList>
@@ -119,7 +132,7 @@ export default function CustomerBookingsIndex({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Booking History</CardTitle>
+                        <CardTitle>{t('customer_bookings.history')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <AppDataTable
@@ -127,7 +140,7 @@ export default function CustomerBookingsIndex({
                             data={bookings.data}
                             paginated={bookings}
                             showColumnToggle
-                            emptyMessage="No bookings found."
+                            emptyMessage={t('customer_bookings.empty')}
                             loading={tableLoading}
                             toolbar={
                                 <form
@@ -135,7 +148,9 @@ export default function CustomerBookingsIndex({
                                     className="flex flex-wrap items-center gap-2"
                                 >
                                     <AppInput
-                                        placeholder="Search booking #..."
+                                        placeholder={t(
+                                            'customer_bookings.search_placeholder',
+                                        )}
                                         value={search}
                                         onChange={(e) =>
                                             setSearch(e.target.value)
@@ -151,19 +166,27 @@ export default function CustomerBookingsIndex({
                                                 booking_type: value,
                                             });
                                         }}
-                                        placeholder="All types"
+                                        placeholder={t(
+                                            'customer_bookings.type_all',
+                                        )}
                                         options={[
                                             {
                                                 value: 'all',
-                                                label: 'All types',
+                                                label: t(
+                                                    'customer_bookings.type_all',
+                                                ),
                                             },
                                             {
                                                 value: 'instant',
-                                                label: 'Instant',
+                                                label: t(
+                                                    'customer_bookings.type_instant',
+                                                ),
                                             },
                                             {
                                                 value: 'scheduled',
-                                                label: 'Scheduled',
+                                                label: t(
+                                                    'customer_bookings.type_scheduled',
+                                                ),
                                             },
                                         ]}
                                     />
@@ -172,7 +195,7 @@ export default function CustomerBookingsIndex({
                                         size="sm"
                                         variant="secondary"
                                     >
-                                        Search
+                                        {t('customer_bookings.btn_search')}
                                     </AppButton>
                                     <AppButton
                                         type="button"
@@ -189,7 +212,7 @@ export default function CustomerBookingsIndex({
                                             });
                                         }}
                                     >
-                                        Reset
+                                        {t('customer_bookings.btn_reset')}
                                     </AppButton>
                                 </form>
                             }
@@ -207,7 +230,11 @@ CustomerBookingsIndex.layout = (props: { customer?: CustomerRow | null }) => {
         breadcrumbs: [
             { title: 'Dashboard', href: dashboard() },
             { title: 'Customers', href: index() },
-            { title: `Bookings - ${customer?.display_name ?? 'Customer'}` },
+            {
+                title: i18n.t('customer_bookings.title', {
+                    name: customer?.display_name ?? 'Customer',
+                }),
+            },
         ],
     };
 };

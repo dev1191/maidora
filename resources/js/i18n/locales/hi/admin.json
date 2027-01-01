@@ -822,5 +822,42 @@
             "delete_confirm": "\"{{name}}\" को स्थायी रूप से हटाएं? यह कार्रवाई पूर्ववत नहीं की जा सकती।",
             "confirm": "रद्द करने की पुष्टि करें"
         }
+    },
+    "customer_bookings": {
+        "title": "बुकिंग - {{name}}",
+        "subtitle": "{{email}} के लिए बुकिंग।",
+        "export_excel": "एक्सेल निर्यात करें",
+        "tabs": {
+            "all": "सभी",
+            "pending": "लंबित",
+            "confirmed": "पुष्टि की गई",
+            "assigned": "सौंपा गया",
+            "in_progress": "प्रगति पर",
+            "failed": "असफल",
+            "completed": "पूर्ण",
+            "cancelled": "रद्द"
+        },
+        "columns": {
+            "booking_number": "बुकिंग #",
+            "customer": "ग्राहक",
+            "zone": "क्षेत्र",
+            "type": "प्रकार",
+            "status": "स्थिति",
+            "total": "कुल",
+            "created_at": "बनाया गया",
+            "actions": "क्रियाएँ"
+        },
+        "empty": "कोई बुकिंग नहीं मिली।",
+        "search_placeholder": "बुकिंग # खोजें...",
+        "type_all": "सभी प्रकार",
+        "type_instant": "तत्काल",
+        "type_scheduled": "निर्धारित",
+        "btn_search": "खोजें",
+        "btn_reset": "रीसेट करें",
+        "no_phone": "कोई फोन नहीं",
+        "dialog": {
+            "view": "देखें"
+        },
+        "history": "बुकिंग इतिहास"
     }
 }
