@@ -1,15 +1,15 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { useMemo, useState } from "react";
-import { AppDataTable } from "@/components/app-datatable";
-import { AppSelect } from "@/components/app-select";
-import type { PaginatedResponse } from "@/components/tables/data-table-pagination";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { dashboard } from "@/routes/admin";
-import { index } from "@/routes/admin/workers";
-import { createWorkerColumns, type WorkerRow } from "./partials/worker-columns";
+import { Head, Link, router } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { dashboard } from '@/routes/admin';
+import { index } from '@/routes/admin/workers';
+import { createWorkerColumns, type WorkerRow } from './partials/worker-columns';
 
 type Props = {
     workers: PaginatedResponse<WorkerRow>;
@@ -28,9 +28,9 @@ export default function WorkersIndex({ workers, zones, filters }: Props) {
 
     function submitFilters(nextStatus = status) {
         const params = new URLSearchParams();
-        if (search !== "") params.set("filter[search]", search);
-        if (nextStatus !== "") params.set("filter[status]", nextStatus);
-        if (zoneId !== "") params.set("filter[zone_id]", zoneId);
+        if (search !== '') params.set('filter[search]', search);
+        if (nextStatus !== '') params.set('filter[status]', nextStatus);
+        if (zoneId !== '') params.set('filter[zone_id]', zoneId);
         setTableLoading(true);
         router.get(
             params.size ? `${index().url}?${params}` : index().url,
@@ -77,20 +77,20 @@ export default function WorkersIndex({ workers, zones, filters }: Props) {
                 </div>
 
                 <Tabs
-                    value={status || "all"}
+                    value={status || 'all'}
                     onValueChange={(value) => {
-                        const next = value === "all" ? "" : value;
+                        const next = value === 'all' ? '' : value;
                         setStatus(next);
                         submitFilters(next);
                     }}
                 >
                     <TabsList>
                         {[
-                            { value: "all", label: "All" },
-                            { value: "pending", label: "Pending" },
-                            { value: "approved", label: "Approved" },
-                            { value: "rejected", label: "Rejected" },
-                            { value: "suspended", label: "Suspended" },
+                            { value: 'all', label: 'All' },
+                            { value: 'pending', label: 'Pending' },
+                            { value: 'approved', label: 'Approved' },
+                            { value: 'rejected', label: 'Rejected' },
+                            { value: 'suspended', label: 'Suspended' },
                         ].map((tab) => (
                             <TabsTrigger key={tab.value} value={tab.value}>
                                 {tab.label}
@@ -125,17 +125,17 @@ export default function WorkersIndex({ workers, zones, filters }: Props) {
                                     />
                                     <AppSelect
                                         containerClassName="w-44"
-                                        value={zoneId || "all"}
+                                        value={zoneId || 'all'}
                                         onValueChange={(value) =>
                                             setZoneId(
-                                                value === "all" ? "" : value,
+                                                value === 'all' ? '' : value,
                                             )
                                         }
                                         placeholder="All zones"
                                         options={[
                                             {
-                                                value: "all",
-                                                label: "All zones",
+                                                value: 'all',
+                                                label: 'All zones',
                                             },
                                             ...zones.map((z) => ({
                                                 value: String(z.id),
@@ -162,7 +162,7 @@ export default function WorkersIndex({ workers, zones, filters }: Props) {
 
 WorkersIndex.layout = {
     breadcrumbs: [
-        { title: "Dashboard", href: dashboard() },
-        { title: "Workers", href: index() },
+        { title: 'Dashboard', href: dashboard() },
+        { title: 'Workers', href: index() },
     ],
 };

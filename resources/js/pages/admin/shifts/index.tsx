@@ -50,9 +50,7 @@ export default function AdminShiftsIndex({
     const reviewableShiftIds = useMemo(
         () =>
             shifts.data
-                .filter((s) =>
-                    ['checked_out', 'checked_in'].includes(s.status),
-                )
+                .filter((s) => ['checked_out', 'checked_in'].includes(s.status))
                 .map((s) => s.id),
         [shifts.data],
     );

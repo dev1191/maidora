@@ -38,5 +38,11 @@ export function TemplateTable({ templates, loading = false }: Props) {
         [],
     );
 
-    return <AppDataTable<Row> columns={columns} data={templates} loading={loading} />;
+    return (
+        <AppDataTable<Row>
+            columns={columns}
+            data={templates}
+            loading={loading}
+        />
+    );
 }

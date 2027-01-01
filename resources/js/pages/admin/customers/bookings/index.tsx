@@ -1,29 +1,29 @@
-import { Head, router } from "@inertiajs/react";
-import { useEffect, useMemo, useState } from "react";
-import { AppButton } from "@/components/app-button";
-import { AppDataTable } from "@/components/app-datatable";
-import { AppInput } from "@/components/app-input";
-import { AppSelect } from "@/components/app-select";
-import type { PaginatedResponse } from "@/components/tables/data-table-pagination";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { dashboard, index } from "@/routes/admin";
-import { bookings as customerBookingsRoute } from "@/routes/admin/customers";
+import { Head, router } from '@inertiajs/react';
+import { useEffect, useMemo, useState } from 'react';
+import { AppButton } from '@/components/app-button';
+import { AppDataTable } from '@/components/app-datatable';
+import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { dashboard, index } from '@/routes/admin';
+import { bookings as customerBookingsRoute } from '@/routes/admin/customers';
 import {
     getCustomerBookingColumns,
     type CustomerBookingRow,
-} from "./partials/customer-booking-columns";
-import type { CustomerRow } from "../partials/types";
+} from './partials/customer-booking-columns';
+import type { CustomerRow } from '../partials/types';
 
 const STATUS_TABS = [
-    { value: "all", label: "All" },
-    { value: "pending", label: "Pending" },
-    { value: "confirmed", label: "Confirmed" },
-    { value: "assigned", label: "Assigned" },
-    { value: "in_progress", label: "In Progress" },
-    { value: "failed", label: "Failed" },
-    { value: "completed", label: "Completed" },
-    { value: "cancelled", label: "Cancelled" },
+    { value: 'all', label: 'All' },
+    { value: 'pending', label: 'Pending' },
+    { value: 'confirmed', label: 'Confirmed' },
+    { value: 'assigned', label: 'Assigned' },
+    { value: 'in_progress', label: 'In Progress' },
+    { value: 'failed', label: 'Failed' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'cancelled', label: 'Cancelled' },
 ];
 
 export default function CustomerBookingsIndex({
@@ -35,16 +35,16 @@ export default function CustomerBookingsIndex({
     bookings: PaginatedResponse<CustomerBookingRow>;
     filters: { search: string; status: string; booking_type: string };
 }) {
-    const [search, setSearch] = useState(filters.search ?? "");
-    const [status, setStatus] = useState(filters.status || "all");
+    const [search, setSearch] = useState(filters.search ?? '');
+    const [status, setStatus] = useState(filters.status || 'all');
     const [bookingType, setBookingType] = useState(
-        filters.booking_type || "all",
+        filters.booking_type || 'all',
     );
     const [tableLoading, setTableLoading] = useState(false);
 
     useEffect(() => {
-        setStatus(filters.status || "all");
-        setBookingType(filters.booking_type || "all");
+        setStatus(filters.status || 'all');
+        setBookingType(filters.booking_type || 'all');
     }, [filters.status, filters.booking_type]);
 
     function navigateFilters(overrides: {
@@ -60,11 +60,11 @@ export default function CustomerBookingsIndex({
         router.get(
             customerBookingsRoute(customer.id).url,
             {
-                "filter[search]": nextSearch.trim() || undefined,
-                "filter[status]":
-                    nextStatus && nextStatus !== "all" ? nextStatus : undefined,
-                "filter[booking_type]":
-                    nextType && nextType !== "all" ? nextType : undefined,
+                'filter[search]': nextSearch.trim() || undefined,
+                'filter[status]':
+                    nextStatus && nextStatus !== 'all' ? nextStatus : undefined,
+                'filter[booking_type]':
+                    nextType && nextType !== 'all' ? nextType : undefined,
             },
             {
                 preserveState: true,
@@ -92,7 +92,7 @@ export default function CustomerBookingsIndex({
                             {customer.display_name}'s Bookings
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Bookings for {customer.email ?? "No email"}
+                            Bookings for {customer.email ?? 'No email'}
                         </p>
                     </div>
                     <AppButton variant="outline" asChild>
@@ -154,16 +154,16 @@ export default function CustomerBookingsIndex({
                                         placeholder="All types"
                                         options={[
                                             {
-                                                value: "all",
-                                                label: "All types",
+                                                value: 'all',
+                                                label: 'All types',
                                             },
                                             {
-                                                value: "instant",
-                                                label: "Instant",
+                                                value: 'instant',
+                                                label: 'Instant',
                                             },
                                             {
-                                                value: "scheduled",
-                                                label: "Scheduled",
+                                                value: 'scheduled',
+                                                label: 'Scheduled',
                                             },
                                         ]}
                                     />
@@ -179,13 +179,13 @@ export default function CustomerBookingsIndex({
                                         size="sm"
                                         variant="outline"
                                         onClick={() => {
-                                            setSearch("");
-                                            setStatus("all");
-                                            setBookingType("all");
+                                            setSearch('');
+                                            setStatus('all');
+                                            setBookingType('all');
                                             navigateFilters({
-                                                search: "",
-                                                status: "all",
-                                                booking_type: "all",
+                                                search: '',
+                                                status: 'all',
+                                                booking_type: 'all',
                                             });
                                         }}
                                     >
@@ -205,9 +205,9 @@ CustomerBookingsIndex.layout = (props: { customer?: CustomerRow | null }) => {
     const customer = props.customer;
     return {
         breadcrumbs: [
-            { title: "Dashboard", href: dashboard() },
-            { title: "Customers", href: index() },
-            { title: `Bookings - ${customer?.display_name ?? "Customer"}` },
+            { title: 'Dashboard', href: dashboard() },
+            { title: 'Customers', href: index() },
+            { title: `Bookings - ${customer?.display_name ?? 'Customer'}` },
         ],
     };
 };

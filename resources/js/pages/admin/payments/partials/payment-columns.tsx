@@ -11,12 +11,9 @@ export type PaymentColumnDef = AppDataTableColumnDef<PaymentRow>;
 
 type CellArg = { row: { original: PaymentRow } };
 
-const currencyOf = (row: PaymentRow): string =>
-    row.currency.toUpperCase();
+const currencyOf = (row: PaymentRow): string => row.currency.toUpperCase();
 
-export function createPaymentColumns(
-    type: string,
-): PaymentColumnDef[] {
+export function createPaymentColumns(type: string): PaymentColumnDef[] {
     const isBookings = type !== 'servicepacks';
 
     return [
@@ -31,33 +28,33 @@ export function createPaymentColumns(
         },
         ...(isBookings
             ? [
-                {
-                    accessorKey: 'booking_number',
-                    header: 'Booking #',
-                    cell: ({ row }: CellArg) => (
-                        <span className="font-medium">
-                            {row.original.booking_number ?? '—'}
-                        </span>
-                    ),
-                },
-            ]
+                  {
+                      accessorKey: 'booking_number',
+                      header: 'Booking #',
+                      cell: ({ row }: CellArg) => (
+                          <span className="font-medium">
+                              {row.original.booking_number ?? '—'}
+                          </span>
+                      ),
+                  },
+              ]
             : [
-                {
-                    accessorKey: 'service_pack_name',
-                    header: 'Service Pack',
-                    cell: ({ row }: CellArg) => (
-                        <span className="font-medium">
-                            {row.original.service_pack_name ?? '—'}
-                        </span>
-                    ),
-                },
-            ]),
+                  {
+                      accessorKey: 'service_pack_name',
+                      header: 'Service Pack',
+                      cell: ({ row }: CellArg) => (
+                          <span className="font-medium">
+                              {row.original.service_pack_name ?? '—'}
+                          </span>
+                      ),
+                  },
+              ]),
         {
             accessorKey: 'customer_name',
             header: 'Customer',
             cell: ({ row }: CellArg) => (
                 <div className="min-w-0">
-                    <p className="font-medium truncate">
+                    <p className="truncate font-medium">
                         {row.original.customer_name}
                     </p>
                     <p className="text-xs text-muted-foreground tabular-nums">
