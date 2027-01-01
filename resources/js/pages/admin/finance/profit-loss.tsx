@@ -127,10 +127,10 @@ export default function AdminProfitAndLossPage({
                                 setDateRange(next);
                                 applyFilters({ from: next.from, to: next.to });
                             }}
-                            containerClassName="w-70"
+                            containerClassName="w-60"
                         />
                         <AppSelect
-                            containerClassName="w-44"
+                            containerClassName="w-40"
                             value={zoneId}
                             onValueChange={(value) => {
                                 setZoneId(value);
