@@ -3,6 +3,8 @@ import { LayoutGrid, MapPin, RefreshCw } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { AppButton } from '@/components/app-button';
 import { AppSelect } from '@/components/app-select';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { dashboard } from '@/routes/admin';
 import { refresh as refreshDashboard } from '@/routes/admin/dashboard';
 import {
@@ -53,6 +55,7 @@ export default function AdminDashboardAnalytics({
 }: Props) {
     const { name } = usePage().props;
     const [isRefreshing, setIsRefreshing] = useState(false);
+    const [isFiltering, setIsFiltering] = useState(false);
 
     const formattedLastUpdated = useMemo(() => {
         if (!lastUpdatedAt) {
@@ -102,6 +105,8 @@ export default function AdminDashboardAnalytics({
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            onStart: () => setIsFiltering(true),
+            onFinish: () => setIsFiltering(false),
         });
     };
 
@@ -198,23 +203,57 @@ export default function AdminDashboardAnalytics({
                     </div>
                 </div>
 
-                <AnalyticsKpiGrid metrics={metrics} />
+                {isFiltering || isRefreshing ? (
+                    <div className="flex flex-col gap-6">
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            {Array.from({ length: 4 }).map((_, idx) => (
+                                <Card key={idx}>
+                                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                        <Skeleton className="h-3.5 w-28" />
+                                        <Skeleton className="size-8 rounded-md" />
+                                    </CardHeader>
+                                    <CardContent className="space-y-2">
+                                        <Skeleton className="h-7 w-24" />
+                                        <Skeleton className="h-3 w-32" />
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                        <div className="grid gap-6 lg:grid-cols-3">
+                            {Array.from({ length: 3 }).map((_, idx) => (
+                                <Card key={idx}>
+                                    <CardHeader className="pb-3">
+                                        <Skeleton className="h-4 w-40" />
+                                        <Skeleton className="h-3 w-28" />
+                                    </CardHeader>
+                                    <CardContent>
+                                        <Skeleton className="h-64 w-full rounded-lg" />
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                    </div>
+                ) : (
+                    <>
+                        <AnalyticsKpiGrid metrics={metrics} />
 
-                <div className="grid gap-6 lg:grid-cols-3">
-                    <BookingsTrendChart
-                        data={bookingsTrend}
-                        days={selectedDays}
-                    />
-                    <WorkerAvailabilityChart
-                        online={metrics.workersOnlineCount}
-                        idle={metrics.workersIdleCount}
-                        busy={metrics.workersBusyCount}
-                    />
-                    <WorkerAvailabilityTrendChart
-                        data={workerAvailabilityTrend}
-                        days={selectedDays}
-                    />
-                </div>
+                        <div className="grid gap-6 lg:grid-cols-3">
+                            <BookingsTrendChart
+                                data={bookingsTrend}
+                                days={selectedDays}
+                            />
+                            <WorkerAvailabilityChart
+                                online={metrics.workersOnlineCount}
+                                idle={metrics.workersIdleCount}
+                                busy={metrics.workersBusyCount}
+                            />
+                            <WorkerAvailabilityTrendChart
+                                data={workerAvailabilityTrend}
+                                days={selectedDays}
+                            />
+                        </div>
+                    </>
+                )}
             </div>
         </>
     );

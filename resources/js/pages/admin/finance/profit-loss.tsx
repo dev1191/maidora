@@ -23,6 +23,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { PnlCharts } from './partials/pnl-charts';
 import { PnlStatementCard } from './partials/pnl-statement-card';
 import type { PnlReport } from './partials/pnl-types';
@@ -70,6 +71,7 @@ export default function AdminProfitAndLossPage({
         to: filters.date_to,
     });
     const [zoneId, setZoneId] = useState(filters.zone_id || 'all');
+    const [loading, setLoading] = useState(false);
 
     const zoneColumns = useMemo(
         () => createPnlZoneColumns(report.currency),
@@ -88,7 +90,12 @@ export default function AdminProfitAndLossPage({
                 date_to: date_to || undefined,
                 zone_id: zone && zone !== 'all' ? zone : undefined,
             },
-            { preserveState: true, replace: true },
+            {
+                preserveState: true,
+                replace: true,
+                onStart: () => setLoading(true),
+                onFinish: () => setLoading(false),
+            },
         );
     }
 
@@ -161,157 +168,245 @@ export default function AdminProfitAndLossPage({
                     </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card className="border-border/80">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-xs font-medium text-muted-foreground">
-                                Gross Collected (GMV)
-                            </CardTitle>
-                            <span className="flex size-8 items-center justify-center rounded-md bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-400">
-                                <Banknote className="size-4" />
-                            </span>
-                        </CardHeader>
-                        <CardContent className="space-y-1">
-                            <p className="text-2xl font-semibold tracking-tight tabular-nums">
-                                {summary.gross_collected_formatted}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                                Bookings &amp; service packs
-                            </p>
-                        </CardContent>
-                    </Card>
+                {loading ? (
+                    <div className="flex flex-col gap-6">
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            {Array.from({ length: 4 }).map((_, idx) => (
+                                <Card key={idx} className="border-border/80">
+                                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                        <Skeleton className="h-3.5 w-28" />
+                                        <Skeleton className="size-8 rounded-md" />
+                                    </CardHeader>
+                                    <CardContent className="space-y-2">
+                                        <Skeleton className="h-7 w-32" />
+                                        <Skeleton className="h-3 w-24" />
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
 
-                    <Card className="border-border/80">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-xs font-medium text-muted-foreground">
-                                Net Revenue
-                            </CardTitle>
-                            <span className="flex size-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
-                                <TrendingUp className="size-4" />
-                            </span>
-                        </CardHeader>
-                        <CardContent className="space-y-1.5">
-                            <p className="text-2xl font-semibold tracking-tight tabular-nums">
-                                {summary.net_revenue_formatted}
-                            </p>
-                            <div className="flex items-center gap-2">
-                                <ChangeBadge
-                                    value={comparison.net_revenue_change_pct}
-                                />
-                                <span className="text-xs text-muted-foreground">
-                                    After tax &amp; refunds
-                                </span>
-                            </div>
-                        </CardContent>
-                    </Card>
+                        <div className="grid gap-6 lg:grid-cols-12">
+                            <Card className="lg:col-span-8">
+                                <CardHeader className="border-b border-border/60 pb-4">
+                                    <Skeleton className="h-4 w-52" />
+                                    <Skeleton className="h-3 w-72" />
+                                </CardHeader>
+                                <CardContent className="pt-5">
+                                    <Skeleton className="h-72 w-full rounded-lg" />
+                                </CardContent>
+                            </Card>
+                            <Card className="lg:col-span-4">
+                                <CardHeader className="border-b border-border/60 pb-4">
+                                    <Skeleton className="h-4 w-36" />
+                                    <Skeleton className="h-3 w-48" />
+                                </CardHeader>
+                                <CardContent className="space-y-3 pt-5">
+                                    <Skeleton className="h-44 w-full rounded-lg" />
+                                    <Skeleton className="h-3 w-full" />
+                                    <Skeleton className="h-3 w-full" />
+                                    <Skeleton className="h-3 w-4/5" />
+                                </CardContent>
+                            </Card>
+                        </div>
 
-                    <Card className="border-border/80">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-xs font-medium text-muted-foreground">
-                                Total Costs
-                            </CardTitle>
-                            <span className="flex size-8 items-center justify-center rounded-md bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400">
-                                <Wallet className="size-4" />
-                            </span>
-                        </CardHeader>
-                        <CardContent className="space-y-1.5">
-                            <p className="text-2xl font-semibold tracking-tight text-destructive tabular-nums">
-                                {summary.total_cost_formatted}
-                            </p>
-                            <div className="flex items-center gap-2">
-                                <ChangeBadge
-                                    value={comparison.total_cost_change_pct}
-                                />
-                                <span className="text-xs text-muted-foreground">
-                                    Worker &amp; promo spend
-                                </span>
-                            </div>
-                        </CardContent>
-                    </Card>
+                        <div className="grid gap-6 lg:grid-cols-12">
+                            <Card className="lg:col-span-5">
+                                <CardHeader className="pb-3">
+                                    <Skeleton className="h-4 w-44" />
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                    {Array.from({ length: 8 }).map((_, idx) => (
+                                        <div
+                                            key={idx}
+                                            className="flex items-center justify-between"
+                                        >
+                                            <Skeleton className="h-3.5 w-36" />
+                                            <Skeleton className="h-3.5 w-20" />
+                                        </div>
+                                    ))}
+                                </CardContent>
+                            </Card>
+                            <Card className="lg:col-span-7">
+                                <CardHeader className="border-b border-border/60 pb-4">
+                                    <Skeleton className="h-4 w-36" />
+                                    <Skeleton className="h-3 w-56" />
+                                </CardHeader>
+                                <CardContent className="space-y-3 pt-4">
+                                    {Array.from({ length: 5 }).map((_, idx) => (
+                                        <Skeleton
+                                            key={idx}
+                                            className="h-9 w-full"
+                                        />
+                                    ))}
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </div>
+                ) : (
+                    <>
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <Card className="border-border/80">
+                                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                    <CardTitle className="text-xs font-medium text-muted-foreground">
+                                        Gross Collected (GMV)
+                                    </CardTitle>
+                                    <span className="flex size-8 items-center justify-center rounded-md bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-400">
+                                        <Banknote className="size-4" />
+                                    </span>
+                                </CardHeader>
+                                <CardContent className="space-y-1">
+                                    <p className="text-2xl font-semibold tracking-tight tabular-nums">
+                                        {summary.gross_collected_formatted}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Bookings &amp; service packs
+                                    </p>
+                                </CardContent>
+                            </Card>
 
-                    <Card
-                        className={
-                            isProfitable
-                                ? 'border-emerald-200/70 bg-emerald-50/30 dark:border-emerald-900/50 dark:bg-emerald-950/10'
-                                : 'border-destructive/30 bg-destructive/5'
-                        }
-                    >
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-xs font-medium text-muted-foreground">
-                                Net Profit / (Loss)
-                            </CardTitle>
-                            <span
-                                className={`flex size-8 items-center justify-center rounded-md ${
+                            <Card className="border-border/80">
+                                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                    <CardTitle className="text-xs font-medium text-muted-foreground">
+                                        Net Revenue
+                                    </CardTitle>
+                                    <span className="flex size-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+                                        <TrendingUp className="size-4" />
+                                    </span>
+                                </CardHeader>
+                                <CardContent className="space-y-1.5">
+                                    <p className="text-2xl font-semibold tracking-tight tabular-nums">
+                                        {summary.net_revenue_formatted}
+                                    </p>
+                                    <div className="flex items-center gap-2">
+                                        <ChangeBadge
+                                            value={
+                                                comparison.net_revenue_change_pct
+                                            }
+                                        />
+                                        <span className="text-xs text-muted-foreground">
+                                            After tax &amp; refunds
+                                        </span>
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            <Card className="border-border/80">
+                                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                    <CardTitle className="text-xs font-medium text-muted-foreground">
+                                        Total Costs
+                                    </CardTitle>
+                                    <span className="flex size-8 items-center justify-center rounded-md bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                                        <Wallet className="size-4" />
+                                    </span>
+                                </CardHeader>
+                                <CardContent className="space-y-1.5">
+                                    <p className="text-2xl font-semibold tracking-tight text-destructive tabular-nums">
+                                        {summary.total_cost_formatted}
+                                    </p>
+                                    <div className="flex items-center gap-2">
+                                        <ChangeBadge
+                                            value={
+                                                comparison.total_cost_change_pct
+                                            }
+                                        />
+                                        <span className="text-xs text-muted-foreground">
+                                            Worker &amp; promo spend
+                                        </span>
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            <Card
+                                className={
                                     isProfitable
-                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-                                        : 'bg-destructive/15 text-destructive'
-                                }`}
+                                        ? 'border-emerald-200/70 bg-emerald-50/30 dark:border-emerald-900/50 dark:bg-emerald-950/10'
+                                        : 'border-destructive/30 bg-destructive/5'
+                                }
                             >
-                                <PiggyBank className="size-4" />
-                            </span>
-                        </CardHeader>
-                        <CardContent className="space-y-1.5">
-                            <p
-                                className={`text-2xl font-semibold tracking-tight tabular-nums ${
-                                    isProfitable
-                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                        : 'text-destructive'
-                                }`}
-                            >
-                                {summary.net_profit_formatted}
-                            </p>
-                            <div className="flex items-center gap-2">
-                                <ChangeBadge
-                                    value={comparison.net_profit_change_pct}
-                                />
-                                <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                                    {summary.margin_percent}% margin
-                                </span>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
+                                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                    <CardTitle className="text-xs font-medium text-muted-foreground">
+                                        Net Profit / (Loss)
+                                    </CardTitle>
+                                    <span
+                                        className={`flex size-8 items-center justify-center rounded-md ${
+                                            isProfitable
+                                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                                                : 'bg-destructive/15 text-destructive'
+                                        }`}
+                                    >
+                                        <PiggyBank className="size-4" />
+                                    </span>
+                                </CardHeader>
+                                <CardContent className="space-y-1.5">
+                                    <p
+                                        className={`text-2xl font-semibold tracking-tight tabular-nums ${
+                                            isProfitable
+                                                ? 'text-emerald-600 dark:text-emerald-400'
+                                                : 'text-destructive'
+                                        }`}
+                                    >
+                                        {summary.net_profit_formatted}
+                                    </p>
+                                    <div className="flex items-center gap-2">
+                                        <ChangeBadge
+                                            value={
+                                                comparison.net_profit_change_pct
+                                            }
+                                        />
+                                        <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                                            {summary.margin_percent}% margin
+                                        </span>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
 
-                <PnlCharts
-                    dailySeries={report.daily_series}
-                    summary={summary}
-                    currency={report.currency}
-                />
-
-                <div className="grid gap-6 lg:grid-cols-12">
-                    <div className="lg:col-span-5">
-                        <PnlStatementCard
+                        <PnlCharts
+                            dailySeries={report.daily_series}
                             summary={summary}
                             currency={report.currency}
                         />
-                    </div>
-                    <div className="lg:col-span-7">
-                        <Card className="h-full">
-                            <CardHeader className="flex flex-row items-start justify-between gap-2 border-b border-border/60 pb-4">
-                                <div className="space-y-1">
-                                    <CardTitle className="flex items-center gap-2 text-base">
-                                        <MapPin className="size-4 text-muted-foreground" />
-                                        Zone Breakdown
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Revenue, worker costs, and margin by
-                                        service zone.
-                                    </CardDescription>
-                                </div>
-                                <Badge variant="secondary" className="text-xs">
-                                    {report.breakdown_by_zone.length} zones
-                                </Badge>
-                            </CardHeader>
-                            <CardContent className="pt-4">
-                                <AppDataTable
-                                    columns={zoneColumns}
-                                    data={report.breakdown_by_zone}
-                                    emptyMessage="No zone data for selected period."
+
+                        <div className="grid gap-6 lg:grid-cols-12">
+                            <div className="lg:col-span-5">
+                                <PnlStatementCard
+                                    summary={summary}
+                                    currency={report.currency}
                                 />
-                            </CardContent>
-                        </Card>
-                    </div>
-                </div>
+                            </div>
+                            <div className="lg:col-span-7">
+                                <Card className="h-full">
+                                    <CardHeader className="flex flex-row items-start justify-between gap-2 border-b border-border/60 pb-4">
+                                        <div className="space-y-1">
+                                            <CardTitle className="flex items-center gap-2 text-base">
+                                                <MapPin className="size-4 text-muted-foreground" />
+                                                Zone Breakdown
+                                            </CardTitle>
+                                            <CardDescription>
+                                                Revenue, worker costs, and
+                                                margin by service zone.
+                                            </CardDescription>
+                                        </div>
+                                        <Badge
+                                            variant="secondary"
+                                            className="text-xs"
+                                        >
+                                            {report.breakdown_by_zone.length}{' '}
+                                            zones
+                                        </Badge>
+                                    </CardHeader>
+                                    <CardContent className="pt-4">
+                                        <AppDataTable
+                                            columns={zoneColumns}
+                                            data={report.breakdown_by_zone}
+                                            emptyMessage="No zone data for selected period."
+                                        />
+                                    </CardContent>
+                                </Card>
+                            </div>
+                        </div>
+                    </>
+                )}
             </div>
         </>
     );
