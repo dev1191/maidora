@@ -84,7 +84,12 @@ export type BookingDetail = {
     };
     cancellation_reason_code: string | null;
     cancelled_at: string | null;
-    customer: { id: number | null; name: string; phone: string | null };
+    customer: {
+        id: number | null;
+        name: string;
+        phone: string | null;
+        avatar: string | null;
+    };
     zone: { name: string | null; code: string | null; timezone: string | null };
     items: BookingItemDetail[];
     status_history: BookingStatusHistoryEntry[];
@@ -100,6 +105,7 @@ export type BookingDetail = {
             worker_code: string;
             display_name: string;
             rating_average: number;
+            avatar: string | null;
         } | null;
     } | null;
     execution: {

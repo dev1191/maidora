@@ -11,6 +11,7 @@ import {
 import { useState } from 'react';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppAlertDialog } from '@/components/app-alert-dialog';
+import { AppAvatar } from '@/components/app-avatar';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
 import { AppSelect } from '@/components/app-select';
@@ -20,7 +21,6 @@ import { cancel } from '@/routes/admin/bookings';
 import {
     type BookingDetail,
     CANCELLATION_REASON_OPTIONS,
-    getInitials,
     humanizeLabel,
     isBookingCancellable,
 } from './booking-types';
@@ -54,9 +54,11 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                 </CardHeader>
                 <CardContent className="space-y-4 text-sm">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                            {getInitials(booking.customer.name)}
-                        </div>
+                        <AppAvatar
+                            src={booking.customer.avatar}
+                            name={booking.customer.name}
+                            className="size-9 shrink-0"
+                        />
                         <div className="min-w-0">
                             <p className="truncate font-medium text-foreground">
                                 {booking.customer.name}
@@ -137,9 +139,11 @@ export function BookingSidebarCards({ booking }: { booking: BookingDetail }) {
                     {worker && assignment ? (
                         <div className="space-y-3">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                                    {getInitials(worker.display_name)}
-                                </div>
+                                <AppAvatar
+                                    src={worker.avatar}
+                                    name={worker.display_name}
+                                    className="size-9 shrink-0"
+                                />
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate font-medium text-foreground">
                                         {worker.display_name}

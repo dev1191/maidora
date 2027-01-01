@@ -99,7 +99,10 @@ class AdminBookingController extends Controller
             'zone:id,name,code,timezone',
             'items',
             'statusHistory',
-            'activeAssignment.worker:id,worker_code,display_name,rating_average',
+            'activeAssignment.worker:id,user_id,worker_code,display_name,rating_average',
+            'activeAssignment.worker.user:id',
+            'activeAssignment.worker.user.media',
+            'customer.media',
             'execution',
         ]);
 
@@ -134,6 +137,7 @@ class AdminBookingController extends Controller
                     'id' => $booking->customer?->id,
                     'name' => $booking->customer->name ?? 'Customer',
                     'phone' => $booking->customer?->phone,
+                    'avatar' => $booking->customer?->avatar,
                 ],
                 'zone' => [
                     'name' => $booking->zone?->name,
@@ -169,6 +173,7 @@ class AdminBookingController extends Controller
                         'worker_code' => $booking->activeAssignment->worker->worker_code,
                         'display_name' => $booking->activeAssignment->worker->display_name,
                         'rating_average' => (float) $booking->activeAssignment->worker->rating_average,
+                        'avatar' => $booking->activeAssignment->worker->user?->avatar,
                     ] : null,
                 ] : null,
                 'execution' => $booking->execution !== null ? [
