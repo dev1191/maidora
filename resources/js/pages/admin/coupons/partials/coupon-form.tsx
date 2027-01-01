@@ -1,5 +1,6 @@
 import { Plus, Save, X } from 'lucide-react';
 import type { InertiaFormProps } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppDatePicker } from '@/components/app-date-picker';
 import { AppInput } from '@/components/app-input';
@@ -55,6 +56,7 @@ export function CouponFormPartial({
     onSubmit,
     onReset,
 }: Props) {
+    const { t } = useTranslation('admin');
     const toggleSelection = (
         field: 'category_ids' | 'service_ids',
         id: number,
@@ -73,7 +75,9 @@ export function CouponFormPartial({
         <Card className="lg:col-span-5">
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
                 <CardTitle>
-                    {editingId !== null ? 'Edit Coupon' : 'Create Coupon'}
+                    {editingId !== null
+                        ? t('coupons.form.title_edit')
+                        : t('coupons.form.title')}
                 </CardTitle>
                 {editingId !== null && (
                     <AppButton
@@ -83,7 +87,7 @@ export function CouponFormPartial({
                         icon={<Plus className="h-4 w-4" />}
                         onClick={onReset}
                     >
-                        New
+                        {t('coupons.form.btn_new')}
                     </AppButton>
                 )}
             </CardHeader>
@@ -92,7 +96,7 @@ export function CouponFormPartial({
                     <div className="grid grid-cols-2 gap-3">
                         <AppInput
                             id="coupon-code"
-                            label="Code"
+                            label={t('coupons.form.label_code')}
                             value={form.data.code}
                             onChange={(e) =>
                                 form.setData(
@@ -100,36 +104,36 @@ export function CouponFormPartial({
                                     e.target.value.toUpperCase(),
                                 )
                             }
-                            placeholder="WELCOME20"
+                            placeholder={t('coupons.form.placeholder_code')}
                             error={form.errors.code}
                         />
                         <AppInput
                             id="coupon-name"
-                            label="Name"
+                            label={t('coupons.form.label_name')}
                             value={form.data.name}
                             onChange={(e) =>
                                 form.setData('name', e.target.value)
                             }
-                            placeholder="Welcome 20% Off"
+                            placeholder={t('coupons.form.placeholder_name')}
                             error={form.errors.name}
                         />
                     </div>
 
                     <AppInput
                         id="coupon-description"
-                        label="Description"
+                        label={t('coupons.form.label_description')}
                         value={form.data.description}
                         onChange={(e) =>
                             form.setData('description', e.target.value)
                         }
-                        placeholder="Optional internal or customer note"
+                        placeholder={t('coupons.form.placeholder_description')}
                         error={form.errors.description}
                     />
 
                     <div className="grid grid-cols-2 gap-3">
                         <AppSelect
                             id="discount-type"
-                            label="Discount Type"
+                            label={t('coupons.form.label_discount_type')}
                             value={form.data.discount_type}
                             onValueChange={(value) =>
                                 form.setData(
@@ -142,7 +146,7 @@ export function CouponFormPartial({
                         />
                         <AppInput
                             id="discount-value"
-                            label="Discount Value"
+                            label={t('coupons.form.label_discount_value')}
                             type="number"
                             step="0.01"
                             min="0.01"
@@ -157,7 +161,7 @@ export function CouponFormPartial({
                     <div className="grid grid-cols-2 gap-3">
                         <AppInput
                             id="max-discount"
-                            label="Max Discount Cap"
+                            label={t('coupons.form.label_max_discount')}
                             type="number"
                             step="0.01"
                             min="0"
@@ -168,12 +172,14 @@ export function CouponFormPartial({
                                     e.target.value,
                                 )
                             }
-                            placeholder="Optional"
+                            placeholder={t(
+                                'coupons.form.placeholder_max_discount',
+                            )}
                             error={form.errors.max_discount_amount}
                         />
                         <AppInput
                             id="min-booking"
-                            label="Min Booking Amount"
+                            label={t('coupons.form.label_min_booking')}
                             type="number"
                             step="0.01"
                             min="0"
@@ -184,7 +190,9 @@ export function CouponFormPartial({
                                     e.target.value,
                                 )
                             }
-                            placeholder="Optional"
+                            placeholder={t(
+                                'coupons.form.placeholder_min_booking',
+                            )}
                             error={form.errors.min_booking_amount}
                         />
                     </div>
@@ -192,7 +200,7 @@ export function CouponFormPartial({
                     <div className="grid grid-cols-2 gap-3">
                         <AppInput
                             id="limit-total"
-                            label="Total Usage Limit"
+                            label={t('coupons.form.label_limit_total')}
                             type="number"
                             min="1"
                             value={form.data.usage_limit_total}
@@ -202,12 +210,14 @@ export function CouponFormPartial({
                                     e.target.value,
                                 )
                             }
-                            placeholder="Unlimited"
+                            placeholder={t(
+                                'coupons.form.placeholder_limit_total',
+                            )}
                             error={form.errors.usage_limit_total}
                         />
                         <AppInput
                             id="limit-user"
-                            label="Per-User Limit"
+                            label={t('coupons.form.label_limit_user')}
                             type="number"
                             min="1"
                             value={form.data.usage_limit_per_user}
@@ -217,7 +227,9 @@ export function CouponFormPartial({
                                     e.target.value,
                                 )
                             }
-                            placeholder="Unlimited"
+                            placeholder={t(
+                                'coupons.form.placeholder_limit_user',
+                            )}
                             error={form.errors.usage_limit_per_user}
                         />
                     </div>
@@ -225,10 +237,12 @@ export function CouponFormPartial({
                     <div className="grid grid-cols-2 gap-3">
                         <AppDatePicker
                             id="starts-at"
-                            label="Starts At"
+                            label={t('coupons.form.label_starts_at')}
                             withTime
                             clearable
-                            placeholder="Optional start date"
+                            placeholder={t(
+                                'coupons.form.placeholder_starts_at',
+                            )}
                             value={form.data.starts_at}
                             onChange={(value) =>
                                 form.setData('starts_at', value)
@@ -237,10 +251,12 @@ export function CouponFormPartial({
                         />
                         <AppDatePicker
                             id="expires-at"
-                            label="Expires At"
+                            label={t('coupons.form.label_expires_at')}
                             withTime
                             clearable
-                            placeholder="Optional expiry date"
+                            placeholder={t(
+                                'coupons.form.placeholder_expires_at',
+                            )}
                             value={form.data.expires_at}
                             onChange={(value) =>
                                 form.setData('expires_at', value)
@@ -260,7 +276,7 @@ export function CouponFormPartial({
                                     )
                                 }
                             />
-                            First booking only
+                            {t('coupons.form.first_booking_only')}
                         </label>
                         <label className="flex items-center gap-2 text-sm">
                             <Checkbox
@@ -269,14 +285,14 @@ export function CouponFormPartial({
                                     form.setData('is_active', checked === true)
                                 }
                             />
-                            Active
+                            {t('coupons.form.active')}
                         </label>
                     </div>
 
                     {categories.length > 0 && (
                         <div className="space-y-2 rounded-md border p-3">
                             <Label className="text-xs tracking-wide text-muted-foreground uppercase">
-                                Applicable Categories (none = all)
+                                {t('coupons.form.applicable_categories')}
                             </Label>
                             <div className="grid max-h-32 grid-cols-2 gap-2 overflow-y-auto">
                                 {categories.map((category) => (
@@ -308,7 +324,7 @@ export function CouponFormPartial({
                     {services.length > 0 && (
                         <div className="space-y-2 rounded-md border p-3">
                             <Label className="text-xs tracking-wide text-muted-foreground uppercase">
-                                Applicable Services (none = all)
+                                {t('coupons.form.applicable_services')}
                             </Label>
                             <div className="grid max-h-36 grid-cols-2 gap-2 overflow-y-auto">
                                 {services.map((service) => (
@@ -343,8 +359,8 @@ export function CouponFormPartial({
                             loading={form.processing}
                             loadingText={
                                 editingId !== null
-                                    ? 'Updating...'
-                                    : 'Creating...'
+                                    ? t('coupons.form.loading_update')
+                                    : t('coupons.form.loading_create')
                             }
                             icon={
                                 editingId !== null ? (
@@ -355,8 +371,8 @@ export function CouponFormPartial({
                             }
                         >
                             {editingId !== null
-                                ? 'Update Coupon'
-                                : 'Create Coupon'}
+                                ? t('coupons.form.btn_update')
+                                : t('coupons.form.btn_create')}
                         </AppButton>
                         {editingId !== null && (
                             <AppButton
@@ -365,7 +381,7 @@ export function CouponFormPartial({
                                 icon={<X className="h-4 w-4" />}
                                 onClick={onReset}
                             >
-                                Cancel
+                                {t('coupons.form.btn_cancel')}
                             </AppButton>
                         )}
                     </div>

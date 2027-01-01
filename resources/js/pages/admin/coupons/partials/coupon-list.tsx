@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { Pencil, Power, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { AppButton } from '@/components/app-button';
 import { Badge } from '@/components/ui/badge';
@@ -41,15 +42,16 @@ type Props = {
 };
 
 export function CouponListPartial({ coupons, canManage, onEdit }: Props) {
+    const { t } = useTranslation('admin');
     return (
         <Card className={canManage ? 'lg:col-span-7' : ''}>
             <CardHeader>
-                <CardTitle>Existing Coupons</CardTitle>
+                <CardTitle>{t('coupons.list.existing')}</CardTitle>
             </CardHeader>
             <CardContent>
                 {coupons.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                        No coupons created yet.
+                        {t('coupons.list.no_coupons')}
                     </p>
                 ) : (
                     <div className="space-y-3">
@@ -75,41 +77,53 @@ export function CouponListPartial({ coupons, canManage, onEdit }: Props) {
                                         />
                                         {coupon.first_booking_only && (
                                             <Badge variant="outline">
-                                                First Booking
+                                                {t(
+                                                    'coupons.list.first_booking',
+                                                )}
                                             </Badge>
                                         )}
                                     </div>
 
                                     <p className="text-sm text-muted-foreground">
                                         {coupon.discount_type === 'percentage'
-                                            ? `${coupon.discount_value}% off`
-                                            : `${coupon.discount_value} fixed off`}
+                                            ? `${coupon.discount_value}${t(
+                                                  'coupons.list.off',
+                                              )}`
+                                            : `${coupon.discount_value} ${t(
+                                                  'coupons.list.fixed_off',
+                                              )}`}
                                         {coupon.max_discount_amount !== null &&
-                                            ` (max ${coupon.max_discount_amount})`}
+                                            ` (${t('coupons.list.max', {
+                                                amount: coupon.max_discount_amount,
+                                            })})`}
                                         {coupon.min_booking_amount !== null &&
-                                            ` · min order ${coupon.min_booking_amount}`}
-                                        {` · used ${coupon.used_count}`}
+                                            ` · ${t('coupons.list.min_order', {
+                                                amount: coupon.min_booking_amount,
+                                            })}`}
+                                        {` · ${t('coupons.list.used', {
+                                            count: coupon.used_count,
+                                        })}`}
                                         {coupon.usage_limit_total !== null &&
                                             `/${coupon.usage_limit_total}`}
                                     </p>
 
                                     <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
                                         <span>
-                                            Categories:{' '}
+                                            {t('coupons.list.categories')}:{' '}
                                             {coupon.category_names.length > 0
                                                 ? coupon.category_names.join(
                                                       ', ',
                                                   )
-                                                : 'All'}
+                                                : t('coupons.list.all')}
                                         </span>
                                         <span>·</span>
                                         <span>
-                                            Services:{' '}
+                                            {t('coupons.list.services')}:{' '}
                                             {coupon.service_names.length > 0
                                                 ? coupon.service_names.join(
                                                       ', ',
                                                   )
-                                                : 'All'}
+                                                : t('coupons.list.all')}
                                         </span>
                                     </div>
                                 </div>
@@ -125,7 +139,7 @@ export function CouponListPartial({ coupons, canManage, onEdit }: Props) {
                                             }
                                             onClick={() => onEdit(coupon)}
                                         >
-                                            Edit
+                                            {t('coupons.list.btn_edit')}
                                         </AppButton>
                                         <AppButton
                                             type="button"
@@ -143,14 +157,19 @@ export function CouponListPartial({ coupons, canManage, onEdit }: Props) {
                                             }
                                         >
                                             {coupon.is_active
-                                                ? 'Disable'
-                                                : 'Enable'}
+                                                ? t('coupons.list.btn_disable')
+                                                : t('coupons.list.btn_enable')}
                                         </AppButton>
                                         <AppButton
                                             type="button"
                                             size="icon"
                                             variant="destructive"
-                                            aria-label={`Delete ${coupon.code}`}
+                                            aria-label={t(
+                                                'coupons.list.aria_delete',
+                                                {
+                                                    code: coupon.code,
+                                                },
+                                            )}
                                             icon={
                                                 <Trash2 className="h-3.5 w-3.5" />
                                             }

@@ -1,5 +1,6 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import {
     store as storeCoupon,
@@ -44,6 +45,7 @@ export default function CouponsIndex({
     services,
     discountTypes,
 }: Props) {
+    const { t } = useTranslation('admin');
     const { auth } = usePage().props;
     const permissions = new Set(auth.permissions ?? []);
     const isSuperAdmin = (auth.roles ?? []).includes('super_admin');
@@ -111,20 +113,21 @@ export default function CouponsIndex({
 
     return (
         <>
-            <Head title="Coupons" />
+            <Head title={t('coupons.title')} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Coupons & Promo Codes
+                            {t('coupons.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Create discount codes, usage limits, and category or
-                            service restrictions.
+                            {t('coupons.subtitle')}
                         </p>
                     </div>
-                    <Badge variant="secondary">{coupons.length} Coupons</Badge>
+                    <Badge variant="secondary">
+                        {t('coupons.total', { count: coupons.length })}
+                    </Badge>
                 </div>
 
                 <div
