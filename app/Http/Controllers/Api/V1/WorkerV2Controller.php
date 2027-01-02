@@ -119,7 +119,9 @@ class WorkerV2Controller extends ApiController
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
         ]);
         $this->assertWithinWorkArea($worker, $validated, $resolveZone);
-        $today = now()->toDateString();
+        $tz = default_timezone();
+        $localNow = now($tz);
+        $today = $localNow->toDateString();
 
         $shift = WorkerShift::query()
             ->where('worker_profile_id', $worker->id)
@@ -132,18 +134,30 @@ class WorkerV2Controller extends ApiController
         ];
 
         if (! $shift) {
+            $workingHours = $worker->working_hours ?? app(WorkerSettings::class)->default_working_hours;
+            $dayKey = strtolower($localNow->format('D'));
+            $dayHours = is_array($workingHours) ? ($workingHours[$dayKey] ?? null) : null;
+
+            $scheduledStartAt = ! empty($dayHours['start'])
+                ? Carbon::parse($today.' '.$dayHours['start'], $tz)->utc()
+                : $localNow->copy()->startOfDay()->addHours(8)->utc();
+
+            $scheduledEndAt = ! empty($dayHours['end'])
+                ? Carbon::parse($today.' '.$dayHours['end'], $tz)->utc()
+                : $localNow->copy()->startOfDay()->addHours(20)->utc();
+
             $shift = WorkerShift::query()->create([
                 'worker_profile_id' => $worker->id,
                 'shift_date' => $today,
-                'scheduled_start_at' => now()->startOfDay()->addHours(8),
-                'scheduled_end_at' => now()->startOfDay()->addHours(20),
-                'check_in_at' => now(),
+                'scheduled_start_at' => $scheduledStartAt,
+                'scheduled_end_at' => $scheduledEndAt,
+                'check_in_at' => now()->utc(),
                 'status' => 'checked_in',
                 ...$location,
             ]);
         } else {
             $shift->update([
-                'check_in_at' => $shift->check_in_at ?? now(),
+                'check_in_at' => $shift->check_in_at ?? now()->utc(),
                 'status' => 'checked_in',
                 ...$location,
             ]);
