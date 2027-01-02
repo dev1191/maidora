@@ -72,7 +72,7 @@ class PaymentController extends ApiController
         ConfirmSdkPaymentAction $action,
     ): JsonResponse {
         $user = $request->user();
-        if ($user === null || $payment->user_id !== $user->id) {
+        if ($user === null || (int) $payment->customer_id !== (int) $user->id) {
             return $this->error('Forbidden.', 403);
         }
 
@@ -106,7 +106,7 @@ class PaymentController extends ApiController
         MarkPaymentAttemptFailedAction $action,
     ): JsonResponse {
         $user = $request->user();
-        if ($user === null || $payment->user_id !== $user->id) {
+        if ($user === null || (int) $payment->customer_id !== (int) $user->id) {
             return $this->error('Forbidden.', 403);
         }
 
