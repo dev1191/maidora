@@ -358,7 +358,14 @@ class V2HomeController extends ApiController
 
         return $this->success([
             'eligible' => $pack !== null,
-            'pack' => $pack,
+            'pack' => $pack !== null ? [
+                'id' => $pack->id,
+                'name' => $pack->name,
+                'description' => $pack->description,
+                'price' => $pack->price,
+                'visit_count' => $pack->visit_count,
+                'validity_days' => $pack->validity_days,
+            ] : null,
         ]);
     }
 
