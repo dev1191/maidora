@@ -154,6 +154,9 @@ class AdminSettingsService
                 'platform_fee_type' => $this->pricing->platform_fee_type,
                 'platform_fee_amount' => $this->pricing->platform_fee_amount,
                 'cancellation_fee_amount' => $this->pricing->cancellation_fee_amount,
+                'payment_checkout_mode' => $this->pricing->payment_checkout_mode ?? 'web',
+                'payment_sdk_fallback_to_web' => (bool) ($this->pricing->payment_sdk_fallback_to_web ?? true),
+                'payment_return_url_prefix' => $this->pricing->payment_return_url_prefix ?? '',
                 'rounding_mode' => $this->pricing->rounding_mode,
                 'minimum_booking_amount' => $this->pricing->minimum_booking_amount,
                 'base_hourly_rate' => $this->pricing->base_hourly_rate,
@@ -229,6 +232,12 @@ class AdminSettingsService
                     'is_test_mode' => $gateway->is_test_mode,
                     'sort_order' => $gateway->sort_order,
                     'supported_currencies' => $gateway->config['supported_currencies'] ?? [],
+                    'checkout_mode' => $gateway->config['checkout_mode'] ?? null,
+                    'merchant_country_code' => $gateway->config['merchant_country_code'] ?? 'IN',
+                    'merchant_identifier' => $gateway->config['merchant_identifier'] ?? null,
+                    'merchant_id' => $gateway->config['merchant_id'] ?? null,
+                    'google_pay_enabled' => (bool) ($gateway->config['google_pay_enabled'] ?? false),
+                    'apple_pay_enabled' => (bool) ($gateway->config['apple_pay_enabled'] ?? false),
                     'credential_fields' => $gateway->credentialFields(),
                     'credentials' => $gateway->safeCredentialsForAdmin(),
                 ])
@@ -320,6 +329,16 @@ class AdminSettingsService
                 $this->pricing->platform_fee_type = (string) ($validated['platform_fee_type'] ?? $this->pricing->platform_fee_type);
                 $this->pricing->platform_fee_amount = (string) ($validated['platform_fee_amount'] ?? $this->pricing->platform_fee_amount);
                 $this->pricing->cancellation_fee_amount = (string) ($validated['cancellation_fee_amount'] ?? $this->pricing->cancellation_fee_amount);
+                if (array_key_exists('payment_checkout_mode', $validated)) {
+                    $this->pricing->payment_checkout_mode = (string) $validated['payment_checkout_mode'];
+                }
+                if (array_key_exists('payment_sdk_fallback_to_web', $validated)) {
+                    $this->pricing->payment_sdk_fallback_to_web = (bool) $validated['payment_sdk_fallback_to_web'];
+                }
+                if (array_key_exists('payment_return_url_prefix', $validated)) {
+                    $prefix = trim((string) ($validated['payment_return_url_prefix'] ?? ''));
+                    $this->pricing->payment_return_url_prefix = $prefix !== '' ? $prefix : null;
+                }
                 $this->pricing->rounding_mode = (string) ($validated['rounding_mode'] ?? $this->pricing->rounding_mode);
                 $this->pricing->minimum_booking_amount = (string) ($validated['minimum_booking_amount'] ?? $this->pricing->minimum_booking_amount);
                 $this->pricing->base_hourly_rate = (string) ($validated['base_hourly_rate'] ?? $this->pricing->base_hourly_rate);
