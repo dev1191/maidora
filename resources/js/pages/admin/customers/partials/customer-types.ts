@@ -31,6 +31,14 @@ export type CustomerReviewItem = {
     created_at: string | null;
 };
 
+export type FavoriteWorkerItem = {
+    id: number;
+    worker_code: string;
+    display_name: string;
+    rating_average: number;
+    status: string;
+};
+
 export type CustomerDetail = {
     id: number;
     user_id: number;
@@ -46,6 +54,7 @@ export type CustomerDetail = {
     created_at: string | null;
     addresses: CustomerAddress[];
     reviews: CustomerReviewItem[];
+    favorite_workers: FavoriteWorkerItem[];
 };
 
 export function getHomeProfileEntries(

@@ -6,6 +6,7 @@ import { dashboard } from '@/routes/admin';
 import { bookings, index, servicepacks, show } from '@/routes/admin/customers';
 import { CustomerAccessCard } from './partials/customer-access-card';
 import { CustomerAddressesCard } from './partials/customer-addresses-card';
+import { CustomerFavoritesCard } from './partials/customer-favorites-card';
 import { CustomerRatingsCard } from './partials/customer-ratings-card';
 import type { CustomerDetail } from './partials/customer-types';
 import '../../../../css/admin-worker-show.css';
@@ -133,6 +134,9 @@ export default function CustomerShow({
                             reviews={customer.reviews}
                             ratingAverage={customer.rating_average}
                             ratingCount={customer.rating_count}
+                        />
+                        <CustomerFavoritesCard
+                            workers={customer.favorite_workers}
                         />
                     </div>
                 </div>

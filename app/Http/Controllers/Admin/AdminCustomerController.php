@@ -71,6 +71,21 @@ class AdminCustomerController extends Controller
             ->where('customer_id', $customer->user_id)
             ->count();
 
+        $favoriteWorkers = DB::table('customer_favorite_workers as cfw')
+            ->join('worker_profiles as wp', 'wp.id', '=', 'cfw.worker_id')
+            ->where('cfw.customer_id', $customer->user_id)
+            ->orderByDesc('cfw.id')
+            ->get(['wp.id', 'wp.worker_code', 'wp.display_name', 'wp.rating_average', 'wp.availability_status'])
+            ->map(fn (object $w): array => [
+                'id' => (int) $w->id,
+                'worker_code' => (string) $w->worker_code,
+                'display_name' => (string) $w->display_name,
+                'rating_average' => (float) ($w->rating_average ?? 0),
+                'status' => (string) ($w->availability_status ?? ''),
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('admin/customers/show', [
             'customer' => [
                 'id' => $customer->id,
@@ -84,6 +99,7 @@ class AdminCustomerController extends Controller
                 'rating_count' => $ratingCount,
                 'bookings_count' => $bookingsCount,
                 'service_packs_count' => $servicePacksCount,
+                'favorite_workers' => $favoriteWorkers,
                 'created_at' => format_date($customer->created_at),
                 'reviews' => $reviews->map(fn (CustomerReview $review): array => [
                     'id' => $review->id,
