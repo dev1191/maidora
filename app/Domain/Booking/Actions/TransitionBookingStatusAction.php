@@ -9,6 +9,7 @@ use App\Domain\Customer\Actions\RewardReferralOnBookingCompletedAction;
 use App\Enums\BookingStatus;
 use App\Events\BookingStatusUpdated;
 use App\Events\DashboardMetricsUpdated;
+use App\Jobs\SendBookingInvoiceEmailJob;
 use App\Jobs\SendTemplatedNotificationJob;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -64,6 +65,7 @@ class TransitionBookingStatusAction
 
         if ($toStatus === BookingStatus::Completed) {
             app(RewardReferralOnBookingCompletedAction::class)->execute($updated);
+            SendBookingInvoiceEmailJob::dispatch($updated->id);
         }
 
         event(new DashboardMetricsUpdated);

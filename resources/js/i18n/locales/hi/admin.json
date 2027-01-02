@@ -659,6 +659,7 @@
         },
         "form": {
             "create_campaign": "अभियान बनाएँ",
+            "edit_campaign": "अभियान संपादित करें",
             "label_name": "नाम",
             "placeholder_name": "मानसून डीप क्लीन",
             "label_code": "कोड",
@@ -687,6 +688,7 @@
             "loading_create": "बन रहा है..."
         },
         "list": {
+            "existing": "मौजूदा अभियान",
             "coupon": "कूपन: {{code}}",
             "audience": "दर्शक",
             "zones": "क्षेत्र",
