@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminNotificationTemplateController;
 use App\Http\Controllers\Admin\AdminOperationsController;
 use App\Http\Controllers\Admin\AdminOptimizeController;
+use App\Http\Controllers\Admin\AdminScheduleController;
 use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminPaymentGatewayController;
 use App\Http\Controllers\Admin\AdminPayoutController;
@@ -290,4 +291,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access', 'ver
 
     Route::post('/system/optimize', AdminOptimizeController::class)
         ->name('system.optimize');
+
+    Route::get('/schedules', [AdminScheduleController::class, 'index'])
+        ->name('schedules.index');
+    Route::post('/schedules/run', [AdminScheduleController::class, 'run'])
+        ->name('schedules.run');
 });

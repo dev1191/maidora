@@ -19,8 +19,12 @@ export function AppSidebar() {
     const permissions = new Set(auth.permissions ?? []);
     const isSuperAdmin = (auth.roles ?? []).includes('super_admin');
 
-    const hasPermission = (permission: string): boolean =>
-        isSuperAdmin || permissions.has(permission);
+    const hasPermission = (permission: string): boolean => {
+        if (permission === 'super_admin_only') {
+            return isSuperAdmin;
+        }
+        return isSuperAdmin || permissions.has(permission);
+    };
 
     const navItems = getAdminNavItems(hasPermission);
 

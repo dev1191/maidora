@@ -353,6 +353,11 @@ export const ADMIN_NAV_ITEMS: NavEntryConfig[] = [
                 href: '/admin/backups',
                 permission: 'backups.manage',
             },
+            {
+                title: 'Scheduled Tasks',
+                href: '/admin/schedules',
+                permission: 'super_admin_only',
+            },
         ],
     },
 ];

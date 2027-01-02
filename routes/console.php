@@ -2,6 +2,7 @@
 
 use App\Domain\Compensation\Jobs\BackfillMissingBookingEarningsJob;
 use App\Domain\Identity\Models\OtpChallenge;
+use App\Models\ScheduledTaskRun;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,10 @@ Schedule::call(function (): void {
     DB::table('notifications')
         ->whereNotNull('read_at')
         ->where('read_at', '<', now()->subDays(90))
+        ->delete();
+
+    ScheduledTaskRun::query()
+        ->where('started_at', '<', now()->subDays(30))
         ->delete();
 
     $disk = Storage::disk('public');
