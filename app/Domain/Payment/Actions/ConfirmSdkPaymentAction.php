@@ -14,6 +14,10 @@ use Illuminate\Validation\ValidationException;
 
 class ConfirmSdkPaymentAction
 {
+    public function __construct(
+        private readonly CapturePaymentAction $capturePaymentAction,
+    ) {}
+
     /**
      * Verify a native SDK payment result with the gateway and mark captured when paid.
      *
@@ -102,11 +106,11 @@ class ConfirmSdkPaymentAction
             'status' => 'paid',
         ]);
 
-        $payment->update([
-            'provider_payment_id' => $paymentId,
-            'status' => PaymentStatus::Paid,
-            'paid_at' => now(),
-        ]);
+        $payment = $this->capturePaymentAction->execute(
+            payment: $payment,
+            providerPaymentId: $paymentId,
+            metadata: ['sdk_confirm' => true, 'razorpay_order_id' => $orderId],
+        );
 
         return ['payment' => $payment->fresh(), 'status_code' => 200];
     }
@@ -139,11 +143,11 @@ class ConfirmSdkPaymentAction
         $status = (string) ($response->json('status') ?? '');
         if ($status === 'succeeded') {
             $attempt->update(['provider_payment_id' => $intentId, 'status' => 'paid']);
-            $payment->update([
-                'provider_payment_id' => $intentId,
-                'status' => PaymentStatus::Paid,
-                'paid_at' => now(),
-            ]);
+            $payment = $this->capturePaymentAction->execute(
+                payment: $payment,
+                providerPaymentId: $intentId,
+                metadata: ['sdk_confirm' => true],
+            );
         } elseif (in_array($status, ['canceled', 'requires_payment_method'], true)) {
             $attempt->update(['status' => 'failed', 'failed_at' => now()]);
             $payment->update([
@@ -197,11 +201,11 @@ class ConfirmSdkPaymentAction
         $status = strtoupper((string) ($captureRes->json('status') ?? ''));
         if ($status === 'COMPLETED') {
             $attempt->update(['provider_payment_id' => $orderId, 'status' => 'paid']);
-            $payment->update([
-                'provider_payment_id' => $orderId,
-                'status' => PaymentStatus::Paid,
-                'paid_at' => now(),
-            ]);
+            $payment = $this->capturePaymentAction->execute(
+                payment: $payment,
+                providerPaymentId: $orderId,
+                metadata: ['sdk_confirm' => true],
+            );
         }
 
         return ['payment' => $payment->fresh(), 'status_code' => 200];
