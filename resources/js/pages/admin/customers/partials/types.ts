@@ -30,6 +30,7 @@ export type CustomerRow = {
     email: string | null;
     status: string;
     addresses_count: number;
+    bookings_count?: number;
     addresses: CustomerAddress[];
     created_at: string | null;
     created_at_formatted: string | null;

@@ -22,7 +22,7 @@ class CustomerListQuery extends ListQuery
             ->whereDoesntHave('user.workerProfile')
             ->with([
                 'user' => fn ($query) => $query
-                    ->withCount('addresses')
+                    ->withCount(['addresses', 'bookings'])
                     ->with([
                         'addresses' => fn ($addressQuery) => $addressQuery
                             ->with('zone:id,name,code')
@@ -87,6 +87,7 @@ class CustomerListQuery extends ListQuery
             'email' => demo_mask_email($model->user?->email),
             'status' => $model->user?->status->value ?? UserStatus::Active->value,
             'addresses_count' => $model->user->addresses_count ?? 0,
+            'bookings_count' => $model->user->bookings_count ?? 0,
             'addresses' => $model->user?->addresses->map(fn (UserAddress $address): array => [
                 'id' => $address->id,
                 'label' => $address->label,

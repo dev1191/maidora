@@ -15,6 +15,10 @@ import {
     getCustomerBookingColumns,
     type CustomerBookingRow,
 } from './partials/customer-booking-columns';
+import {
+    CustomerBookingStatsCards,
+    type CustomerBookingStats,
+} from './partials/customer-booking-stats';
 import type { CustomerRow } from '../partials/types';
 
 const STATUS_TABS = [
@@ -32,10 +36,13 @@ export default function CustomerBookingsIndex({
     customer,
     bookings,
     filters,
+    stats,
 }: {
     customer: CustomerRow;
     bookings: PaginatedResponse<CustomerBookingRow>;
     filters: { search: string; status: string; booking_type: string };
+    stats?: CustomerBookingStats;
+    stats?: CustomerBookingStats;
 }) {
     const { t } = useTranslation('admin');
     const [search, setSearch] = useState(filters.search ?? '');
@@ -112,6 +119,10 @@ export default function CustomerBookingsIndex({
                         </a>
                     </AppButton>
                 </div>
+
+                {stats && <CustomerBookingStatsCards stats={stats} />}
+
+                {stats && <CustomerBookingStatsCards stats={stats} />}
 
                 <Tabs
                     value={status}

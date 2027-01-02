@@ -5,6 +5,7 @@ import {
     type AppDataTableColumnDef,
     DataTableColumnHeader,
 } from '@/components/app-datatable';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useInitials } from '@/hooks/use-initials';
@@ -75,6 +76,22 @@ export function getCustomerColumns({
                 <span className="tabular-nums">
                     {row.original.addresses_count} saved
                 </span>
+            ),
+        },
+        {
+            accessorKey: 'bookings_count',
+            header: ({ column }) => (
+                <DataTableColumnHeader column={column} title="Bookings" />
+            ),
+            cell: ({ row }) => (
+                <Link href={bookings(row.original.id).url}>
+                    <Badge
+                        variant="secondary"
+                        className="tabular-nums hover:bg-primary/15"
+                    >
+                        {row.original.bookings_count ?? 0} bookings
+                    </Badge>
+                </Link>
             ),
         },
         {

@@ -101,6 +101,7 @@ class AdminCustomerController extends Controller
                     'rating_average' => (float) ($w->rating_average ?? 0),
                     'status' => (string) ($w->availability_status?->value ?? $w->availability_status ?? ''),
                     'reviews' => ($favoriteReviewsByWorker->get($w->id) ?? collect())
+                        ->take(10)
                         ->map(fn (CustomerReview $r): array => [
                             'id' => $r->id,
                             'rating' => $r->rating,
@@ -343,11 +344,17 @@ class AdminCustomerController extends Controller
         Gate::authorize('bookings.view');
 
         $query = new CustomerBookingListQuery($customer->user_id);
+        $baseQuery = Booking::query()->where('customer_id', $customer->user_id);
 
         return Inertia::render('admin/customers/bookings/index', [
             'customer' => [
                 'id' => $customer->id,
                 'display_name' => $customer->display_name ?? $customer->user->name ?? 'Customer',
+            ],
+            'stats' => [
+                'total' => (clone $baseQuery)->count(),
+                'completed' => (clone $baseQuery)->where('status', 'completed')->count(),
+                'cancelled' => (clone $baseQuery)->where('status', 'like', 'cancelled%')->count(),
             ],
             'bookings' => $query->paginate($request),
             'filters' => $query->filters($request, ['search', 'status', 'booking_type']),
