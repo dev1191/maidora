@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -10,22 +11,29 @@ import {
 } from '@/components/ui/table';
 import { formatDuration, type RunRecord } from './types';
 
-function statusBadge(status: RunRecord['status']) {
+function statusBadge(
+    status: RunRecord['status'],
+    t: (key: string) => string,
+) {
     if (status === 'finished') {
-        return <Badge variant="success">Passed</Badge>;
+        return <Badge variant="success">{t('schedules.status.passed')}</Badge>;
     }
     if (status === 'failed') {
-        return <Badge variant="destructive">Failed</Badge>;
+        return (
+            <Badge variant="destructive">{t('schedules.status.failed')}</Badge>
+        );
     }
-    return <Badge variant="secondary">Running</Badge>;
+    return <Badge variant="secondary">{t('schedules.status.running')}</Badge>;
 }
 
 export function ScheduleHistoryTable({ runs }: { runs: RunRecord[] }) {
+    const { t } = useTranslation('admin');
+
     return (
         <Card>
             <CardHeader>
                 <CardTitle className="text-base">
-                    Recent Run History (Last 30)
+                    {t('schedules.history.title')}
                 </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
@@ -33,12 +41,24 @@ export function ScheduleHistoryTable({ runs }: { runs: RunRecord[] }) {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Task</TableHead>
-                                <TableHead>Source</TableHead>
-                                <TableHead>Started At</TableHead>
-                                <TableHead>Duration</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Output / Error</TableHead>
+                                <TableHead>
+                                    {t('schedules.history.col_task')}
+                                </TableHead>
+                                <TableHead>
+                                    {t('schedules.history.col_source')}
+                                </TableHead>
+                                <TableHead>
+                                    {t('schedules.history.col_started_at')}
+                                </TableHead>
+                                <TableHead>
+                                    {t('schedules.history.col_duration')}
+                                </TableHead>
+                                <TableHead>
+                                    {t('schedules.history.col_status')}
+                                </TableHead>
+                                <TableHead>
+                                    {t('schedules.history.col_output')}
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -48,9 +68,7 @@ export function ScheduleHistoryTable({ runs }: { runs: RunRecord[] }) {
                                         colSpan={6}
                                         className="h-20 text-center text-muted-foreground"
                                     >
-                                        No runs recorded yet. Runs appear here
-                                        automatically once the scheduler
-                                        executes or you click Run Now.
+                                        {t('schedules.history.empty')}
                                     </TableCell>
                                 </TableRow>
                             ) : (
@@ -74,7 +92,7 @@ export function ScheduleHistoryTable({ runs }: { runs: RunRecord[] }) {
                                             {formatDuration(run.duration_ms)}
                                         </TableCell>
                                         <TableCell>
-                                            {statusBadge(run.status)}
+                                            {statusBadge(run.status, t)}
                                         </TableCell>
                                         <TableCell className="max-w-md font-mono text-xs text-muted-foreground">
                                             {run.error ? (

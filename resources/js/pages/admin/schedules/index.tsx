@@ -1,6 +1,8 @@
 import { Head, router } from '@inertiajs/react';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 import { AppButton } from '@/components/app-button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -27,6 +29,7 @@ export default function AdminSchedulesIndex({
     recentRuns,
     stats,
 }: Props) {
+    const { t } = useTranslation('admin');
     const [refreshing, setRefreshing] = useState(false);
     const [runningCommand, setRunningCommand] = useState<string | null>(null);
     const [autoRefresh, setAutoRefresh] = useState(true);
@@ -61,14 +64,14 @@ export default function AdminSchedulesIndex({
 
     return (
         <>
-            <Head title="Scheduled Tasks" />
+            <Head title={t('schedules.title')} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
                     <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2.5">
                             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                                Scheduled Tasks
+                                {t('schedules.title')}
                             </h1>
                             <Badge
                                 variant={autoRefresh ? 'success' : 'secondary'}
@@ -82,15 +85,16 @@ export default function AdminSchedulesIndex({
                                             : 'bg-muted-foreground'
                                     }`}
                                 />
-                                {autoRefresh ? 'Live (30s)' : 'Paused'}
+                                {autoRefresh
+                                    ? t('schedules.live')
+                                    : t('schedules.paused')}
                             </Badge>
                             <Badge variant="outline" className="text-xs">
                                 {timezone}
                             </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">
-                            Monitor Laravel scheduler tasks, next run times, and
-                            execution history.
+                            {t('schedules.subtitle')}
                         </p>
                     </div>
 
@@ -101,7 +105,9 @@ export default function AdminSchedulesIndex({
                             variant={autoRefresh ? 'default' : 'outline'}
                             onClick={() => setAutoRefresh((v) => !v)}
                         >
-                            {autoRefresh ? 'Pause Live' : 'Resume Live'}
+                            {autoRefresh
+                                ? t('schedules.pause_live')
+                                : t('schedules.resume_live')}
                         </AppButton>
                         <AppButton
                             type="button"
@@ -113,7 +119,7 @@ export default function AdminSchedulesIndex({
                             <RefreshCw
                                 className={`mr-1.5 h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`}
                             />
-                            Refresh
+                            {t('schedules.refresh')}
                         </AppButton>
                     </div>
                 </header>
@@ -123,10 +129,14 @@ export default function AdminSchedulesIndex({
                 <Tabs defaultValue="tasks" className="w-full space-y-4">
                     <TabsList>
                         <TabsTrigger value="tasks">
-                            Tasks ({tasks.length})
+                            {t('schedules.tabs.tasks', {
+                                count: tasks.length,
+                            })}
                         </TabsTrigger>
                         <TabsTrigger value="history">
-                            Run History ({recentRuns.length})
+                            {t('schedules.tabs.history', {
+                                count: recentRuns.length,
+                            })}
                         </TabsTrigger>
                     </TabsList>
 
@@ -150,6 +160,6 @@ export default function AdminSchedulesIndex({
 AdminSchedulesIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Scheduled Tasks' },
+        { title: i18n.t('schedules.title', { ns: 'admin' }) },
     ],
 };

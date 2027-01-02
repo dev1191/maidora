@@ -1,5 +1,6 @@
 import { Play } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,25 +14,27 @@ import {
 } from '@/components/ui/table';
 import { describeCron, formatDuration, type ScheduledTask } from './types';
 
-function statusBadge(status: string | undefined) {
+function statusBadge(
+    status: string | undefined,
+    t: (key: string) => string,
+) {
     if (status === 'finished') {
-        return <Badge variant="success">Passed</Badge>;
+        return <Badge variant="success">{t('schedules.status.passed')}</Badge>;
     }
     if (status === 'failed') {
-        return <Badge variant="destructive">Failed</Badge>;
+        return (
+            <Badge variant="destructive">{t('schedules.status.failed')}</Badge>
+        );
     }
     if (status === 'running') {
-        return <Badge variant="secondary">Running</Badge>;
+        return (
+            <Badge variant="secondary">{t('schedules.status.running')}</Badge>
+        );
     }
-    return <Badge variant="outline">Never run</Badge>;
+    return <Badge variant="outline">{t('schedules.status.never')}</Badge>;
 }
 
-const FILTERS = [
-    { key: 'all', label: 'All' },
-    { key: 'finished', label: 'Healthy' },
-    { key: 'failed', label: 'Failed' },
-    { key: 'never', label: 'Never run' },
-] as const;
+const FILTERS = ['all', 'finished', 'failed', 'never'] as const;
 
 export function ScheduleTasksTable({
     tasks,
@@ -42,6 +45,7 @@ export function ScheduleTasksTable({
     runningCommand: string | null;
     onRunNow: (command: string) => void;
 }) {
+    const { t } = useTranslation('admin');
     const [statusFilter, setStatusFilter] = useState<string>('all');
 
     const filtered = useMemo(() => {
@@ -58,20 +62,20 @@ export function ScheduleTasksTable({
         <Card>
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <CardTitle className="text-base">
-                    Registered Scheduled Tasks ({filtered.length})
+                    {t('schedules.tasks.title', { count: filtered.length })}
                 </CardTitle>
                 <div className="flex flex-wrap items-center gap-1.5">
-                    {FILTERS.map((f) => (
+                    {FILTERS.map((key) => (
                         <AppButton
-                            key={f.key}
+                            key={key}
                             type="button"
                             size="sm"
                             variant={
-                                statusFilter === f.key ? 'default' : 'outline'
+                                statusFilter === key ? 'default' : 'outline'
                             }
-                            onClick={() => setStatusFilter(f.key)}
+                            onClick={() => setStatusFilter(key)}
                         >
-                            {f.label}
+                            {t(`schedules.filters.${key}`)}
                         </AppButton>
                     ))}
                 </div>
@@ -81,14 +85,26 @@ export function ScheduleTasksTable({
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Task / Command</TableHead>
-                                <TableHead>Schedule</TableHead>
-                                <TableHead>Next Due</TableHead>
-                                <TableHead>Last Run</TableHead>
-                                <TableHead>Duration</TableHead>
-                                <TableHead>Status</TableHead>
+                                <TableHead>
+                                    {t('schedules.tasks.col_task')}
+                                </TableHead>
+                                <TableHead>
+                                    {t('schedules.tasks.col_schedule')}
+                                </TableHead>
+                                <TableHead>
+                                    {t('schedules.tasks.col_next_due')}
+                                </TableHead>
+                                <TableHead>
+                                    {t('schedules.tasks.col_last_run')}
+                                </TableHead>
+                                <TableHead>
+                                    {t('schedules.tasks.col_duration')}
+                                </TableHead>
+                                <TableHead>
+                                    {t('schedules.tasks.col_status')}
+                                </TableHead>
                                 <TableHead className="text-right">
-                                    Action
+                                    {t('schedules.tasks.col_action')}
                                 </TableHead>
                             </TableRow>
                         </TableHeader>
@@ -99,7 +115,7 @@ export function ScheduleTasksTable({
                                         colSpan={7}
                                         className="h-20 text-center text-muted-foreground"
                                     >
-                                        No tasks match this filter.
+                                        {t('schedules.tasks.empty')}
                                     </TableCell>
                                 </TableRow>
                             ) : (
@@ -135,7 +151,10 @@ export function ScheduleTasksTable({
                                             )}
                                         </TableCell>
                                         <TableCell>
-                                            {statusBadge(task.last_run?.status)}
+                                            {statusBadge(
+                                                task.last_run?.status,
+                                                t,
+                                            )}
                                         </TableCell>
                                         <TableCell className="text-right">
                                             {task.can_run && task.command && (
@@ -154,8 +173,12 @@ export function ScheduleTasksTable({
                                                     <Play className="mr-1 h-3 w-3" />
                                                     {runningCommand ===
                                                     task.command
-                                                        ? 'Running...'
-                                                        : 'Run Now'}
+                                                        ? t(
+                                                              'schedules.tasks.running',
+                                                          )
+                                                        : t(
+                                                              'schedules.tasks.run_now',
+                                                          )}
                                                 </AppButton>
                                             )}
                                         </TableCell>

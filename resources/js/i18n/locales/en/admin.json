@@ -1594,5 +1594,59 @@
         "services_title": "Service Eligibility",
         "services_empty": "No service preferences requested yet.",
         "btn_reject_service": "Reject"
+    },
+    "schedules": {
+        "title": "Scheduled Tasks",
+        "subtitle": "Monitor Laravel scheduler tasks, next run times, and execution history.",
+        "live": "Live (30s)",
+        "paused": "Paused",
+        "pause_live": "Pause Live",
+        "resume_live": "Resume Live",
+        "refresh": "Refresh",
+        "tabs": {
+            "tasks": "Tasks ({{count}})",
+            "history": "Run History ({{count}})"
+        },
+        "stats": {
+            "total": "Total Tasks",
+            "healthy": "Healthy",
+            "failed": "Failed",
+            "running": "Running"
+        },
+        "status": {
+            "passed": "Passed",
+            "failed": "Failed",
+            "running": "Running",
+            "never": "Never run"
+        },
+        "filters": {
+            "all": "All",
+            "finished": "Healthy",
+            "failed": "Failed",
+            "never": "Never run"
+        },
+        "tasks": {
+            "title": "Registered Scheduled Tasks ({{count}})",
+            "empty": "No tasks match this filter.",
+            "col_task": "Task / Command",
+            "col_schedule": "Schedule",
+            "col_next_due": "Next Due",
+            "col_last_run": "Last Run",
+            "col_duration": "Duration",
+            "col_status": "Status",
+            "col_action": "Action",
+            "run_now": "Run Now",
+            "running": "Running..."
+        },
+        "history": {
+            "title": "Recent Run History (Last 30)",
+            "empty": "No runs recorded yet. Runs appear here automatically once the scheduler executes or you click Run Now.",
+            "col_task": "Task",
+            "col_source": "Source",
+            "col_started_at": "Started At",
+            "col_duration": "Duration",
+            "col_status": "Status",
+            "col_output": "Output / Error"
+        }
     }
 }
