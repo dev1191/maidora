@@ -71,20 +71,51 @@ class AdminCustomerController extends Controller
             ->where('customer_id', $customer->user_id)
             ->count();
 
-        $favoriteWorkers = DB::table('customer_favorite_workers as cfw')
-            ->join('worker_profiles as wp', 'wp.id', '=', 'cfw.worker_id')
-            ->where('cfw.customer_id', $customer->user_id)
-            ->orderByDesc('cfw.id')
-            ->get(['wp.id', 'wp.worker_code', 'wp.display_name', 'wp.rating_average', 'wp.availability_status'])
-            ->map(fn (object $w): array => [
-                'id' => (int) $w->id,
-                'worker_code' => (string) $w->worker_code,
-                'display_name' => (string) $w->display_name,
-                'rating_average' => (float) ($w->rating_average ?? 0),
-                'status' => (string) ($w->availability_status ?? ''),
-            ])
-            ->values()
+        $favoriteWorkerIds = DB::table('customer_favorite_workers')
+            ->where('customer_id', $customer->user_id)
+            ->orderByDesc('id')
+            ->pluck('worker_id')
+            ->map(fn ($id): int => (int) $id)
             ->all();
+
+        $favoriteReviewsByWorker = $favoriteWorkerIds !== []
+            ? CustomerReview::query()
+                ->where('customer_id', $customer->user_id)
+                ->whereIn('worker_profile_id', $favoriteWorkerIds)
+                ->with(['booking:id,booking_number'])
+                ->latest('id')
+                ->get()
+                ->groupBy('worker_profile_id')
+            : collect();
+
+        $favoriteWorkers = $favoriteWorkerIds !== []
+            ? \App\Domain\Worker\Models\WorkerProfile::query()
+                ->with(['user:id', 'user.media'])
+                ->whereIn('id', $favoriteWorkerIds)
+                ->get(['id', 'user_id', 'worker_code', 'display_name', 'rating_average', 'availability_status'])
+                ->map(fn ($w): array => [
+                    'id' => (int) $w->id,
+                    'worker_code' => (string) $w->worker_code,
+                    'display_name' => (string) $w->display_name,
+                    'avatar' => $w->user?->avatar,
+                    'rating_average' => (float) ($w->rating_average ?? 0),
+                    'status' => (string) ($w->availability_status?->value ?? $w->availability_status ?? ''),
+                    'reviews' => ($favoriteReviewsByWorker->get($w->id) ?? collect())
+                        ->map(fn (CustomerReview $r): array => [
+                            'id' => $r->id,
+                            'rating' => $r->rating,
+                            'comment' => $r->comment,
+                            'tags' => $r->tags ?? [],
+                            'worker_name' => (string) $w->display_name,
+                            'booking_number' => $r->booking?->booking_number,
+                            'created_at' => format_date($r->created_at),
+                        ])
+                        ->values()
+                        ->all(),
+                ])
+                ->values()
+                ->all()
+            : [];
 
         return Inertia::render('admin/customers/show', [
             'customer' => [

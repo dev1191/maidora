@@ -35,8 +35,10 @@ export type FavoriteWorkerItem = {
     id: number;
     worker_code: string;
     display_name: string;
+    avatar: string | null;
     rating_average: number;
     status: string;
+    reviews: CustomerReviewItem[];
 };
 
 export type CustomerDetail = {
