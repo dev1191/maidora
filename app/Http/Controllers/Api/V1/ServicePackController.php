@@ -29,6 +29,8 @@ class ServicePackController extends ApiController
         $platformFeeType = (string) ($pricingSettings->platform_fee_type ?? 'fixed_fee');
         $platformFeeAmount = (float) ($pricingSettings->platform_fee_amount ?? 0);
 
+        $locale = app()->getLocale();
+
         $packs = collect(Cache::remember(
             'service_packs:active:v2',
             300,
@@ -38,7 +40,16 @@ class ServicePackController extends ApiController
                 ->map(fn ($pack): array => (array) $pack)
                 ->all(),
         ))
-            ->map(function (array $pack) use ($taxRate, $platformFeeType, $platformFeeAmount): array {
+            ->map(function (array $pack) use ($taxRate, $platformFeeType, $platformFeeAmount, $locale): array {
+                foreach (['name', 'description'] as $field) {
+                    if (is_string($pack[$field] ?? null)) {
+                        $decoded = json_decode($pack[$field], true);
+                        if (is_array($decoded)) {
+                            $pack[$field] = $decoded[$locale] ?? $decoded['en'] ?? reset($decoded) ?: '';
+                        }
+                    }
+                }
+
                 $basePrice = (float) ($pack['price'] ?? 0);
 
                 $platformFeeComputed = $platformFeeType === 'percentage'
