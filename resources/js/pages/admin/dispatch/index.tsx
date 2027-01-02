@@ -29,7 +29,7 @@ type Props = {
     activeBookings: PaginatedResponse<DispatchBooking>;
     onlineWorkers: OnlineWorker[];
     zones: Array<{ id: number; name: string }>;
-    filters: { zone_id: string; status: string };
+    filters: { zone_id: string; status: string; date: string };
     stats: {
         searching: number;
         failed: number;
@@ -53,12 +53,17 @@ export default function AdminDispatchIndex({
     const [activeTab, setActiveTab] = useState('queue');
     const candidateFetchRef = useRef(0);
 
-    function applyFilter(next: { zone_id?: string; status?: string }) {
+    function applyFilter(next: {
+        zone_id?: string;
+        status?: string;
+        date?: string;
+    }) {
         router.get(
             index.url({
                 query: {
                     zone_id: next.zone_id ?? filters.zone_id,
                     status: next.status ?? filters.status,
+                    date: next.date ?? filters.date,
                 },
             }),
             {},
@@ -275,6 +280,33 @@ export default function AdminDispatchIndex({
                                     : ''}
                             </span>
                         </div>
+                        <div className="flex items-center gap-1">
+                            <AppButton
+                                type="button"
+                                size="sm"
+                                variant={
+                                    (filters.date || 'today') === 'today'
+                                        ? 'default'
+                                        : 'outline'
+                                }
+                                onClick={() => applyFilter({ date: 'today' })}
+                            >
+                                Today
+                            </AppButton>
+                            <AppButton
+                                type="button"
+                                size="sm"
+                                variant={
+                                    filters.date === 'all'
+                                        ? 'default'
+                                        : 'outline'
+                                }
+                                onClick={() => applyFilter({ date: 'all' })}
+                            >
+                                All Active
+                            </AppButton>
+                        </div>
+
                         <div className="flex items-center gap-2">
                             <Label htmlFor="dispatch-zone-filter">
                                 {t('dispatch.filters.zone')}

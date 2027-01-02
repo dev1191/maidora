@@ -11,6 +11,7 @@ use App\Enums\BookingStatus;
 use App\Enums\UserStatus;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
+use App\Settings\GeneralSettings;
 use App\Settings\WorkerSettings;
 
 class AdminDispatchService
@@ -18,8 +19,9 @@ class AdminDispatchService
     /**
      * @return array<string, mixed>
      */
-    public function indexData(int $zoneId, string $status): array
+    public function indexData(int $zoneId, string $status, string $date = 'today'): array
     {
+        $date = $date === 'all' ? 'all' : 'today';
         $activeStatuses = [
             BookingStatus::Pending->value,
             BookingStatus::Searching->value,
@@ -31,6 +33,10 @@ class AdminDispatchService
             BookingStatus::Failed->value,
         ];
 
+        $timezone = app(GeneralSettings::class)->default_timezone ?: 'UTC';
+        $todayStart = now($timezone)->startOfDay()->utc();
+        $todayEnd = now($timezone)->endOfDay()->utc();
+
         $activeBookings = Booking::query()
             ->with([
                 'customer:id,name,phone',
@@ -40,10 +46,18 @@ class AdminDispatchService
                 'items',
             ])
             ->whereIn('status', $activeStatuses)
+            ->when($date === 'today', function ($query) use ($todayStart, $todayEnd): void {
+                $query->where(function ($q) use ($todayStart, $todayEnd): void {
+                    $q->whereBetween('scheduled_start_at', [$todayStart, $todayEnd])
+                        ->orWhere(function ($sub) use ($todayStart, $todayEnd): void {
+                            $sub->whereNull('scheduled_start_at')
+                                ->whereBetween('created_at', [$todayStart, $todayEnd]);
+                        });
+                });
+            })
             ->when($zoneId > 0, fn ($query) => $query->where('zone_id', $zoneId))
             ->when($status !== '', fn ($query) => $query->where('status', $status))
-            ->orderByRaw("CASE status WHEN 'failed' THEN 0 WHEN 'searching' THEN 1 WHEN 'pending' THEN 2 ELSE 3 END")
-            ->orderBy('scheduled_start_at')
+            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString()
             ->through(function (Booking $booking): array {
@@ -60,6 +74,7 @@ class AdminDispatchService
                     'customer_name' => $booking->customer->name ?? $booking->customer->phone ?? 'Customer',
                     'customer_phone' => $booking->customer?->phone,
                     'scheduled_start_at' => format_datetime($booking->scheduled_start_at),
+                    'created_at' => format_datetime($booking->created_at),
                     'duration_minutes' => $booking->duration_minutes,
                     'total_amount' => (float) $booking->total_amount,
                     'currency' => $booking->currency,
@@ -134,6 +149,7 @@ class AdminDispatchService
             'filters' => [
                 'zone_id' => $zoneId > 0 ? (string) $zoneId : '',
                 'status' => $status,
+                'date' => $date,
             ],
             'stats' => [
                 'searching' => (int) ($bookingStats->searching ?? 0),

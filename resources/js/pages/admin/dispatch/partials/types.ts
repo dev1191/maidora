@@ -8,6 +8,7 @@ export type DispatchBooking = {
     customer_name: string;
     customer_phone: string | null;
     scheduled_start_at: string | null;
+    created_at: string | null;
     duration_minutes: number;
     total_amount: number;
     currency: string;

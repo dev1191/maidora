@@ -34,6 +34,7 @@ class AdminDispatchController extends Controller
             $this->dispatchService->indexData(
                 $request->integer('zone_id'),
                 trim((string) $request->string('status')),
+                trim((string) $request->string('date', 'today')) ?: 'today',
             ),
         );
     }

@@ -98,6 +98,13 @@ export function DispatchQueueCard({
                                         , {booking.items_summary || 'Service'} (
                                         {booking.duration_minutes}m)
                                     </p>
+                                    {(booking.scheduled_start_at ||
+                                        booking.created_at) && (
+                                        <p className="text-xs text-muted-foreground">
+                                            {booking.scheduled_start_at ||
+                                                booking.created_at}
+                                        </p>
+                                    )}
                                     {booking.assigned_worker && (
                                         <p className="text-xs text-muted-foreground">
                                             {t('dispatch.queue.worker', {
