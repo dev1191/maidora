@@ -99,7 +99,7 @@ class TransitionBookingStatusAction
             'worker_name' => $worker !== null ? $worker->display_name : 'Professional',
             'booking_number' => $booking->booking_number,
             'service_name' => $firstItem !== null ? $firstItem->name_snapshot : 'Service',
-            'scheduled_at' => $booking->scheduled_start_at?->format('M d, Y H:i') ?? '',
+            'scheduled_at' => format_datetime($booking->scheduled_start_at) ?? '',
             'total_amount' => (string) $booking->total_amount,
             'address' => (string) ($booking->address_snapshot['address_line'] ?? ''),
             'reason' => filled($reasonCode) ? Str::headline($reasonCode) : 'Cancelled',

@@ -66,7 +66,7 @@ class CreateWorkerOfferAction
                 'booking_number' => $booking->booking_number,
                 'service_name' => $booking->items->first()->name_snapshot ?? 'Service',
                 'area' => $booking->zone->name ?? '',
-                'scheduled_at' => $booking->scheduled_start_at?->format('M d, H:i') ?? 'ASAP',
+                'scheduled_at' => format_datetime($booking->scheduled_start_at) ?? 'ASAP',
                 'worker_payout' => (string) $booking->total_amount,
             ];
 
