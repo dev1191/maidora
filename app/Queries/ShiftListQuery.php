@@ -108,8 +108,7 @@ class ShiftListQuery extends ListQuery
      */
     public function stats(): array
     {
-        $timezone = app(GeneralSettings::class)->default_timezone
-            ?: config('app.timezone', 'UTC');
+        $timezone = default_timezone(config('app.timezone', 'UTC'));
 
         try {
             $startOfDay = now($timezone)->startOfDay()->utc();

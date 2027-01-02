@@ -11,7 +11,6 @@ use App\Enums\BookingStatus;
 use App\Enums\UserStatus;
 use App\Enums\WorkerApprovalStatus;
 use App\Enums\WorkerAvailabilityStatus;
-use App\Settings\GeneralSettings;
 use App\Settings\WorkerSettings;
 
 class AdminDispatchService
@@ -33,7 +32,7 @@ class AdminDispatchService
             BookingStatus::Failed->value,
         ];
 
-        $timezone = app(GeneralSettings::class)->default_timezone ?: 'UTC';
+        $timezone = default_timezone();
         $todayStart = now($timezone)->startOfDay()->utc();
         $todayEnd = now($timezone)->endOfDay()->utc();
 

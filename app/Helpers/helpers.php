@@ -162,6 +162,22 @@ if (! function_exists('default_currency')) {
     }
 }
 
+if (! function_exists('default_timezone')) {
+    /**
+     * Resolve the platform default timezone from GeneralSettings.
+     */
+    function default_timezone(string $fallback = 'UTC'): string
+    {
+        try {
+            $timezone = trim((string) app(GeneralSettings::class)->default_timezone);
+
+            return $timezone !== '' ? $timezone : $fallback;
+        } catch (Throwable) {
+            return $fallback;
+        }
+    }
+}
+
 if (! function_exists('currency_symbol')) {
     /**
      * Resolve the display symbol for an ISO 4217 currency code.

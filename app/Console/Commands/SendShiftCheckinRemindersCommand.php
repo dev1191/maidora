@@ -44,7 +44,7 @@ class SendShiftCheckinRemindersCommand extends Command
             });
 
         // 2. Fallback: active workers using default_working_hours when no WorkerShift exists today (chunked & queued).
-        $tz = $generalSettings->default_timezone ?: config('app.timezone', 'UTC');
+        $tz = default_timezone(config('app.timezone', 'UTC'));
         $localNow = now()->setTimezone($tz);
         $dayKey = strtolower($localNow->format('D'));
         $dayHours = $workerSettings->default_working_hours[$dayKey] ?? null;

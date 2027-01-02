@@ -12,7 +12,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Queries\LeaveListQuery;
 use App\Queries\ShiftListQuery;
-use App\Settings\GeneralSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -60,7 +59,7 @@ class AdminShiftController extends Controller
             'scheduled_end_at' => ['required', 'date', 'after:scheduled_start_at'],
         ]);
 
-        $tz = app(GeneralSettings::class)->default_timezone ?: 'UTC';
+        $tz = default_timezone();
 
         WorkerShift::query()->create([
             'worker_profile_id' => $validated['worker_profile_id'],
@@ -154,7 +153,7 @@ class AdminShiftController extends Controller
             'status' => ['sometimes', Rule::enum(ShiftStatus::class)],
         ]);
 
-        $tz = app(GeneralSettings::class)->default_timezone ?: 'UTC';
+        $tz = default_timezone();
 
         $shift->update([
             'worker_profile_id' => $validated['worker_profile_id'] ?? $shift->worker_profile_id,
