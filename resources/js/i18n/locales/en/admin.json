@@ -1236,6 +1236,7 @@
         },
         "payment_gateways": {
             "title": "Payment Gateways",
+            "btn_save_credentials": "Save Credentials",
             "no_gateways": "No payment gateways configured yet.",
             "label_is_active": "Enable {{name}}",
             "label_is_test_mode": "Test / Sandbox Mode",

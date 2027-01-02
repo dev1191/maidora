@@ -90,7 +90,16 @@ class ServicePackController extends ApiController
                 'customer_packs.expires_at',
             ])
             ->orderBy('customer_packs.expires_at')
-            ->get();
+            ->get()
+            ->map(function (object $row): object {
+                $decoded = is_string($row->name) ? json_decode($row->name, true) : null;
+                if (is_array($decoded)) {
+                    $locale = app()->getLocale();
+                    $row->name = (string) ($decoded[$locale] ?? $decoded['en'] ?? reset($decoded) ?: '');
+                }
+
+                return $row;
+            });
 
         return $this->success($packs);
     }

@@ -1209,6 +1209,7 @@
         },
         "payment_gateways": {
             "title": "भुगतान गेटवे",
+            "btn_save_credentials": "क्रेडेंशियल सहेजें",
             "no_gateways": "अभी तक कोई भुगतान गेटवे कॉन्फ़िगर नहीं किया गया है।",
             "label_is_active": "{{नाम}} सक्षम करें",
             "label_is_test_mode": "परीक्षण / सैंडबॉक्स मोड",
