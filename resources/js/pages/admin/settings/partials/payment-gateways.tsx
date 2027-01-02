@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { CheckCircle2, CreditCard, KeyRound, Save } from 'lucide-react';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
+import { AppSelect } from '@/components/app-select';
 import { AppTagInput } from '@/components/app-tag-input';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -41,6 +42,12 @@ export type PaymentGatewayItem = {
     is_test_mode: boolean;
     sort_order: number;
     supported_currencies?: string[];
+    checkout_mode?: string | null;
+    merchant_country_code?: string | null;
+    merchant_identifier?: string | null;
+    merchant_id?: string | null;
+    google_pay_enabled?: boolean;
+    apple_pay_enabled?: boolean;
     credential_fields: PaymentGatewayCredentialField[];
     credentials: Record<string, PaymentGatewayCredentialState>;
 };
@@ -62,6 +69,12 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
             supported_currencies: (gateway.supported_currencies ?? []).join(
                 ', ',
             ),
+            checkout_mode: gateway.checkout_mode ?? '',
+            merchant_country_code: gateway.merchant_country_code ?? 'IN',
+            merchant_identifier: gateway.merchant_identifier ?? '',
+            merchant_id: gateway.merchant_id ?? '',
+            google_pay_enabled: gateway.google_pay_enabled ?? false,
+            apple_pay_enabled: gateway.apple_pay_enabled ?? false,
             credentials: initialCredentials,
         });
 
@@ -169,7 +182,90 @@ function GatewayEditor({ gateway }: { gateway: PaymentGatewayItem }) {
                     }
                     error={errors.sort_order}
                 />
+
+                {gateway.driver !== 'cash' && (
+                    <AppSelect
+                        id={`${gateway.code}_checkout_mode`}
+                        label="Checkout Mode"
+                        value={data.checkout_mode || 'default'}
+                        onValueChange={(value) =>
+                            setData(
+                                'checkout_mode',
+                                value === 'default' ? '' : value,
+                            )
+                        }
+                        options={[
+                            {
+                                value: 'default',
+                                label: 'Follow global default',
+                            },
+                            { value: 'web', label: 'Web checkout' },
+                            { value: 'sdk', label: 'Native SDK' },
+                        ]}
+                        error={errors.checkout_mode}
+                    />
+                )}
             </div>
+
+            {gateway.driver === 'stripe' && (
+                <div className="grid gap-4 p-5 sm:grid-cols-2">
+                    <AppInput
+                        id={`${gateway.code}_merchant_country_code`}
+                        label="Merchant Country Code"
+                        placeholder="IN"
+                        maxLength={2}
+                        value={data.merchant_country_code}
+                        onChange={(e) =>
+                            setData(
+                                'merchant_country_code',
+                                e.target.value.toUpperCase(),
+                            )
+                        }
+                        error={errors.merchant_country_code}
+                    />
+                    <AppInput
+                        id={`${gateway.code}_merchant_identifier`}
+                        label="Apple Pay Merchant ID"
+                        placeholder="merchant.com.maidora.app"
+                        value={data.merchant_identifier}
+                        onChange={(e) =>
+                            setData('merchant_identifier', e.target.value)
+                        }
+                        error={errors.merchant_identifier}
+                    />
+                    <label className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                            checked={data.google_pay_enabled}
+                            onCheckedChange={(checked) =>
+                                setData('google_pay_enabled', checked === true)
+                            }
+                        />
+                        Enable Google Pay
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                            checked={data.apple_pay_enabled}
+                            onCheckedChange={(checked) =>
+                                setData('apple_pay_enabled', checked === true)
+                            }
+                        />
+                        Enable Apple Pay
+                    </label>
+                </div>
+            )}
+
+            {gateway.driver === 'paypal' && (
+                <div className="p-5 sm:max-w-sm">
+                    <AppInput
+                        id={`${gateway.code}_merchant_id`}
+                        label="PayPal Merchant ID (for SDK v3)"
+                        placeholder="ABCDEFGHIJKLM"
+                        value={data.merchant_id}
+                        onChange={(e) => setData('merchant_id', e.target.value)}
+                        error={errors.merchant_id}
+                    />
+                </div>
+            )}
 
             <div className="space-y-4 p-5">
                 <div>

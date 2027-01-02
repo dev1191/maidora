@@ -58,6 +58,24 @@ class AdminPaymentGatewayController extends Controller
             $config['supported_currencies'] = $currencies;
         }
 
+        if (array_key_exists('checkout_mode', $validated)) {
+            $mode = $validated['checkout_mode'];
+            $config['checkout_mode'] = in_array($mode, ['web', 'sdk'], true) ? $mode : null;
+        }
+
+        foreach (['merchant_country_code', 'merchant_identifier', 'merchant_id'] as $configKey) {
+            if (array_key_exists($configKey, $validated)) {
+                $val = trim((string) ($validated[$configKey] ?? ''));
+                $config[$configKey] = $val !== '' ? $val : null;
+            }
+        }
+
+        foreach (['google_pay_enabled', 'apple_pay_enabled'] as $boolKey) {
+            if (array_key_exists($boolKey, $validated)) {
+                $config[$boolKey] = (bool) $validated[$boolKey];
+            }
+        }
+
         $paymentGateway->update([
             'is_active' => (bool) $validated['is_active'],
             'is_test_mode' => (bool) $validated['is_test_mode'],

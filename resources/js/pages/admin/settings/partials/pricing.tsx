@@ -278,6 +278,56 @@ export function PricingSettingsTab({ data, errors, onChange }: Props) {
                         error={errors.max_surge_multiplier}
                     />
                 </div>
+
+                <div className="space-y-4 border-t border-border pt-4">
+                    <div>
+                        <h3 className="text-sm font-semibold text-foreground">
+                            Online Payment Checkout (Global Default)
+                        </h3>
+                        <p className="text-xs text-muted-foreground">
+                            Default checkout mode for all payment gateways
+                            unless overridden per gateway.
+                        </p>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <AppSelect
+                            label="Default Payment Mode"
+                            value={data.payment_checkout_mode || 'web'}
+                            onValueChange={(value) =>
+                                onChange('payment_checkout_mode', value)
+                            }
+                            options={[
+                                { value: 'web', label: 'Web Checkout (Hosted)' },
+                                { value: 'sdk', label: 'Native SDK' },
+                            ]}
+                            error={errors.payment_checkout_mode}
+                        />
+                        <AppInput
+                            label="Return URL Prefix (optional)"
+                            placeholder="https://your-domain.com/api/v1/payments/"
+                            value={data.payment_return_url_prefix ?? ''}
+                            onChange={(e) =>
+                                onChange(
+                                    'payment_return_url_prefix',
+                                    e.target.value,
+                                )
+                            }
+                            error={errors.payment_return_url_prefix}
+                        />
+                    </div>
+                    <label className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                            checked={data.payment_sdk_fallback_to_web ?? true}
+                            onCheckedChange={(checked) =>
+                                onChange(
+                                    'payment_sdk_fallback_to_web',
+                                    checked === true,
+                                )
+                            }
+                        />
+                        Fall back to web checkout if native SDK fails to open
+                    </label>
+                </div>
             </CardContent>
         </Card>
     );
