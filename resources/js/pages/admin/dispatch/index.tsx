@@ -51,6 +51,7 @@ export default function AdminDispatchIndex({
     const [candidateList, setCandidateList] = useState<RankedCandidate[]>([]);
     const [loadingCandidates, setLoadingCandidates] = useState(false);
     const [activeTab, setActiveTab] = useState('queue');
+    const [queueLoading, setQueueLoading] = useState(false);
     const candidateFetchRef = useRef(0);
 
     function applyFilter(next: {
@@ -58,6 +59,7 @@ export default function AdminDispatchIndex({
         status?: string;
         date?: string;
     }) {
+        setQueueLoading(true);
         router.get(
             index.url({
                 query: {
@@ -67,7 +69,11 @@ export default function AdminDispatchIndex({
                 },
             }),
             {},
-            { preserveState: true, replace: true },
+            {
+                preserveState: true,
+                replace: true,
+                onFinish: () => setQueueLoading(false),
+            },
         );
     }
 
@@ -379,7 +385,10 @@ export default function AdminDispatchIndex({
 
                 <div className="grid items-start gap-6 lg:grid-cols-12">
                     <div className="lg:sticky lg:top-4 lg:col-span-7">
-                        <LiveWorkersMap workers={onlineWorkers} />
+                        <LiveWorkersMap
+                            workers={onlineWorkers}
+                            loading={queueLoading}
+                        />
                     </div>
 
                     <div className="flex flex-col gap-6 lg:col-span-5">
@@ -404,6 +413,7 @@ export default function AdminDispatchIndex({
                             <TabsContent value="queue" className="mt-0">
                                 <DispatchQueueCard
                                     bookings={activeBookings}
+                                    loading={queueLoading}
                                     onRunAutoDispatch={async (booking) => {
                                         setConfirmDispatchBooking(booking);
                                         candidateFetchRef.current += 1;
@@ -419,7 +429,10 @@ export default function AdminDispatchIndex({
                                 />
                             </TabsContent>
                             <TabsContent value="workers" className="mt-0">
-                                <OnlineWorkersCard workers={onlineWorkers} />
+                                <OnlineWorkersCard
+                                    workers={onlineWorkers}
+                                    loading={queueLoading}
+                                />
                             </TabsContent>
                         </Tabs>
 

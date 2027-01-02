@@ -13,6 +13,7 @@ import { AppSelect } from '@/components/app-select';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { show as workerShow } from '@/routes/admin/workers';
 import type { OnlineWorker } from './types';
 
@@ -110,7 +111,13 @@ function buildPopupContent(worker: OnlineWorker, t: any): HTMLDivElement {
     return popupContent;
 }
 
-export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
+export function LiveWorkersMap({
+    workers,
+    loading = false,
+}: {
+    workers: OnlineWorker[];
+    loading?: boolean;
+}) {
     const { t } = useTranslation('admin');
     const containerRef = useRef<HTMLDivElement | null>(null);
     const mapRef = useRef<MapLibreMap | null>(null);
@@ -382,7 +389,12 @@ export function LiveWorkersMap({ workers }: { workers: OnlineWorker[] }) {
                         ref={containerRef}
                         className="h-[460px] w-full overflow-hidden rounded-[10px] border border-border bg-muted/30 lg:h-[580px] xl:h-[640px]"
                     />
-                    {plottedWorkers.length === 0 && (
+                    {loading && (
+                        <div className="absolute inset-0 z-10 overflow-hidden rounded-[10px]">
+                            <Skeleton className="h-full w-full" />
+                        </div>
+                    )}
+                    {!loading && plottedWorkers.length === 0 && (
                         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                             <div className="max-w-sm rounded-lg border border-border bg-background/95 px-4 py-3 text-center shadow-sm">
                                 <p className="text-sm font-medium">

@@ -10,6 +10,7 @@ import {
 } from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { show as bookingShow } from '@/routes/admin/bookings';
 import type { DispatchBooking } from './types';
 
@@ -17,12 +18,14 @@ type Props = {
     bookings: PaginatedResponse<DispatchBooking>;
     onRunAutoDispatch: (booking: DispatchBooking) => void;
     openAssignPanel: (booking: DispatchBooking) => void;
+    loading?: boolean;
 };
 
 export function DispatchQueueCard({
     bookings,
     onRunAutoDispatch,
     openAssignPanel,
+    loading = false,
 }: Props) {
     const { t } = useTranslation('admin');
     const [search, setSearch] = useState('');
@@ -62,7 +65,28 @@ export function DispatchQueueCard({
                 />
             </CardHeader>
             <CardContent className="divide-y divide-border">
-                {bookings.data.length === 0 ? (
+                {loading ? (
+                    Array.from({ length: 5 }).map((_, i) => (
+                        <div
+                            key={`skeleton-${i}`}
+                            className="flex flex-col gap-3 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                            <div className="min-w-0 flex-1 space-y-2">
+                                <div className="flex items-center gap-2">
+                                    <Skeleton className="h-4 w-32" />
+                                    <Skeleton className="h-5 w-16 rounded-full" />
+                                    <Skeleton className="h-5 w-14 rounded-full" />
+                                </div>
+                                <Skeleton className="h-3.5 w-3/4" />
+                                <Skeleton className="h-3 w-36" />
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2">
+                                <Skeleton className="h-8 w-24 rounded-md" />
+                                <Skeleton className="h-8 w-24 rounded-md" />
+                            </div>
+                        </div>
+                    ))
+                ) : bookings.data.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                         {t('dispatch.queue.empty')}
                     </p>
