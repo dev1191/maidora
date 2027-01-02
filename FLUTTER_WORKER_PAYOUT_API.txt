@@ -1,0 +1,48 @@
+Worker Job API — Payout Field Update
+=====================================
+
+Issue:
+Previously, the worker job detail API only returned `total_amount` (the customer's
+billed total including tax/fees). The Flutter app displayed `total_amount` as
+"Job payout", which did not match what the worker actually earns under their
+compensation plan.
+
+Updated Endpoint(s):
+- GET  /api/v1/worker/jobs
+- GET  /api/v1/worker/jobs/{booking}
+- POST /api/v1/worker/jobs/{booking}/arrive
+- POST /api/v1/worker/jobs/{booking}/start
+- POST /api/v1/worker/jobs/{booking}/complete
+
+(All endpoints that format a job via WorkerJobController.)
+
+New Key Added:
+- `estimated_payout`: number | null (rounded to 2 decimals, same currency as `currency`)
+
+Existing Key Kept:
+- `total_amount`: number (customer's billed total including tax/fees — keep using
+  this ONLY for cash-on-delivery / amount to collect from the customer.)
+
+How `estimated_payout` is calculated:
+- Uses the assigned worker's active compensation plan.
+- For `per_booking` and `hybrid` plans:
+    estimated_payout = flat_amount + (total_amount * percent_bps / 10000)
+- For `hourly` and `per_shift` plans (paid via shift attendance, not per booking):
+    estimated_payout = null
+
+Example Response Snippet:
+{
+  "id": 25,
+  "booking_number": "BK-20270102-XXXXXX",
+  "status": "in_progress",
+  "total_amount": 103.95,
+  "estimated_payout": 75.0,
+  "currency": "INR"
+}
+
+Flutter App Action Required:
+- On the Job Detail screen ("Job payout" card), display `estimated_payout` instead
+  of `total_amount`.
+- If `estimated_payout` is `null` (hourly / per-shift worker), hide the per-job
+  payout amount or show a label such as "Paid per shift" / "Paid hourly".
+- Keep using `total_amount` when showing the amount to collect for cash bookings.

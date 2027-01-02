@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Booking\Models\Booking;
+use App\Domain\Compensation\Services\CompensationPlanResolver;
 use App\Domain\ServiceExecution\Actions\CompleteServiceAction;
 use App\Domain\ServiceExecution\Actions\MarkWorkerArrivedAction;
 use App\Domain\ServiceExecution\Actions\MarkWorkerArrivingAction;
 use App\Domain\ServiceExecution\Actions\StartServiceAction;
 use App\Domain\Worker\Models\WorkerProfile;
 use App\Enums\BookingAssignmentStatus;
+use App\Enums\CompensationModel;
 use App\Http\Requests\Api\V1\CompleteServiceRequest;
 use App\Http\Requests\Api\V1\StartServiceRequest;
 use App\Models\User;
@@ -154,6 +156,24 @@ class WorkerJobController extends ApiController
         $activeAssignment = $booking->activeAssignment;
         $workerProfile = $activeAssignment?->worker;
 
+        $estimatedPayout = null;
+        if ($workerProfile !== null) {
+            $plan = app(CompensationPlanResolver::class)->resolveForWorker(
+                $workerProfile,
+                $execution?->finish_at ?? $booking->scheduled_end_at ?? $booking->scheduled_start_at ?? now(),
+            );
+
+            if ($plan !== null && in_array($plan->pay_model, [CompensationModel::PerBooking, CompensationModel::Hybrid], true)) {
+                $bookingTotalMinor = (int) round(((float) $booking->total_amount) * 100, 0, PHP_ROUND_HALF_UP);
+                $percentAmount = (int) round(
+                    ($bookingTotalMinor * $plan->per_booking_percent_bps) / 10000,
+                    0,
+                    PHP_ROUND_HALF_UP,
+                );
+                $estimatedPayout = round(($plan->per_booking_flat_minor + $percentAmount) / 100, 2);
+            }
+        }
+
         return [
             'id' => $booking->id,
             'booking_number' => $booking->booking_number,
@@ -181,6 +201,7 @@ class WorkerJobController extends ApiController
             'scheduled_end_at' => $booking->scheduled_end_at?->toIso8601String(),
             'duration_minutes' => $booking->duration_minutes,
             'total_amount' => (float) $booking->total_amount,
+            'estimated_payout' => $estimatedPayout,
             'currency' => $booking->currency,
             'execution' => $execution !== null ? [
                 'arrival_at' => $execution->arrival_at?->toIso8601String(),
