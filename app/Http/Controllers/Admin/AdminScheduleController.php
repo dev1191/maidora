@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\Identity\Support\PermissionCatalog;
 use App\Http\Controllers\Controller;
 use App\Models\ScheduledTaskRun;
+use App\Queries\ScheduledTaskRunListQuery;
 use Cron\CronExpression;
 use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Console\Scheduling\Schedule;
@@ -19,7 +20,7 @@ use Throwable;
 
 class AdminScheduleController extends Controller
 {
-    public function index(Request $request, Schedule $schedule): Response
+    public function index(Request $request, Schedule $schedule, ScheduledTaskRunListQuery $runQuery): Response
     {
         abort_unless($request->user()?->hasRole(PermissionCatalog::ROLE_SUPER_ADMIN), 403);
 
@@ -72,29 +73,13 @@ class AdminScheduleController extends Controller
             ];
         })->values()->all();
 
-        $recentRuns = ScheduledTaskRun::query()
-            ->orderByDesc('id')
-            ->limit(30)
-            ->get()
-            ->map(fn (ScheduledTaskRun $run): array => [
-                'id' => $run->id,
-                'task_name' => $run->task_name,
-                'expression' => $run->expression,
-                'status' => $run->status,
-                'triggered_by' => $run->triggered_by,
-                'started_at' => format_datetime($run->started_at),
-                'finished_at' => format_datetime($run->finished_at),
-                'duration_ms' => $run->duration_ms,
-                'output' => $run->output,
-                'error' => $run->error,
-            ])
-            ->values()
-            ->all();
+        $recentRuns = $runQuery->paginate($request);
 
         return Inertia::render('admin/schedules/index', [
             'timezone' => $timezone,
             'tasks' => $tasks,
             'recentRuns' => $recentRuns,
+            'filters' => $runQuery->filters($request, ['search', 'status', 'triggered_by']),
             'stats' => [
                 'total' => count($tasks),
                 'finished' => collect($tasks)->where('last_run.status', 'finished')->count(),

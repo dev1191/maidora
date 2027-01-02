@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { AppButton } from '@/components/app-button';
+import type { PaginatedResponse } from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dashboard } from '@/routes/admin';
@@ -19,7 +20,7 @@ import type {
 type Props = {
     timezone: string;
     tasks: ScheduledTask[];
-    recentRuns: RunRecord[];
+    recentRuns: PaginatedResponse<RunRecord>;
     stats: ScheduleStats;
 };
 
@@ -135,7 +136,7 @@ export default function AdminSchedulesIndex({
                         </TabsTrigger>
                         <TabsTrigger value="history">
                             {t('schedules.tabs.history', {
-                                count: recentRuns.length,
+                                count: recentRuns.total,
                             })}
                         </TabsTrigger>
                     </TabsList>

@@ -2,6 +2,10 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
 import { AppInput } from '@/components/app-input';
+import {
+    DataTablePagination,
+    type PaginatedResponse,
+} from '@/components/tables/data-table-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -31,7 +35,11 @@ function statusBadge(
 
 const STATUS_FILTERS = ['all', 'finished', 'failed', 'running'] as const;
 
-export function ScheduleHistoryTable({ runs }: { runs: RunRecord[] }) {
+export function ScheduleHistoryTable({
+    runs,
+}: {
+    runs: PaginatedResponse<RunRecord>;
+}) {
     const { t } = useTranslation('admin');
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -39,7 +47,7 @@ export function ScheduleHistoryTable({ runs }: { runs: RunRecord[] }) {
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
 
-        return runs.filter((run) => {
+        return runs.data.filter((run) => {
             const matchesStatus =
                 statusFilter === 'all' || run.status === statusFilter;
 
@@ -52,7 +60,7 @@ export function ScheduleHistoryTable({ runs }: { runs: RunRecord[] }) {
 
             return matchesStatus && matchesSearch;
         });
-    }, [runs, search, statusFilter]);
+    }, [runs.data, search, statusFilter]);
 
     return (
         <Card>
@@ -165,6 +173,11 @@ export function ScheduleHistoryTable({ runs }: { runs: RunRecord[] }) {
                         </TableBody>
                     </Table>
                 </div>
+                {runs.links.length > 3 && (
+                    <div className="border-t border-border p-4">
+                        <DataTablePagination paginated={runs} />
+                    </div>
+                )}
             </CardContent>
         </Card>
     );
