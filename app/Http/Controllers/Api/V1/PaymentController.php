@@ -10,6 +10,7 @@ use App\Domain\Payment\Actions\ResolvePaymentMethodAction;
 use App\Domain\Payment\Actions\VerifyAndCapturePaymentAction;
 use App\Domain\Payment\Models\CustomerWalletTransaction;
 use App\Domain\Payment\Models\Payment;
+use App\Domain\Payment\Actions\BuildSdkCheckoutPayloadAction;
 use App\Domain\Payment\Actions\ConfirmSdkPaymentAction;
 use App\Domain\Payment\Actions\MarkPaymentAttemptFailedAction;
 use App\Domain\Payment\Models\PaymentGateway;
@@ -243,6 +244,7 @@ class PaymentController extends ApiController
     {
         $data = $request->validate(array_merge([
             'booking_id' => ['required', 'integer', 'exists:bookings,id'],
+            'checkout_mode' => ['nullable', 'string', 'in:web,sdk'],
         ], ResolvePaymentMethodAction::paymentRules(), ResolvePaymentMethodAction::legacyPaymentMethodRule()));
 
         if (! isset($data['payment_method']) && ! isset($data['payment'])) {
@@ -416,14 +418,56 @@ class PaymentController extends ApiController
             idempotencyKey: $idempotencyKey,
         );
 
+        $requestedMode = (string) ($data['checkout_mode'] ?? 'web');
+        $webUrl = $result['checkout_payload']['checkout_url'] ?? null;
+        $checkout = null;
+
+        if ($requestedMode === 'sdk') {
+            $gatewayModel = PaymentGateway::query()
+                ->where('driver', $paymentMethod->value)
+                ->orWhere('code', $gateway)
+                ->first();
+
+            if ($gatewayModel !== null) {
+                $checkout = app(BuildSdkCheckoutPayloadAction::class)->execute(
+                    payment: $result['payment'],
+                    attempt: $result['attempt'],
+                    gateway: $gatewayModel,
+                    purpose: 'booking',
+                    webCheckoutUrl: is_string($webUrl) ? $webUrl : null,
+                );
+            }
+        }
+
+        if ($checkout === null) {
+            $checkout = [
+                'mode' => 'web',
+                'provider' => $paymentMethod->value,
+                'payment_id' => $result['payment']->id,
+                'attempt_id' => $result['attempt']->id,
+                'payment_reference' => $result['payment']->payment_reference,
+                'purpose' => 'booking',
+                'amount_minor' => (int) round(((float) $result['payment']->amount) * 100),
+                'currency' => strtoupper((string) $result['payment']->currency),
+                'expires_at' => ($result['payment']->checkout_expires_at ?? now()->addMinutes(30))->toIso8601String(),
+                'checkout_url' => is_string($webUrl) ? $webUrl : null,
+                'return_url_prefix' => null,
+                'sdk' => null,
+            ];
+        }
+
+        $attempt = $result['attempt']->fresh();
+
         return $this->success([
             'payment' => $this->formatPayment($result['payment']),
             'attempt' => [
-                'id' => $result['attempt']->id,
-                'attempt_number' => $result['attempt']->attempt_number,
-                'status' => $result['attempt']->status,
-                'provider_order_id' => $result['attempt']->provider_order_id,
+                'id' => $attempt->id,
+                'attempt_number' => $attempt->attempt_number,
+                'status' => $attempt->status,
+                'mode' => $attempt->mode ?? 'web',
+                'provider_order_id' => $attempt->provider_order_id,
             ],
+            'checkout' => $checkout,
             'checkout_payload' => $result['checkout_payload'],
         ], status: 201);
     }
