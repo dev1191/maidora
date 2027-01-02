@@ -39,9 +39,8 @@ export default function CustomerBookingsIndex({
     stats,
 }: {
     customer: CustomerRow;
-    bookings: PaginatedResponse<CustomerBookingRow>;
+    bookings?: PaginatedResponse<CustomerBookingRow>;
     filters: { search: string; status: string; booking_type: string };
-    stats?: CustomerBookingStats;
     stats?: CustomerBookingStats;
 }) {
     const { t } = useTranslation("admin");
@@ -146,11 +145,11 @@ export default function CustomerBookingsIndex({
                     <CardContent>
                         <AppDataTable
                             columns={columns}
-                            data={bookings.data}
+                            data={bookings?.data ?? []}
                             paginated={bookings}
                             showColumnToggle
                             emptyMessage={t("customer_bookings.empty")}
-                            loading={tableLoading}
+                            loading={tableLoading || !bookings}
                             toolbar={
                                 <form
                                     onSubmit={applyFilters}

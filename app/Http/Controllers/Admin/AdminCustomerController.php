@@ -356,7 +356,7 @@ class AdminCustomerController extends Controller
                 'completed' => (clone $baseQuery)->where('status', 'completed')->count(),
                 'cancelled' => (clone $baseQuery)->where('status', 'like', 'cancelled%')->count(),
             ],
-            'bookings' => $query->paginate($request),
+            'bookings' => Inertia::defer(fn () => $query->paginate($request)),
             'filters' => $query->filters($request, ['search', 'status', 'booking_type']),
         ]);
     }
