@@ -123,7 +123,11 @@ export default function WorkersEdit({
 
     return (
         <>
-            <Head title={t('workers.edit.head_title', { name: worker.display_name })} />
+            <Head
+                title={t('workers.edit.head_title', {
+                    name: worker.display_name,
+                })}
+            />
 
             <div className="max-w-8xl mx-auto flex w-full flex-1 flex-col gap-8 p-4 md:p-8">
                 <header className="flex flex-wrap items-end justify-between gap-4 border-b pb-6">

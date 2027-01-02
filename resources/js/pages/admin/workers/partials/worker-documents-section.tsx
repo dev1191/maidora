@@ -66,8 +66,12 @@ export function WorkerDocumentsSection({
                             className="grid items-end gap-3 rounded-lg border bg-background p-3 md:grid-cols-[1fr_1fr_auto]"
                         >
                             <AppSelect
-                                label={t('workers.edit.documents.document_type')}
-                                placeholder={t('workers.edit.documents.document_type_placeholder')}
+                                label={t(
+                                    'workers.edit.documents.document_type',
+                                )}
+                                placeholder={t(
+                                    'workers.edit.documents.document_type_placeholder',
+                                )}
                                 value={doc.document_type_id || undefined}
                                 onValueChange={(val) =>
                                     onUpdate(idx, { document_type_id: val })
@@ -91,7 +95,9 @@ export function WorkerDocumentsSection({
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                aria-label={t('workers.edit.documents.remove_document')}
+                                aria-label={t(
+                                    'workers.edit.documents.remove_document',
+                                )}
                                 onClick={() => onRemove(idx)}
                             >
                                 <Trash2 className="size-4 text-muted-foreground" />

@@ -45,7 +45,9 @@ export function WorkerOperationsSection({
                 <AppSelect
                     id="worker-zone"
                     label={t('workers.edit.operations.home_zone')}
-                    placeholder={t('workers.edit.operations.home_zone_placeholder')}
+                    placeholder={t(
+                        'workers.edit.operations.home_zone_placeholder',
+                    )}
                     value={data.home_zone_id || undefined}
                     onValueChange={(val) => onChange('home_zone_id', val)}
                     options={zones.map((z) => ({
@@ -57,7 +59,9 @@ export function WorkerOperationsSection({
                 <AppSelect
                     id="worker-plan"
                     label={t('workers.edit.operations.compensation_plan')}
-                    placeholder={t('workers.edit.operations.compensation_plan_placeholder')}
+                    placeholder={t(
+                        'workers.edit.operations.compensation_plan_placeholder',
+                    )}
                     value={data.compensation_plan_id || undefined}
                     onValueChange={(val) =>
                         onChange('compensation_plan_id', val)
@@ -73,8 +77,14 @@ export function WorkerOperationsSection({
                     value={data.approval_status}
                     onValueChange={(val) => onChange('approval_status', val)}
                     options={[
-                        { label: t('workers.edit.operations.approved'), value: 'approved' },
-                        { label: t('workers.edit.operations.pending'), value: 'pending' },
+                        {
+                            label: t('workers.edit.operations.approved'),
+                            value: 'approved',
+                        },
+                        {
+                            label: t('workers.edit.operations.pending'),
+                            value: 'pending',
+                        },
                     ]}
                 />
                 <AppSelect
@@ -85,8 +95,14 @@ export function WorkerOperationsSection({
                         onChange('availability_status', val)
                     }
                     options={[
-                        { label: t('workers.edit.operations.offline'), value: 'offline' },
-                        { label: t('workers.edit.operations.online'), value: 'online' },
+                        {
+                            label: t('workers.edit.operations.offline'),
+                            value: 'offline',
+                        },
+                        {
+                            label: t('workers.edit.operations.online'),
+                            value: 'online',
+                        },
                     ]}
                 />
             </div>

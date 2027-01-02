@@ -80,9 +80,7 @@ export function WorkerSummarySidebar({
 
             <div className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
                 <ShieldCheck className="size-4 shrink-0 text-primary" />
-                <span>
-                    {t('workers.edit.summary.documents_approved_note')}
-                </span>
+                <span>{t('workers.edit.summary.documents_approved_note')}</span>
             </div>
 
             <div className="flex flex-col gap-2 pt-2">

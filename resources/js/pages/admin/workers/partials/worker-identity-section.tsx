@@ -59,7 +59,9 @@ export function WorkerIdentitySection({
                 <AppInput
                     id="worker-name"
                     label={t('workers.edit.identity.full_name')}
-                    placeholder={t('workers.edit.identity.full_name_placeholder')}
+                    placeholder={t(
+                        'workers.edit.identity.full_name_placeholder',
+                    )}
                     value={data.display_name}
                     onChange={(e) => onChange('display_name', e.target.value)}
                     error={errors.display_name}
@@ -86,7 +88,9 @@ export function WorkerIdentitySection({
                     id="worker-password"
                     label={t('workers.edit.identity.password')}
                     type="password"
-                    placeholder={t('workers.edit.identity.password_placeholder')}
+                    placeholder={t(
+                        'workers.edit.identity.password_placeholder',
+                    )}
                     value={data.password}
                     onChange={(e) => onChange('password', e.target.value)}
                     error={errors.password}
