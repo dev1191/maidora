@@ -39,6 +39,12 @@ class PricingSettings extends Settings
 
     public bool $allow_coupon_stacking;
 
+    public string $payment_checkout_mode = 'web';
+
+    public bool $payment_sdk_fallback_to_web = true;
+
+    public ?string $payment_return_url_prefix = null;
+
     public static function group(): string
     {
         return 'pricing';

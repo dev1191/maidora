@@ -41,6 +41,48 @@ class PaymentGateway extends Model
     }
 
     /**
+     * Public SDK configuration safe to expose to mobile apps (never includes secrets).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function publicSdkConfig(): ?array
+    {
+        $config = $this->config ?? [];
+
+        return match ($this->driver) {
+            'razorpay' => ($keyId = $this->credential('key_id')) ? [
+                'razorpay' => [
+                    'key_id' => (string) $keyId,
+                ],
+            ] : null,
+            'stripe' => ($pubKey = $this->credential('publishable_key')) ? [
+                'stripe' => [
+                    'publishable_key' => (string) $pubKey,
+                    'merchant_identifier' => $config['merchant_identifier'] ?? null,
+                    'merchant_country_code' => (string) ($config['merchant_country_code'] ?? 'IN'),
+                    'google_pay_enabled' => (bool) ($config['google_pay_enabled'] ?? false),
+                    'apple_pay_enabled' => (bool) ($config['apple_pay_enabled'] ?? false),
+                ],
+            ] : null,
+            'paypal' => ($clientId = $this->credential('client_id')) && ! empty($config['merchant_id']) ? [
+                'paypal' => [
+                    'client_id' => (string) $clientId,
+                    'merchant_id' => (string) $config['merchant_id'],
+                    'environment' => $this->is_test_mode ? 'sandbox' : 'live',
+                ],
+            ] : null,
+            default => null,
+        };
+    }
+
+    public function checkoutMode(): ?string
+    {
+        $mode = ($this->config ?? [])['checkout_mode'] ?? null;
+
+        return in_array($mode, ['web', 'sdk'], true) ? $mode : null;
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

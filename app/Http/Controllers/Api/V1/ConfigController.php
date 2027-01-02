@@ -48,6 +48,13 @@ class ConfigController extends ApiController
                 'instant_cancel_fee_amount' => (float) $pricingSettings->instant_cancel_fee_amount,
                 'pack_refund_fee_amount' => (float) $pricingSettings->pack_refund_fee_amount,
             ],
+            'payments' => [
+                'mode' => in_array($pricingSettings->payment_checkout_mode, ['web', 'sdk'], true)
+                    ? $pricingSettings->payment_checkout_mode
+                    : 'web',
+                'sdk_fallback_to_web' => (bool) $pricingSettings->payment_sdk_fallback_to_web,
+                'return_url_prefix' => $pricingSettings->payment_return_url_prefix ?: url('/api/v1/payments/'),
+            ],
         ]);
     }
 }

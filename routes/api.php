@@ -175,6 +175,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
         Route::get('customer/credits', [PaymentController::class, 'credits'])->name('payments.credits');
         Route::post('payments/{payment}/retry', [PaymentController::class, 'retry'])->name('payments.retry');
+        Route::post('payments/{payment}/confirm', [PaymentController::class, 'confirm'])->name('payments.confirm');
+        Route::post('payments/{payment}/attempt-failed', [PaymentController::class, 'attemptFailed'])->name('payments.attempt-failed');
 
         Route::prefix('worker')->name('worker.')->group(function () {
             Route::post('profile', [WorkerOnboardingController::class, 'store'])->name('profile.store');

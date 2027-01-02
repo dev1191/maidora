@@ -10,6 +10,8 @@ use App\Domain\Payment\Actions\ResolvePaymentMethodAction;
 use App\Domain\Payment\Actions\VerifyAndCapturePaymentAction;
 use App\Domain\Payment\Models\CustomerWalletTransaction;
 use App\Domain\Payment\Models\Payment;
+use App\Domain\Payment\Actions\ConfirmSdkPaymentAction;
+use App\Domain\Payment\Actions\MarkPaymentAttemptFailedAction;
 use App\Domain\Payment\Models\PaymentGateway;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -52,10 +54,79 @@ class PaymentController extends ApiController
                 'driver' => $gateway->driver,
                 'description' => $gateway->description,
                 'is_test_mode' => (bool) $gateway->is_test_mode,
+                'checkout_mode' => $gateway->driver === 'cash' ? null : $gateway->checkoutMode(),
+                'sdk' => $gateway->driver === 'cash' ? null : $gateway->publicSdkConfig(),
             ])
             ->values();
 
         return $this->success($gateways);
+    }
+
+    /**
+     * Confirm a native SDK payment result (fast path alongside webhooks).
+     */
+    public function confirm(
+        Request $request,
+        Payment $payment,
+        ConfirmSdkPaymentAction $action,
+    ): JsonResponse {
+        $user = $request->user();
+        if ($user === null || $payment->user_id !== $user->id) {
+            return $this->error('Forbidden.', 403);
+        }
+
+        $validated = $request->validate([
+            'attempt_id' => ['required', 'integer'],
+            'provider' => ['required', 'string', 'in:razorpay,stripe,paypal'],
+            'razorpay_payment_id' => ['nullable', 'string'],
+            'razorpay_order_id' => ['nullable', 'string'],
+            'razorpay_signature' => ['nullable', 'string'],
+            'stripe_payment_intent_id' => ['nullable', 'string'],
+            'paypal_order_id' => ['nullable', 'string'],
+            'paypal_payer_id' => ['nullable', 'string'],
+        ]);
+
+        $result = $action->execute($payment, $validated);
+
+        return response()->json([
+            'message' => $result['status_code'] === 200 ? 'Success' : 'Payment cannot be confirmed in current state.',
+            'data' => ['payment' => $result['payment']],
+            'meta' => ['server_time' => now()->toIso8601String()],
+            'errors' => [],
+        ], $result['status_code']);
+    }
+
+    /**
+     * Record a cancelled or failed native SDK attempt cleanly.
+     */
+    public function attemptFailed(
+        Request $request,
+        Payment $payment,
+        MarkPaymentAttemptFailedAction $action,
+    ): JsonResponse {
+        $user = $request->user();
+        if ($user === null || $payment->user_id !== $user->id) {
+            return $this->error('Forbidden.', 403);
+        }
+
+        $validated = $request->validate([
+            'attempt_id' => ['required', 'integer'],
+            'provider' => ['required', 'string', 'in:razorpay,stripe,paypal'],
+            'reason' => ['required', 'string', 'in:cancelled,failed,network,sdk_error'],
+            'code' => ['nullable', 'string', 'max:100'],
+            'message' => ['nullable', 'string', 'max:500'],
+            'provider_payment_id' => ['nullable', 'string'],
+            'provider_order_id' => ['nullable', 'string'],
+        ]);
+
+        $result = $action->execute($payment, $validated);
+
+        return response()->json([
+            'message' => $result['status_code'] === 200 ? 'Success' : 'Payment cannot be marked failed in current state.',
+            'data' => ['payment' => $result['payment']],
+            'meta' => ['server_time' => now()->toIso8601String()],
+            'errors' => [],
+        ], $result['status_code']);
     }
 
     /**
