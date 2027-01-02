@@ -2,6 +2,7 @@ import { Play } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/app-button';
+import { AppInput } from '@/components/app-input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -47,16 +48,28 @@ export function ScheduleTasksTable({
 }) {
     const { t } = useTranslation('admin');
     const [statusFilter, setStatusFilter] = useState<string>('all');
+    const [search, setSearch] = useState('');
 
     const filtered = useMemo(() => {
-        if (statusFilter === 'all') {
-            return tasks;
-        }
-        if (statusFilter === 'never') {
-            return tasks.filter((t) => !t.last_run);
-        }
-        return tasks.filter((t) => t.last_run?.status === statusFilter);
-    }, [tasks, statusFilter]);
+        const q = search.trim().toLowerCase();
+
+        return tasks.filter((task) => {
+            const matchesStatus =
+                statusFilter === 'all'
+                    ? true
+                    : statusFilter === 'never'
+                      ? !task.last_run
+                      : task.last_run?.status === statusFilter;
+
+            const matchesSearch =
+                !q ||
+                task.name.toLowerCase().includes(q) ||
+                (task.command ?? '').toLowerCase().includes(q) ||
+                task.expression.toLowerCase().includes(q);
+
+            return matchesStatus && matchesSearch;
+        });
+    }, [tasks, statusFilter, search]);
 
     return (
         <Card>
@@ -64,20 +77,28 @@ export function ScheduleTasksTable({
                 <CardTitle className="text-base">
                     {t('schedules.tasks.title', { count: filtered.length })}
                 </CardTitle>
-                <div className="flex flex-wrap items-center gap-1.5">
-                    {FILTERS.map((key) => (
-                        <AppButton
-                            key={key}
-                            type="button"
-                            size="sm"
-                            variant={
-                                statusFilter === key ? 'default' : 'outline'
-                            }
-                            onClick={() => setStatusFilter(key)}
-                        >
-                            {t(`schedules.filters.${key}`)}
-                        </AppButton>
-                    ))}
+                <div className="flex flex-wrap items-center gap-2">
+                    <AppInput
+                        placeholder={t('schedules.tasks.col_task')}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="w-56"
+                    />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {FILTERS.map((key) => (
+                            <AppButton
+                                key={key}
+                                type="button"
+                                size="sm"
+                                variant={
+                                    statusFilter === key ? 'default' : 'outline'
+                                }
+                                onClick={() => setStatusFilter(key)}
+                            >
+                                {t(`schedules.filters.${key}`)}
+                            </AppButton>
+                        ))}
+                    </div>
                 </div>
             </CardHeader>
             <CardContent className="p-0">

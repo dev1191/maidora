@@ -29,7 +29,7 @@ Schedule::call(function (): void {
         ->delete();
 
     ScheduledTaskRun::query()
-        ->where('started_at', '<', now()->subDays(30))
+        ->where('started_at', '<', now()->subDays(7))
         ->delete();
 
     $disk = Storage::disk('public');
