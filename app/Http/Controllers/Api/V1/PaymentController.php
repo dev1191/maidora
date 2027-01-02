@@ -410,6 +410,68 @@ class PaymentController extends ApiController
             }
         }
 
+        $requestedMode = (string) ($data['checkout_mode'] ?? 'web');
+
+        // Native SDK mode: create Payment + Attempt directly and call the SDK
+        // Orders API (skips hosted Payment Link creation and avoids its 30-link
+        // cap in Razorpay test mode).
+        if ($requestedMode === 'sdk') {
+            $gatewayModel = PaymentGateway::query()
+                ->where('driver', $paymentMethod->value)
+                ->orWhere('code', $gateway)
+                ->first();
+
+            if ($gatewayModel !== null) {
+                $currency = strtoupper((string) ($booking->currency ?? app(GeneralSettings::class)->default_currency ?: 'INR'));
+                $payment = Payment::query()->create([
+                    'booking_id' => $booking->id,
+                    'customer_id' => $customer->id,
+                    'payment_reference' => 'PAY-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
+                    'payment_method' => $paymentMethod,
+                    'provider' => $paymentMethod->value,
+                    'amount' => number_format((float) $booking->total_amount, 2, '.', ''),
+                    'refunded_amount' => '0.00',
+                    'currency' => $currency,
+                    'status' => PaymentStatus::Pending,
+                    'checkout_expires_at' => now()->addMinutes(30),
+                    'idempotency_key' => $idempotencyKey,
+                    'metadata' => ['gateway' => $gateway],
+                ]);
+
+                $attempt = $payment->attempts()->create([
+                    'attempt_number' => 1,
+                    'provider' => $paymentMethod->value,
+                    'status' => 'pending',
+                    'mode' => 'sdk',
+                ]);
+
+                $checkout = app(BuildSdkCheckoutPayloadAction::class)->execute(
+                    payment: $payment,
+                    attempt: $attempt,
+                    gateway: $gatewayModel,
+                    purpose: 'booking',
+                    webCheckoutUrl: null,
+                );
+
+                if ($checkout !== null) {
+                    $attempt = $attempt->fresh();
+
+                    return $this->success([
+                        'payment' => $this->formatPayment($payment),
+                        'attempt' => [
+                            'id' => $attempt->id,
+                            'attempt_number' => $attempt->attempt_number,
+                            'status' => $attempt->status,
+                            'mode' => $attempt->mode ?? 'sdk',
+                            'provider_order_id' => $attempt->provider_order_id,
+                        ],
+                        'checkout' => $checkout,
+                        'checkout_payload' => null,
+                    ], status: 201);
+                }
+            }
+        }
+
         $result = $action->execute(
             booking: $booking,
             customer: $customer,
@@ -418,43 +480,21 @@ class PaymentController extends ApiController
             idempotencyKey: $idempotencyKey,
         );
 
-        $requestedMode = (string) ($data['checkout_mode'] ?? 'web');
         $webUrl = $result['checkout_payload']['checkout_url'] ?? null;
-        $checkout = null;
-
-        if ($requestedMode === 'sdk') {
-            $gatewayModel = PaymentGateway::query()
-                ->where('driver', $paymentMethod->value)
-                ->orWhere('code', $gateway)
-                ->first();
-
-            if ($gatewayModel !== null) {
-                $checkout = app(BuildSdkCheckoutPayloadAction::class)->execute(
-                    payment: $result['payment'],
-                    attempt: $result['attempt'],
-                    gateway: $gatewayModel,
-                    purpose: 'booking',
-                    webCheckoutUrl: is_string($webUrl) ? $webUrl : null,
-                );
-            }
-        }
-
-        if ($checkout === null) {
-            $checkout = [
-                'mode' => 'web',
-                'provider' => $paymentMethod->value,
-                'payment_id' => $result['payment']->id,
-                'attempt_id' => $result['attempt']->id,
-                'payment_reference' => $result['payment']->payment_reference,
-                'purpose' => 'booking',
-                'amount_minor' => (int) round(((float) $result['payment']->amount) * 100),
-                'currency' => strtoupper((string) $result['payment']->currency),
-                'expires_at' => ($result['payment']->checkout_expires_at ?? now()->addMinutes(30))->toIso8601String(),
-                'checkout_url' => is_string($webUrl) ? $webUrl : null,
-                'return_url_prefix' => null,
-                'sdk' => null,
-            ];
-        }
+        $checkout = [
+            'mode' => 'web',
+            'provider' => $paymentMethod->value,
+            'payment_id' => $result['payment']->id,
+            'attempt_id' => $result['attempt']->id,
+            'payment_reference' => $result['payment']->payment_reference,
+            'purpose' => 'booking',
+            'amount_minor' => (int) round(((float) $result['payment']->amount) * 100),
+            'currency' => strtoupper((string) $result['payment']->currency),
+            'expires_at' => ($result['payment']->checkout_expires_at ?? now()->addMinutes(30))->toIso8601String(),
+            'checkout_url' => is_string($webUrl) ? $webUrl : null,
+            'return_url_prefix' => null,
+            'sdk' => null,
+        ];
 
         $attempt = $result['attempt']->fresh();
 
