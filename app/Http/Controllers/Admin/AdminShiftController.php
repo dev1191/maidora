@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Queries\LeaveListQuery;
 use App\Queries\ShiftListQuery;
+use App\Settings\GeneralSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -59,12 +60,14 @@ class AdminShiftController extends Controller
             'scheduled_end_at' => ['required', 'date', 'after:scheduled_start_at'],
         ]);
 
+        $tz = app(GeneralSettings::class)->default_timezone ?: 'UTC';
+
         WorkerShift::query()->create([
             'worker_profile_id' => $validated['worker_profile_id'],
             'zone_id' => $validated['zone_id'] ?? null,
-            'shift_date' => Carbon::parse($validated['shift_date'])->toDateString(),
-            'scheduled_start_at' => Carbon::parse($validated['scheduled_start_at'])->utc(),
-            'scheduled_end_at' => Carbon::parse($validated['scheduled_end_at'])->utc(),
+            'shift_date' => Carbon::parse($validated['shift_date'], $tz)->toDateString(),
+            'scheduled_start_at' => Carbon::parse($validated['scheduled_start_at'], $tz)->utc(),
+            'scheduled_end_at' => Carbon::parse($validated['scheduled_end_at'], $tz)->utc(),
             'status' => ShiftStatus::Scheduled,
         ]);
 
@@ -151,12 +154,14 @@ class AdminShiftController extends Controller
             'status' => ['sometimes', Rule::enum(ShiftStatus::class)],
         ]);
 
+        $tz = app(GeneralSettings::class)->default_timezone ?: 'UTC';
+
         $shift->update([
             'worker_profile_id' => $validated['worker_profile_id'] ?? $shift->worker_profile_id,
             'zone_id' => $validated['zone_id'] ?? $shift->zone_id,
-            'shift_date' => isset($validated['shift_date']) ? Carbon::parse($validated['shift_date'])->toDateString() : $shift->shift_date,
-            'scheduled_start_at' => isset($validated['scheduled_start_at']) ? Carbon::parse($validated['scheduled_start_at'])->utc() : $shift->scheduled_start_at,
-            'scheduled_end_at' => isset($validated['scheduled_end_at']) ? Carbon::parse($validated['scheduled_end_at'])->utc() : $shift->scheduled_end_at,
+            'shift_date' => isset($validated['shift_date']) ? Carbon::parse($validated['shift_date'], $tz)->toDateString() : $shift->shift_date,
+            'scheduled_start_at' => isset($validated['scheduled_start_at']) ? Carbon::parse($validated['scheduled_start_at'], $tz)->utc() : $shift->scheduled_start_at,
+            'scheduled_end_at' => isset($validated['scheduled_end_at']) ? Carbon::parse($validated['scheduled_end_at'], $tz)->utc() : $shift->scheduled_end_at,
             'status' => $validated['status'] ?? $shift->status,
         ]);
 
