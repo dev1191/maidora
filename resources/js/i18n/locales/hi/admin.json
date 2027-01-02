@@ -654,7 +654,11 @@
         "new_campaign": "नया अभियान",
         "create_campaign": "अभियान बनाएँ",
         "edit_campaign": "अभियान संपादित करें",
+        "list": {
+            "existing": "मौजूदा अभियान"
+        },
         "form": {
+            "create_campaign": "अभियान बनाएँ",
             "label_name": "नाम",
             "placeholder_name": "मानसून डीप क्लीन",
             "label_code": "कोड",

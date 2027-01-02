@@ -19,6 +19,7 @@ class BookingListQuery extends ListQuery
     protected function baseQuery(Request $request): Builder
     {
         return Booking::query()
+            ->where('booking_type', '!=', 'scheduled')
             ->with(['customer:id,name,phone', 'zone:id,name,code']);
     }
 

@@ -8,6 +8,7 @@ use App\Enums\BookingStatus;
 use App\Settings\BookingSettings;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class SendBookingRemindersCommand extends Command
 {
@@ -50,7 +51,18 @@ class SendBookingRemindersCommand extends Command
                                 data: $data,
                             );
                             $sent++;
-                        } catch (\Throwable) {
+                            Log::info('Booking reminder sent to customer', [
+                                'booking_id' => $booking->id,
+                                'booking_number' => $booking->booking_number,
+                                'user_id' => $booking->customer->id,
+                            ]);
+                        } catch (\Throwable $e) {
+                            Log::warning('Booking reminder failed for customer', [
+                                'booking_id' => $booking->id,
+                                'booking_number' => $booking->booking_number,
+                                'user_id' => $booking->customer->id,
+                                'error' => $e->getMessage(),
+                            ]);
                         }
                     }
 
@@ -65,7 +77,18 @@ class SendBookingRemindersCommand extends Command
                                 data: $data,
                             );
                             $sent++;
-                        } catch (\Throwable) {
+                            Log::info('Booking reminder sent to worker', [
+                                'booking_id' => $booking->id,
+                                'booking_number' => $booking->booking_number,
+                                'user_id' => $workerUser->id,
+                            ]);
+                        } catch (\Throwable $e) {
+                            Log::warning('Booking reminder failed for worker', [
+                                'booking_id' => $booking->id,
+                                'booking_number' => $booking->booking_number,
+                                'user_id' => $workerUser->id,
+                                'error' => $e->getMessage(),
+                            ]);
                         }
                     }
                 }

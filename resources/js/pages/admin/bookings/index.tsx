@@ -51,17 +51,10 @@ export default function BookingsIndex({ bookings, zones, filters }: Props) {
     const cancelledCount = bookings.data.filter((b) =>
         b.status.startsWith('cancelled'),
     ).length;
-    const scheduledCount = bookings.data.filter(
-        (b) => b.booking_type === 'scheduled',
-    ).length;
 
     const summary = [
         { label: t('bookings.total'), value: String(bookings.total) },
         { label: t('bookings.active_on_page'), value: String(activeCount) },
-        {
-            label: t('bookings.scheduled_on_page'),
-            value: String(scheduledCount),
-        },
         {
             label: t('bookings.completed_on_page'),
             value: String(completedCount),

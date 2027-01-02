@@ -681,7 +681,11 @@
         "new_campaign": "New Campaign",
         "create_campaign": "Create Campaign",
         "edit_campaign": "Edit Campaign",
+        "list": {
+            "existing": "Existing Campaigns"
+        },
         "form": {
+            "create_campaign": "Create Campaign",
             "label_name": "Name",
             "placeholder_name": "Monsoon Deep Clean",
             "label_code": "Code",
