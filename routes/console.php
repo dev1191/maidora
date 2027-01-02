@@ -43,4 +43,4 @@ Schedule::command('shifts:send-checkout-reminders')->everyFifteenMinutes();
 Schedule::command('shifts:auto-close-missed')->hourly();
 Schedule::command('workers:evaluate-tiers')->monthlyOn(1, '03:00');
 Schedule::command('bookings:dispatch-upcoming')->everyFiveMinutes();
-Schedule::command('bookings:send-reminders')->everyFiveMinutes();
+Schedule::command('bookings:send-reminders')->everyMinute()->withoutOverlapping();
