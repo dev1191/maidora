@@ -63,7 +63,7 @@ class AdminBookingController extends Controller
             })
             ->when($status !== '', fn ($q) => $q->where('status', $status))
             ->when($zoneId > 0, fn ($q) => $q->where('zone_id', $zoneId))
-            ->orderBy('scheduled_start_at')
+            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString()
             ->through(fn (Booking $booking): array => [
